@@ -43,9 +43,9 @@ def main():
     backdrop = Image.new("RGBA", art.size, (20, 12, 8, 255))
     backdrop.alpha_composite(art.filter(ImageFilter.GaussianBlur(60)))
     backdrop = Image.blend(backdrop, Image.new("RGBA", art.size, (20, 12, 8, 255)), .35)
-    # Launchers show the middle two thirds, so the picture sits inside them.
+    # Launchers show the middle two thirds, so the picture nearly fills them.
     foreground = Image.new("RGBA", art.size, (0, 0, 0, 0))
-    foreground.paste(art.resize((632, 632), Image.LANCZOS), (196, 196))
+    foreground.paste(art.resize((688, 688), Image.LANCZOS), (168, 168))
     legacy = Image.new("RGBA", art.size, (20, 12, 8, 255))
     legacy.alpha_composite(art)
 
