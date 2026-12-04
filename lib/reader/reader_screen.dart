@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../about_screen.dart';
+import '../app_info_screen.dart';
 import '../compare/compare_screen.dart';
+import '../compare/parallels_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../marks_screen.dart';
@@ -14,6 +15,7 @@ import '../study/living_panel.dart';
 import '../ui/backdrop.dart';
 import 'book_picker.dart';
 import 'display_sheet.dart';
+import 'read_aloud.dart';
 import 'verse_tile.dart';
 
 class ReaderScreen extends StatefulWidget {
@@ -36,6 +38,13 @@ class ReaderScreenState extends State<ReaderScreen> {
   late Passage passage;
   late List<Verse> verses;
   final targetKey = GlobalKey();
+  final voice = ReadAloud();
+
+  @override
+  void dispose() {
+    voice.dispose();
+    super.dispose();
+  }
 
   /// Number of the verse whose study panel is unfolded.
   int? unfolded;
@@ -54,6 +63,7 @@ class ReaderScreenState extends State<ReaderScreen> {
   }
 
   void _load(Passage next) {
+    voice.stop();
     passage = next;
     unfolded = null;
     verses = widget.repository.chapter(next);
@@ -88,6 +98,17 @@ class ReaderScreenState extends State<ReaderScreen> {
     final title =
         '${widget.repository.book(passage.book).name} ${passage.chapter}';
     return Scaffold(
+      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
+      floatingActionButton: ListenableBuilder(
+        listenable: voice,
+        builder: (context, _) => voice.speaking
+            ? FloatingActionButton.extended(
+                onPressed: voice.stop,
+                icon: const Icon(Icons.stop),
+                label: const Text('Stop reading'),
+              )
+            : const SizedBox.shrink(),
+      ),
       appBar: AppBar(
         title: TextButton(
           onPressed: _pickPassage,
@@ -120,7 +141,7 @@ class ReaderScreenState extends State<ReaderScreen> {
           if (next != null) open(next);
         },
         child: ListenableBuilder(
-          listenable: widget.userData,
+          listenable: Listenable.merge([widget.userData, voice]),
           builder: (context, _) => _page(context),
         ),
       ),
@@ -162,7 +183,9 @@ class ReaderScreenState extends State<ReaderScreen> {
                       verse: verse,
                       textSize: settings.textSize,
                       showOriginal: settings.showOriginal,
-                      highlighted: verse.number == passage.verse,
+                      highlighted: voice.current == null
+                          ? verse.number == passage.verse
+                          : identical(verses[voice.current!], verse),
                       mark: marks[verse.number] ?? const Mark(),
                       onTap: () {
                         HapticFeedback.selectionClick();
@@ -251,12 +274,20 @@ class ReaderScreenState extends State<ReaderScreen> {
           second: widget.repository.reference('1 Enoch 1')!,
         ),
       ),
+      'Read aloud': () => voice.start(
+        [for (final verse in verses) verse.english],
+        from: verses
+            .indexWhere((v) => v.number == focus.verse)
+            .clamp(0, verses.length - 1),
+      ),
+      'Same story side by side': () =>
+          _openFrom(ParallelsScreen(repository: widget.repository)),
       'Reading plans': () => _openFrom(
         PlansScreen(repository: widget.repository, settings: widget.settings),
       ),
       'Bible dictionary': () =>
           _openFrom(DictionaryScreen(study: widget.repository.study)),
-      'Sources and credits': () => _openFrom(const AboutScreen()),
+      'About Gecko Bible': () => _openFrom(const AppInfoScreen()),
     };
     return PopupMenuButton<String>(
       tooltip: 'More',

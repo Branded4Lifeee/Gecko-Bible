@@ -5,6 +5,7 @@ import '../data/bible_repository.dart';
 import '../data/sections.dart';
 import '../reader/book_picker.dart';
 import '../ui/backdrop.dart';
+import 'timeline_screen.dart';
 
 /// Every book on one shelf. Choosing a tradition lights the books it includes.
 class LibraryScreen extends StatefulWidget {
@@ -61,6 +62,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
             const SizedBox(height: 8),
             Text(dateNote, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            FilledButton.tonalIcon(
+              icon: const Icon(Icons.timeline),
+              label: const Text('See them on a timeline'),
+              onPressed: () async {
+                final picked = await Navigator.of(context).push<Passage>(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        TimelineScreen(repository: widget.repository),
+                  ),
+                );
+                if (picked != null && mounted) widget.onGo(picked);
+              },
+            ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,

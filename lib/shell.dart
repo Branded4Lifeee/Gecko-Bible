@@ -39,6 +39,7 @@ class _ShellState extends State<Shell> {
   }
 
   void _show(int next) => setState(() {
+    if (next != 0) reader.currentState!.voice.stop();
     if (next == 2) focus = reader.currentState!.focus;
     tab = next;
   });

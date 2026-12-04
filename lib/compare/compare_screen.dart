@@ -16,11 +16,15 @@ class CompareScreen extends StatefulWidget {
     required this.repository,
     required this.first,
     required this.second,
+    this.versions = const [],
   });
 
   final BibleRepository repository;
   final Passage first;
   final Passage second;
+
+  /// Other accounts of one story; each can fill the lower pane.
+  final List<String> versions;
 
   @override
   State<CompareScreen> createState() => _CompareScreenState();
@@ -43,7 +47,23 @@ class _CompareScreenState extends State<CompareScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 children: [
-                  for (final (title, left, right) in comparisons)
+                  for (final version in widget.versions.skip(1))
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(version),
+                        selected:
+                            repository.reference(version)!.book == second.book,
+                        showCheckmark: false,
+                        onSelected: (_) => setState(
+                          () => second = repository.reference(version)!,
+                        ),
+                      ),
+                    ),
+                  for (final (title, left, right)
+                      in widget.versions.isEmpty
+                          ? comparisons
+                          : <(String, String, String)>[])
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ActionChip(

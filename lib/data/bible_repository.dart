@@ -16,6 +16,8 @@ class Book {
     this.intro = '',
     this.canons = '',
     this.date = '',
+    this.from,
+    this.to,
   });
 
   final int id;
@@ -26,6 +28,10 @@ class Book {
 
   /// When it was probably written. An estimate, not an established fact.
   final String date;
+
+  /// First and last likely year of writing, BC negative; null if unknown.
+  final int? from;
+  final int? to;
 
   /// Letters of the [Canon]s that include this book.
   final String canons;
@@ -46,9 +52,19 @@ enum Canon {
   final String title;
 }
 
+/// Where a place is thought to have been.
+class Place {
+  const Place(this.latitude, this.longitude);
+
+  final double latitude;
+  final double longitude;
+}
+
 /// A person, place or other proper name.
 class Name {
-  const Name(this.id, this.name, this.kind, this.summary);
+  const Name(this.id, this.name, this.kind, this.summary, [this.place]);
+
+  final Place? place;
 
   final int id;
   final String name;
@@ -117,7 +133,7 @@ class BibleRepository {
       study = StudyRepository(_db);
 
   /// Bump when either bundled database changes so devices unpack the new copy.
-  static const contentVersion = 7;
+  static const contentVersion = 8;
 
   final Database _db;
   final List<Book> books;
@@ -157,7 +173,7 @@ class BibleRepository {
 
   static List<Book> _loadBooks(Database db) => [
     for (final row in db.select(
-      'SELECT id, name, section, intro, canons, date, MAX(chapter) AS chapters '
+      'SELECT id, name, section, intro, canons, date, year_from, year_to, MAX(chapter) AS chapters '
       'FROM book JOIN verse ON verse.book = book.id '
       'LEFT JOIN book_info ON book_info.book = book.id '
       'GROUP BY id ORDER BY id',
@@ -170,6 +186,8 @@ class BibleRepository {
         intro: row['intro'] as String? ?? '',
         canons: row['canons'] as String? ?? '',
         date: row['date'] as String? ?? '',
+        from: row['year_from'] as int?,
+        to: row['year_to'] as int?,
       ),
   ];
 
@@ -232,6 +250,9 @@ class BibleRepository {
         row['name'] as String,
         row['kind'] as String,
         row['summary'] as String,
+        row['latitude'] == null
+            ? null
+            : Place(row['latitude'] as double, row['longitude'] as double),
       ),
   ];
 

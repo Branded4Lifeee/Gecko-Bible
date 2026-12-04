@@ -20,6 +20,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Plain-English grammar for tagged words (lib/study/grammar.dart; unknown codes are left out, Aramaic verb stems not named); Study view steps between verses
 - Search ranks phrase and whole-word matches, matches word starts, filters by part and accepts "quoted phrases"; the feelings finder ranks matches and understands "not ..."
 - Links for 33 of the ancient writings (480), from the Ante-Nicene Fathers footnotes (tool/editor_refs.py); Bible verses show which writings point to them
+- About page (maker, source link), timeline of books, side-by-side parallels, offline maps of places (Natural Earth, TIPNR) and read aloud (phone's voice)
 - Word entries with every verse that uses the word
 - 1 Enoch and Jubilees (English)
 - 98 more ancient writings (English), 181 books in all: see docs/BOOKS.md
@@ -78,7 +79,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | tool/build_db.py | Builds assets/bible.db.gz |
 | docs/PLAN.md | 20-phase plan and source registry |
 | docs/SOURCES.lock.md | Exact source versions |
-| test/ | 40 tests against the real database |
+| test/ | 45 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -102,6 +103,7 @@ Android builds run in GitHub Actions as release APKs; set up the permanent key w
 - New books go in `writings.db.gz` (under 1 MB), so the 28 MB `bible.db.gz` no longer needs to change for them. Rebuild the large one only when its own data changes.
 
 ## Known issues
+- Read aloud, the map and the GitHub link have not been tried on a phone. The parallels list was chosen for the app; only the opening verses are checked to exist.
 - Shader, blur and motion have not been tried on a phone; check speed and battery.
 - Outside the Testaments only books taken from the Ante-Nicene Fathers have links; Apostolic Fathers (Lightfoot text), Enoch, Jubilees, Apocrypha and others have none. Footnotes are only used when they open with a reference; Psalm numbering was not checked entry by entry. Book dates are unverified estimates; people, places and events have no dates. Section explanations were written for this app and need review.
 - The verse choices for each feeling and the study-path wording were written for this app and need the owner's review. The urgent-help number (988) is US-specific, and the detection of danger words is simple and can miss things.
@@ -128,7 +130,7 @@ Android builds run in GitHub Actions as release APKs; set up the permanent key w
 - Until the signing secrets are added (docs/SIGNING.md), each build has a temporary key: uninstall the old app first.
 
 ## Repository rules
-- Commits are authored as `GhostKrampus`, with no assistant or tool attribution.
+- Commits are authored as `GhostKrampus` only.
 - Do not add non-commercial or GPL data without a decision from the owner.
 
 ## Open decisions

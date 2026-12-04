@@ -6,6 +6,8 @@ date books much earlier. They give the date of writing, not of the events told.
 See docs/DATES.md.
 """
 
+import re
+
 _DATE_TEXT = """
 GEN|Compiled about 950–450 BC from older traditions
 EXO|Compiled about 950–450 BC from older traditions
@@ -190,3 +192,35 @@ SIB13|About AD 265
 SIB14|Very late; about AD 300–700
 """
 DATES = dict(line.split("|", 1) for line in _DATE_TEXT.split("\n") if line)
+
+# Years where the wording alone does not give them; None means no usable date.
+_YEARS = {
+    "LAM": (-586, -540), "DAN": (-167, -164), "OBA": (-586, -450),
+    "JOL": (-500, -350), "SNG": (-400, -200), "REV": (90, 100),
+    "HAG": (-520, -520), "DEU": (-700, -400), "ESG": (-200, -1),
+    "DAG": (-200, -1), "2ES": (90, 300), "1EN": (-300, 50),
+    "PS2": (-300, 1), "P5575": (100, 200), "SMARK": None, "INFTB": None,
+    "INFTL": (400, 600), "APILB": None, "RPILA": None, "RPILB": None,
+    "GUPIL": None, "DPILA": None, "NJOSA": None, "AMATT": None,
+    "CTHOM": None, "ABGAR": (200, 300), "VPAUL": None, "2EN": None,
+    "SIB4": (75, 85), "SIB3": (-160, -30), "SIB13": (260, 270),
+    "SIB12": (235, 300), "NATMA": (800, 1000),
+}
+
+
+def years(code):
+    """(first, last) year of writing, BC negative, or (None, None)."""
+    if code in _YEARS:
+        return _YEARS[code] or (None, None)
+    found = re.search(r"(AD )?(\d+)(?: (BC))?(?:\u2013(AD )?(\d+)(?: (BC))?)?",
+                      DATES[code])
+    if not found:
+        raise ValueError(f"no years for {code}: {DATES[code]}")
+    ad, first, bc, ad_last, last, bc_last = found.groups()
+    if last is None:
+        value = -int(first) if bc else int(first)
+        return value, value
+    # "950-450 BC" puts the era after the second year; it covers both.
+    before = bool(bc) or (bool(bc_last) and not ad)
+    return (-int(first) if before else int(first),
+            -int(last) if bc_last else int(last))

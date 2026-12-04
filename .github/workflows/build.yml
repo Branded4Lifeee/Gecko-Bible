@@ -25,6 +25,9 @@ jobs:
       - run: flutter create --platforms=android --project-name gecko_bible --org io.github.ghostkrampus .
       - run: sed -i 's/android:label="gecko_bible"/android:label="Gecko Bible"/' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'android:label="Gecko Bible"' android/app/src/main/AndroidManifest.xml
+      # Lets read-aloud find the phone's voice and links open the browser.
+      - run: sed -i 's#<queries>#<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>#' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'TTS_SERVICE' android/app/src/main/AndroidManifest.xml
       # App icon and opening screen.
       - run: cp -r android_res/. android/app/src/main/res/
       - run: flutter pub get

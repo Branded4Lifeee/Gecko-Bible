@@ -11,7 +11,7 @@ BOOK_IDS.update({code: number for number, code in enumerate(STEP_NT, 55)})
 
 
 def names(path):
-    """Yield (name, kind, summary, {(book, chapter, verse)}) for each entry."""
+    """Yield (name, kind, summary, refs, (latitude, longitude) or None)."""
     text = path.read_text(encoding="utf-8-sig")
     text = text[text.index("\n$========== PERSON"):]
     for record in re.split(r"(?m)^\$=+", text)[1:]:
@@ -19,6 +19,8 @@ def names(path):
         lines = body.split("\n")
         name = lines[0].split("\t")[0].split("@")[0].strip()
         summary, refs = "", set()
+        found = re.search(r"google\.com/maps/@(-?\d+\.\d+),(-?\d+\.\d+)", lines[0])
+        position = (float(found[1]), float(found[2])) if found else None
         for line in lines[1:]:
             if line.startswith("@Short="):
                 summary = plain(line[7:].split("\t")[0])
@@ -31,4 +33,4 @@ def names(path):
                                 if book in BOOK_IDS)
         if name and refs:
             kind = "Place" if "PLACE" in kind else "Person" if "PERSON" in kind else "Other"
-            yield name, kind, summary.lstrip("# "), refs
+            yield name, kind, summary.lstrip("# "), refs, position

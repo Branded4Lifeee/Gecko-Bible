@@ -26,6 +26,10 @@ class AboutScreen extends StatelessWidget {
       'Links in the ancient writings',
       'Taken from scripture references in the footnotes of the Ante-Nicene Fathers (public domain), text from ccel.org.',
     ),
+    (
+      'Maps',
+      'Coastlines, rivers and lakes from Natural Earth, public domain. Place locations from STEPBible TIPNR, CC BY 4.0.',
+    ),
     ('Fonts', 'Spectral and Noto Serif Hebrew, SIL Open Font License 1.1.'),
     (
       'People and places',
