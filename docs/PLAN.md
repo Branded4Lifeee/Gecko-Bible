@@ -98,7 +98,7 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 ## Phases
 
 ### 1. Foundation
-- Work: starter app, build workflow, lock file (done). Remaining: update actions off Node 20 (setup-java v5 and newer majors), merge the cleanup branch, choose the app's code license.
+- Work: starter app, build workflow, lock file (done). Actions updated and cleanup merged. Open: choose the app's code license.
 - Needs: flutter_lints, GitHub Actions.
 - Done when: `main` builds with no deprecation warnings and an APK installs on a phone.
 
@@ -198,6 +198,7 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 - Done when: a signed release is available to testers.
 
 ## Owner decisions needed
-- Free, paid or ad-supported (before phase 7).
+- Decided: free for now.
+- Open or closed source (before release).
 - Exact list of extra books (before phase 10).
 - Android only at launch, or iPhone too (before phase 20).
