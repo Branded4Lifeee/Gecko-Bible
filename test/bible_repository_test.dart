@@ -25,7 +25,7 @@ void main() {
   });
 
   test('merges in the New Testament-era books with their introductions', () {
-    expect(repository.books.length, 161);
+    expect(repository.books.length, 181);
     expect(repository.book(id('Gospel of Thomas')).canons, isEmpty);
     expect(repository.book(id('Genesis')).canons, 'JPCOE');
     expect(repository.books.every((book) => book.intro.isNotEmpty), isTrue);
@@ -33,6 +33,17 @@ void main() {
     expect(
       repository.chapter(Passage(id('Didache'), 1)).first.english,
       startsWith('There are two ways'),
+    );
+  });
+
+  test('keeps the numbering of the later additions', () {
+    expect(repository.book(id('Epistle of the Apostles')).chapters, 51);
+    expect(repository.book(id('2 Enoch (Secrets of Enoch)')).chapters, 68);
+    expect(verse('Acts of John', 1, '115').english, contains('eternal life'));
+    expect(verse('Odes of Solomon', 1, '1').english, startsWith('The Lord is'));
+    expect(
+      repository.book(id('Gospel of the Hebrews')).intro,
+      contains('FRAGMENTS ONLY'),
     );
   });
 

@@ -5,6 +5,7 @@ no verse numbers, paragraphs are numbered in order.
 """
 
 import html
+import json
 import re
 
 from import_study import roman
@@ -174,4 +175,155 @@ def hone(path, first, last):
             chapter += 1
             book.chapter = chapter
             book.add(text, "1")
+    return book.chapters
+
+
+def _wiki_lines(path):
+    """Text lines of a saved Wikisource page, without footnotes or page furniture."""
+    page = json.loads(path.read_text(encoding="utf-8"))["text"]
+    page = re.sub(r"(?s)<!--.*?-->|<(style|script|table).*?</\1>", "", page)
+    page = re.sub(r"(?s)<sup[^>]*reference.*?</sup>", "", page)
+    page = re.sub(r"</(p|h\d|li|div|dd)>|<br[^>]*>", "\n", page)
+    page = html.unescape(re.sub(r"<[^>]+>", "", page)).replace("​", "")
+    page = re.sub(r"(?s)<ref>.*?</ref>", "", page)  # mistyped footnotes
+    lines = []
+    for line in (" ".join(line.split()) for line in page.split("\n")):
+        if line == "Footnotes" or line.startswith("↑"):
+            break
+        if line and line != "[edit]":
+            lines.append(line)
+    return lines
+
+
+def _starting(lines, prefix):
+    return next(i for i, line in enumerate(lines) if line.startswith(prefix))
+
+
+def wiki_numbered(path, first):
+    """A work divided into numbered chapters that open their first paragraph."""
+    lines = _wiki_lines(path)
+    book, current = _Book(), 0
+    for line in lines[_starting(lines, first):]:
+        # A new chapter sometimes starts in the middle of a paragraph.
+        while True:
+            opening = rf"(?:^|(?<= )){current + 1} (?=[A-Z(\[])"
+            found = re.search(opening, line)
+            if not found:
+                break
+            if line[:found.start()].strip():
+                book.add(line[:found.start()].strip())
+            book.chapter = current = current + 1
+            line = line[found.end():]
+        if line:
+            book.add(line)
+    return book.chapters
+
+
+def wiki_sections(path, first):
+    """Numbered sections kept in one chapter, so gaps in the numbering survive."""
+    lines = _wiki_lines(path)
+    book = _Book()
+    for line in lines[_starting(lines, first):]:
+        number = re.match(r"(\d+)\. ", line)
+        if number:
+            book.add(line[number.end():], number[1])
+        elif line.startswith("(Acta") or line.isupper():
+            continue
+        elif len(line) < 60 and not re.search(r"[.!?:\"”)]$", line):
+            book.title(line)
+        else:
+            verse = book.chapters[1][-1]
+            verse[1] = f"{verse[1]}\n{line}"
+    return book.chapters
+
+
+def wiki_3corinthians(path):
+    """James's three parts (I-III), each with verse numbers inside the paragraphs."""
+    lines = _wiki_lines(path)
+    book, verse = _Book(), 0
+    for line in lines[_starting(lines, "I. 1 "):]:
+        part = re.match(r"(I{1,3})\. ", line)
+        if part:
+            book.chapter, verse = len(part[1]), 0
+            line = line[part.end():]
+        pieces = re.split(r"(?:^|(?<= ))(\d+) ", line)
+        if pieces[0].strip():
+            if verse:
+                book.chapters[book.chapter][-1][1] += " " + pieces[0].strip()
+            else:
+                book.add(pieces[0].strip(), "0")
+        for number, text in zip(pieces[1::2], pieces[2::2]):
+            verse = int(number)
+            book.add(text.strip(), number)
+    return book.chapters
+
+
+def wiki_between(path, start, end):
+    """The paragraphs between two capital headings."""
+    lines = _wiki_lines(path)
+    book = _Book()
+    for line in lines[lines.index(start) + 1:lines.index(end)]:
+        book.add(line)
+    return book.chapters
+
+
+def wiki_verses(path):
+    """Chapters marked "Chapter N", with numbered or unnumbered lines."""
+    lines = _wiki_lines(path)
+    book = _Book()
+    for line in lines[lines.index("Chapter 1"):]:
+        chapter = re.fullmatch(r"Chapter (\d+)", line)
+        number = re.match(r"(\d+)\.? ", line)
+        verses = book.chapters.get(book.chapter)
+        if chapter:
+            book.chapter = int(chapter[1])
+        elif number:
+            book.add(line[number.end():], number[1])
+        elif verses:
+            verses[-1][1] += "\n" + line
+        elif book.chapter > 1 and line.startswith(("Why ", "When ")):
+            book.add(line)
+        elif len(line) < 200 and not line.endswith((",", ";")):
+            book.title(line)
+        else:
+            book.add(line)
+    return book.chapters
+
+
+def wiki_poem(path):
+    """Verse with a line number every fifth line; grouped in fives under it."""
+    lines = _wiki_lines(path)
+    headings = [i for i, line in enumerate(lines) if re.fullmatch(r"BOOK [IVXL]+\.", line)]
+    book, label, group = _Book(), "1", []
+    for line in lines[headings[-1] + 1:]:
+        number = re.match(r"(\d+) ", line)
+        if number and int(number[1]) % 5 == 0:
+            if group:
+                book.add("\n".join(group), label)
+            label, group = number[1], []
+            line = line[number.end():]
+        group.append(line)
+    book.add("\n".join(group), label)
+    return book.chapters
+
+
+def other_gospels(path):
+    """A translation file from othergospels.com."""
+    raw = path.read_text(encoding="utf-8").replace("\t", " ")
+    data = json.loads(re.sub(r",(\s*[\]}])", r"\1", raw), strict=False)
+    book = _Book()
+    for number, chapter in enumerate(data["chapters"], 1):
+        book.chapter = number
+        book.heading = chapter.get("title")
+        # Where versions run side by side, the first is the main one.
+        body = chapter["body"] if "body" in chapter else chapter["bodies"][0]["body"]
+        text = "\n".join(body)
+        text = re.sub(r"\{([^{}|]*?)\s*\|[^{}]*\}", r"\1", text)  # links
+        text = re.sub(r"\{([^{}]*?):\d+\}", r"\1", text)  # footnote anchors
+        text = re.sub(r"<[^>]*>", "", text)
+        pieces = re.split(r"\*\*(\d+)\.\*\*", text)
+        if pieces[0].strip():
+            book.add(pieces[0].strip(), "0")
+        for label, verse in zip(pieces[1::2], pieces[2::2]):
+            book.add("\n".join(line.strip() for line in verse.strip().split("\n")), label)
     return book.chapters

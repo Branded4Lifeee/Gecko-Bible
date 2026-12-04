@@ -103,7 +103,7 @@ class BibleRepository {
       study = StudyRepository(_db);
 
   /// Bump when assets/bible.db.gz changes so devices unpack the new copy.
-  static const contentVersion = 3;
+  static const contentVersion = 4;
 
   final Database _db;
   final List<Book> books;

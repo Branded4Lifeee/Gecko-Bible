@@ -11,7 +11,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Tap a verse for cross-references, Hebrew/Greek words and commentary
 - Word entries with every verse that uses the word
 - 1 Enoch and Jubilees (English)
-- 78 New Testament-era writings (English), 161 books in all: see docs/BOOKS.md
+- 98 more ancient writings (English), 181 books in all: see docs/BOOKS.md
 - Introduction for every book and a filter by tradition (Jewish, Protestant, Catholic, Orthodox, Ethiopian, outside these)
 - Highlights, bookmarks and notes (tap a verse), with a list of them all
 - Word search across all books (English)
@@ -58,7 +58,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | tool/build_db.py | Builds assets/bible.db.gz |
 | docs/PLAN.md | 20-phase plan and source registry |
 | docs/SOURCES.lock.md | Exact source versions |
-| test/ | 15 tests against the real database |
+| test/ | 16 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -91,6 +91,8 @@ Android builds run in GitHub Actions. The `android/` folder is generated there a
 - A few Hebrew or Greek words have no number or dictionary entry.
 - Rebuilding the large database still adds about 28 MB to Git history.
 - In the new books, paragraph numbers stand in for verse numbers where the source has none. Many are one long chapter with long paragraphs.
+- 2 Enoch has not been compared with Morfill's 1896 edition. The Platt text of Psalms of Solomon names no translator.
+- The sources in docs/EXPANSION_SOURCES.md marked † are unverified and are not used in the app.
 - The new books were checked at their first and last lines and by automated checks, not proofread throughout. Section headings are detected by rule and some may be misplaced.
 - Book introductions and canon lists are short summaries written for this app and need review. Canons differ within traditions (for example 2 Esdras and 4 Maccabees).
 - Search matches parts of words ("art" also finds "heart") and stops at 200 results.
@@ -104,4 +106,4 @@ Android builds run in GitHub Actions. The `android/` folder is generated there a
 
 ## Open decisions
 - Open or closed source.
-- Whether to chase the missing books listed in docs/BOOKS.md.
+- Nag Hammadi texts: link out or seek permission. 4 Baruch: accept a non-commercial licence or leave out.

@@ -47,6 +47,22 @@ class AboutScreen extends StatelessWidget {
       "From Hone's Apocryphal New Testament, Project Gutenberg eBook 6516. Public domain in the US.",
     ),
     (
+      'Epistle of the Apostles, 3 Corinthians, fragment gospels',
+      'M. R. James, The Apocryphal New Testament (1924). Public domain in the US. Typed text from Wikisource; most footnotes removed.',
+    ),
+    (
+      'Acts of John, Sibylline Oracles',
+      'Bernhard Pick (1909) and Milton S. Terry (1899). Public domain in the US. Typed text from Wikisource; footnotes removed.',
+    ),
+    (
+      '2 Enoch and Psalms of Solomon',
+      'As printed in R. H. Platt, The Forgotten Books of Eden. Public domain in the US. Typed text from Wikisource.',
+    ),
+    (
+      'Odes of Solomon',
+      'Samuel Zinner and Mark M. Mattison, committed to the public domain. othergospels.com.',
+    ),
+    (
       'Paragraph numbers',
       'Where a source has no verse numbers, this app numbers the paragraphs. Those numbers are not standard citations.',
     ),

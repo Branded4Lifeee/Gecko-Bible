@@ -1,6 +1,6 @@
 # Books: what is in and what is missing
 
-161 books: 39 Old Testament, 27 New Testament, 15 Apocrypha, 1 Enoch, Jubilees and the 78 below.
+181 books: 39 Old Testament, 27 New Testament, 15 Apocrypha, 1 Enoch, Jubilees and the 98 below.
 
 ## New Testament-era writings in the app
 
@@ -99,20 +99,20 @@
 Some of these are late antique or medieval, and Testament of Abraham is Jewish in origin. Several are
 included in more than one form.
 
+### Added from the source report (20 entries)
+- Epistle of the Apostles, 3 Corinthians, Acts of John
+- Gospel of the Hebrews, Gospel of the Ebionites (fragments only; the Nazarene quotations are within Hebrews)
+- 2 Enoch, Psalms of Solomon, Odes of Solomon
+- Sibylline Oracles, Books 1-8 and 11-14
+
 ## Not in the app
 
-### No free English text found for this build
-Older public-domain translations may exist for several of these.
-- Epistle of the Apostles
-- 3 Corinthians
-- Acts of Peter, and the full second-century Acts of John and Acts of Andrew
-- Ascension of Isaiah
-- 2 Baruch, 4 Baruch, 2 Enoch, 3 Enoch
-- Apocalypse of Abraham, Psalms of Solomon, Testaments of the Twelve Patriarchs
-- Sibylline Oracles
-- Odes of Solomon (gospels.net links to another site; its licence was not checked)
+### Waiting
+- Acts of Peter, Ascension of Isaiah, 2 Baruch, Apocalypse of Abraham: public-domain scans exist
+  (see EXPANSION_SOURCES.md) but need proofreading; no clean typed copy was found
+- 4 Baruch: the translation found is limited to non-commercial use
+- The full second-century Acts of Andrew, 3 Enoch, Testaments of the Twelve Patriarchs, Meqabyan 1-3
 - Pistis Sophia (Project Gutenberg 76266, public domain in the US, not yet imported)
-- Meqabyan 1-3
 
 ### Probably only in copyrighted translations (not verified one by one)
 - Other Nag Hammadi works, for example the Apocryphon of John, Coptic Gospel of the Egyptians,

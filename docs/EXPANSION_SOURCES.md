@@ -9,6 +9,8 @@ Checked 2026-12-04, starting from the supplied links.
 - "Public domain" refers to the United States. Other countries may differ.
 - Free to read is not the same as free to include in an app.
 
+**Update:** 10 of these are now in the app, some from cleaner typed copies than the scans below. See BOOKS.md and SOURCES.lock.md.
+
 ## Summary
 
 | # | Text | Best edition that can be bundled | State of the text | Result |

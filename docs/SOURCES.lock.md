@@ -41,3 +41,29 @@ Downloaded 2026-12-04. Folder names are those `tool/build_writings.py` reads. Th
 | gnet/thomas.html | https://www.gospels.net/thomas | c8a630d78fac1710d99c7023f3b6355986f6e3d9ed17c906b46477670ad5881e |
 | gnet/truth.html | https://www.gospels.net/truth | 7b32b17a2d79e54cef61cf557d10a66384757cba9cbf2acf4e6dd9f2f6391a76 |
 | hone/pg6516.txt | https://www.gutenberg.org/cache/epub/6516/pg6516.txt | 7cc1c7cdde2998af6f966c80b4690a569414bdf5b038bb18ce770657dec64202 |
+
+## Added for content version 4
+
+Downloaded 2026-12-04. `ws/` files are saved Wikisource API responses (revision id inside each).
+
+| File | From | sha256 |
+|---|---|---|
+| ws/3cor.json | https://en.wikisource.org/?oldid=12556373 | 6fc31d1ce5570a170e65028922108a231f874ecf1c5c9a64a8fa083d9bc6a97c |
+| ws/enoch2b.json | https://en.wikisource.org/?oldid=15868530 | 4946e9282303422f54d31710e07abf540f5f2456d8728557b42ada5af0b04eb6 |
+| ws/epistle.json | https://en.wikisource.org/?oldid=12255335 | 70457a20590cc2e13d3d4e4a459bbc43141794a973d0708d42fd25d723bc5668 |
+| ws/fragments.json | https://en.wikisource.org/?oldid=14875557 | 0640d7ad39e96b6a8059e64d2966b0ea71a550b9db72070ad06fde307264cb0b |
+| ws/john.json | https://en.wikisource.org/?oldid=9931905 | 4156b2871e31f33ba19fc4a557aeae517245fb3f901c520556a0e68844664a5c |
+| ws/odes-zinner.json | https://othergospels.com/odes/zinner.json | 67ffa99a4641dd9cc49845b99f5bf018be2f23fe3dd42bc1cc4dd66c74844283 |
+| ws/psalms.json | https://en.wikisource.org/?oldid=11365313 | 818bd383de3846792bce92fa503bba71e80cb3069f2a3910ec65f83cd1397012 |
+| ws/sib01.json | https://en.wikisource.org/?oldid=15645267 | 8f5b220e1c75a33f735a1c35759d7a33aff533f5e2f31a083e84785ac0cfe409 |
+| ws/sib02.json | https://en.wikisource.org/?oldid=15645739 | a1faf5c7efbaba92212ca7895d061629fcc81725a0b32c0aed365aac4633ae8f |
+| ws/sib03.json | https://en.wikisource.org/?oldid=15646645 | 5ad5f7a9be6b9222a3a80b97a8f437f8d60edac0ad927a64ea6a76d3d0813a68 |
+| ws/sib04.json | https://en.wikisource.org/?oldid=15646740 | e24bef3db04bfbd50b6460f92b196650fcfb03d76a7bef8070483a29e9b6ef3d |
+| ws/sib05.json | https://en.wikisource.org/?oldid=15646998 | a879b1954a08bcabd14086d0f852229089802a8164ff47016a6cd8b4c3263e28 |
+| ws/sib06.json | https://en.wikisource.org/?oldid=15645284 | 3fb7b29d176f6659d36db58cb68f6c912735651d9944ab240d645bfb03fcd1fb |
+| ws/sib07.json | https://en.wikisource.org/?oldid=15647272 | 5c259d17d7c775603980e3da573fac0205841f1063fa65e22fc277eaaa1efb3e |
+| ws/sib08.json | https://en.wikisource.org/?oldid=15648390 | 4d11ba2c8b4aa49579f6acd439014305cafd9594925150141b69cc8e3656630d |
+| ws/sib11.json | https://en.wikisource.org/?oldid=15648519 | e67b8c7e89f9be36e358d7bcee3107195fa20f1b8117247919aef2dd115871a9 |
+| ws/sib12.json | https://en.wikisource.org/?oldid=15648748 | ef8ba4ea8fa592ddc594f14ba0c414bf072b939ce3b8ccbfe6869418f9e0554a |
+| ws/sib13.json | https://en.wikisource.org/?oldid=15648844 | e6409dd2fa44063168283210eecb8484a7d6a4f1360a7145ad12674558610f2f |
+| ws/sib14.json | https://en.wikisource.org/?oldid=15649014 | 8c672f972644b26137691a3b645d4d6c198dab7bfd7e642c48e0097ecb478555 |

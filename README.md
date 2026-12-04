@@ -2,7 +2,7 @@
 
 English study Bible with Hebrew, Aramaic and Greek subtext that can be switched on or off.
 
-Offline reader with 161 books ([list](docs/BOOKS.md)), original-language subtext, study tools, notes and search. Start with [HANDOFF.md](HANDOFF.md).
+Offline reader with 181 books ([list](docs/BOOKS.md)), original-language subtext, study tools, notes and search. Start with [HANDOFF.md](HANDOFF.md).
 
 ## Get the Android app
 Open the Actions tab, pick the latest successful Build run, and download `gecko-bible-apk`.
