@@ -25,13 +25,16 @@ class StudyBibleApp extends StatelessWidget {
       theme: ThemeData(colorSchemeSeed: Colors.brown),
       darkTheme: ThemeData(
           colorSchemeSeed: Colors.brown, brightness: Brightness.dark),
-      home: const ReaderScreen(),
+      home: const ReaderScreen(title: 'Genesis 1', verses: sampleVerses),
     );
   }
 }
 
 class ReaderScreen extends StatefulWidget {
-  const ReaderScreen({super.key});
+  const ReaderScreen({super.key, required this.title, required this.verses});
+
+  final String title;
+  final List<Verse> verses;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -44,7 +47,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Genesis 1'),
+        title: Text(widget.title),
         actions: [
           const Center(child: Text('Original')),
           Switch(
@@ -56,7 +59,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          for (final verse in sampleVerses)
+          for (final verse in widget.verses)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Column(
