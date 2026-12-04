@@ -74,6 +74,7 @@ class _StudyScreenState extends State<StudyScreen> {
     final words = repository.study.words(passage);
     final links = repository.crossReferences(passage, limit: 12);
     final names = repository.names(passage);
+    final citedBy = repository.citedBy(passage);
     final comment = repository.study.commentary(passage);
     final original = verse.original;
     // The Old Testament and Apocrypha words are Hebrew or Aramaic.
@@ -204,6 +205,9 @@ class _StudyScreenState extends State<StudyScreen> {
               ]),
             if (links.isNotEmpty)
               section('Linked passages', [
+                // Books 82 on are the writings outside the main collections.
+                if (passage.book >= 82)
+                  Text(editorLinkNote, style: theme.textTheme.bodySmall),
                 for (final link in links)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -217,6 +221,24 @@ class _StudyScreenState extends State<StudyScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     onTap: () => Navigator.of(context).pop(link.target),
+                  ),
+              ]),
+            if (citedBy.isNotEmpty)
+              section('In other ancient writings', [
+                Text(editorLinkNote, style: theme.textTheme.bodySmall),
+                for (final use in citedBy)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      '${use.label}  ·  '
+                      '${repository.book(use.target.book).date}',
+                    ),
+                    subtitle: Text(
+                      use.text,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onTap: () => Navigator.of(context).pop(use.target),
                   ),
               ]),
             if (names.isNotEmpty)

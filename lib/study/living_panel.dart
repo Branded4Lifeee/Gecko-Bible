@@ -221,18 +221,21 @@ class _LivingPanelState extends State<LivingPanel> {
 
   List<Widget> _links() {
     final links = repository.crossReferences(widget.passage, limit: 8);
-    if (links.isEmpty) return _none;
+    final citedBy = repository.citedBy(widget.passage);
+    if (links.isEmpty && citedBy.isEmpty) return _none;
+    Widget tile(String label, String text, Passage target) => ListTile(
+      title: Text(label),
+      subtitle: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis),
+      onTap: () => widget.onGo(target),
+    );
     return [
-      for (final link in links)
-        ListTile(
-          title: Text(link.label),
-          subtitle: Text(
-            link.preview,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          onTap: () => widget.onGo(link.target),
+      for (final link in links) tile(link.label, link.preview, link.target),
+      if (citedBy.isNotEmpty)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text('In other ancient writings'),
         ),
+      for (final use in citedBy.take(5)) tile(use.label, use.text, use.target),
     ];
   }
 

@@ -8,6 +8,7 @@ import html
 import json
 import re
 
+from editor_refs import references
 from import_study import roman
 
 RULE = re.compile(r"^\s*_{10,}\s*$")
@@ -30,9 +31,44 @@ def _paragraphs(lines):
         yield block
 
 
+class _Chapters(dict):
+    """Parsed chapters, with any (chapter, label, reference) links found."""
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.links = []
+
+
+def _number_notes(segments):
+    """Give each footnote marker in the text a unique number.
+
+    Returns the new segments and {number: references in that footnote}. Markers
+    are still removed from the text later, so the wording is unaffected.
+    """
+    waiting, notes, result, count = {}, {}, [], 1000000
+    for segment in segments:
+        start = next((line.strip() for line in segment if line.strip()), "")
+        if re.match(r"\[\d+\]", start):
+            for part in re.split(r"(?m)^\s*(?=\[\d+\] )", "\n".join(segment)):
+                match = re.match(r"\[(\d+)\] (.*)", part, re.S)
+                if match and waiting.get(match[1]):
+                    notes[waiting[match[1]].pop(0)] = references(match[2])
+            continue
+        lines = []
+        for line in segment:
+            def renumber(match):
+                nonlocal count
+                count += 1
+                waiting.setdefault(match[1], []).append(count)
+                return f"[{count}]"
+            lines.append(re.sub(r"\[(\d+)\]", renumber, line))
+        result.append(lines)
+    return result, notes
+
+
 class _Book:
     def __init__(self):
-        self.chapters = {}
+        self.chapters = _Chapters()
         self.chapter = 1
         self.heading = None
 
@@ -54,11 +90,10 @@ def ccel(path, first, last):
             segments.append([])
         else:
             segments[-1].append(line)
+    segments, notes = _number_notes(segments)
     body = []
     for segment in segments:
-        start = next((line.strip() for line in segment if line.strip()), "")
-        if not re.match(r"\[\d+\]", start):  # footnote blocks
-            body += segment + [""]
+        body += segment + [""]
 
     book, numbered = _Book(), 0
     for index, block in enumerate(_paragraphs(body)):
@@ -86,6 +121,10 @@ def ccel(path, first, last):
             book.chapter = numbered
             text = _join([raw[0].strip()[opening.end():], *raw[1:]])
         book.add(text)
+        label = book.chapters[book.chapter][-1][0]
+        for marker in re.findall(r"\[(\d{7})\]", "\n".join(block)):
+            book.chapters.links += [(book.chapter, label, reference)
+                                    for reference in notes.get(int(marker), [])]
     return book.chapters
 
 

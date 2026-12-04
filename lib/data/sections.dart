@@ -52,3 +52,9 @@ const dateNote =
     'Dates are estimates of when a book was written, not of the events in it. '
     'Scholars disagree about many, and religious traditions often date them '
     'earlier.';
+
+/// Where the links in the ancient writings come from.
+const editorLinkNote =
+    'These links follow the footnotes of the Ante-Nicene Fathers, a '
+    '19th-century edition. They show what the editors compared, not proof that '
+    'one text quotes another.';

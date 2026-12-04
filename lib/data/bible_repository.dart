@@ -117,7 +117,7 @@ class BibleRepository {
       study = StudyRepository(_db);
 
   /// Bump when either bundled database changes so devices unpack the new copy.
-  static const contentVersion = 6;
+  static const contentVersion = 7;
 
   final Database _db;
   final List<Book> books;
@@ -350,6 +350,32 @@ class BibleRepository {
       [passage.book, passage.chapter, passage.verse, limit],
     ))
       _crossReference(row),
+    // Ancient writings have only the references their editors printed.
+    for (final row in _query(
+      'SELECT to_book, to_chapter, to_verse, to_end, english '
+      'FROM link JOIN verse ON verse.book = to_book '
+      'AND verse.chapter = to_chapter '
+      'AND verse.label = CAST(to_verse AS TEXT) '
+      'WHERE link.book = ? AND link.chapter = ? AND link.verse = ? '
+      'ORDER BY to_book, to_chapter, to_verse LIMIT ?',
+      [passage.book, passage.chapter, passage.verse, limit],
+    ))
+      _crossReference(row),
+  ];
+
+  /// Passages in other ancient writings whose editors point to this verse.
+  List<SearchResult> citedBy(Passage passage) => [
+    for (final row in _query(
+      'SELECT verse.book, verse.chapter, label, english FROM link '
+      'JOIN verse ON verse.book = link.book '
+      'AND verse.chapter = link.chapter '
+      'AND verse.label = CAST(link.verse AS TEXT) '
+      'WHERE to_book = ? AND to_chapter = ? '
+      'AND ? BETWEEN to_verse AND IFNULL(to_end, to_verse) '
+      'ORDER BY verse.book, verse.chapter, ord',
+      [passage.book, passage.chapter, passage.verse],
+    ))
+      _searchResult(row),
   ];
 
   CrossReference _crossReference(Row row) {
@@ -358,7 +384,8 @@ class BibleRepository {
       row['to_chapter'] as int,
       row['to_verse'] as int,
     );
-    final end = row['to_end'] as String?;
+    // A number in one table and text in the other.
+    final end = row['to_end']?.toString();
     return CrossReference(
       target,
       '${book(target.book).name} ${target.chapter}:${target.verse}'

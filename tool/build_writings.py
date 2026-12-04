@@ -28,6 +28,8 @@ CREATE TABLE verse(book INTEGER, chapter INTEGER, ord INTEGER, label TEXT,
   heading TEXT, english TEXT, original TEXT, lang TEXT);
 CREATE TABLE book_info(book INTEGER PRIMARY KEY, intro TEXT, canons TEXT,
   date TEXT);
+CREATE TABLE link(book INTEGER, chapter INTEGER, verse INTEGER,
+  to_book INTEGER, to_chapter INTEGER, to_verse INTEGER, to_end INTEGER);
 CREATE TABLE name(id INTEGER PRIMARY KEY, name TEXT, kind TEXT, summary TEXT);
 CREATE TABLE mention(book INTEGER, chapter INTEGER, verse INTEGER, name INTEGER);
 """
@@ -35,9 +37,23 @@ CREATE TABLE mention(book INTEGER, chapter INTEGER, verse INTEGER, name INTEGER)
 CORE_CODES = [code for code, *_ in BOOKS] + ["1EN", "JUB"]
 
 
+def core_verses():
+    """Every (book id, chapter, verse) in the main database."""
+    with tempfile.TemporaryDirectory() as scratch:
+        path = Path(scratch) / "bible.db"
+        path.write_bytes(gzip.decompress((ASSETS / "bible.db.gz").read_bytes()))
+        db = sqlite3.connect(path)
+        found = {(book, chapter, int(label)) for book, chapter, label in
+                 db.execute("SELECT book, chapter, label FROM verse")
+                 if label.isdigit()}
+        db.close()
+        return found
+
+
 def main():
     sources = Path(sys.argv[1])
     target = ASSETS / "writings.db.gz"
+    known, skipped = core_verses(), 0
     with tempfile.TemporaryDirectory() as scratch:
         path = Path(scratch) / "writings.db"
         db = sqlite3.connect(path)
@@ -59,6 +75,19 @@ def main():
                     "INSERT INTO verse VALUES(?,?,?,?,?,?,NULL,NULL)",
                     [(book_id, number, order, label, heading, text)
                      for order, (label, text, heading) in enumerate(verses)])
+            numbers = {old: new for new, old in enumerate(sorted(chapters), 1)}
+            links = set()
+            for chapter, label, (to, to_chapter, to_verse, end) in getattr(
+                    chapters, "links", []):
+                found = (CORE_CODES.index(to) + 1, to_chapter, to_verse)
+                if found not in known:
+                    skipped += 1
+                    continue
+                if end is not None and end <= to_verse:
+                    end = None
+                links.add((book_id, numbers[chapter], int(label), *found, end))
+            db.executemany("INSERT INTO link VALUES(?,?,?,?,?,?,?)",
+                           sorted(links, key=lambda link: link[:6]))
             words = sum(len(v[1].split()) for c in chapters.values() for v in c)
             print(f"{name}: {len(chapters)} ch, "
                   f"{sum(map(len, chapters.values()))} v, {words} words")
@@ -69,6 +98,9 @@ def main():
                            [(*ref, name_id) for ref in sorted(refs)])
         print("names:", db.execute("SELECT COUNT(*) FROM name").fetchone()[0],
               "mentions:", db.execute("SELECT COUNT(*) FROM mention").fetchone()[0])
+        print("links:", db.execute("SELECT COUNT(*) FROM link").fetchone()[0],
+              "in books:", db.execute("SELECT COUNT(DISTINCT book) FROM link").fetchone()[0],
+              "pointing nowhere:", skipped)
         db.commit()
         db.execute("VACUUM")
         db.close()
