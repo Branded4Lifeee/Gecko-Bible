@@ -17,6 +17,15 @@ class _SearchScreenState extends State<SearchScreen> {
 
   List<SearchResult>? results;
 
+  void _submit(String text) {
+    final passage = widget.repository.reference(text);
+    if (passage != null) {
+      Navigator.of(context).pop(passage);
+      return;
+    }
+    setState(() => results = widget.repository.search(text, limit: _limit));
+  }
+
   @override
   Widget build(BuildContext context) {
     final found = results;
@@ -25,10 +34,8 @@ class _SearchScreenState extends State<SearchScreen> {
         title: TextField(
           autofocus: true,
           textInputAction: TextInputAction.search,
-          decoration: const InputDecoration(hintText: 'Search all books'),
-          onSubmitted: (text) => setState(
-            () => results = widget.repository.search(text, limit: _limit),
-          ),
+          decoration: const InputDecoration(hintText: 'Words, or John 3:16'),
+          onSubmitted: _submit,
         ),
       ),
       body: found == null

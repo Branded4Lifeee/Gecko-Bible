@@ -67,3 +67,7 @@ Downloaded 2026-12-04. `ws/` files are saved Wikisource API responses (revision 
 | ws/sib12.json | https://en.wikisource.org/?oldid=15648748 | ef8ba4ea8fa592ddc594f14ba0c414bf072b939ce3b8ccbfe6869418f9e0554a |
 | ws/sib13.json | https://en.wikisource.org/?oldid=15648844 | e6409dd2fa44063168283210eecb8484a7d6a4f1360a7145ad12674558610f2f |
 | ws/sib14.json | https://en.wikisource.org/?oldid=15649014 | 8c672f972644b26137691a3b645d4d6c198dab7bfd7e642c48e0097ecb478555 |
+
+## Added for content version 5
+
+STEPBible-Data commit `5de0a47f35f0fc13dfe1430d104e5db8a4285f9c`, copied to `tipnr/` in the sources folder: `Proper Nouns/TIPNR - Translators Individualised Proper Names with all References - STEPBible.org CC BY.txt`, sha256 `d595b9163d32a400bb0ef96b27a6de58335a63da840b82531fe9f5e1d16a318c`.

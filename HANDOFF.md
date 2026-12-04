@@ -16,6 +16,10 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Highlights, bookmarks and notes (tap a verse), with a list of them all
 - Word search across all books (English)
 - Searchable Bible dictionary
+- People and places for each verse (Names tab), with every verse that mentions them
+- Type a reference (John 3:16) in search to jump there
+- Four reading plans with ticked-off days
+- Copy a verse; back up and restore marks through the clipboard
 - System, light, sepia and dark themes; text size
 - Sources and credits screen
 
@@ -27,7 +31,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | 3 English database | Mostly done | Footnotes and poetry layout are dropped |
 | 4 Hebrew/Aramaic | Mostly done | Bundle Hebrew font; check marks on a phone |
 | 5 Greek | Mostly done | Bundle Greek font; 3 unplaced verses |
-| 6 Navigation | Mostly done | Jump to a typed reference; review verse alignment |
+| 6 Navigation | Mostly done | Review verse alignment |
 | 7 Word study | Mostly done | Show grammar codes in plain English; full BDB |
 | 8 Library and credits | Mostly done | Longer introductions; check canon lists |
 | 9 Apocrypha | Mostly done | Greek subtext on hold (license) |
@@ -35,8 +39,8 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | 11 Christian writings | Mostly done | Gaps in docs/BOOKS.md; proofread |
 | 12 Cross-references | Done | |
 | 13 Commentary | Mostly done | Concise edition only |
-| 14 Dictionary | Started | No people index or links from verses |
-| 16 Personal study | Mostly done | Export or backup, reading plans, sharing |
+| 14 Dictionary | Started | No topics; places not mapped |
+| 16 Personal study | Mostly done | Reminders, system share sheet, backup to a file, full-text index |
 | 15, 17-20 | Not started | |
 
 ## Layout
@@ -53,12 +57,14 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | lib/study/ | Verse study sheet, word and dictionary screens |
 | lib/data/study_repository.dart | Word, commentary and dictionary access |
 | tool/import_study.py | Study data and extra book importers |
-| lib/settings.dart | Saved preferences |
+| lib/settings.dart | Saved preferences and reading-plan progress |
+| lib/plans_screen.dart, lib/data/reading_plan.dart | Reading plans |
+| tool/import_names.py | People and places |
 | lib/about_screen.dart | License credits (keep up to date) |
 | tool/build_db.py | Builds assets/bible.db.gz |
 | docs/PLAN.md | 20-phase plan and source registry |
 | docs/SOURCES.lock.md | Exact source versions |
-| test/ | 16 tests against the real database |
+| test/ | 22 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -96,7 +102,8 @@ Android builds run in GitHub Actions. The `android/` folder is generated there a
 - The new books were checked at their first and last lines and by automated checks, not proofread throughout. Section headings are detected by rule and some may be misplaced.
 - Book introductions and canon lists are short summaries written for this app and need review. Canons differ within traditions (for example 2 Esdras and 4 Maccabees).
 - Search matches parts of words ("art" also finds "heart") and stops at 200 results.
-- Highlights and notes stay on the device and are lost if the app is uninstalled, which debug builds currently require for updates.
+- Highlights and notes stay on the device and are lost if the app is uninstalled, which debug builds currently require for updates; copy a backup first. Reading-plan progress is not in the backup.
+- People and places follow STEPBible's ESV-based verse numbers; only spot-checked. The summaries are STEPBible's.
 - Flutter reports that `package:flutter/material.dart` is being retired in favor of `material_ui`; migrate before upgrading Flutter.
 - Debug builds are signed with a temporary key: uninstall the old app before installing a new one. Fix in phase 20.
 

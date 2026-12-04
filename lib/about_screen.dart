@@ -23,6 +23,10 @@ class AboutScreen extends StatelessWidget {
       'Word tagging and lexicons (TAHOT, TAGNT, TBESH, TBESG) from STEP Bible, www.STEPBible.org, CC BY 4.0. Greek limited to words in the SBL edition; markup removed.',
     ),
     (
+      'People and places',
+      'STEPBible proper names data (TIPNR), www.STEPBible.org, CC BY 4.0. Short descriptions only, with markup removed.',
+    ),
+    (
       '1 Enoch',
       'Translated by R. H. Charles (1917), Project Gutenberg eBook 77935. Public domain in the US. Brackets and daggers are the translator\'s marks for textual questions. Headings omitted.',
     ),

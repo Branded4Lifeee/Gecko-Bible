@@ -23,6 +23,18 @@ class Settings extends ChangeNotifier {
 
   bool get showOriginal => _store.getBool('showOriginal') ?? true;
 
+  /// Finished days of a reading plan, counting from zero.
+  Set<int> daysRead(String plan) => {
+    for (final day in _store.getStringList('plan.$plan') ?? const <String>[])
+      int.parse(day),
+  };
+
+  void setDayRead(String plan, int day, bool read) {
+    final days = daysRead(plan);
+    read ? days.add(day) : days.remove(day);
+    _save(_store.setStringList('plan.$plan', [for (final day in days) '$day']));
+  }
+
   Passage get lastPassage =>
       Passage(_store.getInt('book') ?? 1, _store.getInt('chapter') ?? 1);
 

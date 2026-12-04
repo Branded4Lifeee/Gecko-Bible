@@ -15,6 +15,7 @@ import tempfile
 from pathlib import Path
 
 import import_writings as parse
+from import_names import names
 from build_db import BOOKS
 from book_info import INTROS, canons
 from writings import WRITINGS
@@ -25,6 +26,8 @@ CREATE TABLE book(id INTEGER PRIMARY KEY, code TEXT, name TEXT, section TEXT);
 CREATE TABLE verse(book INTEGER, chapter INTEGER, ord INTEGER, label TEXT,
   heading TEXT, english TEXT, original TEXT, lang TEXT);
 CREATE TABLE book_info(book INTEGER PRIMARY KEY, intro TEXT, canons TEXT);
+CREATE TABLE name(id INTEGER PRIMARY KEY, name TEXT, kind TEXT, summary TEXT);
+CREATE TABLE mention(book INTEGER, chapter INTEGER, verse INTEGER, name INTEGER);
 """
 # The main database holds the books in BOOKS, then 1 Enoch and Jubilees.
 CORE_CODES = [code for code, *_ in BOOKS] + ["1EN", "JUB"]
@@ -56,6 +59,13 @@ def main():
             words = sum(len(v[1].split()) for c in chapters.values() for v in c)
             print(f"{name}: {len(chapters)} ch, "
                   f"{sum(map(len, chapters.values()))} v, {words} words")
+        tipnr = next((sources / "tipnr").glob("TIPNR*.txt"))
+        for name_id, (name, kind, summary, refs) in enumerate(names(tipnr), 1):
+            db.execute("INSERT INTO name VALUES(?,?,?,?)", (name_id, name, kind, summary))
+            db.executemany("INSERT INTO mention VALUES(?,?,?,?)",
+                           [(*ref, name_id) for ref in sorted(refs)])
+        print("names:", db.execute("SELECT COUNT(*) FROM name").fetchone()[0],
+              "mentions:", db.execute("SELECT COUNT(*) FROM mention").fetchone()[0])
         db.commit()
         db.execute("VACUUM")
         db.close()

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -72,6 +74,54 @@ class UserData extends ChangeNotifier {
       ]);
     }
     notifyListeners();
+  }
+
+  /// Every mark as text that [restore] can read back.
+  String backup() => jsonEncode({
+    'geckoBible': 1,
+    'marks': [
+      for (final (passage, mark) in all())
+        [
+          passage.book,
+          passage.chapter,
+          passage.verse,
+          mark.highlight,
+          mark.bookmarked,
+          mark.note,
+        ],
+    ],
+  });
+
+  /// Adds the marks in a backup, replacing any on the same verses. Returns how
+  /// many were read; throws [FormatException] without changing anything if the
+  /// text is not a backup.
+  int restore(String text) {
+    final data = jsonDecode(text);
+    if (data is! Map || data['geckoBible'] != 1 || data['marks'] is! List) {
+      throw const FormatException('Not a Gecko Bible backup');
+    }
+    final marks = <(Passage, Mark)>[];
+    for (final entry in data['marks'] as List) {
+      if (entry case [
+        int book,
+        int chapter,
+        int verse,
+        int? highlight,
+        bool bookmarked,
+        String note,
+      ] when highlight == null || (highlight >= 0 && highlight < 4)) {
+        marks.add((
+          Passage(book, chapter, verse),
+          Mark(highlight: highlight, bookmarked: bookmarked, note: note),
+        ));
+      } else {
+        throw const FormatException('Damaged backup');
+      }
+    }
+    for (final (passage, mark) in marks) {
+      save(passage, mark);
+    }
+    return marks.length;
   }
 
   Mark _mark(Row row) => Mark(

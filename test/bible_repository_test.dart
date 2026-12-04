@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
+import 'package:gecko_bible/data/reading_plan.dart';
+import 'package:gecko_bible/data/user_data.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import 'test_repository.dart';
 
@@ -44,6 +47,53 @@ void main() {
     expect(
       repository.book(id('Gospel of the Hebrews')).intro,
       contains('FRAGMENTS ONLY'),
+    );
+  });
+
+  test('reads typed references', () {
+    final john = repository.reference('jn 3:16')!;
+    expect((john.book, john.chapter, john.verse), (id('John'), 3, 16));
+    expect(repository.reference('1 Cor 13')!.book, id('1 Corinthians'));
+    expect(repository.reference('John 99'), isNull);
+    expect(repository.reference('forty days'), isNull);
+  });
+
+  test('links people and places to verses', () {
+    final verse = Passage(id('Exodus'), 4, 14);
+    final aaron = repository.names(verse).firstWhere((n) => n.name == 'Aaron');
+    expect(aaron.kind, 'Person');
+    expect(aaron.summary, isNotEmpty);
+    expect(repository.mentions(aaron).length, greaterThan(250));
+    final paul = repository
+        .names(Passage(id('Romans'), 1, 1))
+        .firstWhere((n) => n.name == 'Paul');
+    expect(
+      repository.mentions(paul).map((v) => v.target.book),
+      contains(id('Acts')),
+    );
+  });
+
+  test('reading plans cover every chapter once', () {
+    for (final plan in ReadingPlan.all) {
+      final days = plan.schedule(repository.books);
+      expect(days.length, plan.days);
+      expect(days.every((day) => day.isNotEmpty), isTrue);
+    }
+    final year = ReadingPlan.all.first.schedule(repository.books);
+    expect(year.expand((day) => day).length, 1189);
+  });
+
+  test('a backup restores marks and rejects other text', () {
+    final from = UserData(sqlite3.openInMemory());
+    const verse = Passage(1, 1, 1);
+    from.save(verse, const Mark(highlight: 2, note: 'hi'));
+    final to = UserData(sqlite3.openInMemory());
+    expect(to.restore(from.backup()), 1);
+    expect(to.mark(verse).note, 'hi');
+    expect(() => to.restore('hello'), throwsFormatException);
+    expect(
+      () => to.restore('{"geckoBible":1,"marks":[[1]]}'),
+      throwsFormatException,
     );
   });
 

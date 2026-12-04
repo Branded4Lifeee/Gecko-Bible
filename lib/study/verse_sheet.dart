@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import 'mark_bar.dart';
+import 'name_screen.dart';
 import 'word_screen.dart';
 
 /// Study material for one verse. Pops with a [Passage] to navigate to.
@@ -22,19 +24,38 @@ class VerseSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = repository.book(passage.book).name;
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Column(
         children: [
-          Text(
-            '$name ${passage.chapter}:${passage.verse}',
-            style: Theme.of(context).textTheme.titleMedium,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '$name ${passage.chapter}:${passage.verse}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              IconButton(
+                tooltip: 'Copy verse',
+                icon: const Icon(Icons.copy, size: 18),
+                onPressed: () => Clipboard.setData(
+                  ClipboardData(
+                    text:
+                        '${repository.verseText(passage)}\n'
+                        '— $name ${passage.chapter}:${passage.verse}',
+                  ),
+                ),
+              ),
+            ],
           ),
           MarkBar(userData: userData, passage: passage),
           const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.center,
             tabs: [
               Tab(text: 'Cross-references'),
               Tab(text: 'Words'),
               Tab(text: 'Commentary'),
+              Tab(text: 'Names'),
             ],
           ),
           Expanded(
@@ -43,6 +64,7 @@ class VerseSheet extends StatelessWidget {
                 _crossReferences(context),
                 _words(context),
                 _commentary(),
+                _names(context),
               ],
             ),
           ),
@@ -84,6 +106,31 @@ class VerseSheet extends StatelessWidget {
                 MaterialPageRoute(
                   builder: (_) =>
                       WordScreen(repository: repository, word: word),
+                ),
+              );
+              if (picked != null && context.mounted) {
+                Navigator.of(context).pop(picked);
+              }
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _names(BuildContext context) {
+    final names = repository.names(passage);
+    if (names.isEmpty) return const _Empty();
+    return ListView(
+      children: [
+        for (final name in names)
+          ListTile(
+            title: Text('${name.name}  ·  ${name.kind}'),
+            subtitle: Text(name.summary),
+            onTap: () async {
+              final picked = await Navigator.of(context).push<Passage>(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      NameScreen(repository: repository, name: name),
                 ),
               );
               if (picked != null && context.mounted) {

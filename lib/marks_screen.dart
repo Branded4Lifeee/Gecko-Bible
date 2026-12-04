@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'data/bible_repository.dart';
 import 'data/user_data.dart';
@@ -15,11 +16,50 @@ class MarksScreen extends StatelessWidget {
   final BibleRepository repository;
   final UserData userData;
 
+  Future<void> _backUp(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: userData.backup()));
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Backup copied. Paste it somewhere safe, such as email.'),
+      ),
+    );
+  }
+
+  Future<void> _restore(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final copied = await Clipboard.getData(Clipboard.kTextPlain);
+    String message;
+    try {
+      message = 'Restored ${userData.restore(copied?.text ?? '')} marks.';
+    } on FormatException {
+      message = 'Copy a Gecko Bible backup first, then restore.';
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: userData, builder: _page);
+
+  Widget _page(BuildContext context, Widget? _) {
     final marks = userData.all();
     return Scaffold(
-      appBar: AppBar(title: const Text('Bookmarks and notes')),
+      appBar: AppBar(
+        title: const Text('Bookmarks and notes'),
+        actions: [
+          IconButton(
+            tooltip: 'Copy a backup',
+            icon: const Icon(Icons.upload),
+            onPressed: () => _backUp(context),
+          ),
+          IconButton(
+            tooltip: 'Restore from copied backup',
+            icon: const Icon(Icons.download),
+            onPressed: () => _restore(context),
+          ),
+        ],
+      ),
       body: marks.isEmpty
           ? const Center(child: Text('Tap a verse to mark it.'))
           : ListView.builder(

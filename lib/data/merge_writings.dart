@@ -12,6 +12,11 @@ void mergeWritings(String biblePath, String writingsPath) {
     db.execute('INSERT INTO book SELECT * FROM extra.book');
     db.execute('INSERT INTO verse SELECT * FROM extra.verse');
     db.execute('CREATE TABLE book_info AS SELECT * FROM extra.book_info');
+    for (final table in ['name', 'mention']) {
+      db.execute('CREATE TABLE $table AS SELECT * FROM extra.$table');
+    }
+    db.execute('CREATE INDEX mention_verse ON mention(book, chapter, verse)');
+    db.execute('CREATE INDEX mention_name ON mention(name)');
     db.execute('COMMIT');
     db.execute('DETACH DATABASE extra');
   } finally {

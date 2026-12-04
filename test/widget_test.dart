@@ -80,6 +80,30 @@ void main() {
     expect(find.text('John 11'), findsOneWidget);
   });
 
+  testWidgets('a typed reference jumps to the verse', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Rom 8:28');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('Romans 8'), findsOneWidget);
+  });
+
+  testWidgets('a reading plan day can be ticked and opened', (tester) async {
+    final settings = await pump(tester);
+    await tester.tap(find.byTooltip('Reading plans'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New Testament in 90 days'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    expect(settings.daysRead('nt'), {0});
+    await tester.tap(find.text('Day 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Matthew 1'), findsOneWidget);
+  });
+
   testWidgets('books can be filtered by tradition', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Genesis 1'));

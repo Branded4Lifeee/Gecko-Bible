@@ -4,6 +4,7 @@ import '../about_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../marks_screen.dart';
+import '../plans_screen.dart';
 import '../search_screen.dart';
 import '../settings.dart';
 import '../study/dictionary_screen.dart';
@@ -177,6 +178,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           button(-1, Icons.chevron_left, 'Previous chapter'),
+          IconButton(
+            tooltip: 'Reading plans',
+            icon: const Icon(Icons.event_note),
+            onPressed: () => _openFrom(
+              PlansScreen(
+                repository: widget.repository,
+                settings: widget.settings,
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Sources and credits',
             icon: const Icon(Icons.info_outline),

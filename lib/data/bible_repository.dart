@@ -42,6 +42,16 @@ enum Canon {
   final String title;
 }
 
+/// A person, place or other proper name.
+class Name {
+  const Name(this.id, this.name, this.kind, this.summary);
+
+  final int id;
+  final String name;
+  final String kind;
+  final String summary;
+}
+
 class SearchResult {
   const SearchResult(this.target, this.label, this.text);
 
@@ -103,7 +113,7 @@ class BibleRepository {
       study = StudyRepository(_db);
 
   /// Bump when assets/bible.db.gz changes so devices unpack the new copy.
-  static const contentVersion = 4;
+  static const contentVersion = 5;
 
   final Database _db;
   final List<Book> books;
@@ -175,6 +185,62 @@ class BibleRepository {
             .where((language) => language.code == row['lang'])
             .firstOrNull,
       ),
+  ];
+
+  static const _shortNames = {
+    'mt': 'matthew',
+    'mk': 'mark',
+    'lk': 'luke',
+    'jn': 'john',
+    'jas': 'james',
+    'php': 'philippians',
+    'phm': 'philemon',
+  };
+
+  /// Reads a typed reference such as "John 3:16" or "1 cor 13".
+  Passage? reference(String text) {
+    final match = RegExp(
+      r'^\s*(.*?[A-Za-z])\.?\s*(\d+)(?:\s*[:.]\s*(\d+))?\s*$',
+    ).firstMatch(text);
+    if (match == null) return null;
+    String plain(String name) => name.toLowerCase().replaceAll(' ', '');
+    final typed = plain(match[1]!);
+    final wanted = _shortNames[typed] ?? typed;
+    final book =
+        books.where((book) => plain(book.name) == wanted).firstOrNull ??
+        books.where((book) => plain(book.name).startsWith(wanted)).firstOrNull;
+    final chapter = int.tryParse(match[2]!);
+    if (book == null || chapter == null) return null;
+    if (chapter < 1 || chapter > book.chapters) return null;
+    return Passage(book.id, chapter, int.tryParse(match[3] ?? ''));
+  }
+
+  /// People and places named in one verse.
+  List<Name> names(Passage passage) => [
+    for (final row in _query(
+      'SELECT name.* FROM mention JOIN name ON name.id = mention.name '
+      'WHERE book = ? AND chapter = ? AND verse = ? ORDER BY name.name',
+      [passage.book, passage.chapter, passage.verse],
+    ))
+      Name(
+        row['id'] as int,
+        row['name'] as String,
+        row['kind'] as String,
+        row['summary'] as String,
+      ),
+  ];
+
+  /// Every verse that mentions a name, in reading order.
+  List<SearchResult> mentions(Name name) => [
+    for (final row in _query(
+      'SELECT verse.book, verse.chapter, label, english FROM mention '
+      'JOIN verse ON verse.book = mention.book '
+      'AND verse.chapter = mention.chapter '
+      'AND verse.label = CAST(mention.verse AS TEXT) '
+      'WHERE mention.name = ? ORDER BY verse.book, verse.chapter, ord',
+      [name.id],
+    ))
+      _searchResult(row),
   ];
 
   /// Verses whose English contains every word of [text], in reading order.
