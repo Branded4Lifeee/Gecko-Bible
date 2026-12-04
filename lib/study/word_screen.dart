@@ -27,6 +27,11 @@ class WordScreen extends StatelessWidget {
               '${repository.book(use.book).name} '
               '${use.chapter}:${use.verse}',
             ),
+            subtitle: Text(
+              repository.verseText(use),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
             onTap: () => Navigator.of(context).pop(use),
           );
         },
@@ -44,7 +49,11 @@ class WordScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 12),
-          Text(entry.definition),
+          Text(
+            // Sense markers in the Greek lexicon become indented lines.
+            entry.definition.replaceAll('__(', '    (').replaceAll('__', ''),
+            style: const TextStyle(height: 1.6),
+          ),
         ] else
           const Text('No dictionary entry for this word.'),
         const Divider(height: 32),

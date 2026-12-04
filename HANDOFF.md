@@ -16,6 +16,9 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Four tabs: Read (swipe between chapters), Library (canon switch), Connect (animated cross-reference map), Guide
 - Study view (from an unfolded verse): text, original, book date and canon, words, links, people and places, commentary and marks on one page
 - Approximate writing date on every book (tool/book_dates.py, docs/DATES.md, needs review) and a plain explanation of each section (lib/data/sections.dart)
+- Commentary shown in parts (book introduction, chapter outline, verse heading, short paragraphs, tappable references): lib/study/commentary.dart splits the stored text at display time, wording unchanged
+- Plain-English grammar for tagged words (lib/study/grammar.dart; unknown codes are left out, Aramaic verb stems not named); Study view steps between verses
+- Search ranks phrase and whole-word matches, matches word starts, filters by part and accepts "quoted phrases"; the feelings finder ranks matches and understands "not ..."
 - Word entries with every verse that uses the word
 - 1 Enoch and Jubilees (English)
 - 98 more ancient writings (English), 181 books in all: see docs/BOOKS.md
@@ -25,7 +28,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Searchable Bible dictionary
 - People and places for each verse (People), with every verse that mentions them
 - Type a reference (John 3:16) in search to jump there
-- Four reading plans with ticked-off days
+- Nine reading plans balanced by length, with minutes per day, progress and "Up next"
 - Copy a verse; back up and restore marks through the clipboard
 - System, light, sepia and dark themes; text size
 - Sources and credits screen
@@ -74,7 +77,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | tool/build_db.py | Builds assets/bible.db.gz |
 | docs/PLAN.md | 20-phase plan and source registry |
 | docs/SOURCES.lock.md | Exact source versions |
-| test/ | 32 tests against the real database |
+| test/ | 38 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -115,7 +118,9 @@ Android builds run in GitHub Actions as release APKs; set up the permanent key w
 - The sources in docs/EXPANSION_SOURCES.md marked † are unverified and are not used in the app.
 - The new books were checked at their first and last lines and by automated checks, not proofread throughout. Section headings are detected by rule and some may be misplaced.
 - Book introductions and canon lists are short summaries written for this app and need review. Canons differ within traditions (for example 2 Esdras and 4 Maccabees).
-- Search matches parts of words ("art" also finds "heart") and stops at 200 results.
+- Search shows the best 200 matches. Reading time assumes about 1,000 characters a minute.
+- Reading plans were redivided in 0.9.0, so days ticked earlier may cover different chapters.
+- Grammar descriptions and commentary splitting are rule-based and only spot-checked.
 - Highlights and notes stay on the device and are lost if the app is uninstalled, which builds without the permanent key require for updates; copy a backup first. Reading-plan progress is not in the backup.
 - People and places follow STEPBible's ESV-based verse numbers; only spot-checked. The summaries are STEPBible's.
 - Flutter reports that `package:flutter/material.dart` is being retired in favor of `material_ui`; migrate before upgrading Flutter.

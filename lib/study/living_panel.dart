@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../data/bible_repository.dart';
 import '../data/study_repository.dart';
 import '../data/user_data.dart';
+import 'commentary_view.dart';
+import 'grammar.dart';
 import 'mark_bar.dart';
 import 'name_screen.dart';
 import 'study_screen.dart';
@@ -69,61 +71,70 @@ class _LivingPanelState extends State<LivingPanel> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // Material rather than a decorated box, so tile ripples stay visible.
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(0, 6, 0, 14),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
+      child: Material(
         color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: scheme.outlineVariant),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: _contents(context),
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 6,
-            children: [
-              for (final each in _Layer.values)
-                ChoiceChip(
-                  label: Text(each.title),
-                  showCheckmark: false,
-                  visualDensity: VisualDensity.compact,
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-                  selected: each == layer,
-                  onSelected: (_) => setState(() => layer = each),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ...switch (layer) {
-            _Layer.words => _words(context),
-            _Layer.links => _links(),
-            _Layer.people => _people(),
-            _Layer.commentary => _commentary(),
-          },
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              icon: const Icon(Icons.open_in_full, size: 18),
-              label: const Text('Study view'),
-              onPressed: () => _visit(
-                StudyScreen(
-                  repository: repository,
-                  passage: widget.passage,
-                  userData: widget.userData,
-                ),
+    );
+  }
+
+  Widget _contents(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 6,
+          children: [
+            for (final each in _Layer.values)
+              ChoiceChip(
+                label: Text(each.title),
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                selected: each == layer,
+                onSelected: (_) => setState(() => layer = each),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        ...switch (layer) {
+          _Layer.words => _words(context),
+          _Layer.links => _links(),
+          _Layer.people => _people(),
+          _Layer.commentary => _commentary(),
+        },
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            icon: const Icon(Icons.open_in_full, size: 18),
+            label: const Text('Study view'),
+            onPressed: () => _visit(
+              StudyScreen(
+                repository: repository,
+                passage: widget.passage,
+                userData: widget.userData,
               ),
             ),
           ),
-          const Divider(),
-          MarkBar(
-            userData: widget.userData,
-            passage: widget.passage,
-            onCopy: _copy,
-          ),
-        ],
-      ),
+        ),
+        const Divider(),
+        MarkBar(
+          userData: widget.userData,
+          passage: widget.passage,
+          onCopy: _copy,
+        ),
+      ],
     );
   }
 
@@ -155,7 +166,12 @@ class _LivingPanelState extends State<LivingPanel> {
               ],
             ),
           ),
-          subtitle: Text('${chosen.translit}  ·  ${chosen.morph}'),
+          subtitle: Text(
+            [
+              chosen.translit,
+              describeGrammar(chosen.morph, greek: widget.passage.book >= 55),
+            ].where((text) => text.isNotEmpty).join('\n'),
+          ),
           trailing: TextButton(
             onPressed: () =>
                 _visit(WordScreen(repository: repository, word: chosen)),
@@ -237,9 +253,7 @@ class _LivingPanelState extends State<LivingPanel> {
     final comment = repository.study.commentary(widget.passage);
     if (comment == null) return _none;
     return [
-      const Text("Matthew Henry's Concise Commentary"),
-      const SizedBox(height: 8),
-      Text(comment),
+      CommentaryView(repository: repository, body: comment, onGo: widget.onGo),
     ];
   }
 }

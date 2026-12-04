@@ -111,7 +111,7 @@ void main() {
     await tester.tap(find.byType(Checkbox).first);
     await tester.pumpAndSettle();
     expect(settings.daysRead('nt'), {0});
-    await tester.tap(find.text('Day 1'));
+    await tester.tap(find.textContaining(RegExp(r'^Matthew 1\D')).first);
     await tester.pumpAndSettle();
     expect(find.text('Matthew 1'), findsOneWidget);
   });

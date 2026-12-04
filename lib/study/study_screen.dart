@@ -5,6 +5,8 @@ import '../data/bible_repository.dart';
 import '../data/sections.dart';
 import '../data/user_data.dart';
 import '../reader/book_picker.dart';
+import 'commentary_view.dart';
+import 'grammar.dart';
 import 'mark_bar.dart';
 import 'name_screen.dart';
 import 'word_screen.dart';
@@ -12,7 +14,7 @@ import 'word_screen.dart';
 /// Everything about one verse on a single page.
 ///
 /// Pops with a [Passage] when the reader chooses to go somewhere else.
-class StudyScreen extends StatelessWidget {
+class StudyScreen extends StatefulWidget {
   const StudyScreen({
     super.key,
     required this.repository,
@@ -23,6 +25,16 @@ class StudyScreen extends StatelessWidget {
   final BibleRepository repository;
   final Passage passage;
   final UserData userData;
+
+  @override
+  State<StudyScreen> createState() => _StudyScreenState();
+}
+
+class _StudyScreenState extends State<StudyScreen> {
+  late var passage = widget.passage;
+
+  BibleRepository get repository => widget.repository;
+  UserData get userData => widget.userData;
 
   Future<void> _visit(BuildContext context, Widget screen) async {
     final picked = await Navigator.of(
@@ -35,9 +47,29 @@ class StudyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final book = repository.book(passage.book);
-    final verse = repository
-        .chapter(passage)
-        .firstWhere((each) => each.number == passage.verse);
+    final verses = repository.chapter(passage);
+    final at = verses.indexWhere((each) => each.number == passage.verse);
+    final verse = verses[at];
+    // Neighbouring verses in this chapter; psalm titles are skipped.
+    Widget step(int by, IconData icon, String tooltip) {
+      final next = at + by;
+      final usable =
+          next >= 0 && next < verses.length && verses[next].label != '0';
+      return IconButton(
+        tooltip: tooltip,
+        icon: Icon(icon),
+        onPressed: usable
+            ? () => setState(
+                () => passage = Passage(
+                  passage.book,
+                  passage.chapter,
+                  verses[next].number,
+                ),
+              )
+            : null,
+      );
+    }
+
     final reference = '${book.name} ${passage.chapter}:${verse.label}';
     final words = repository.study.words(passage);
     final links = repository.crossReferences(passage, limit: 12);
@@ -68,8 +100,16 @@ class StudyScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(reference)),
+      appBar: AppBar(
+        title: Text(reference),
+        actions: [
+          step(-1, Icons.chevron_left, 'Previous verse'),
+          step(1, Icons.chevron_right, 'Next verse'),
+        ],
+      ),
       body: SingleChildScrollView(
+        // Each verse starts at the top.
+        key: ValueKey(passage.verse),
         padding: EdgeInsets.fromLTRB(
           16,
           8,
@@ -132,37 +172,35 @@ class StudyScreen extends StatelessWidget {
             ]),
             if (words.isNotEmpty)
               section('Words', [
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  textDirection: hebrew ? TextDirection.rtl : TextDirection.ltr,
-                  children: [
-                    for (final word in words)
-                      ActionChip(
-                        label: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              word.text,
-                              style: TextStyle(
-                                fontSize: 19,
-                                fontFamily: hebrew ? 'NotoSerifHebrew' : null,
-                              ),
+                for (final word in words)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: word.text,
+                            style: TextStyle(
+                              fontSize: 21,
+                              fontFamily: hebrew ? 'NotoSerifHebrew' : null,
                             ),
-                            Text(
-                              word.gloss,
-                              textDirection: TextDirection.ltr,
-                              style: theme.textTheme.labelSmall,
-                            ),
-                          ],
-                        ),
-                        onPressed: () => _visit(
-                          context,
-                          WordScreen(repository: repository, word: word),
-                        ),
+                          ),
+                          TextSpan(text: '  ·  ${word.gloss}'),
+                        ],
                       ),
-                  ],
-                ),
+                    ),
+                    subtitle: Text(
+                      [
+                        word.translit,
+                        describeGrammar(word.morph, greek: !hebrew),
+                      ].where((text) => text.isNotEmpty).join('\n'),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _visit(
+                      context,
+                      WordScreen(repository: repository, word: word),
+                    ),
+                  ),
               ]),
             if (links.isNotEmpty)
               section('Linked passages', [
@@ -196,9 +234,11 @@ class StudyScreen extends StatelessWidget {
               ]),
             if (comment != null)
               section('Commentary', [
-                const Text("Matthew Henry's Concise Commentary"),
-                const SizedBox(height: 8),
-                Text(comment),
+                CommentaryView(
+                  repository: repository,
+                  body: comment,
+                  onGo: (target) => Navigator.of(context).pop(target),
+                ),
               ]),
             if (words.isEmpty && links.isEmpty && comment == null)
               const Padding(

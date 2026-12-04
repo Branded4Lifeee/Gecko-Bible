@@ -13,7 +13,16 @@ class Feeling {
 const feelings = [
   Feeling(
     'Anxious',
-    ['anxi', 'worr', 'stress', 'nervous', 'overwhelm', 'panic'],
+    [
+      'anxi',
+      'worr',
+      'stress',
+      'nervous',
+      'overwhelm',
+      'panic',
+      'restless',
+      'on edge',
+    ],
     [
       'Philippians 4:6',
       'Philippians 4:7',
@@ -37,12 +46,30 @@ const feelings = [
   ),
   Feeling(
     'Sad',
-    [r'sad(ness)?\b', 'depress', 'unhappy', 'crying', 'heartbr', 'hurting'],
+    [
+      r'sad(ness)?\b',
+      'depress',
+      'unhappy',
+      'crying',
+      'heartbr',
+      'hurting',
+      'miserable',
+      'upset',
+    ],
     ['Psalm 34:18', 'Psalm 42:11', 'Matthew 11:28', 'Psalm 30:5'],
   ),
   Feeling(
     'Grieving',
-    ['griev', 'grief', 'mourn', 'died', 'death', 'funeral', 'passed away'],
+    [
+      'griev',
+      'grief',
+      'mourn',
+      'died',
+      'death',
+      'funeral',
+      'passed away',
+      'lost my (mom|mum|dad|mother|father|son|daughter|wife|husband|brother|sister|friend|baby|grand)',
+    ],
     [
       'Matthew 5:4',
       'Psalm 147:3',
@@ -81,7 +108,15 @@ const feelings = [
   ),
   Feeling(
     'Tired',
-    ['tired', 'exhaust', 'weary', r'burn(ed|t)? ?out', 'drained'],
+    [
+      'tired',
+      'exhaust',
+      'weary',
+      r'burn(ed|t)? ?out',
+      'drained',
+      'worn out',
+      'overwork',
+    ],
     [
       'Matthew 11:28',
       'Isaiah 40:29',
@@ -104,7 +139,7 @@ const feelings = [
   ),
   Feeling(
     'Doubting',
-    ['doubt', 'confus', r'lost\b', 'unsure'],
+    ['doubt', 'confus', r'lost\b(?! my)', 'unsure'],
     ['Mark 9:24', 'James 1:5', 'Proverbs 3:5', 'John 20:27'],
   ),
   Feeling(
@@ -114,14 +149,40 @@ const feelings = [
   ),
 ];
 
-/// The feelings suggested by what the reader typed.
-List<Feeling> matchFeelings(String text) => [
-  for (final feeling in feelings)
-    if (feeling.words.any(
-      (word) => RegExp('\\b$word', caseSensitive: false).hasMatch(text),
-    ))
-      feeling,
-];
+/// The feelings suggested by what the reader typed, strongest first. A word
+/// that is denied ("not anxious") does not count; "not happy" counts as sad.
+List<Feeling> matchFeelings(String text) {
+  final denial = RegExp(
+    r"(\bnot|\bnever|\bno longer|n['’]t)\s+"
+    r'((so|very|really|that|too|feeling|feel|been|being)\s+){0,2}$',
+    caseSensitive: false,
+  );
+  final scores = <Feeling, int>{};
+  void count(Feeling feeling) =>
+      scores.update(feeling, (n) => n + 1, ifAbsent: () => 1);
+  Feeling named(String name) => feelings.firstWhere((f) => f.name == name);
+  for (final feeling in feelings) {
+    for (final word in feeling.words) {
+      for (final match in RegExp(
+        '\\b$word',
+        caseSensitive: false,
+      ).allMatches(text)) {
+        if (!denial.hasMatch(text.substring(0, match.start))) {
+          count(feeling);
+        } else if (feeling.name == 'Thankful') {
+          count(named('Sad'));
+        }
+      }
+    }
+  }
+  // Ties keep the order of the list above.
+  return scores.keys.toList()..sort((a, b) {
+    final difference = scores[b]! - scores[a]!;
+    return difference != 0
+        ? difference
+        : feelings.indexOf(a) - feelings.indexOf(b);
+  });
+}
 
 /// Whether the words suggest the reader may be in danger. It errs toward
 /// showing help.

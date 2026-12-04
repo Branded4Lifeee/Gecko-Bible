@@ -248,24 +248,71 @@ class BibleRepository {
       _searchResult(row),
   ];
 
-  /// Verses whose English contains every word of [text], in reading order.
-  List<SearchResult> search(String text, {int limit = 200}) {
-    final words = text.trim().split(RegExp(r'\s+'))..remove('');
-    if (words.isEmpty) return const [];
-    final matches = List.filled(words.length, r"english LIKE ? ESCAPE '\'");
-    return [
-      for (final row in _query(
-        'SELECT book, chapter, label, english FROM verse '
-        'WHERE ${matches.join(' AND ')} ORDER BY book, chapter, ord LIMIT ?',
-        [
-          for (final word in words)
-            '%${word.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}')}%',
-          limit,
-        ],
-      ))
-        _searchResult(row),
-    ];
+  /// The best matches for [text]. See [find].
+  List<SearchResult> search(String text, {int limit = 200}) =>
+      find(text, limit: limit).results;
+
+  /// Verses containing every word of [text] (each at the start of a word), and
+  /// how many there are. The exact phrase and whole words rank first, then
+  /// reading order. Words inside "quotes" are kept together.
+  ({List<SearchResult> results, int total}) find(
+    String text, {
+    int limit = 200,
+    bool Function(Book book)? where,
+  }) {
+    final terms = [
+      for (final match in RegExp(r'"([^"]+)"|([^\s"]+)').allMatches(text))
+        (match[1] ?? match[2]!).trim(),
+    ]..remove('');
+    if (terms.isEmpty) return (results: const [], total: 0);
+    RegExp pattern(String term, {bool whole = false}) {
+      final starts = RegExp(r'^\w').hasMatch(term) ? r'(?<![A-Za-z])' : '';
+      final ends = whole && RegExp(r'\w$').hasMatch(term)
+          ? r'(?![A-Za-z])'
+          : '';
+      return RegExp('$starts${RegExp.escape(term)}$ends', caseSensitive: false);
+    }
+
+    final starts = [for (final term in terms) pattern(term)];
+    final whole = [for (final term in terms) pattern(term, whole: true)];
+    final phrase = terms.length > 1
+        ? pattern(terms.join(' '), whole: true)
+        : null;
+    final like = List.filled(terms.length, r"english LIKE ? ESCAPE '\'");
+    final allowed = where == null
+        ? null
+        : {for (final book in books.where(where)) book.id};
+    final found = <(int, int, Row)>[];
+    for (final row in _query(
+      'SELECT book, chapter, label, english FROM verse '
+      'WHERE ${like.join(' AND ')} ORDER BY book, chapter, ord',
+      [
+        for (final term in terms)
+          '%${term.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}')}%',
+      ],
+    )) {
+      if (allowed != null && !allowed.contains(row['book'])) continue;
+      final english = row['english'] as String;
+      if (!starts.every((term) => term.hasMatch(english))) continue;
+      var score = whole.where((term) => term.hasMatch(english)).length;
+      if (phrase != null && phrase.hasMatch(english)) score += terms.length + 1;
+      found.add((score, found.length, row));
+    }
+    found.sort((a, b) => a.$1 != b.$1 ? b.$1 - a.$1 : a.$2 - b.$2);
+    return (
+      results: [for (final each in found.take(limit)) _searchResult(each.$3)],
+      total: found.length,
+    );
   }
+
+  /// The length of every chapter, used to balance reading plans.
+  late final Map<(int, int), int> chapterLengths = {
+    for (final row in _db.select(
+      'SELECT book, chapter, SUM(LENGTH(english)) AS size FROM verse '
+      'GROUP BY book, chapter',
+    ))
+      (row['book'] as int, row['chapter'] as int): row['size'] as int,
+  };
 
   SearchResult _searchResult(Row row) {
     final label = row['label'] as String;

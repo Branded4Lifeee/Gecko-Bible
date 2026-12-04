@@ -62,38 +62,105 @@ class _PlanScreen extends StatelessWidget {
   final Settings settings;
   final ReadingPlan plan;
 
-  String _describe(List<Passage> chapters) {
-    String name(Passage passage) =>
-        '${repository.book(passage.book).name} ${passage.chapter}';
-    final first = chapters.first;
-    final last = chapters.last;
-    if (chapters.length == 1) return name(first);
-    return first.book == last.book
-        ? '${name(first)}–${last.chapter}'
-        : '${name(first)} – ${name(last)}';
+  /// One entry for each unbroken run of chapters in a book.
+  List<(String, Passage)> _runs(List<Passage> chapters) {
+    final runs = <(Passage, Passage)>[];
+    for (final passage in chapters) {
+      if (runs.isNotEmpty && runs.last.$2.book == passage.book) {
+        runs.last = (runs.last.$1, passage);
+      } else {
+        runs.add((passage, passage));
+      }
+    }
+    return [
+      for (final (first, last) in runs)
+        (
+          '${repository.book(first.book).name} ${first.chapter}'
+              '${last.chapter == first.chapter ? '' : '–${last.chapter}'}',
+          first,
+        ),
+    ];
+  }
+
+  // About 1,000 characters a minute is an unhurried reading pace.
+  int _minutes(List<Passage> chapters) {
+    final size = chapters.fold(
+      0,
+      (sum, p) => sum + (repository.chapterLengths[(p.book, p.chapter)] ?? 0),
+    );
+    return (size / 1000).ceil();
   }
 
   @override
   Widget build(BuildContext context) {
-    final schedule = plan.schedule(repository.books);
+    final schedule = plan.schedule(repository.books, repository.chapterLengths);
+    final theme = Theme.of(context);
+
+    Widget day(BuildContext context, int day, Set<int> read) => ListTile(
+      leading: Checkbox(
+        value: read.contains(day),
+        onChanged: (value) =>
+            settings.setDayRead(plan.key, day, value ?? false),
+      ),
+      title: Text('Day ${day + 1}  ·  ${_minutes(schedule[day])} min'),
+      subtitle: Wrap(
+        spacing: 8,
+        children: [
+          for (final (label, passage) in _runs(schedule[day]))
+            ActionChip(
+              label: Text(label),
+              onPressed: () => Navigator.of(context).pop(passage),
+            ),
+        ],
+      ),
+    );
+
     return Scaffold(
       appBar: AppBar(title: Text(plan.title)),
       body: ListenableBuilder(
         listenable: settings,
         builder: (context, _) {
           final read = settings.daysRead(plan.key);
+          // The first day not yet ticked. There are no dates to fall behind.
+          var next = 0;
+          while (next < plan.days && read.contains(next)) {
+            next++;
+          }
           return ListView.builder(
-            itemCount: schedule.length,
-            itemBuilder: (context, day) => ListTile(
-              leading: Checkbox(
-                value: read.contains(day),
-                onChanged: (value) =>
-                    settings.setDayRead(plan.key, day, value ?? false),
-              ),
-              title: Text('Day ${day + 1}'),
-              subtitle: Text(_describe(schedule[day])),
-              onTap: () => Navigator.of(context).pop(schedule[day].first),
-            ),
+            itemCount: schedule.length + 1,
+            itemBuilder: (context, index) {
+              if (index > 0) return day(context, index - 1, read);
+              return Card(
+                margin: const EdgeInsets.all(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              next == plan.days ? 'Finished' : 'Up next',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            LinearProgressIndicator(
+                              value: read.length / plan.days,
+                            ),
+                            const SizedBox(height: 4),
+                            Text('${read.length} of ${plan.days} days read'),
+                          ],
+                        ),
+                      ),
+                      if (next < plan.days) day(context, next, read),
+                    ],
+                  ),
+                ),
+              );
+            },
           );
         },
       ),

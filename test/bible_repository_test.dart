@@ -76,12 +76,24 @@ void main() {
 
   test('reading plans cover every chapter once', () {
     for (final plan in ReadingPlan.all) {
-      final days = plan.schedule(repository.books);
+      final days = plan.schedule(repository.books, repository.chapterLengths);
       expect(days.length, plan.days);
-      expect(days.every((day) => day.isNotEmpty), isTrue);
+      expect(days.every((day) => day.isNotEmpty), isTrue, reason: plan.key);
+      // Every chapter of the plan's books appears exactly once.
+      final planned = [
+        for (final day in days)
+          for (final p in day) (p.book, p.chapter),
+      ];
+      final wanted = repository.books
+          .where(
+            (b) => plan.tracks.any(
+              (runs) => runs.any((r) => b.id >= r.$1 && b.id <= r.$2),
+            ),
+          )
+          .fold(0, (sum, b) => sum + b.chapters);
+      expect(planned.length, wanted, reason: plan.key);
+      expect(planned.toSet().length, wanted, reason: plan.key);
     }
-    final year = ReadingPlan.all.first.schedule(repository.books);
-    expect(year.expand((day) => day).length, 1189);
   });
 
   test('a backup restores marks and rejects other text', () {

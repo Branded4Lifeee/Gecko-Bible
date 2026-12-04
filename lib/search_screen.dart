@@ -15,7 +15,17 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   static const _limit = 200;
 
+  static const _scopes = <String, List<String>?>{
+    'All': null,
+    'Old Testament': ['Old Testament'],
+    'New Testament': ['New Testament'],
+    'Apocrypha': ['Apocrypha'],
+  };
+
   List<SearchResult>? results;
+  var total = 0;
+  var scope = 'All';
+  var query = '';
 
   void _submit(String text) {
     final passage = widget.repository.reference(text);
@@ -23,8 +33,22 @@ class _SearchScreenState extends State<SearchScreen> {
       Navigator.of(context).pop(passage);
       return;
     }
-    setState(() => results = widget.repository.search(text, limit: _limit));
+    query = text;
+    _run();
   }
+
+  void _run() => setState(() {
+    final sections = _scopes[scope];
+    final found = widget.repository.find(
+      query,
+      limit: _limit,
+      where: sections == null
+          ? null
+          : (book) => sections.contains(book.section),
+    );
+    results = found.results;
+    total = found.total;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -38,34 +62,70 @@ class _SearchScreenState extends State<SearchScreen> {
           onSubmitted: _submit,
         ),
       ),
-      body: found == null
-          ? const Center(child: Text('Type words and press search.'))
-          : found.isEmpty
-          ? const Center(child: Text('Nothing found.'))
-          : ListView.builder(
-              itemCount: found.length + 1,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return ListTile(
-                    title: Text(
-                      found.length == _limit
-                          ? 'First $_limit matches'
-                          : '${found.length} matches',
+      body: Column(
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Row(
+              children: [
+                for (final each in _scopes.keys)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(each),
+                      selected: each == scope,
+                      showCheckmark: false,
+                      onSelected: (_) {
+                        scope = each;
+                        query.isEmpty ? setState(() {}) : _run();
+                      },
                     ),
-                  );
-                }
-                final result = found[index - 1];
-                return ListTile(
-                  title: Text(result.label),
-                  subtitle: Text(
-                    result.text,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                  onTap: () => Navigator.of(context).pop(result.target),
-                );
-              },
+              ],
             ),
+          ),
+          Expanded(
+            child: found == null
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'Type words and press search. Put a phrase in "quotes" '
+                        'to keep it together.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  )
+                : found.isEmpty
+                ? const Center(child: Text('Nothing found.'))
+                : ListView.builder(
+                    itemCount: found.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return ListTile(
+                          title: Text(
+                            total > found.length
+                                ? 'Best ${found.length} of $total matches'
+                                : '$total matches',
+                          ),
+                        );
+                      }
+                      final result = found[index - 1];
+                      return ListTile(
+                        title: Text(result.label),
+                        subtitle: Text(
+                          result.text,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        onTap: () => Navigator.of(context).pop(result.target),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
