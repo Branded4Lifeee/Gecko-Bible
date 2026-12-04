@@ -17,6 +17,7 @@ from pathlib import Path
 import import_writings as parse
 from import_names import names
 from build_db import BOOKS
+from book_dates import DATES
 from book_info import INTROS, canons
 from writings import WRITINGS
 
@@ -25,7 +26,8 @@ SCHEMA = """
 CREATE TABLE book(id INTEGER PRIMARY KEY, code TEXT, name TEXT, section TEXT);
 CREATE TABLE verse(book INTEGER, chapter INTEGER, ord INTEGER, label TEXT,
   heading TEXT, english TEXT, original TEXT, lang TEXT);
-CREATE TABLE book_info(book INTEGER PRIMARY KEY, intro TEXT, canons TEXT);
+CREATE TABLE book_info(book INTEGER PRIMARY KEY, intro TEXT, canons TEXT,
+  date TEXT);
 CREATE TABLE name(id INTEGER PRIMARY KEY, name TEXT, kind TEXT, summary TEXT);
 CREATE TABLE mention(book INTEGER, chapter INTEGER, verse INTEGER, name INTEGER);
 """
@@ -41,15 +43,16 @@ def main():
         db = sqlite3.connect(path)
         db.executescript(SCHEMA)
         for book_id, code in enumerate(CORE_CODES, 1):
-            db.execute("INSERT INTO book_info VALUES(?,?,?)",
-                       (book_id, INTROS[code], canons(code)))
+            db.execute("INSERT INTO book_info VALUES(?,?,?,?)",
+                       (book_id, INTROS[code], canons(code), DATES[code]))
         for book_id, work in enumerate(WRITINGS, len(CORE_CODES) + 1):
             code, name, section, parser, source, arguments, intro = work
             chapters = getattr(parse, parser)(sources / source, *arguments)
             if not chapters:
                 sys.exit(f"{name}: no text found")
             db.execute("INSERT INTO book VALUES(?,?,?,?)", (book_id, code, name, section))
-            db.execute("INSERT INTO book_info VALUES(?,?,?)", (book_id, intro, canons(code)))
+            db.execute("INSERT INTO book_info VALUES(?,?,?,?)",
+                       (book_id, intro, canons(code), DATES[code]))
             # The app expects chapters numbered from 1 with no gaps.
             for number, (_, verses) in enumerate(sorted(chapters.items()), 1):
                 db.executemany(

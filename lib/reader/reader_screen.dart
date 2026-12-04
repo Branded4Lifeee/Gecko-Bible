@@ -206,12 +206,20 @@ class ReaderScreenState extends State<ReaderScreen> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: Text(
-                book.section.toUpperCase(),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  letterSpacing: 2.4,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    book.section.toUpperCase(),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      letterSpacing: 2.4,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(book.date, style: theme.textTheme.bodySmall),
+                  const SizedBox(height: 12),
+                ],
               ),
             ),
             ExcludeSemantics(

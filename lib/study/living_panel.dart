@@ -6,6 +6,7 @@ import '../data/study_repository.dart';
 import '../data/user_data.dart';
 import 'mark_bar.dart';
 import 'name_screen.dart';
+import 'study_screen.dart';
 import 'word_screen.dart';
 
 /// Study material that unfolds under a verse, without leaving the page.
@@ -101,6 +102,20 @@ class _LivingPanelState extends State<LivingPanel> {
             _Layer.people => _people(),
             _Layer.commentary => _commentary(),
           },
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              icon: const Icon(Icons.open_in_full, size: 18),
+              label: const Text('Study view'),
+              onPressed: () => _visit(
+                StudyScreen(
+                  repository: repository,
+                  passage: widget.passage,
+                  userData: widget.userData,
+                ),
+              ),
+            ),
+          ),
           const Divider(),
           MarkBar(
             userData: widget.userData,

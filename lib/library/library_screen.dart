@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
+import '../data/sections.dart';
 import '../reader/book_picker.dart';
 import '../ui/backdrop.dart';
 
@@ -58,6 +59,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 style: TextStyle(color: theme.colorScheme.primary),
               ),
             ),
+            const SizedBox(height: 8),
+            Text(dateNote, style: theme.textTheme.bodySmall),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -76,8 +79,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
             for (final section in sections) ...[
               Padding(
-                padding: const EdgeInsets.only(top: 24, bottom: 10),
+                padding: const EdgeInsets.only(top: 24, bottom: 6),
                 child: Text(section, style: theme.textTheme.titleMedium),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  sectionNotes[section] ?? '',
+                  style: theme.textTheme.bodySmall,
+                ),
               ),
               Wrap(
                 spacing: 8,
@@ -141,6 +151,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
               style: Theme.of(
                 context,
               ).textTheme.headlineSmall?.copyWith(fontFamily: 'Spectral'),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Written: ${book.date}',
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
             ),
             const SizedBox(height: 8),
             if (book.intro.isNotEmpty) Text(book.intro),

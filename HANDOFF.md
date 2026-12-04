@@ -14,6 +14,8 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Compare: two passages together (menu, or the Enoch study path)
 - App icon (owner-supplied art in tool/icon/source.png) and opening screen; rebuild with tool/make_icons.py
 - Four tabs: Read (swipe between chapters), Library (canon switch), Connect (animated cross-reference map), Guide
+- Study view (from an unfolded verse): text, original, book date and canon, words, links, people and places, commentary and marks on one page
+- Approximate writing date on every book (tool/book_dates.py, docs/DATES.md, needs review) and a plain explanation of each section (lib/data/sections.dart)
 - Word entries with every verse that uses the word
 - 1 Enoch and Jubilees (English)
 - 98 more ancient writings (English), 181 books in all: see docs/BOOKS.md
@@ -56,7 +58,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | lib/data/user_data.dart | Highlights, bookmarks and notes (user.db, never replaced by updates) |
 | lib/data/merge_writings.dart | Merges the two bundled databases on first run |
 | lib/search_screen.dart, lib/marks_screen.dart | Search and saved marks |
-| tool/build_writings.py, writings.py, import_writings.py, book_info.py | Build assets/writings.db.gz |
+| tool/build_writings.py, writings.py, import_writings.py, book_info.py, book_dates.py | Build assets/writings.db.gz |
 | docs/BOOKS.md | Books included and missing |
 | lib/reader/ | Reader, verse, picker and display sheet |
 | lib/study/ | Living panel, word, name and dictionary screens |
@@ -72,7 +74,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | tool/build_db.py | Builds assets/bible.db.gz |
 | docs/PLAN.md | 20-phase plan and source registry |
 | docs/SOURCES.lock.md | Exact source versions |
-| test/ | 29 tests against the real database |
+| test/ | 32 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -97,7 +99,7 @@ Android builds run in GitHub Actions as release APKs; set up the permanent key w
 
 ## Known issues
 - Shader, blur and motion have not been tried on a phone; check speed and battery.
-- Connect uses only cross-references, so books outside the Testaments have no map. The library has no dates yet (no sourced data).
+- Connect uses only cross-references, so books outside the Testaments have no map. Book dates are unverified estimates; people, places and events have no dates. Section explanations were written for this app and need review.
 - The verse choices for each feeling and the study-path wording were written for this app and need the owner's review. The urgent-help number (988) is US-specific, and the detection of danger words is simple and can miss things.
 - Design mock-ups (Gecko Bible Redesign) include Explorer and Command center ideas that are not built. English words cannot be tapped (no alignment data).
 - Greek verses with no English verse number are not shown: Romans 16:24, 3 John 1:15, Revelation 12:18.

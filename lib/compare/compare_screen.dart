@@ -149,6 +149,11 @@ class _PaneState extends State<_Pane> {
             if (picked != null && mounted) widget.onPick(picked);
           },
         ),
+        Text(
+          book.date,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall,
+        ),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

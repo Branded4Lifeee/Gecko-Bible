@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
+import '../data/sections.dart';
 
 /// Which books the picker lists.
 enum _Filter {
@@ -70,6 +71,13 @@ class _BookPickerState extends State<BookPicker> {
             for (final section in sections)
               ListView(
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: Text(
+                      sectionNotes[section] ?? '',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
                   for (final book in books.where((b) => b.section == section))
                     _bookTile(context, book),
                 ],
@@ -83,6 +91,7 @@ class _BookPickerState extends State<BookPicker> {
   Widget _bookTile(BuildContext context, Book book) {
     return ExpansionTile(
       title: Text(book.name),
+      subtitle: Text(book.date, style: Theme.of(context).textTheme.bodySmall),
       childrenPadding: const EdgeInsets.all(8),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       children: [

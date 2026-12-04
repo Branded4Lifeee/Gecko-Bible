@@ -15,6 +15,7 @@ class Book {
     required this.chapters,
     this.intro = '',
     this.canons = '',
+    this.date = '',
   });
 
   final int id;
@@ -22,6 +23,9 @@ class Book {
   final String section;
   final int chapters;
   final String intro;
+
+  /// When it was probably written. An estimate, not an established fact.
+  final String date;
 
   /// Letters of the [Canon]s that include this book.
   final String canons;
@@ -112,8 +116,8 @@ class BibleRepository {
     : books = _loadBooks(_db),
       study = StudyRepository(_db);
 
-  /// Bump when assets/bible.db.gz changes so devices unpack the new copy.
-  static const contentVersion = 5;
+  /// Bump when either bundled database changes so devices unpack the new copy.
+  static const contentVersion = 6;
 
   final Database _db;
   final List<Book> books;
@@ -153,7 +157,7 @@ class BibleRepository {
 
   static List<Book> _loadBooks(Database db) => [
     for (final row in db.select(
-      'SELECT id, name, section, intro, canons, MAX(chapter) AS chapters '
+      'SELECT id, name, section, intro, canons, date, MAX(chapter) AS chapters '
       'FROM book JOIN verse ON verse.book = book.id '
       'LEFT JOIN book_info ON book_info.book = book.id '
       'GROUP BY id ORDER BY id',
@@ -165,6 +169,7 @@ class BibleRepository {
         chapters: row['chapters'] as int,
         intro: row['intro'] as String? ?? '',
         canons: row['canons'] as String? ?? '',
+        date: row['date'] as String? ?? '',
       ),
   ];
 
