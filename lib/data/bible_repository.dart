@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'study_repository.dart';
+
 class Book {
   const Book({
     required this.id,
@@ -66,13 +68,16 @@ class CrossReference {
 }
 
 class BibleRepository {
-  BibleRepository(this._db) : books = _loadBooks(_db);
+  BibleRepository(this._db)
+    : books = _loadBooks(_db),
+      study = StudyRepository(_db);
 
   /// Bump when assets/bible.db.gz changes so devices unpack the new copy.
-  static const contentVersion = 1;
+  static const contentVersion = 2;
 
   final Database _db;
   final List<Book> books;
+  final StudyRepository study;
 
   static Future<BibleRepository> openBundled() async {
     final directory = await getApplicationSupportDirectory();

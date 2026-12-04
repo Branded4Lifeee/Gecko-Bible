@@ -2,7 +2,9 @@
 
 Usage: python3 tool/build_db.py <sources-dir>
 The directory holds: engbsb/ and eng-web/ (eBible USFM), morphhb/ and SBLGNT/
-(git clones), xref/cross_references.txt (OpenBible.info).
+(git clones), xref/cross_references.txt (OpenBible.info), STEPBible-Data/
+(git clone), enoch/pg77935.txt (Gutenberg), jub/1.htm..50.htm (CCEL), and the
+unzipped SWORD modules mhcc/ and easton/ (CrossWire).
 Standard library only.
 """
 
@@ -14,6 +16,8 @@ import tempfile
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
+
+import import_study as study
 
 # (USFM code, OSIS code or None, section). Order here is the order in the app.
 OT = "GEN:Gen EXO:Exod LEV:Lev NUM:Num DEU:Deut JOS:Josh JDG:Judg RUT:Ruth 1SA:1Sam 2SA:2Sam 1KI:1Kgs 2KI:2Kgs 1CH:1Chr 2CH:2Chr EZR:Ezra NEH:Neh EST:Esth JOB:Job PSA:Ps PRO:Prov ECC:Eccl SNG:Song ISA:Isa JER:Jer LAM:Lam EZK:Ezek DAN:Dan HOS:Hos JOL:Joel AMO:Amos OBA:Obad JON:Jonah MIC:Mic NAM:Nah HAB:Hab ZEP:Zeph HAG:Hag ZEC:Zech MAL:Mal"
@@ -190,14 +194,62 @@ def add_cross_references(db, path, osis_ids):
     db.execute("CREATE INDEX xref_source ON xref(book, chapter, verse, votes)")
 
 
+def add_other_writings(db, sources):
+    books = (("1EN", "1 Enoch", study.enoch(sources / "enoch/pg77935.txt")),
+             ("JUB", "Jubilees", study.jubilees(sources / "jub")))
+    for book_id, (code, name, chapters) in enumerate(books, len(BOOKS) + 1):
+        db.execute("INSERT INTO book VALUES(?,?,?,?)", (book_id, code, name, "Other writings"))
+        for chapter, verses in sorted(chapters.items()):
+            db.executemany(
+                "INSERT INTO verse VALUES(?,?,?,?,NULL,?,NULL,NULL)",
+                [(book_id, chapter, order, label, text)
+                 for order, (label, text) in enumerate(verses)])
+
+
+def add_study_data(db, sources):
+    ids = {code: book_id for book_id, (code, *_) in enumerate(BOOKS, 1)}
+    protestant = [ids[code] for code, _, section, _ in BOOKS if section != "Apocrypha"]
+    step_ids = dict(zip(study.STEP_OT + study.STEP_NT, protestant))
+    step = sources / "STEPBible-Data"
+    db.executemany("INSERT INTO word VALUES(?,?,?,?,?,?,?,?,?)",
+                   study.step_words(step / "Translators Amalgamated OT+NT", step_ids))
+    db.executemany("INSERT OR IGNORE INTO lexicon VALUES(?,?,?,?,?)",
+                   study.step_lexicon(step / "Lexicons"))
+    for testament, books in (("ot", protestant[:39]), ("nt", protestant[39:])):
+        counts = [
+            (book_id, [row[0] for row in db.execute(
+                "SELECT MAX(CAST(label AS INTEGER)) FROM verse WHERE book=? "
+                "GROUP BY chapter ORDER BY chapter", (book_id,))])
+            for book_id in books
+        ]
+        db.executemany("INSERT INTO commentary VALUES(?,?,?,?)",
+                       study.sword_commentary(sources / "mhcc", testament, counts))
+    db.executemany("INSERT INTO dictionary VALUES(?,?)",
+                   study.sword_dictionary(sources / "easton"))
+    db.executescript("""
+        CREATE INDEX word_verse ON word(book, chapter, verse, pos);
+        CREATE INDEX word_strong ON word(strong);
+        CREATE INDEX commentary_verse ON commentary(book, chapter, verse);
+        CREATE INDEX dictionary_term ON dictionary(term COLLATE NOCASE);
+        -- Lettered numbers without their own entry use the base entry.
+        INSERT OR IGNORE INTO lexicon
+          SELECT w.strong, l.lemma, l.translit, l.gloss, l.definition
+          FROM (SELECT DISTINCT strong FROM word) w
+          JOIN lexicon l ON l.strong = substr(w.strong, 1, 5);
+        DELETE FROM lexicon WHERE strong NOT IN (SELECT strong FROM word);
+    """)
+
+
 def main():
     sources = Path(sys.argv[1])
     target = Path(__file__).resolve().parent.parent / "assets" / "bible.db.gz"
     with tempfile.TemporaryDirectory() as scratch:
         path = Path(scratch) / "bible.db"
         db = sqlite3.connect(path)
-        db.executescript(SCHEMA)
+        db.executescript(SCHEMA + study.STUDY_SCHEMA)
         add_cross_references(db, sources / "xref/cross_references.txt", add_books(db, sources))
+        add_other_writings(db, sources)
+        add_study_data(db, sources)
         db.commit()
         db.execute("VACUUM")
         db.close()

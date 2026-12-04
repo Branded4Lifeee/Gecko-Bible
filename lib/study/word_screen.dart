@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+
+import '../data/bible_repository.dart';
+import '../data/study_repository.dart';
+
+/// Dictionary entry for a word and the verses that use it.
+class WordScreen extends StatelessWidget {
+  const WordScreen({super.key, required this.repository, required this.word});
+
+  final BibleRepository repository;
+  final Word word;
+
+  @override
+  Widget build(BuildContext context) {
+    final entry = repository.study.lexicon(word.strong);
+    final uses = repository.study.occurrences(word.strong);
+    return Scaffold(
+      appBar: AppBar(title: Text(entry?.lemma ?? word.text)),
+      body: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: uses.length + 1,
+        itemBuilder: (context, index) {
+          if (index == 0) return _entry(context, entry, uses.length);
+          final use = uses[index - 1];
+          return ListTile(
+            title: Text(
+              '${repository.book(use.book).name} '
+              '${use.chapter}:${use.verse}',
+            ),
+            onTap: () => Navigator.of(context).pop(use),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _entry(BuildContext context, LexiconEntry? entry, int uses) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (entry != null) ...[
+          Text(
+            '${entry.translit}  ·  ${entry.gloss}',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 12),
+          Text(entry.definition),
+        ] else
+          const Text('No dictionary entry for this word.'),
+        const Divider(height: 32),
+        Text('${word.strong}: used in $uses verses'),
+      ],
+    );
+  }
+}

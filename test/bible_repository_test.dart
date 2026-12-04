@@ -46,6 +46,21 @@ void main() {
     expect(found.first.preview, isNotEmpty);
   });
 
+  test('has Enoch and Jubilees in full', () {
+    expect(repository.book(id('1 Enoch')).chapters, 108);
+    expect(repository.book(id('Jubilees')).chapters, 50);
+  });
+
+  test('provides words, lexicon, commentary and dictionary', () {
+    final passage = Passage(id('John'), 3, 16);
+    final love = repository.study.words(passage)[2];
+    expect(love.strong, 'G0025');
+    expect(repository.study.lexicon(love.strong)!.gloss, 'to love');
+    expect(repository.study.occurrences(love.strong), isNotEmpty);
+    expect(repository.study.commentary(passage), isNotEmpty);
+    expect(repository.study.dictionary('moses').first.term, 'MOSES');
+  });
+
   test('moves between books and stops at both ends', () {
     final next = repository.adjacent(Passage(id('Genesis'), 50), 1)!;
     expect((next.book, next.chapter), (id('Exodus'), 1));

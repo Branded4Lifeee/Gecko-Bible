@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../about_screen.dart';
 import '../data/bible_repository.dart';
 import '../settings.dart';
+import '../study/dictionary_screen.dart';
+import '../study/verse_sheet.dart';
 import 'book_picker.dart';
-import 'cross_reference_sheet.dart';
 import 'display_sheet.dart';
 import 'verse_tile.dart';
 
@@ -57,15 +58,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (picked != null && mounted) _open(picked);
   }
 
-  Future<void> _showCrossReferences(Verse verse) async {
-    final source = Passage(passage.book, passage.chapter, verse.number);
+  Future<void> _study(Verse verse) async {
     final picked = await showModalBottomSheet<Passage>(
       context: context,
       showDragHandle: true,
-      builder: (_) => CrossReferenceSheet(
-        title:
-            '${widget.repository.book(passage.book).name} ${passage.chapter}:${verse.label}',
-        references: widget.repository.crossReferences(source),
+      isScrollControlled: true,
+      builder: (context) => SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.7,
+        child: VerseSheet(
+          repository: widget.repository,
+          passage: Passage(passage.book, passage.chapter, verse.number),
+        ),
       ),
     );
     if (picked != null && mounted) _open(picked);
@@ -83,6 +86,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
           child: Text(title, overflow: TextOverflow.ellipsis),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Bible dictionary',
+            icon: const Icon(Icons.menu_book),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    DictionaryScreen(study: widget.repository.study),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Display settings',
             icon: const Icon(Icons.text_fields),
@@ -115,7 +128,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 textSize: settings.textSize,
                 showOriginal: settings.showOriginal,
                 highlighted: verse.number == passage.verse,
-                onTap: () => _showCrossReferences(verse),
+                onTap: () => _study(verse),
               ),
           ],
         ),

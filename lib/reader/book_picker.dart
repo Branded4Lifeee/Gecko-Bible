@@ -17,6 +17,7 @@ class BookPicker extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Books'),
           bottom: TabBar(
+            isScrollable: true,
             tabs: [for (final section in sections) Tab(text: section)],
           ),
         ),

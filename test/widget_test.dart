@@ -46,10 +46,18 @@ void main() {
     expect(settings.lastPassage.chapter, 2);
   });
 
-  testWidgets('tapping a verse opens its cross-references', (tester) async {
+  testWidgets('tapping a verse opens study tools and a word entry', (
+    tester,
+  ) async {
     await pump(tester);
     await tester.tap(find.textContaining('In the beginning God created'));
     await tester.pumpAndSettle();
-    expect(find.text('Cross-references for Genesis 1:1'), findsOneWidget);
+    expect(find.text('Genesis 1:1'), findsOneWidget);
+
+    await tester.tap(find.text('Words'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('he created'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('used in'), findsOneWidget);
   });
 }
