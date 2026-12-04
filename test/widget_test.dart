@@ -4,6 +4,7 @@ import 'package:gecko_bible/app.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/settings.dart';
+import 'package:gecko_bible/ui/backdrop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -11,7 +12,10 @@ import 'test_repository.dart';
 
 void main() {
   late BibleRepository repository;
-  setUpAll(() => repository = openTestRepository());
+  setUpAll(() {
+    Backdrop.animate = false;
+    repository = openTestRepository();
+  });
   tearDownAll(() => repository.close());
 
   Future<Settings> pump(WidgetTester tester) async {
@@ -47,6 +51,9 @@ void main() {
 
   testWidgets('next chapter is shown and remembered', (tester) async {
     final settings = await pump(tester);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip('Next chapter'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Next chapter'));
     await tester.pumpAndSettle();
     expect(find.text('Genesis 2'), findsOneWidget);
@@ -57,7 +64,11 @@ void main() {
     await pump(tester);
     await tester.tap(find.textContaining('In the beginning God created'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip('Bookmark'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Bookmark'));
+    await tester.ensureVisible(find.byTooltip('Green highlight'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Green highlight'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More'));
@@ -163,5 +174,35 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     expect(find.textContaining('988'), findsOneWidget);
+  });
+
+  testWidgets('connect travels along a link and reads it', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Connect'));
+    await tester.pumpAndSettle();
+    final first = repository.crossReferences(const Passage(1, 1, 1)).first;
+    await tester.tap(find.text(first.label));
+    await tester.pumpAndSettle();
+    expect(find.text('Genesis 1:1'), findsWidgets); // the way back
+    await tester.ensureVisible(find.text('Read in context'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Read in context'));
+    await tester.pumpAndSettle();
+    final book = repository.book(first.target.book).name;
+    expect(find.text('$book ${first.target.chapter}'), findsOneWidget);
+  });
+
+  testWidgets('the library counts a canon and opens a book', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Library'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Protestant'));
+    await tester.pumpAndSettle();
+    expect(find.text('66 of 181 in the Protestant canon'), findsOneWidget);
+    await tester.tap(find.text('Exodus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3'));
+    await tester.pumpAndSettle();
+    expect(find.text('Exodus 3'), findsOneWidget);
   });
 }

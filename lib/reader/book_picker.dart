@@ -88,7 +88,7 @@ class _BookPickerState extends State<BookPicker> {
       children: [
         if (book.intro.isNotEmpty) Text(book.intro),
         const SizedBox(height: 4),
-        Text(_acceptance(book), style: Theme.of(context).textTheme.bodySmall),
+        Text(acceptance(book), style: Theme.of(context).textTheme.bodySmall),
         Wrap(
           children: [
             for (var chapter = 1; chapter <= book.chapters; chapter++)
@@ -102,11 +102,12 @@ class _BookPickerState extends State<BookPicker> {
       ],
     );
   }
+}
 
-  String _acceptance(Book book) {
-    final included = Canon.values.where(book.inCanon);
-    return included.isEmpty
-        ? 'Not in the Jewish, Protestant, Catholic, Orthodox or Ethiopian canon.'
-        : 'In the canon: ${included.map((canon) => canon.title).join(', ')}.';
-  }
+/// Which of the five canons include a book, as a sentence.
+String acceptance(Book book) {
+  final included = Canon.values.where(book.inCanon);
+  return included.isEmpty
+      ? 'Not in the Jewish, Protestant, Catholic, Orthodox or Ethiopian canon.'
+      : 'In the canon: ${included.map((canon) => canon.title).join(', ')}.';
 }

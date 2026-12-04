@@ -10,7 +10,8 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Book and chapter picker, previous/next, last position remembered
 - Living page: tap a verse and Words, Links, People, Commentary and marks unfold under it
 - Guide: verses for a typed or chosen feeling (nothing saved), urgent-help notice, two study paths
-- Night look (default), Spectral and Noto Serif Hebrew fonts
+- Lapis and gold look (default; colors in lib/theme.dart), shader backdrop, frosted tab bar, Spectral and Noto Serif Hebrew fonts
+- Four tabs: Read (swipe between chapters), Library (canon switch), Connect (animated cross-reference map), Guide
 - Word entries with every verse that uses the word
 - 1 Enoch and Jubilees (English)
 - 98 more ancient writings (English), 181 books in all: see docs/BOOKS.md
@@ -57,6 +58,8 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | docs/BOOKS.md | Books included and missing |
 | lib/reader/ | Reader, verse, picker and display sheet |
 | lib/study/ | Living panel, word, name and dictionary screens |
+| lib/shell.dart, lib/ui/, shaders/ | Tabs, glass bar, light shader |
+| lib/connect/, lib/library/ | Connection map and library |
 | lib/guide/ | Guide screen; feelings, verses and study paths in guide_content.dart |
 | lib/data/study_repository.dart | Word, commentary and dictionary access |
 | tool/import_study.py | Study data and extra book importers |
@@ -67,7 +70,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | tool/build_db.py | Builds assets/bible.db.gz |
 | docs/PLAN.md | 20-phase plan and source registry |
 | docs/SOURCES.lock.md | Exact source versions |
-| test/ | 26 tests against the real database |
+| test/ | 28 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -91,6 +94,8 @@ Android builds run in GitHub Actions. The `android/` folder is generated there a
 - New books go in `writings.db.gz` (under 1 MB), so the 28 MB `bible.db.gz` no longer needs to change for them. Rebuild the large one only when its own data changes.
 
 ## Known issues
+- Shader, blur and motion have not been tried on a phone; check speed and battery.
+- Connect uses only cross-references, so books outside the Testaments have no map. The library has no dates yet (no sourced data).
 - The verse choices for each feeling and the study-path wording were written for this app and need the owner's review. The urgent-help number (988) is US-specific, and the detection of danger words is simple and can miss things.
 - Design mock-ups (Gecko Bible Redesign) include Explorer and Command center ideas that are not built. English words cannot be tapped (no alignment data).
 - Greek verses with no English verse number are not shown: Romans 16:24, 3 John 1:15, Revelation 12:18.

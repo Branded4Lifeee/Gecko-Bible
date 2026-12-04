@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
+import '../ui/backdrop.dart';
 import 'guide_content.dart';
 
-/// Finds passages for a feeling and offers study paths. Pops with a [Passage].
+/// Finds passages for a feeling and offers study paths.
 /// Nothing the reader types here is saved or sent anywhere.
 class GuideScreen extends StatefulWidget {
-  const GuideScreen({super.key, required this.repository});
+  const GuideScreen({super.key, required this.repository, required this.onGo});
 
   final BibleRepository repository;
+  final ValueChanged<Passage> onGo;
 
   @override
   State<GuideScreen> createState() => _GuideScreenState();
@@ -31,93 +33,100 @@ class _GuideScreenState extends State<GuideScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Guide')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'How are you feeling?',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontFamily: 'Spectral',
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              textInputAction: TextInputAction.search,
-              onSubmitted: _describe,
-              decoration: InputDecoration(
-                hintText: 'I feel anxious about…',
-                helperText: 'Stays on your phone. Not saved.',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(28),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final feeling in feelings)
-                  ChoiceChip(
-                    label: Text(feeling.name),
-                    selected: chosen.contains(feeling),
-                    onSelected: (_) => setState(() {
-                      chosen = [feeling];
-                      urgent = false;
-                      unmatched = false;
-                    }),
-                  ),
-              ],
-            ),
-            if (urgent || chosen.any((f) => f.name == 'Hopeless'))
-              Card(
-                color: theme.colorScheme.secondaryContainer,
-                margin: const EdgeInsets.only(top: 16),
-                child: const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text(urgentHelp),
-                ),
-              ),
-            if (unmatched)
-              const Padding(
-                padding: EdgeInsets.only(top: 16),
-                child: Text('Choose the closest feeling above.'),
-              ),
-            for (final feeling in chosen) ...[
-              const SizedBox(height: 20),
+    return Backdrop(
+      child: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            MediaQuery.paddingOf(context).bottom + 20,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Text(
-                'When you feel ${feeling.name.toLowerCase()}',
-                style: theme.textTheme.titleMedium,
-              ),
-              for (final reference in feeling.references) _verse(reference),
-            ],
-            const SizedBox(height: 28),
-            Text('Study paths', style: theme.textTheme.titleMedium),
-            for (final path in studyPaths)
-              Card(
-                margin: const EdgeInsets.only(top: 10),
-                child: ListTile(
-                  title: Text(path.question),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () async {
-                    final picked = await Navigator.of(context).push<Passage>(
-                      MaterialPageRoute(
-                        builder: (_) => _PathScreen(
-                          repository: widget.repository,
-                          path: path,
-                        ),
-                      ),
-                    );
-                    if (picked != null && context.mounted) {
-                      Navigator.of(context).pop(picked);
-                    }
-                  },
+                'How are you feeling?',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontFamily: 'Spectral',
                 ),
               ),
-          ],
+              const SizedBox(height: 12),
+              TextField(
+                textInputAction: TextInputAction.search,
+                onSubmitted: _describe,
+                decoration: InputDecoration(
+                  hintText: 'I feel anxious about…',
+                  helperText: 'Stays on your phone. Not saved.',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final feeling in feelings)
+                    ChoiceChip(
+                      label: Text(feeling.name),
+                      selected: chosen.contains(feeling),
+                      onSelected: (_) => setState(() {
+                        chosen = [feeling];
+                        urgent = false;
+                        unmatched = false;
+                      }),
+                    ),
+                ],
+              ),
+              if (urgent || chosen.any((f) => f.name == 'Hopeless'))
+                Card(
+                  color: theme.colorScheme.secondaryContainer,
+                  margin: const EdgeInsets.only(top: 16),
+                  child: const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(urgentHelp),
+                  ),
+                ),
+              if (unmatched)
+                const Padding(
+                  padding: EdgeInsets.only(top: 16),
+                  child: Text('Choose the closest feeling above.'),
+                ),
+              for (final feeling in chosen) ...[
+                const SizedBox(height: 20),
+                Text(
+                  'When you feel ${feeling.name.toLowerCase()}',
+                  style: theme.textTheme.titleMedium,
+                ),
+                for (final reference in feeling.references) _verse(reference),
+              ],
+              const SizedBox(height: 28),
+              Text('Study paths', style: theme.textTheme.titleMedium),
+              for (final path in studyPaths)
+                Card(
+                  margin: const EdgeInsets.only(top: 10),
+                  child: ListTile(
+                    title: Text(path.question),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      final picked = await Navigator.of(context).push<Passage>(
+                        MaterialPageRoute(
+                          builder: (_) => _PathScreen(
+                            repository: widget.repository,
+                            path: path,
+                          ),
+                        ),
+                      );
+                      if (picked != null && mounted) {
+                        widget.onGo(picked);
+                      }
+                    },
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -129,7 +138,7 @@ class _GuideScreenState extends State<GuideScreen> {
       margin: const EdgeInsets.only(top: 10),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.of(context).pop(passage),
+        onTap: () => widget.onGo(passage),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(

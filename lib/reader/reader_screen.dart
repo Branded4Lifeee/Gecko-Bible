@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../about_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
-import '../guide/guide_screen.dart';
 import '../marks_screen.dart';
 import '../plans_screen.dart';
 import '../search_screen.dart';
 import '../settings.dart';
 import '../study/dictionary_screen.dart';
 import '../study/living_panel.dart';
+import '../ui/backdrop.dart';
 import 'book_picker.dart';
 import 'display_sheet.dart';
 import 'verse_tile.dart';
@@ -27,16 +28,23 @@ class ReaderScreen extends StatefulWidget {
   final UserData userData;
 
   @override
-  State<ReaderScreen> createState() => _ReaderScreenState();
+  State<ReaderScreen> createState() => ReaderScreenState();
 }
 
-class _ReaderScreenState extends State<ReaderScreen> {
+class ReaderScreenState extends State<ReaderScreen> {
   late Passage passage;
   late List<Verse> verses;
   final targetKey = GlobalKey();
 
   /// Number of the verse whose study panel is unfolded.
-  int? open;
+  int? unfolded;
+
+  /// The verse being looked at: the unfolded one, or else the first.
+  Passage get focus => Passage(
+    passage.book,
+    passage.chapter,
+    unfolded ?? passage.verse ?? verses.first.number.clamp(1, 999),
+  );
 
   @override
   void initState() {
@@ -46,12 +54,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   void _load(Passage next) {
     passage = next;
-    open = null;
+    unfolded = null;
     verses = widget.repository.chapter(next);
     widget.settings.rememberPassage(next);
   }
 
-  void _open(Passage next) {
+  /// Shows a passage chosen here or on another tab.
+  void open(Passage next) {
     setState(() => _load(next));
     if (next.verse == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -69,7 +78,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final picked = await Navigator.of(
       context,
     ).push<Passage>(MaterialPageRoute(builder: (_) => screen));
-    if (picked != null && mounted) _open(picked);
+    if (picked != null && mounted) open(picked);
   }
 
   @override
@@ -102,47 +111,122 @@ class _ReaderScreenState extends State<ReaderScreen> {
           _menu(),
         ],
       ),
-      // A new key per chapter starts each one at the top.
-      body: ListenableBuilder(
-        listenable: widget.userData,
-        builder: (context, _) {
-          final marks = widget.userData.chapter(passage);
-          return SingleChildScrollView(
-            key: ValueKey('${passage.book}.${passage.chapter}'),
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final verse in verses)
-                  VerseTile(
-                    key: verse.number == passage.verse ? targetKey : null,
-                    verse: verse,
-                    textSize: settings.textSize,
-                    showOriginal: settings.showOriginal,
-                    highlighted: verse.number == passage.verse,
-                    mark: marks[verse.number] ?? const Mark(),
-                    onTap: () => setState(
-                      () => open = open == verse.number ? null : verse.number,
-                    ),
-                    panel: open == verse.number
-                        ? LivingPanel(
-                            repository: widget.repository,
-                            passage: Passage(
-                              passage.book,
-                              passage.chapter,
-                              verse.number,
-                            ),
-                            userData: widget.userData,
-                            onGo: _open,
-                          )
-                        : null,
-                  ),
-              ],
-            ),
-          );
+      body: GestureDetector(
+        onHorizontalDragEnd: (details) {
+          final speed = details.primaryVelocity ?? 0;
+          if (speed.abs() < 300) return;
+          final next = widget.repository.adjacent(passage, speed < 0 ? 1 : -1);
+          if (next != null) open(next);
         },
+        child: ListenableBuilder(
+          listenable: widget.userData,
+          builder: (context, _) => _page(context),
+        ),
       ),
-      bottomNavigationBar: _chapterBar(),
+    );
+  }
+
+  Widget _page(BuildContext context) {
+    final settings = widget.settings;
+    final marks = widget.userData.chapter(passage);
+    // A new key per chapter starts each one at the top and fades it in.
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('${passage.book}.${passage.chapter}'),
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 18 * (1 - t)),
+          child: child,
+        ),
+      ),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.paddingOf(context).bottom + 16,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _heading(context),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final verse in verses)
+                    VerseTile(
+                      key: verse.number == passage.verse ? targetKey : null,
+                      verse: verse,
+                      textSize: settings.textSize,
+                      showOriginal: settings.showOriginal,
+                      highlighted: verse.number == passage.verse,
+                      mark: marks[verse.number] ?? const Mark(),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(
+                          () => unfolded = unfolded == verse.number
+                              ? null
+                              : verse.number,
+                        );
+                      },
+                      panel: unfolded == verse.number
+                          ? LivingPanel(
+                              repository: widget.repository,
+                              passage: Passage(
+                                passage.book,
+                                passage.chapter,
+                                verse.number,
+                              ),
+                              userData: widget.userData,
+                              onGo: open,
+                            )
+                          : null,
+                    ),
+                ],
+              ),
+            ),
+            _chapterBar(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The chapter number, set large over a field of moving light.
+  Widget _heading(BuildContext context) {
+    final theme = Theme.of(context);
+    final book = widget.repository.book(passage.book);
+    return Backdrop(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Text(
+                book.section.toUpperCase(),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  letterSpacing: 2.4,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            ExcludeSemantics(
+              child: Text(
+                '${passage.chapter}',
+                style: TextStyle(
+                  fontFamily: 'Spectral',
+                  fontSize: 96,
+                  height: 1,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -171,27 +255,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _chapterBar() {
     Widget button(int step, IconData icon, String tooltip) {
       final next = widget.repository.adjacent(passage, step);
-      return IconButton(
+      return IconButton.outlined(
         tooltip: tooltip,
         icon: Icon(icon),
-        onPressed: next == null ? null : () => _open(next),
+        onPressed: next == null ? null : () => open(next),
       );
     }
 
-    return BottomAppBar(
-      color: Theme.of(context).colorScheme.surface,
+    return Padding(
+      padding: const EdgeInsets.all(20),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          button(-1, Icons.chevron_left, 'Previous chapter'),
-          Expanded(
-            child: FilledButton.tonalIcon(
-              icon: const Icon(Icons.auto_awesome),
-              label: const Text('Guide'),
-              onPressed: () =>
-                  _openFrom(GuideScreen(repository: widget.repository)),
-            ),
-          ),
-          button(1, Icons.chevron_right, 'Next chapter'),
+          button(-1, Icons.arrow_back, 'Previous chapter'),
+          button(1, Icons.arrow_forward, 'Next chapter'),
         ],
       ),
     );
