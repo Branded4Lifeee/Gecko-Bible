@@ -22,6 +22,7 @@ class AboutScreen extends StatelessWidget {
       'STEPBible data',
       'Word tagging and lexicons (TAHOT, TAGNT, TBESH, TBESG) from STEP Bible, www.STEPBible.org, CC BY 4.0. Greek limited to words in the SBL edition; markup removed.',
     ),
+    ('Fonts', 'Spectral and Noto Serif Hebrew, SIL Open Font License 1.1.'),
     (
       'People and places',
       'STEPBible proper names data (TIPNR), www.STEPBible.org, CC BY 4.0. Short descriptions only, with markup removed.',

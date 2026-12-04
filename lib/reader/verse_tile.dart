@@ -13,6 +13,7 @@ class VerseTile extends StatelessWidget {
     required this.highlighted,
     required this.onTap,
     this.mark = const Mark(),
+    this.panel,
   });
 
   final Verse verse;
@@ -21,6 +22,9 @@ class VerseTile extends StatelessWidget {
   final bool highlighted;
   final VoidCallback onTap;
   final Mark mark;
+
+  /// Study material unfolded under this verse, if it is open.
+  final Widget? panel;
 
   @override
   Widget build(BuildContext context) {
@@ -37,14 +41,18 @@ class VerseTile extends StatelessWidget {
             child: Text(heading, style: theme.textTheme.titleMedium),
           ),
         InkWell(
+          borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Container(
-            color: color != null
-                ? highlightColors[color]
-                : highlighted
-                ? theme.colorScheme.secondaryContainer
-                : null,
-            padding: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: color != null
+                  ? highlightColors[color]
+                  : panel != null || highlighted
+                  ? theme.colorScheme.surfaceContainerHigh
+                  : null,
+            ),
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -59,8 +67,9 @@ class VerseTile extends StatelessWidget {
                     ],
                   ),
                   style: TextStyle(
+                    fontFamily: 'Spectral',
                     fontSize: textSize,
-                    height: 1.5,
+                    height: 1.55,
                     fontStyle: isTitle ? FontStyle.italic : null,
                   ),
                 ),
@@ -69,6 +78,9 @@ class VerseTile extends StatelessWidget {
                     original,
                     textDirection: verse.language?.direction,
                     style: TextStyle(
+                      fontFamily: verse.language == OriginalLanguage.greek
+                          ? null
+                          : 'NotoSerifHebrew',
                       fontSize: textSize * 0.9,
                       height: 1.8,
                       color: theme.colorScheme.onSurfaceVariant,
@@ -77,6 +89,12 @@ class VerseTile extends StatelessWidget {
               ],
             ),
           ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: panel ?? const SizedBox(width: double.infinity),
         ),
       ],
     );

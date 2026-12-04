@@ -14,10 +14,16 @@ const _colorNames = ['Yellow', 'Green', 'Blue', 'Pink'];
 
 /// Highlight, bookmark and note controls for one verse.
 class MarkBar extends StatelessWidget {
-  const MarkBar({super.key, required this.userData, required this.passage});
+  const MarkBar({
+    super.key,
+    required this.userData,
+    required this.passage,
+    required this.onCopy,
+  });
 
   final UserData userData;
   final Passage passage;
+  final VoidCallback onCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -37,39 +43,48 @@ class MarkBar extends StatelessWidget {
                 note: note ?? mark.note,
               ),
             );
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var index = 0; index < highlightColors.length; index++)
-              IconButton(
-                tooltip: '${_colorNames[index]} highlight',
-                icon: Icon(
-                  mark.highlight == index ? Icons.check_circle : Icons.circle,
-                  color: highlightColors[index].withAlpha(255),
+        // Scales down rather than overflowing on narrow phones.
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var index = 0; index < highlightColors.length; index++)
+                IconButton(
+                  tooltip: '${_colorNames[index]} highlight',
+                  icon: Icon(
+                    mark.highlight == index ? Icons.check_circle : Icons.circle,
+                    color: highlightColors[index].withAlpha(255),
+                  ),
+                  onPressed: () => save(highlight: index),
                 ),
-                onPressed: () => save(highlight: index),
+              IconButton(
+                tooltip: mark.bookmarked ? 'Remove bookmark' : 'Bookmark',
+                icon: Icon(
+                  mark.bookmarked ? Icons.bookmark : Icons.bookmark_border,
+                ),
+                onPressed: () => save(bookmarked: !mark.bookmarked),
               ),
-            IconButton(
-              tooltip: mark.bookmarked ? 'Remove bookmark' : 'Bookmark',
-              icon: Icon(
-                mark.bookmarked ? Icons.bookmark : Icons.bookmark_border,
+              IconButton(
+                tooltip: 'Note',
+                icon: Icon(
+                  mark.note.isEmpty ? Icons.note_add_outlined : Icons.note,
+                ),
+                onPressed: () async {
+                  final note = await showDialog<String>(
+                    context: context,
+                    builder: (_) => _NoteDialog(initial: mark.note),
+                  );
+                  if (note != null) save(note: note.trim());
+                },
               ),
-              onPressed: () => save(bookmarked: !mark.bookmarked),
-            ),
-            IconButton(
-              tooltip: 'Note',
-              icon: Icon(
-                mark.note.isEmpty ? Icons.note_add_outlined : Icons.note,
+              IconButton(
+                tooltip: 'Copy verse',
+                icon: const Icon(Icons.copy),
+                onPressed: onCopy,
               ),
-              onPressed: () async {
-                final note = await showDialog<String>(
-                  context: context,
-                  builder: (_) => _NoteDialog(initial: mark.note),
-                );
-                if (note != null) save(note: note.trim());
-              },
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

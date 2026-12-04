@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import '../about_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
+import '../guide/guide_screen.dart';
 import '../marks_screen.dart';
 import '../plans_screen.dart';
 import '../search_screen.dart';
 import '../settings.dart';
 import '../study/dictionary_screen.dart';
-import '../study/verse_sheet.dart';
+import '../study/living_panel.dart';
 import 'book_picker.dart';
 import 'display_sheet.dart';
 import 'verse_tile.dart';
@@ -34,6 +35,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   late List<Verse> verses;
   final targetKey = GlobalKey();
 
+  /// Number of the verse whose study panel is unfolded.
+  int? open;
+
   @override
   void initState() {
     super.initState();
@@ -42,6 +46,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   void _load(Passage next) {
     passage = next;
+    open = null;
     verses = widget.repository.chapter(next);
     widget.settings.rememberPassage(next);
   }
@@ -67,23 +72,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (picked != null && mounted) _open(picked);
   }
 
-  Future<void> _study(Verse verse) async {
-    final picked = await showModalBottomSheet<Passage>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.7,
-        child: VerseSheet(
-          repository: widget.repository,
-          passage: Passage(passage.book, passage.chapter, verse.number),
-          userData: widget.userData,
-        ),
-      ),
-    );
-    if (picked != null && mounted) _open(picked);
-  }
-
   @override
   Widget build(BuildContext context) {
     final settings = widget.settings;
@@ -103,26 +91,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 _openFrom(SearchScreen(repository: widget.repository)),
           ),
           IconButton(
-            tooltip: 'Bookmarks and notes',
-            icon: const Icon(Icons.bookmarks_outlined),
-            onPressed: () => _openFrom(
-              MarksScreen(
-                repository: widget.repository,
-                userData: widget.userData,
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Bible dictionary',
-            icon: const Icon(Icons.menu_book),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    DictionaryScreen(study: widget.repository.study),
-              ),
-            ),
-          ),
-          IconButton(
             tooltip: 'Display settings',
             icon: const Icon(Icons.text_fields),
             onPressed: () => showModalBottomSheet<void>(
@@ -131,6 +99,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               builder: (_) => DisplaySheet(settings: settings),
             ),
           ),
+          _menu(),
         ],
       ),
       // A new key per chapter starts each one at the top.
@@ -152,7 +121,21 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     showOriginal: settings.showOriginal,
                     highlighted: verse.number == passage.verse,
                     mark: marks[verse.number] ?? const Mark(),
-                    onTap: () => _study(verse),
+                    onTap: () => setState(
+                      () => open = open == verse.number ? null : verse.number,
+                    ),
+                    panel: open == verse.number
+                        ? LivingPanel(
+                            repository: widget.repository,
+                            passage: Passage(
+                              passage.book,
+                              passage.chapter,
+                              verse.number,
+                            ),
+                            userData: widget.userData,
+                            onGo: _open,
+                          )
+                        : null,
                   ),
               ],
             ),
@@ -160,6 +143,28 @@ class _ReaderScreenState extends State<ReaderScreen> {
         },
       ),
       bottomNavigationBar: _chapterBar(),
+    );
+  }
+
+  Widget _menu() {
+    final screens = <String, VoidCallback>{
+      'Bookmarks and notes': () => _openFrom(
+        MarksScreen(repository: widget.repository, userData: widget.userData),
+      ),
+      'Reading plans': () => _openFrom(
+        PlansScreen(repository: widget.repository, settings: widget.settings),
+      ),
+      'Bible dictionary': () =>
+          _openFrom(DictionaryScreen(study: widget.repository.study)),
+      'Sources and credits': () => _openFrom(const AboutScreen()),
+    };
+    return PopupMenuButton<String>(
+      tooltip: 'More',
+      onSelected: (title) => screens[title]!(),
+      itemBuilder: (_) => [
+        for (final title in screens.keys)
+          PopupMenuItem(value: title, child: Text(title)),
+      ],
     );
   }
 
@@ -174,25 +179,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
 
     return BottomAppBar(
+      color: Theme.of(context).colorScheme.surface,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           button(-1, Icons.chevron_left, 'Previous chapter'),
-          IconButton(
-            tooltip: 'Reading plans',
-            icon: const Icon(Icons.event_note),
-            onPressed: () => _openFrom(
-              PlansScreen(
-                repository: widget.repository,
-                settings: widget.settings,
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Sources and credits',
-            icon: const Icon(Icons.info_outline),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+          Expanded(
+            child: FilledButton.tonalIcon(
+              icon: const Icon(Icons.auto_awesome),
+              label: const Text('Guide'),
+              onPressed: () =>
+                  _openFrom(GuideScreen(repository: widget.repository)),
             ),
           ),
           button(1, Icons.chevron_right, 'Next chapter'),

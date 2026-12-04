@@ -1,0 +1,230 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../data/bible_repository.dart';
+import '../data/study_repository.dart';
+import '../data/user_data.dart';
+import 'mark_bar.dart';
+import 'name_screen.dart';
+import 'word_screen.dart';
+
+/// Study material that unfolds under a verse, without leaving the page.
+class LivingPanel extends StatefulWidget {
+  const LivingPanel({
+    super.key,
+    required this.repository,
+    required this.passage,
+    required this.userData,
+    required this.onGo,
+  });
+
+  final BibleRepository repository;
+  final Passage passage;
+  final UserData userData;
+
+  /// Called when the reader chooses another passage.
+  final ValueChanged<Passage> onGo;
+
+  @override
+  State<LivingPanel> createState() => _LivingPanelState();
+}
+
+enum _Layer {
+  words('Words'),
+  links('Links'),
+  people('People'),
+  commentary('Commentary');
+
+  const _Layer(this.title);
+
+  final String title;
+}
+
+class _LivingPanelState extends State<LivingPanel> {
+  var layer = _Layer.words;
+  Word? word;
+
+  BibleRepository get repository => widget.repository;
+
+  Future<void> _visit(Widget screen) async {
+    final picked = await Navigator.of(
+      context,
+    ).push<Passage>(MaterialPageRoute(builder: (_) => screen));
+    if (picked != null && mounted) widget.onGo(picked);
+  }
+
+  void _copy() {
+    final passage = widget.passage;
+    Clipboard.setData(
+      ClipboardData(
+        text:
+            '${repository.verseText(passage)}\n— '
+            '${repository.book(passage.book).name} '
+            '${passage.chapter}:${passage.verse}',
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(0, 6, 0, 14),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final each in _Layer.values)
+                ChoiceChip(
+                  label: Text(each.title),
+                  showCheckmark: false,
+                  visualDensity: VisualDensity.compact,
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                  selected: each == layer,
+                  onSelected: (_) => setState(() => layer = each),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ...switch (layer) {
+            _Layer.words => _words(context),
+            _Layer.links => _links(),
+            _Layer.people => _people(),
+            _Layer.commentary => _commentary(),
+          },
+          const Divider(),
+          MarkBar(
+            userData: widget.userData,
+            passage: widget.passage,
+            onCopy: _copy,
+          ),
+        ],
+      ),
+    );
+  }
+
+  static const _none = [
+    Padding(
+      padding: EdgeInsets.all(8),
+      child: Text('None available for this verse.'),
+    ),
+  ];
+
+  // The Old Testament and Apocrypha words are Hebrew or Aramaic.
+  TextStyle get _originalStyle => TextStyle(
+    fontSize: 20,
+    fontFamily: widget.passage.book < 55 ? 'NotoSerifHebrew' : null,
+  );
+
+  List<Widget> _words(BuildContext context) {
+    final words = repository.study.words(widget.passage);
+    if (words.isEmpty) return _none;
+    final chosen = word;
+    return [
+      if (chosen != null)
+        ListTile(
+          title: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: chosen.text, style: _originalStyle),
+                TextSpan(text: '  ·  ${chosen.gloss}'),
+              ],
+            ),
+          ),
+          subtitle: Text('${chosen.translit}  ·  ${chosen.morph}'),
+          trailing: TextButton(
+            onPressed: () =>
+                _visit(WordScreen(repository: repository, word: chosen)),
+            child: const Text('Every use'),
+          ),
+        ),
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        // Keep the original reading order: right to left for Hebrew.
+        textDirection: widget.passage.book < 55
+            ? TextDirection.rtl
+            : TextDirection.ltr,
+        children: [
+          for (final each in words)
+            Material(
+              color: each == chosen
+                  ? Theme.of(context).colorScheme.secondaryContainer
+                  : Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => setState(() => word = each),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(each.text, style: _originalStyle),
+                      Text(
+                        each.gloss,
+                        textDirection: TextDirection.ltr,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _links() {
+    final links = repository.crossReferences(widget.passage, limit: 8);
+    if (links.isEmpty) return _none;
+    return [
+      for (final link in links)
+        ListTile(
+          title: Text(link.label),
+          subtitle: Text(
+            link.preview,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          onTap: () => widget.onGo(link.target),
+        ),
+    ];
+  }
+
+  List<Widget> _people() {
+    final names = repository.names(widget.passage);
+    if (names.isEmpty) return _none;
+    return [
+      for (final name in names)
+        ListTile(
+          title: Text('${name.name}  ·  ${name.kind}'),
+          subtitle: Text(name.summary),
+          onTap: () => _visit(NameScreen(repository: repository, name: name)),
+        ),
+    ];
+  }
+
+  List<Widget> _commentary() {
+    final comment = repository.study.commentary(widget.passage);
+    if (comment == null) return _none;
+    return [
+      const Text("Matthew Henry's Concise Commentary"),
+      const SizedBox(height: 8),
+      Text(comment),
+    ];
+  }
+}

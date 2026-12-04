@@ -16,7 +16,7 @@ class Settings extends ChangeNotifier {
 
   Appearance get appearance =>
       Appearance.values.asNameMap()[_store.getString('appearance')] ??
-      Appearance.system;
+      Appearance.dark;
 
   double get textSize =>
       (_store.getDouble('textSize') ?? 19).clamp(minTextSize, maxTextSize);

@@ -8,7 +8,9 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - 15 Apocrypha sections (World English Bible), English only
 - Hebrew/Aramaic and Greek subtext
 - Book and chapter picker, previous/next, last position remembered
-- Tap a verse for cross-references, Hebrew/Greek words and commentary
+- Living page: tap a verse and Words, Links, People, Commentary and marks unfold under it
+- Guide: verses for a typed or chosen feeling (nothing saved), urgent-help notice, two study paths
+- Night look (default), Spectral and Noto Serif Hebrew fonts
 - Word entries with every verse that uses the word
 - 1 Enoch and Jubilees (English)
 - 98 more ancient writings (English), 181 books in all: see docs/BOOKS.md
@@ -16,7 +18,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Highlights, bookmarks and notes (tap a verse), with a list of them all
 - Word search across all books (English)
 - Searchable Bible dictionary
-- People and places for each verse (Names tab), with every verse that mentions them
+- People and places for each verse (People), with every verse that mentions them
 - Type a reference (John 3:16) in search to jump there
 - Four reading plans with ticked-off days
 - Copy a verse; back up and restore marks through the clipboard
@@ -27,9 +29,9 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | Phase | State | Left to do |
 |---|---|---|
 | 1 Foundation | Mostly done | Install check on a real phone; code license undecided |
-| 2 App shell | Mostly done | Bundle Noto Serif |
+| 2 App shell | Mostly done | Choose Greek font |
 | 3 English database | Mostly done | Footnotes and poetry layout are dropped |
-| 4 Hebrew/Aramaic | Mostly done | Bundle Hebrew font; check marks on a phone |
+| 4 Hebrew/Aramaic | Mostly done | Check marks on a phone |
 | 5 Greek | Mostly done | Bundle Greek font; 3 unplaced verses |
 | 6 Navigation | Mostly done | Review verse alignment |
 | 7 Word study | Mostly done | Show grammar codes in plain English; full BDB |
@@ -54,7 +56,8 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | tool/build_writings.py, writings.py, import_writings.py, book_info.py | Build assets/writings.db.gz |
 | docs/BOOKS.md | Books included and missing |
 | lib/reader/ | Reader, verse, picker and display sheet |
-| lib/study/ | Verse study sheet, word and dictionary screens |
+| lib/study/ | Living panel, word, name and dictionary screens |
+| lib/guide/ | Guide screen; feelings, verses and study paths in guide_content.dart |
 | lib/data/study_repository.dart | Word, commentary and dictionary access |
 | tool/import_study.py | Study data and extra book importers |
 | lib/settings.dart | Saved preferences and reading-plan progress |
@@ -64,7 +67,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | tool/build_db.py | Builds assets/bible.db.gz |
 | docs/PLAN.md | 20-phase plan and source registry |
 | docs/SOURCES.lock.md | Exact source versions |
-| test/ | 22 tests against the real database |
+| test/ | 26 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -88,6 +91,8 @@ Android builds run in GitHub Actions. The `android/` folder is generated there a
 - New books go in `writings.db.gz` (under 1 MB), so the 28 MB `bible.db.gz` no longer needs to change for them. Rebuild the large one only when its own data changes.
 
 ## Known issues
+- The verse choices for each feeling and the study-path wording were written for this app and need the owner's review. The urgent-help number (988) is US-specific, and the detection of danger words is simple and can miss things.
+- Design mock-ups (Gecko Bible Redesign) include Explorer and Command center ideas that are not built. English words cannot be tapped (no alignment data).
 - Greek verses with no English verse number are not shown: Romans 16:24, 3 John 1:15, Revelation 12:18.
 - Some Apocrypha verse numbers have no text (for example Sirach 1:5).
 - Where Hebrew counts a psalm title as a verse, the Hebrew title appears under English verse 1.

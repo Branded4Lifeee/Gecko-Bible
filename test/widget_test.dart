@@ -60,10 +60,9 @@ void main() {
     await tester.tap(find.byTooltip('Bookmark'));
     await tester.tap(find.byTooltip('Green highlight'));
     await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(10, 10));
+    await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('Bookmarks and notes'));
+    await tester.tap(find.text('Bookmarks and notes'));
     await tester.pumpAndSettle();
     expect(find.text('Genesis 1:1'), findsOneWidget);
   });
@@ -92,7 +91,9 @@ void main() {
 
   testWidgets('a reading plan day can be ticked and opened', (tester) async {
     final settings = await pump(tester);
-    await tester.tap(find.byTooltip('Reading plans'));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reading plans'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('New Testament in 90 days'));
     await tester.pumpAndSettle();
@@ -118,18 +119,49 @@ void main() {
     expect(find.text('New Testament'), findsOneWidget);
   });
 
-  testWidgets('tapping a verse opens study tools and a word entry', (
+  testWidgets('a verse unfolds in place and a word opens its entry', (
     tester,
   ) async {
     await pump(tester);
-    await tester.tap(find.textContaining('In the beginning God created'));
+    final verse = find.textContaining('In the beginning God created');
+    await tester.tap(verse);
     await tester.pumpAndSettle();
-    expect(find.text('Genesis 1:1'), findsOneWidget);
-
-    await tester.tap(find.text('Words'));
+    await tester.tap(find.text('he created'));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('he created'));
+    await tester.ensureVisible(find.text('Every use'));
+    await tester.tap(find.text('Every use'));
     await tester.pumpAndSettle();
     expect(find.textContaining('used in'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(verse);
+    await tester.tap(verse);
+    await tester.pumpAndSettle();
+    expect(find.text('Every use'), findsNothing);
+  });
+
+  testWidgets('the guide finds a verse for a typed feeling', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), "I'm so anxious");
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('988'), findsNothing);
+    await tester.ensureVisible(find.text('Philippians 4:6'));
+    await tester.tap(find.text('Philippians 4:6'));
+    await tester.pumpAndSettle();
+    expect(find.text('Philippians 4'), findsOneWidget);
+  });
+
+  testWidgets('the guide offers urgent help first', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'I want to die');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('988'), findsOneWidget);
   });
 }

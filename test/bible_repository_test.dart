@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/data/reading_plan.dart';
 import 'package:gecko_bible/data/user_data.dart';
+import 'package:gecko_bible/guide/guide_content.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'test_repository.dart';
@@ -95,6 +96,31 @@ void main() {
       () => to.restore('{"geckoBible":1,"marks":[[1]]}'),
       throwsFormatException,
     );
+  });
+
+  test('every verse the guide names exists', () {
+    final references = [
+      for (final feeling in feelings) ...feeling.references,
+      for (final path in studyPaths)
+        for (final step in path.steps) ...step.references,
+    ];
+    for (final reference in references) {
+      final passage = repository.reference(reference);
+      expect(passage, isNotNull, reason: reference);
+      expect(repository.verseText(passage!), isNotEmpty, reason: reference);
+    }
+  });
+
+  test('reads feelings and signs of danger from typed words', () {
+    expect(matchFeelings('Worried and alone').map((f) => f.name), [
+      'Anxious',
+      'Lonely',
+    ]);
+    expect(matchFeelings('I made dinner'), isEmpty);
+    for (final text in ['thinking about suicide', "I don't want to be here"]) {
+      expect(needsUrgentHelp(text), isTrue, reason: text);
+    }
+    expect(needsUrgentHelp('I am anxious about work'), isFalse);
   });
 
   test('search treats wildcard characters literally', () {
