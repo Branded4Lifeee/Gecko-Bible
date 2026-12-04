@@ -1,13 +1,203 @@
-# Plan
-- Flutter, offline-first, SQLite. Android first; built by GitHub Actions.
-- English first: Berean Standard Bible or World English Bible; WEB Deuterocanon; R. H. Charles for Enoch and Jubilees.
-- Subtext: Open Scriptures Hebrew Bible (word data CC BY 4.0), SBLGNT (CC BY 4.0). Credit both.
-- Study: word study, cross-references (OpenBible.info, CC BY), commentary, book introductions, notes.
+# Gecko Bible: 20-phase plan
+
+English study Bible first. Original languages are optional subtext. Flutter, offline-first, Android first, built by GitHub Actions.
+
+**Status key:** `OK` license seen on a source page or listing. `CHECK` believed usable, confirm before import. `HOLD` do not ship until resolved.
+
+## Rules for every phase
+- A phase is done only when the GitHub build passes and its "Done when" line is true.
+- No text or data is imported without a row in the source registry, a saved license copy, a pinned version and a checksum.
+- Non-commercial (NC) and GPL data stay out unless the app's own license and price are decided to allow them.
+
+## Source registry
+
+### Scripture text
+| ID | Source | Use | License | Status | Phase |
+|---|---|---|---|---|---|
+| S1 | [Berean Standard Bible](https://ebible.org/engbsb/copyright.htm) | Main English OT/NT | Public domain | OK | 3 |
+| S2 | [World English Bible with Deuterocanon](https://ebible.org/details.php?id=eng-webbe) | Apocrypha, alternate English | Public domain; name trademarked | OK | 3, 9 |
+| S3 | [Open Scriptures Hebrew Bible](https://github.com/openscriptures/morphhb) | Hebrew and Aramaic, word data | Text public domain; data CC BY 4.0 | OK | 4 |
+| S4 | [SBL Greek New Testament](https://github.com/LogosBible/SBLGNT) | Greek NT | CC BY 4.0 | OK | 5 |
+| S5 | [Swete Septuagint](https://github.com/eliranwong/LXX-Swete-1930) | Greek OT and Apocrypha | Listings disagree (GPL 3.0 / CC BY-NC-SA) | HOLD | 9 |
+
+### Removed and non-canonical books
+| ID | Source | Use | License | Status | Phase |
+|---|---|---|---|---|---|
+| B1 | [1 Enoch, R. H. Charles](https://www.gutenberg.org/ebooks/77935) | 1 Enoch | Public domain (US) | OK | 10 |
+| B2 | [Jubilees, R. H. Charles](https://www.betemunah.org/The%20Book%20of%20Jubilees.pdf) | Jubilees | Public domain (US) | OK | 10 |
+| B3 | R. H. Charles, Apocrypha and Pseudepigrapha (1913) | 2 Baruch, Testaments of the Twelve and others | Public domain by age; pick a scan | CHECK | 10 |
+| B4 | [Ante-Nicene Fathers vol. VIII](https://en.wikisource.org/wiki/Ante-Nicene_Fathers/Volume_VIII/Apocrypha_of_the_New_Testament) | New Testament apocrypha | Public domain by age | CHECK | 11 |
+| B5 | [M. R. James, Apocryphal New Testament (1924)](https://archive.org/download/apocryphalnewtes00honerich/apocryphalnewtes00honerich.pdf) | Gospels, Acts, Apocalypses | Confirm per country | CHECK | 11 |
+| B6 | [Lake, Apostolic Fathers](https://www.ccel.org/l/lake/fathers/fathers-title.htm) | Didache, Hermas, 1 Clement | Confirm text and site terms | CHECK | 11 |
+| B7 | [Gospel of Thomas, public domain translation](https://www.academia.edu/15107954/The_Gospel_of_Thomas_A_Public_Domain_Translation) | Thomas (not in B4 or B5 in full) | Confirm dedication | CHECK | 11 |
+| B8 | Meqabyan 1-3 | Ethiopian canon | No free English text confirmed | HOLD | 11 |
+| B9 | Ge'ez text of Enoch and Jubilees | Subtext | No open digital text confirmed | HOLD | 18 |
+| B10 | [Dead Sea Scrolls, ETCBC](https://github.com/ETCBC/dss) | Fragments | CC BY-NC 4.0 | HOLD | 18 |
+
+### Study data
+| ID | Source | Use | License | Status | Phase |
+|---|---|---|---|---|---|
+| D1 | [STEPBible data](https://github.com/STEPBible/STEPBible-Data) (TAHOT, TAGNT, TBESH, TBESG, TEHMC, TEGMC, TVTMS, TIPNR) | Lexicons, grammar codes, verse mapping, names | CC BY 4.0 | OK | 6, 7, 14 |
+| D2 | [BDB Enhanced](https://github.com/unfoldingWord/Brown-Driver-Briggs-Enhanced) | Full Hebrew lexicon | CC BY 4.0 | OK | 7 |
+| D3 | [Strong's dictionaries](https://github.com/openscriptures/strongs) | Word numbers | Public domain | OK | 7 |
+| D4 | [OpenBible.info cross-references](https://www.openbible.info/labs/cross-references/) | Cross-references | CC BY | OK | 12 |
+| D5 | [Matthew Henry (CrossWire module)](https://wiki.crosswire.org/EnduserFAQ) | Commentary | Work public domain; check the file's terms | CHECK | 13 |
+| D6 | [Easton's Dictionary (1897)](https://en.wikisource.org/wiki/Easton's_Bible_Dictionary_(1897)) | Bible dictionary | Public domain | CHECK | 14 |
+| D7 | [Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) | Places and maps | CC BY 4.0; OSM parts ODbL; images vary | OK | 15 |
+| D8 | Berean Standard Bible audio | Listening | No download license confirmed | HOLD | 17 |
+| D9 | Book introductions, timeline, reading plans | Original writing for this app | Ours | OK | 8, 15, 16 |
+
+### Fonts (bundled, offline)
+| ID | Font | Use | License | Status | Phase |
+|---|---|---|---|---|---|
+| F1 | [Noto Serif](https://fonts.google.com/noto) | English | OFL | CHECK | 2 |
+| F2 | [Noto Serif Hebrew](https://fonts.google.com/noto/specimen/Noto+Serif+Hebrew) | Hebrew and Aramaic | OFL | CHECK | 4 |
+| F3 | [Gentium](https://software.sil.org/gentium/) | Polytonic Greek | OFL | CHECK | 5 |
+| F4 | [Noto Serif Ethiopic](https://fonts.google.com/noto/specimen/Noto+Serif+Ethiopic) | Ge'ez | OFL | CHECK | 18 |
+
+## Package registry
+Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license and compatibility when adding it; `pubspec.lock` records what is actually used.
+
+| Package | Version | Purpose | Phase |
+|---|---|---|---|
+| flutter_lints | 6.0.0 | Lint rules (installed) | 1 |
+| flutter_riverpod | 3.5.0 | State | 2 |
+| go_router | 18.1.5 | Navigation | 2 |
+| shared_preferences | 2.5.6 | Settings | 2 |
+| drift | 2.35.4 | Database | 3 |
+| drift_flutter | 0.3.1 | Database setup | 3 |
+| drift_dev | 2.35.3 | Code generation (dev) | 3 |
+| build_runner | 2.17.1 | Code generation (dev) | 3 |
+| path_provider | 2.1.6 | File locations | 3 |
+| path | 1.9.1 | Paths | 3 |
+| collection | 1.19.1 | List helpers | 4 |
+| scrollable_positioned_list | 0.3.8 | Jump to verse | 6 |
+| url_launcher | 6.3.3 | Credit links | 8 |
+| share_plus | 13.3.1 | Share verses and notes | 16 |
+| file_picker | 13.4.1 | Backup and restore | 16 |
+| archive | 4.7.1 | Backup files | 16 |
+| flutter_local_notifications | 23.0.4 | Reading reminders | 16 |
+| timezone | 0.11.2 | Reminder times | 16 |
+| intl | 0.20.3 | Dates and languages | 16 |
+| flutter_map | 8.4.0 | Maps | 15 |
+| photo_view | 0.15.0 | Zoom images | 15 |
+| just_audio | 0.10.6 | Audio playback | 17 |
+| audio_service | 0.18.19 | Background audio | 17 |
+| http | 1.6.0 | Audio and content downloads | 17 |
+| crypto | 3.0.8 | Verify downloads | 17 |
+| supabase_flutter | 2.18.3 | Optional sync | 18 |
+| mocktail | 1.0.5 | Test doubles (dev) | 3 |
+| integration_test | Flutter SDK | End-to-end tests (dev) | 19 |
+| flutter_launcher_icons | 0.14.4 | App icon (dev) | 20 |
+| flutter_native_splash | 2.4.8 | Splash screen (dev) | 20 |
+| package_info_plus | 10.2.2 | Version on About screen | 20 |
+
+**Content pipeline:** Python 3.11+ standard library only (`sqlite3`, `xml.etree`, `csv`, `json`, `hashlib`, `urllib`).
+**GitHub Actions:** checkout, setup-java, setup-python, subosito/flutter-action, upload-artifact. Flutter pinned to 3.50.1, Java 17.
 
 ## Phases
-1. Content database
-2. Reader (Genesis, Daniel)
-3. Full library
-4. Study tools
-5. Notes and polish
-6. Beta and release
+
+### 1. Foundation
+- Work: starter app, build workflow, lock file (done). Remaining: update actions off Node 20 (setup-java v5 and newer majors), merge the cleanup branch, choose the app's code license.
+- Needs: flutter_lints, GitHub Actions.
+- Done when: `main` builds with no deprecation warnings and an APK installs on a phone.
+
+### 2. App shell and design
+- Work: navigation, light/dark/sepia themes, font size, saved settings, split `main.dart` into feature folders.
+- Needs: flutter_riverpod, go_router, shared_preferences, F1.
+- Done when: theme and size survive a restart.
+
+### 3. Content database and English text
+- Work: source manifest (URL, version, license, checksum), importer, schema (book, chapter, verse, text edition, token), ship BSB.
+- Needs: S1, S2; drift, drift_flutter, drift_dev, build_runner, path_provider, path, mocktail.
+- Done when: all 66 books load offline and verse counts match the source.
+
+### 4. Hebrew and Aramaic subtext
+- Work: import OSHB, tag each verse's language, store text direction as data, on/off switch saved.
+- Needs: S3, F2; collection.
+- Done when: Genesis, Daniel 2-7 and Ezra 4-7 display correctly with vowel and chant marks.
+
+### 5. Greek New Testament subtext
+- Work: import SBLGNT, left-to-right rendering, handle verses absent from one edition.
+- Needs: S4, F3.
+- Done when: John and Romans line up with the English.
+
+### 6. Versification and navigation
+- Work: map differing verse numbers, book/chapter/verse picker, jump to verse, previous/next.
+- Needs: D1 (TVTMS); scrollable_positioned_list.
+- Done when: Psalms, Joel and Malachi align in both languages.
+
+### 7. Word study
+- Work: tap a word for root, grammar, gloss and every occurrence.
+- Needs: D1 (TAHOT, TAGNT, TBESH, TBESG, TEHMC, TEGMC), D2, D3.
+- Done when: any Hebrew or Greek word opens an entry.
+
+### 8. Library, introductions and credits
+- Work: filters by tradition (Jewish, Protestant, Catholic, Orthodox, Ethiopian, non-canonical); per book: date, language, manuscripts, who accepts it and why; credits screen.
+- Needs: D9; url_launcher.
+- Done when: every shipped book has an introduction with cited sources and every source is credited.
+
+### 9. Deuterocanon and Apocrypha
+- Work: import WEB Deuterocanon, including Esther and Daniel additions. Greek subtext only if S5 is cleared.
+- Needs: S2, S5.
+- Done when: Catholic and Orthodox filters list the right books.
+
+### 10. Old Testament pseudepigrapha
+- Work: import and proofread Enoch, Jubilees and selected Charles texts.
+- Needs: B1, B2, B3.
+- Done when: chapter counts match the printed editions (1 Enoch has 108).
+
+### 11. New Testament apocrypha and early writings
+- Work: choose the exact book list with the owner; import; mark fragmentary texts and gaps.
+- Needs: B4, B5, B6, B7, B8.
+- Done when: each book shows its translator, date and completeness.
+
+### 12. Cross-references
+- Work: import, rank by votes, preview on tap.
+- Needs: D4.
+- Done when: a verse shows ranked links that open in one tap.
+
+### 13. Commentary
+- Work: import Matthew Henry by passage, bottom-sheet reader.
+- Needs: D5.
+- Done when: commentary opens from any covered passage.
+
+### 14. Dictionary, people and topics
+- Work: Bible dictionary, proper names, links from verses.
+- Needs: D6, D1 (TIPNR).
+- Done when: names and places in a verse open entries.
+
+### 15. Maps and timeline
+- Work: places per chapter, offline base map with licensed artwork, original timeline.
+- Needs: D7, D9; flutter_map, photo_view.
+- Done when: maps work offline and each image shows its credit.
+
+### 16. Personal study tools
+- Work: highlights, notes, bookmarks, full-text search (SQLite FTS5), reading plans, reminders, sharing, backup.
+- Needs: D9; share_plus, file_picker, archive, flutter_local_notifications, timezone, intl.
+- Done when: a backup restores on a fresh install.
+
+### 17. Audio (only if a source is cleared)
+- Work: download per book, verify, play in background.
+- Needs: D8; just_audio, audio_service, http, crypto.
+- Done when: audio plays with the screen off. Skip the phase if D8 stays on hold.
+
+### 18. Extras: sync, Ge'ez, scrolls
+- Work: optional account sync; add Ge'ez or scroll fragments only if licensed.
+- Needs: B9, B10, F4; supabase_flutter.
+- Done when: the app still works fully with no account and no signal.
+
+### 19. Quality, accessibility and performance
+- Work: screen reader labels, large text, RTL checks, end-to-end tests, startup and search timing on a low-end phone, rerun code-health scan.
+- Needs: integration_test.
+- Done when: tests pass in CI and search returns in under one second.
+
+### 20. Beta and release
+- Work: icon, splash, About screen, signing keys in GitHub secrets, signed app bundle, privacy policy, store listing, beta testers. iPhone later needs a paid Apple Developer account.
+- Needs: flutter_launcher_icons, flutter_native_splash, package_info_plus.
+- Done when: a signed release is available to testers.
+
+## Owner decisions needed
+- Free, paid or ad-supported (before phase 7).
+- Exact list of extra books (before phase 10).
+- Android only at launch, or iPhone too (before phase 20).
