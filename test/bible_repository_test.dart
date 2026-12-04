@@ -1,0 +1,56 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gecko_bible/data/bible_repository.dart';
+
+import 'test_repository.dart';
+
+void main() {
+  late BibleRepository repository;
+  setUpAll(() => repository = openTestRepository());
+  tearDownAll(() => repository.close());
+
+  int id(String name) =>
+      repository.books.firstWhere((book) => book.name == name).id;
+
+  Verse verse(String book, int chapter, String label) => repository
+      .chapter(Passage(id(book), chapter))
+      .firstWhere((verse) => verse.label == label);
+
+  test('contains 66 books plus the Apocrypha', () {
+    int count(String section) =>
+        repository.books.where((book) => book.section == section).length;
+    expect(count('Old Testament'), 39);
+    expect(count('New Testament'), 27);
+    expect(count('Apocrypha'), 15);
+    expect(repository.book(id('Psalms')).chapters, 150);
+  });
+
+  test('pairs English with the right original language', () {
+    expect(verse('Genesis', 1, '1').language, OriginalLanguage.hebrew);
+    expect(verse('Daniel', 2, '5').language, OriginalLanguage.aramaic);
+    expect(verse('John', 3, '16').language, OriginalLanguage.greek);
+    expect(verse('John', 3, '16').original, startsWith('Οὕτως'));
+    expect(verse('Tobit', 1, '1').original, isNull);
+  });
+
+  test('uses English verse numbers for the Hebrew', () {
+    // Malachi 4:1 is 3:19 in the Hebrew numbering.
+    expect(verse('Malachi', 4, '1').original, contains('הַיּוֹם֙'));
+  });
+
+  test('returns cross-references that point at real verses', () {
+    final found = repository.crossReferences(
+      Passage(id('John'), 3, 16),
+      limit: 5,
+    );
+    expect(found, hasLength(5));
+    expect(found.first.preview, isNotEmpty);
+  });
+
+  test('moves between books and stops at both ends', () {
+    final next = repository.adjacent(Passage(id('Genesis'), 50), 1)!;
+    expect((next.book, next.chapter), (id('Exodus'), 1));
+    expect(repository.adjacent(Passage(id('Genesis'), 1), -1), isNull);
+    final last = repository.books.last;
+    expect(repository.adjacent(Passage(last.id, last.chapters), 1), isNull);
+  });
+}

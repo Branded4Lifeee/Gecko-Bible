@@ -1,0 +1,44 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'data/bible_repository.dart';
+
+enum Appearance { system, light, sepia, dark }
+
+/// Reader preferences and last position, saved on the device.
+class Settings extends ChangeNotifier {
+  Settings(this._store);
+
+  static const minTextSize = 14.0;
+  static const maxTextSize = 34.0;
+
+  final SharedPreferences _store;
+
+  Appearance get appearance =>
+      Appearance.values.asNameMap()[_store.getString('appearance')] ??
+      Appearance.system;
+
+  double get textSize =>
+      (_store.getDouble('textSize') ?? 19).clamp(minTextSize, maxTextSize);
+
+  bool get showOriginal => _store.getBool('showOriginal') ?? true;
+
+  Passage get lastPassage =>
+      Passage(_store.getInt('book') ?? 1, _store.getInt('chapter') ?? 1);
+
+  set appearance(Appearance value) =>
+      _save(_store.setString('appearance', value.name));
+
+  set textSize(double value) => _save(_store.setDouble('textSize', value));
+
+  set showOriginal(bool value) => _save(_store.setBool('showOriginal', value));
+
+  /// Remembers the position without rebuilding listeners.
+  void rememberPassage(Passage passage) {
+    _store.setInt('book', passage.book);
+    _store.setInt('chapter', passage.chapter);
+  }
+
+  // The new value is readable immediately; the write finishes on its own.
+  void _save(Future<bool> write) => notifyListeners();
+}
