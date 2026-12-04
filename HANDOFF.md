@@ -12,7 +12,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Guide: verses for a typed or chosen feeling (nothing saved), urgent-help notice, two study paths
 - Lapis and gold look (default; colors in lib/theme.dart), shader backdrop, frosted tab bar, Spectral and Noto Serif Hebrew fonts
 - Compare: two passages together (menu, or the Enoch study path)
-- App icon and opening screen (tool/make_icons.py, android_res/)
+- App icon (owner-supplied art in tool/icon/source.png) and opening screen; rebuild with tool/make_icons.py
 - Four tabs: Read (swipe between chapters), Library (canon switch), Connect (animated cross-reference map), Guide
 - Word entries with every verse that uses the word
 - 1 Enoch and Jubilees (English)
