@@ -176,6 +176,23 @@ void main() {
     expect(find.textContaining('988'), findsOneWidget);
   });
 
+  testWidgets('compare shows Jude beside 1 Enoch', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text("Why isn't Enoch in most Bibles?"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Why isn't Enoch in most Bibles?"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Compare Jude and 1 Enoch'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jude 1'), findsOneWidget);
+    expect(find.textContaining('ten thousands of'), findsOneWidget);
+    await tester.tap(find.text('Creation and Jubilees'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jubilees 2'), findsOneWidget);
+  });
+
   testWidgets('connect travels along a link and reads it', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Connect'));

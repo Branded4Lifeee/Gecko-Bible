@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+
+import '../data/bible_repository.dart';
+import '../reader/book_picker.dart';
+
+/// Pairs of passages worth reading together.
+const comparisons = [
+  ('Jude and 1 Enoch', 'Jude 1:14', '1 Enoch 1:9'),
+  ('Creation and Jubilees', 'Genesis 1:1', 'Jubilees 2:1'),
+];
+
+/// Two passages at once: stacked on a phone, side by side when wide.
+class CompareScreen extends StatefulWidget {
+  const CompareScreen({
+    super.key,
+    required this.repository,
+    required this.first,
+    required this.second,
+  });
+
+  final BibleRepository repository;
+  final Passage first;
+  final Passage second;
+
+  @override
+  State<CompareScreen> createState() => _CompareScreenState();
+}
+
+class _CompareScreenState extends State<CompareScreen> {
+  late var first = widget.first;
+  late var second = widget.second;
+
+  @override
+  Widget build(BuildContext context) {
+    final repository = widget.repository;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Compare')),
+      body: SafeArea(
+        child: Column(
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  for (final (title, left, right) in comparisons)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ActionChip(
+                        label: Text(title),
+                        onPressed: () => setState(() {
+                          first = repository.reference(left)!;
+                          second = repository.reference(right)!;
+                        }),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) => Flex(
+                  direction: box.maxWidth > 600
+                      ? Axis.horizontal
+                      : Axis.vertical,
+                  children: [
+                    Expanded(
+                      child: _Pane(
+                        key: ValueKey(('first', first)),
+                        repository: repository,
+                        passage: first,
+                        onPick: (p) => setState(() => first = p),
+                      ),
+                    ),
+                    const SizedBox.square(
+                      dimension: 8,
+                      child: ColoredBox(color: Colors.black26),
+                    ),
+                    Expanded(
+                      child: _Pane(
+                        key: ValueKey(('second', second)),
+                        repository: repository,
+                        passage: second,
+                        onPick: (p) => setState(() => second = p),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Pane extends StatefulWidget {
+  const _Pane({
+    super.key,
+    required this.repository,
+    required this.passage,
+    required this.onPick,
+  });
+
+  final BibleRepository repository;
+  final Passage passage;
+  final ValueChanged<Passage> onPick;
+
+  @override
+  State<_Pane> createState() => _PaneState();
+}
+
+class _PaneState extends State<_Pane> {
+  final target = GlobalKey();
+  late final verses = widget.repository.chapter(widget.passage);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final found = target.currentContext;
+      // Only this pane scrolls, not the whole screen.
+      if (found != null) {
+        Scrollable.of(
+          found,
+        ).position.ensureVisible(found.findRenderObject()!, alignment: 0.1);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final passage = widget.passage;
+    final book = widget.repository.book(passage.book);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextButton.icon(
+          icon: const Icon(Icons.unfold_more),
+          label: Text('${book.name} ${passage.chapter}'),
+          onPressed: () async {
+            final picked = await Navigator.of(context).push<Passage>(
+              MaterialPageRoute(
+                builder: (_) => BookPicker(books: widget.repository.books),
+              ),
+            );
+            if (picked != null && mounted) widget.onPick(picked);
+          },
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final verse in verses)
+                  Container(
+                    key: verse.number == passage.verse ? target : null,
+                    padding: const EdgeInsets.all(6),
+                    color: verse.number == passage.verse
+                        ? theme.colorScheme.secondaryContainer
+                        : null,
+                    child: Text(
+                      '${verse.label}  ${verse.english}',
+                      style: const TextStyle(
+                        fontFamily: 'Spectral',
+                        fontSize: 17,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

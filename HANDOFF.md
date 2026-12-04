@@ -11,6 +11,8 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Living page: tap a verse and Words, Links, People, Commentary and marks unfold under it
 - Guide: verses for a typed or chosen feeling (nothing saved), urgent-help notice, two study paths
 - Lapis and gold look (default; colors in lib/theme.dart), shader backdrop, frosted tab bar, Spectral and Noto Serif Hebrew fonts
+- Compare: two passages together (menu, or the Enoch study path)
+- App icon and opening screen (tool/make_icons.py, android_res/)
 - Four tabs: Read (swipe between chapters), Library (canon switch), Connect (animated cross-reference map), Guide
 - Word entries with every verse that uses the word
 - 1 Enoch and Jubilees (English)
@@ -70,7 +72,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | tool/build_db.py | Builds assets/bible.db.gz |
 | docs/PLAN.md | 20-phase plan and source registry |
 | docs/SOURCES.lock.md | Exact source versions |
-| test/ | 28 tests against the real database |
+| test/ | 29 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -83,7 +85,7 @@ Flutter 3.50.1.
 
 After rebuilding either database, raise `BibleRepository.contentVersion`.
 
-Android builds run in GitHub Actions. The `android/` folder is generated there and not committed. Download `gecko-bible-apk` from a Build run.
+Android builds run in GitHub Actions as release APKs; set up the permanent key with docs/SIGNING.md. The `android/` folder is generated there and not committed. Download `gecko-bible-apk` from a Build run.
 
 ## Where this differs from the plan
 - Uses `sqlite3` directly, not Drift.
@@ -112,10 +114,10 @@ Android builds run in GitHub Actions. The `android/` folder is generated there a
 - The new books were checked at their first and last lines and by automated checks, not proofread throughout. Section headings are detected by rule and some may be misplaced.
 - Book introductions and canon lists are short summaries written for this app and need review. Canons differ within traditions (for example 2 Esdras and 4 Maccabees).
 - Search matches parts of words ("art" also finds "heart") and stops at 200 results.
-- Highlights and notes stay on the device and are lost if the app is uninstalled, which debug builds currently require for updates; copy a backup first. Reading-plan progress is not in the backup.
+- Highlights and notes stay on the device and are lost if the app is uninstalled, which builds without the permanent key require for updates; copy a backup first. Reading-plan progress is not in the backup.
 - People and places follow STEPBible's ESV-based verse numbers; only spot-checked. The summaries are STEPBible's.
 - Flutter reports that `package:flutter/material.dart` is being retired in favor of `material_ui`; migrate before upgrading Flutter.
-- Debug builds are signed with a temporary key: uninstall the old app before installing a new one. Fix in phase 20.
+- Until the signing secrets are added (docs/SIGNING.md), each build has a temporary key: uninstall the old app first.
 
 ## Repository rules
 - Commits are authored as `GhostKrampus`, with no assistant or tool attribution.

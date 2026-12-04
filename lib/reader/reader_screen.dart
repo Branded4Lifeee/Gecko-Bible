@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../about_screen.dart';
+import '../compare/compare_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../marks_screen.dart';
@@ -234,6 +235,13 @@ class ReaderScreenState extends State<ReaderScreen> {
     final screens = <String, VoidCallback>{
       'Bookmarks and notes': () => _openFrom(
         MarksScreen(repository: widget.repository, userData: widget.userData),
+      ),
+      'Compare': () => _openFrom(
+        CompareScreen(
+          repository: widget.repository,
+          first: focus,
+          second: widget.repository.reference('1 Enoch 1')!,
+        ),
       ),
       'Reading plans': () => _openFrom(
         PlansScreen(repository: widget.repository, settings: widget.settings),

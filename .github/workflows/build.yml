@@ -25,6 +25,8 @@ jobs:
       - run: flutter create --platforms=android --project-name gecko_bible --org io.github.ghostkrampus .
       - run: sed -i 's/android:label="gecko_bible"/android:label="Gecko Bible"/' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'android:label="Gecko Bible"' android/app/src/main/AndroidManifest.xml
+      # App icon and opening screen.
+      - run: cp -r android_res/. android/app/src/main/res/
       - run: flutter pub get
       - uses: actions/upload-artifact@v7
         with:
@@ -32,8 +34,25 @@ jobs:
           path: pubspec.lock
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
-      - run: flutter build apk --debug
+      - run: flutter build apk --release
+      # Re-sign with the owner's key when its secrets exist (docs/SIGNING.md).
+      # Without them the APK keeps a throwaway key.
+      - name: Sign with the permanent key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::No signing key set; this APK cannot update an older install."
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$signer" sign --ks "$RUNNER_TEMP/release.keystore" --ks-key-alias gecko \
+            --ks-pass env:KEYSTORE_PASSWORD build/app/outputs/flutter-apk/app-release.apk
+          "$signer" verify build/app/outputs/flutter-apk/app-release.apk
+          rm "$RUNNER_TEMP/release.keystore"
       - uses: actions/upload-artifact@v7
         with:
           name: gecko-bible-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: build/app/outputs/flutter-apk/app-release.apk

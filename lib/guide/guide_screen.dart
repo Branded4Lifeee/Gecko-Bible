@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../compare/compare_screen.dart';
 import '../data/bible_repository.dart';
 import '../ui/backdrop.dart';
 import 'guide_content.dart';
@@ -192,6 +193,23 @@ class _PathScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(path.opening),
+            if (path == studyPaths.first)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: FilledButton.icon(
+                  icon: const Icon(Icons.splitscreen),
+                  label: const Text('Compare Jude and 1 Enoch'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CompareScreen(
+                        repository: repository,
+                        first: repository.reference(comparisons.first.$2)!,
+                        second: repository.reference(comparisons.first.$3)!,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             for (final (index, step) in path.steps.indexed)
               Card(
                 margin: const EdgeInsets.only(top: 12),
