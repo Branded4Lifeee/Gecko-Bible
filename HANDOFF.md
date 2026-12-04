@@ -11,6 +11,10 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Tap a verse for cross-references, Hebrew/Greek words and commentary
 - Word entries with every verse that uses the word
 - 1 Enoch and Jubilees (English)
+- 78 New Testament-era writings (English), 161 books in all: see docs/BOOKS.md
+- Introduction for every book and a filter by tradition (Jewish, Protestant, Catholic, Orthodox, Ethiopian, outside these)
+- Highlights, bookmarks and notes (tap a verse), with a list of them all
+- Word search across all books (English)
 - Searchable Bible dictionary
 - System, light, sepia and dark themes; text size
 - Sources and credits screen
@@ -25,19 +29,26 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | 5 Greek | Mostly done | Bundle Greek font; 3 unplaced verses |
 | 6 Navigation | Mostly done | Jump to a typed reference; review verse alignment |
 | 7 Word study | Mostly done | Show grammar codes in plain English; full BDB |
-| 8 Library and credits | Started | Credits only; no introductions or tradition filters |
+| 8 Library and credits | Mostly done | Longer introductions; check canon lists |
 | 9 Apocrypha | Mostly done | Greek subtext on hold (license) |
-| 10 Pseudepigrapha | Started | Enoch and Jubilees only; proofread |
+| 10 Pseudepigrapha | Started | Enoch, Jubilees, Testament of Abraham; others listed in docs/BOOKS.md |
+| 11 Christian writings | Mostly done | Gaps in docs/BOOKS.md; proofread |
 | 12 Cross-references | Done | |
 | 13 Commentary | Mostly done | Concise edition only |
 | 14 Dictionary | Started | No people index or links from verses |
-| 11, 15-20 | Not started | |
+| 16 Personal study | Mostly done | Export or backup, reading plans, sharing |
+| 15, 17-20 | Not started | |
 
 ## Layout
 | Path | Contents |
 |---|---|
 | lib/main.dart, lib/app.dart | Startup and themes |
 | lib/data/bible_repository.dart | All database access and models |
+| lib/data/user_data.dart | Highlights, bookmarks and notes (user.db, never replaced by updates) |
+| lib/data/merge_writings.dart | Merges the two bundled databases on first run |
+| lib/search_screen.dart, lib/marks_screen.dart | Search and saved marks |
+| tool/build_writings.py, writings.py, import_writings.py, book_info.py | Build assets/writings.db.gz |
+| docs/BOOKS.md | Books included and missing |
 | lib/reader/ | Reader, verse, picker and display sheet |
 | lib/study/ | Verse study sheet, word and dictionary screens |
 | lib/data/study_repository.dart | Word, commentary and dictionary access |
@@ -47,7 +58,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | tool/build_db.py | Builds assets/bible.db.gz |
 | docs/PLAN.md | 20-phase plan and source registry |
 | docs/SOURCES.lock.md | Exact source versions |
-| test/ | 10 tests against the real database |
+| test/ | 15 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -56,8 +67,9 @@ Flutter 3.50.1.
     flutter analyze --no-fatal-infos
     flutter test
     python3 tool/build_db.py <sources-dir>
+    python3 tool/build_writings.py <sources-dir>
 
-After rebuilding the database, raise `BibleRepository.contentVersion`.
+After rebuilding either database, raise `BibleRepository.contentVersion`.
 
 Android builds run in GitHub Actions. The `android/` folder is generated there and not committed. Download `gecko-bible-apk` from a Build run.
 
@@ -66,7 +78,8 @@ Android builds run in GitHub Actions. The `android/` folder is generated there a
 - Uses Flutter's own state and navigation, not Riverpod or go_router.
 - Commentary is Matthew Henry's Concise edition.
 - Verse mapping comes from OSHB `VerseMap.xml`, not STEPBible TVTMS.
-- The built database is committed, so builds need no source downloads.
+- The built databases are committed, so builds need no source downloads.
+- New books go in `writings.db.gz` (under 1 MB), so the 28 MB `bible.db.gz` no longer needs to change for them. Rebuild the large one only when its own data changes.
 
 ## Known issues
 - Greek verses with no English verse number are not shown: Romans 16:24, 3 John 1:15, Revelation 12:18.
@@ -76,7 +89,12 @@ Android builds run in GitHub Actions. The `android/` folder is generated there a
 - 1 Enoch: a few verse numbers are merged into neighbors (5:6-7, 39:6-7, 91:14); other chapters have not been proofread against print.
 - Jubilees: chapter 1 shows an opening paragraph plus 28 numbered verses; check numbering against print.
 - A few Hebrew or Greek words have no number or dictionary entry.
-- The database is about 28 MB compressed. Each rebuild adds that much to Git history, and old unpacked copies are not deleted from the device.
+- Rebuilding the large database still adds about 28 MB to Git history.
+- In the new books, paragraph numbers stand in for verse numbers where the source has none. Many are one long chapter with long paragraphs.
+- The new books were checked at their first and last lines and by automated checks, not proofread throughout. Section headings are detected by rule and some may be misplaced.
+- Book introductions and canon lists are short summaries written for this app and need review. Canons differ within traditions (for example 2 Esdras and 4 Maccabees).
+- Search matches parts of words ("art" also finds "heart") and stops at 200 results.
+- Highlights and notes stay on the device and are lost if the app is uninstalled, which debug builds currently require for updates.
 - Flutter reports that `package:flutter/material.dart` is being retired in favor of `material_ui`; migrate before upgrading Flutter.
 - Debug builds are signed with a temporary key: uninstall the old app before installing a new one. Fix in phase 20.
 
@@ -86,4 +104,4 @@ Android builds run in GitHub Actions. The `android/` folder is generated there a
 
 ## Open decisions
 - Open or closed source.
-- Exact list of extra books (needed for phases 10 and 11).
+- Whether to chase the missing books listed in docs/BOOKS.md.

@@ -1,14 +1,15 @@
 import 'dart:io';
 
 import 'package:gecko_bible/data/bible_repository.dart';
+import 'package:gecko_bible/data/merge_writings.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// Opens the real bundled database from a temporary copy.
 BibleRepository openTestRepository() {
   final directory = Directory.systemTemp.createTempSync('bible');
-  final file = File('${directory.path}/bible.db')
-    ..writeAsBytesSync(
-      gzip.decode(File('assets/bible.db.gz').readAsBytesSync()),
-    );
+  File unpack(String name) => File('${directory.path}/$name')
+    ..writeAsBytesSync(gzip.decode(File('assets/$name.gz').readAsBytesSync()));
+  final file = unpack('bible.db');
+  mergeWritings(file.path, unpack('writings.db').path);
   return BibleRepository(sqlite3.open(file.path, mode: OpenMode.readOnly));
 }

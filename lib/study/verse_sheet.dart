@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
+import '../data/user_data.dart';
+import 'mark_bar.dart';
 import 'word_screen.dart';
 
 /// Study material for one verse. Pops with a [Passage] to navigate to.
@@ -9,10 +11,12 @@ class VerseSheet extends StatelessWidget {
     super.key,
     required this.repository,
     required this.passage,
+    required this.userData,
   });
 
   final BibleRepository repository;
   final Passage passage;
+  final UserData userData;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +29,7 @@ class VerseSheet extends StatelessWidget {
             '$name ${passage.chapter}:${passage.verse}',
             style: Theme.of(context).textTheme.titleMedium,
           ),
+          MarkBar(userData: userData, passage: passage),
           const TabBar(
             tabs: [
               Tab(text: 'Cross-references'),

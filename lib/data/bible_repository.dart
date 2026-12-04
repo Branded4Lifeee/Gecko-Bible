@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'merge_writings.dart';
 import 'study_repository.dart';
 
 class Book {
@@ -12,12 +13,41 @@ class Book {
     required this.name,
     required this.section,
     required this.chapters,
+    this.intro = '',
+    this.canons = '',
   });
 
   final int id;
   final String name;
   final String section;
   final int chapters;
+  final String intro;
+
+  /// Letters of the [Canon]s that include this book.
+  final String canons;
+
+  bool inCanon(Canon canon) => canons.contains(canon.letter);
+}
+
+enum Canon {
+  jewish('J', 'Jewish'),
+  protestant('P', 'Protestant'),
+  catholic('C', 'Catholic'),
+  orthodox('O', 'Orthodox'),
+  ethiopian('E', 'Ethiopian');
+
+  const Canon(this.letter, this.title);
+
+  final String letter;
+  final String title;
+}
+
+class SearchResult {
+  const SearchResult(this.target, this.label, this.text);
+
+  final Passage target;
+  final String label;
+  final String text;
 }
 
 /// A chapter, optionally pointing at one verse in it.
@@ -73,7 +103,7 @@ class BibleRepository {
       study = StudyRepository(_db);
 
   /// Bump when assets/bible.db.gz changes so devices unpack the new copy.
-  static const contentVersion = 2;
+  static const contentVersion = 3;
 
   final Database _db;
   final List<Book> books;
@@ -83,22 +113,39 @@ class BibleRepository {
     final directory = await getApplicationSupportDirectory();
     final file = File('${directory.path}/bible-$contentVersion.db');
     if (!file.existsSync()) {
-      final packed = await rootBundle.load('assets/bible.db.gz');
       final partial = File('${file.path}.partial');
-      await partial.writeAsBytes(
-        gzip.decode(
-          packed.buffer.asUint8List(packed.offsetInBytes, packed.lengthInBytes),
-        ),
-      );
+      final writings = File('${file.path}.writings');
+      await _unpack('assets/bible.db.gz', partial);
+      await _unpack('assets/writings.db.gz', writings);
+      mergeWritings(partial.path, writings.path);
+      await writings.delete();
       await partial.rename(file.path);
+      // Copies unpacked by earlier versions are no longer read.
+      for (final old in directory.listSync().whereType<File>()) {
+        final name = old.uri.pathSegments.last;
+        if (RegExp(r'^bible-\d+\.db$').hasMatch(name) &&
+            old.path != file.path) {
+          old.deleteSync();
+        }
+      }
     }
     return BibleRepository(sqlite3.open(file.path, mode: OpenMode.readOnly));
   }
 
+  static Future<void> _unpack(String asset, File target) async {
+    final packed = await rootBundle.load(asset);
+    await target.writeAsBytes(
+      gzip.decode(
+        packed.buffer.asUint8List(packed.offsetInBytes, packed.lengthInBytes),
+      ),
+    );
+  }
+
   static List<Book> _loadBooks(Database db) => [
     for (final row in db.select(
-      'SELECT id, name, section, MAX(chapter) AS chapters '
+      'SELECT id, name, section, intro, canons, MAX(chapter) AS chapters '
       'FROM book JOIN verse ON verse.book = book.id '
+      'LEFT JOIN book_info ON book_info.book = book.id '
       'GROUP BY id ORDER BY id',
     ))
       Book(
@@ -106,6 +153,8 @@ class BibleRepository {
         name: row['name'] as String,
         section: row['section'] as String,
         chapters: row['chapters'] as int,
+        intro: row['intro'] as String? ?? '',
+        canons: row['canons'] as String? ?? '',
       ),
   ];
 
@@ -127,6 +176,49 @@ class BibleRepository {
             .firstOrNull,
       ),
   ];
+
+  /// Verses whose English contains every word of [text], in reading order.
+  List<SearchResult> search(String text, {int limit = 200}) {
+    final words = text.trim().split(RegExp(r'\s+'))..remove('');
+    if (words.isEmpty) return const [];
+    final matches = List.filled(words.length, r"english LIKE ? ESCAPE '\'");
+    return [
+      for (final row in _query(
+        'SELECT book, chapter, label, english FROM verse '
+        'WHERE ${matches.join(' AND ')} ORDER BY book, chapter, ord LIMIT ?',
+        [
+          for (final word in words)
+            '%${word.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}')}%',
+          limit,
+        ],
+      ))
+        _searchResult(row),
+    ];
+  }
+
+  SearchResult _searchResult(Row row) {
+    final label = row['label'] as String;
+    final target = Passage(
+      row['book'] as int,
+      row['chapter'] as int,
+      int.parse(label.split(RegExp(r'\D')).first),
+    );
+    return SearchResult(
+      target,
+      '${book(target.book).name} ${target.chapter}:$label',
+      row['english'] as String,
+    );
+  }
+
+  /// The text of one verse, or an empty string if there is no such verse.
+  String verseText(Passage passage) {
+    final rows = _query(
+      'SELECT english FROM verse WHERE book = ? AND chapter = ? '
+      'AND CAST(label AS INTEGER) = ? ORDER BY ord LIMIT 1',
+      [passage.book, passage.chapter, passage.verse],
+    );
+    return rows.isEmpty ? '' : rows.first['english'] as String;
+  }
 
   /// Related passages for one verse, strongest first.
   List<CrossReference> crossReferences(Passage passage, {int limit = 30}) => [

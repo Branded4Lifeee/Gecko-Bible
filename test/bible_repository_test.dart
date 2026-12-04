@@ -24,6 +24,27 @@ void main() {
     expect(repository.book(id('Psalms')).chapters, 150);
   });
 
+  test('merges in the New Testament-era books with their introductions', () {
+    expect(repository.books.length, 161);
+    expect(repository.book(id('Gospel of Thomas')).canons, isEmpty);
+    expect(repository.book(id('Genesis')).canons, 'JPCOE');
+    expect(repository.books.every((book) => book.intro.isNotEmpty), isTrue);
+    expect(verse('Gospel of Thomas', 1, '114').english, contains('Mary'));
+    expect(
+      repository.chapter(Passage(id('Didache'), 1)).first.english,
+      startsWith('There are two ways'),
+    );
+  });
+
+  test('search treats wildcard characters literally', () {
+    expect(
+      repository.search('Jesus wept').map((result) => result.label),
+      contains('John 11:35'),
+    );
+    expect(repository.search('%'), isEmpty);
+    expect(repository.search('   '), isEmpty);
+  });
+
   test('pairs English with the right original language', () {
     expect(verse('Genesis', 1, '1').language, OriginalLanguage.hebrew);
     expect(verse('Daniel', 2, '5').language, OriginalLanguage.aramaic);

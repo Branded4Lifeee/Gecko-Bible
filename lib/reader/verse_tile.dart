@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
+import '../data/user_data.dart';
+import '../study/mark_bar.dart';
 
 class VerseTile extends StatelessWidget {
   const VerseTile({
@@ -10,6 +12,7 @@ class VerseTile extends StatelessWidget {
     required this.showOriginal,
     required this.highlighted,
     required this.onTap,
+    this.mark = const Mark(),
   });
 
   final Verse verse;
@@ -17,12 +20,14 @@ class VerseTile extends StatelessWidget {
   final bool showOriginal;
   final bool highlighted;
   final VoidCallback onTap;
+  final Mark mark;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isTitle = verse.label == '0';
     final original = verse.original;
+    final color = mark.highlight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -34,13 +39,25 @@ class VerseTile extends StatelessWidget {
         InkWell(
           onTap: onTap,
           child: Container(
-            color: highlighted ? theme.colorScheme.secondaryContainer : null,
+            color: color != null
+                ? highlightColors[color]
+                : highlighted
+                ? theme.colorScheme.secondaryContainer
+                : null,
             padding: const EdgeInsets.only(bottom: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  isTitle ? verse.english : '${verse.label}  ${verse.english}',
+                Text.rich(
+                  TextSpan(
+                    text: isTitle
+                        ? verse.english
+                        : '${verse.label}  ${verse.english}',
+                    children: [
+                      if (mark.bookmarked) _icon(Icons.bookmark),
+                      if (mark.note.isNotEmpty) _icon(Icons.note),
+                    ],
+                  ),
                   style: TextStyle(
                     fontSize: textSize,
                     height: 1.5,
@@ -64,4 +81,12 @@ class VerseTile extends StatelessWidget {
       ],
     );
   }
+
+  InlineSpan _icon(IconData icon) => WidgetSpan(
+    alignment: PlaceholderAlignment.middle,
+    child: Padding(
+      padding: const EdgeInsets.only(left: 6),
+      child: Icon(icon, size: textSize),
+    ),
+  );
 }

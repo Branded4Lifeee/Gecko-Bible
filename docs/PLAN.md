@@ -34,6 +34,8 @@ English study Bible first. Original languages are optional subtext. Flutter, off
 | B9 | Ge'ez text of Enoch and Jubilees | Subtext | No open digital text confirmed | HOLD | 18 |
 | B10 | [Dead Sea Scrolls, ETCBC](https://github.com/ETCBC/dss) | Fragments | CC BY-NC 4.0 | HOLD | 18 |
 
+Used for phase 11 (exact files in SOURCES.lock.md): CCEL Ante-Nicene Fathers VIII and IX, Lightfoot's Apostolic Fathers, gospels.net public-domain translations and Project Gutenberg 6516. These replace B4-B7.
+
 ### Study data
 | ID | Source | Use | License | Status | Phase |
 |---|---|---|---|---|---|

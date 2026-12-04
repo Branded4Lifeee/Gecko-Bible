@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'data/bible_repository.dart';
+import 'data/user_data.dart';
 import 'reader/reader_screen.dart';
 import 'settings.dart';
 
@@ -9,10 +10,12 @@ class GeckoBibleApp extends StatelessWidget {
     super.key,
     required this.repository,
     required this.settings,
+    required this.userData,
   });
 
   final BibleRepository repository;
   final Settings settings;
+  final UserData userData;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +35,11 @@ class GeckoBibleApp extends StatelessWidget {
               : null,
         ),
         darkTheme: _theme(Brightness.dark),
-        home: ReaderScreen(repository: repository, settings: settings),
+        home: ReaderScreen(
+          repository: repository,
+          settings: settings,
+          userData: userData,
+        ),
       ),
     );
   }

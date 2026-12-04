@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../about_screen.dart';
 import '../data/bible_repository.dart';
+import '../data/user_data.dart';
+import '../marks_screen.dart';
+import '../search_screen.dart';
 import '../settings.dart';
 import '../study/dictionary_screen.dart';
 import '../study/verse_sheet.dart';
@@ -14,10 +17,12 @@ class ReaderScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.settings,
+    required this.userData,
   });
 
   final BibleRepository repository;
   final Settings settings;
+  final UserData userData;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -50,11 +55,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Future<void> _pickPassage() async {
-    final picked = await Navigator.of(context).push<Passage>(
-      MaterialPageRoute(
-        builder: (_) => BookPicker(books: widget.repository.books),
-      ),
-    );
+    await _openFrom(BookPicker(books: widget.repository.books));
+  }
+
+  /// Shows a screen that may return a passage to read.
+  Future<void> _openFrom(Widget screen) async {
+    final picked = await Navigator.of(
+      context,
+    ).push<Passage>(MaterialPageRoute(builder: (_) => screen));
     if (picked != null && mounted) _open(picked);
   }
 
@@ -68,6 +76,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         child: VerseSheet(
           repository: widget.repository,
           passage: Passage(passage.book, passage.chapter, verse.number),
+          userData: widget.userData,
         ),
       ),
     );
@@ -87,6 +96,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search),
+            onPressed: () =>
+                _openFrom(SearchScreen(repository: widget.repository)),
+          ),
+          IconButton(
+            tooltip: 'Bookmarks and notes',
+            icon: const Icon(Icons.bookmarks_outlined),
+            onPressed: () => _openFrom(
+              MarksScreen(
+                repository: widget.repository,
+                userData: widget.userData,
+              ),
+            ),
+          ),
+          IconButton(
             tooltip: 'Bible dictionary',
             icon: const Icon(Icons.menu_book),
             onPressed: () => Navigator.of(context).push(
@@ -105,33 +130,33 @@ class _ReaderScreenState extends State<ReaderScreen> {
               builder: (_) => DisplaySheet(settings: settings),
             ),
           ),
-          IconButton(
-            tooltip: 'Sources and credits',
-            icon: const Icon(Icons.info_outline),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
-            ),
-          ),
         ],
       ),
       // A new key per chapter starts each one at the top.
-      body: SingleChildScrollView(
-        key: ValueKey('${passage.book}.${passage.chapter}'),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final verse in verses)
-              VerseTile(
-                key: verse.number == passage.verse ? targetKey : null,
-                verse: verse,
-                textSize: settings.textSize,
-                showOriginal: settings.showOriginal,
-                highlighted: verse.number == passage.verse,
-                onTap: () => _study(verse),
-              ),
-          ],
-        ),
+      body: ListenableBuilder(
+        listenable: widget.userData,
+        builder: (context, _) {
+          final marks = widget.userData.chapter(passage);
+          return SingleChildScrollView(
+            key: ValueKey('${passage.book}.${passage.chapter}'),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final verse in verses)
+                  VerseTile(
+                    key: verse.number == passage.verse ? targetKey : null,
+                    verse: verse,
+                    textSize: settings.textSize,
+                    showOriginal: settings.showOriginal,
+                    highlighted: verse.number == passage.verse,
+                    mark: marks[verse.number] ?? const Mark(),
+                    onTap: () => _study(verse),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
       bottomNavigationBar: _chapterBar(),
     );
@@ -152,6 +177,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           button(-1, Icons.chevron_left, 'Previous chapter'),
+          IconButton(
+            tooltip: 'Sources and credits',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+            ),
+          ),
           button(1, Icons.chevron_right, 'Next chapter'),
         ],
       ),

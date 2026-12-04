@@ -1,8 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gecko_bible/app.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
+import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 import 'test_repository.dart';
 
@@ -15,7 +18,11 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final settings = Settings(await SharedPreferences.getInstance());
     await tester.pumpWidget(
-      GeckoBibleApp(repository: repository, settings: settings),
+      GeckoBibleApp(
+        repository: repository,
+        settings: settings,
+        userData: UserData(sqlite3.openInMemory()),
+      ),
     );
     return settings;
   }
@@ -44,6 +51,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Genesis 2'), findsOneWidget);
     expect(settings.lastPassage.chapter, 2);
+  });
+
+  testWidgets('a bookmarked, highlighted verse is listed', (tester) async {
+    await pump(tester);
+    await tester.tap(find.textContaining('In the beginning God created'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bookmark'));
+    await tester.tap(find.byTooltip('Green highlight'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Bookmarks and notes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Genesis 1:1'), findsOneWidget);
+  });
+
+  testWidgets('search opens the chosen verse', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Jesus wept');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('John 11:35'));
+    await tester.pumpAndSettle();
+    expect(find.text('John 11'), findsOneWidget);
+  });
+
+  testWidgets('books can be filtered by tradition', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Genesis 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Apostolic Fathers'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Filter by tradition'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Protestant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Apostolic Fathers'), findsNothing);
+    expect(find.text('New Testament'), findsOneWidget);
   });
 
   testWidgets('tapping a verse opens study tools and a word entry', (

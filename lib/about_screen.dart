@@ -31,6 +31,26 @@ class AboutScreen extends StatelessWidget {
       'Translated by R. H. Charles (1913), text from ccel.org, scanned and edited by Joshua Williams.',
     ),
     (
+      'Apostolic Fathers',
+      'Translated by J. B. Lightfoot (1828-1889). Public domain. Text from ccel.org; footnotes removed.',
+    ),
+    (
+      'Apocryphal gospels, acts and revelations',
+      'Ante-Nicene Fathers, volumes 8 and 9. Public domain. Text from ccel.org; footnotes and introductions removed.',
+    ),
+    (
+      'Sayings and Gnostic gospels',
+      'Translations from gospels.net by Mark M. Mattison and, for the Secret Gospel of Mark, Samuel Zinner. Committed to the public domain.',
+    ),
+    (
+      'Letters of Paul, Seneca and Abgar',
+      "From Hone's Apocryphal New Testament, Project Gutenberg eBook 6516. Public domain in the US.",
+    ),
+    (
+      'Paragraph numbers',
+      'Where a source has no verse numbers, this app numbers the paragraphs. Those numbers are not standard citations.',
+    ),
+    (
       'Commentary and dictionary',
       "Matthew Henry's Concise Commentary and Easton's Bible Dictionary (1897), public domain, modules from CrossWire.",
     ),
