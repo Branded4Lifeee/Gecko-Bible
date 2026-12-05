@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/bible_repository.dart';
 import 'data/reading_plan.dart';
 import 'home_widgets/widget_look.dart';
+import 'radio/station.dart';
 
 enum Appearance { system, light, sepia, dark }
 
@@ -312,4 +313,53 @@ class Settings extends ChangeNotifier {
 
   // The new value is readable immediately; the write finishes on its own.
   void _save(Future<bool> write) => notifyListeners();
+
+  /// Radio stations marked to be found again.
+  List<Station> get radioFavorites => [
+    for (final each
+        in _store.getStringList('radioFavorites') ?? const <String>[])
+      ?Station.fromJson(jsonDecode(each)),
+  ];
+
+  bool isFavorite(Station station) =>
+      radioFavorites.any((each) => each.id == station.id);
+
+  void toggleFavorite(Station station) {
+    final kept = radioFavorites;
+    final next = [
+      for (final each in kept)
+        if (each.id != station.id) each,
+    ];
+    if (next.length == kept.length) next.add(station);
+    _store.setStringList('radioFavorites', [
+      for (final each in next) jsonEncode(each.toJson()),
+    ]);
+    notifyListeners();
+  }
+
+  /// Stations not to be listed again.
+  Set<String> get radioHidden => {...?_store.getStringList('radioHidden')};
+
+  set radioHidden(Set<String> ids) {
+    _store.setStringList('radioHidden', ids.toList());
+    notifyListeners();
+  }
+
+  /// Whether only stations in English are listed.
+  bool get radioEnglish => _store.getBool('radioEnglish') ?? true;
+  set radioEnglish(bool value) {
+    _store.setBool('radioEnglish', value);
+    notifyListeners();
+  }
+
+  Station? get radioLast => switch (_store.getString('radioLast')) {
+    final kept? => Station.fromJson(jsonDecode(kept)),
+    null => null,
+  };
+
+  set radioLast(Station? station) {
+    if (station == null) return;
+    _store.setString('radioLast', jsonEncode(station.toJson()));
+    notifyListeners();
+  }
 }

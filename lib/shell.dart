@@ -6,11 +6,16 @@ import 'connect/connect_screen.dart';
 import 'data/bible_repository.dart';
 import 'data/progress.dart';
 import 'data/region.dart';
+import 'app_info_screen.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
 import 'guide/guide_screen.dart';
 import 'home_widgets/home_widgets.dart';
 import 'library/library_screen.dart';
+import 'radio/directory.dart';
+import 'radio/radio_bar.dart';
+import 'radio/radio_player.dart';
+import 'radio/radio_screen.dart';
 import 'reader/reader_screen.dart';
 import 'settings.dart';
 import 'today/today_screen.dart';
@@ -39,6 +44,7 @@ class Shell extends StatefulWidget {
     this.speech,
     this.voiceStore,
     this.audio,
+    this.radioDirectory,
     this.showTour = false,
   });
 
@@ -54,6 +60,9 @@ class Shell extends StatefulWidget {
   /// Null where no voices can be downloaded and played.
   final VoiceStore? voiceStore;
   final AudioOut? audio;
+
+  /// Radio Browser, unless a test stands in for it.
+  final RadioDirectory? radioDirectory;
 
   /// Whether to walk a newcomer through the app.
   final bool showTour;
@@ -80,6 +89,39 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     store: widget.voiceStore,
     audio: widget.audio,
   )..onFinished = _finished;
+
+  /// Radio carries on like reading aloud does; null where nothing can play it.
+  late final radio = switch (widget.audio) {
+    final audio? => RadioPlayer(
+      audio: audio,
+      settings: widget.settings,
+      directory:
+          widget.radioDirectory ??
+          RadioDirectory(agent: 'GeckoBible/$appVersion'),
+      blocked: () => widget.repository.inUk,
+      beforePlay: player.stop,
+    ),
+    null => null,
+  };
+
+  /// Reading aloud takes over from the radio.
+  void _readingChanged() {
+    if (player.active) radio?.yieldToReading();
+  }
+
+  Future<void> _openRadio() async {
+    final radio = this.radio;
+    if (radio == null) return;
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => _radioScreen(radio)));
+  }
+
+  Widget _radioScreen(RadioPlayer radio) => RadioScreen(
+    radio: radio,
+    settings: widget.settings,
+    repository: widget.repository,
+  );
 
   /// A chapter heard to its end counts as read.
   void _finished(Passage passage) {
@@ -108,6 +150,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (widget.showTour && !widget.settings.tourSeen) _tour = 0;
     WidgetsBinding.instance.addObserver(this);
     widget.settings.addListener(_syncWidgets);
+    player.addListener(_readingChanged);
     // After the first frame, so that opening the app never waits for these.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.homeWidgets?.listen(_openFromWidget);
@@ -133,6 +176,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void dispose() {
     widget.settings.removeListener(_syncWidgets);
     WidgetsBinding.instance.removeObserver(this);
+    player.removeListener(_readingChanged);
+    radio?.dispose();
     player.dispose();
     super.dispose();
   }
@@ -156,6 +201,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final inUk = await phoneSeemsInUk(device);
     if (!mounted || inUk == widget.repository.inUk) return;
     setState(() => widget.repository.inUk = inUk);
+    if (inUk) await radio?.stop();
   }
 
   void _syncWidgets() => widget.homeWidgets?.sync();
@@ -170,6 +216,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void _enterStep(int index) {
     final step = _steps[index];
     player.stop();
+    radio?.stop();
     if (step.tab != tab) _show(step.tab);
     if (step.verseOpen case final open?) reader.currentState!.showExample(open);
     setState(() => _tour = index);
@@ -306,6 +353,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               onGo: _read,
               onResume: () => _show(_reader),
               onListen: _listenList,
+              radioScreen: switch (radio) {
+                final radio? => () => _radioScreen(radio),
+                null => null,
+              },
             ),
           ),
           ReaderScreen(
@@ -315,6 +366,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             userData: widget.userData,
             player: player,
             onListen: _listen,
+            onRadio: radio == null ? null : _openRadio,
             visible: tab == _reader,
           ),
           when(
@@ -348,6 +400,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         mainAxisSize: MainAxisSize.min,
         children: [
           MiniPlayer(player: player, onOpen: () => _listen(null, null)),
+          if (radio case final radio?)
+            RadioBar(radio: radio, onOpen: _openRadio),
           TourTarget(
             id: 'navbar',
             child: GlassNav(

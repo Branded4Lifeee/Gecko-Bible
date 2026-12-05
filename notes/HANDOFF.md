@@ -1,9 +1,27 @@
 # Gecko Bible handoff
 
-Version 0.17.0.
+Version 0.18.0, not yet published (the last published version is 0.17.0).
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.18.0
+- Christian radio (below)
+- Reading lists, your own plans, several plans at once and a bookshelf
+- King James and American Standard under each verse, readable pronunciations, verse pictures, note folders, a backup reminder, recent places and a way back after links
+- The King James is held back in the United Kingdom (below)
+
+## Christian radio
+- Code in lib/radio/. The sound uses the same Android player, notification and lock screen controls as reading aloud (android_kotlin/Playback.kt, `stream`). Starting one stops the other.
+- The station list comes from Radio Browser (https://api.radio-browser.info), a free list kept by volunteers. It is asked only when the radio screen is opened, and told when a station is played, which is how it ranks them.
+- Only secure (https) stations that passed the directory's last check are shown. Talk-only stations and those tagged with other faiths are dropped (lib/radio/station.dart). The tags are written by volunteers, so some stations will be wrong: a long press hides one.
+- Nothing is stored or recorded. Pausing disconnects; playing joins the broadcast again. Song titles are not shown.
+- Off where the phone shows it is in the United Kingdom, because linking there to stations without a UK license can break copyright law.
+- The app does not license any music. Each station answers for what it broadcasts.
+
+## United Kingdom
+- lib/data/region.dart judges the country from the mobile network, SIM and time zone, with no permission and no network use. There the King James is not offered (`ukHeldTranslations`) and radio is off.
+- Take `kjv` out of the list if permission is granted. This limits what a published version shows; it does not remove the text from the download or from the public repository.
 
 ## New in 0.17.0
 - A Listen screen that follows the reading letter by letter, and a bar that stays while moving around the app
@@ -88,7 +106,7 @@ All voices were started on 2026-12-05. If parts fail, run it again (see "Make th
 - Download and install inside the app
 
 ## Updates and going online
-- The app holds the Android internet and install-packages permissions only for updates (lib/update/, android_kotlin/). Everything else works with no connection. The notification and start-after-restart permissions are only for the reminder.
+- The internet permission is used for updates (lib/update/), downloading voices and radio. Reading and study work with no connection. The install-packages permission is only for updates; the notification and start-after-restart permissions are for the reminder and playback controls.
 - It asks for `releases/latest/download/update.json` after opening or returning, at most once a day after a successful answer. No connection, no release or a bad answer does nothing.
 - The message opens by itself once per version and only on Today; after that a card stays on Today until the version is installed or skipped. About has "Check for updates" and a switch to turn the automatic check off.
 - Nothing is downloaded until the reader taps. The APK goes to the app's cache, its size and SHA-256 are compared with update.json, then it is handed to Android's installer, which asks the reader to confirm (and, the first time, to allow installs from Gecko Bible). A browser download is offered if that fails.
@@ -118,7 +136,7 @@ All voices were started on 2026-12-05. If parts fail, run it again (see "Make th
 
 ### Screens
 - Five tabs: Today, Read, Library, Connect, Guide. Back from another tab returns to Today
-- Today: search, continue reading, the active plan's day, tools and recent marks
+- Today: search, continue reading, the day of each followed plan, tools (including lists and radio) and recent marks and places
 - Read: swipe between chapters, book and chapter picker, last position remembered
 - Tap a verse and Words, Links, People, Commentary and marks unfold under it
 - Study view: text, original, book date and canon, words, links, people and places, commentary and marks on one page
@@ -135,8 +153,9 @@ All voices were started on 2026-12-05. If parts fail, run it again (see "Make th
 - Easton's and Smith's dictionaries
 - Cross-references, and links from editors' footnotes; Bible verses show which writings point to them
 - People and places for each verse, with every verse that mentions them
-- Nine reading plans balanced by length, with minutes per day and progress
-- Highlights, bookmarks and notes, with backup and restore through a file or copied text
+- Nine reading plans balanced by length, with minutes per day and progress, and plans of your own
+- Reading lists and a bookshelf of what has been read
+- Highlights, bookmarks and notes in folders, with backup and restore through a file or copied text
 - Listen with a choice of voices, following letter by letter; copy or share a verse, system, light, sepia and dark themes, text size
 - Optional daily reminder, home screen widgets and a tour of the app
 
@@ -188,6 +207,8 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/study/chapter_map.dart, bible_map.dart | Map over the text and full map |
 | lib/compare/, lib/connect/, lib/library/ | Compare and side by side, connection map, library and timeline |
 | lib/guide/ | Guide screen; feelings, verses and study paths in guide_content.dart |
+| lib/lists/, lib/library/bookshelf_screen.dart, lib/plans/ | Reading lists, the bookshelf and the plan builder |
+| lib/radio/ | Christian radio: station list, player, screen and bar |
 | lib/plans_screen.dart, lib/data/reading_plan.dart | Reading plans |
 | lib/settings.dart | Saved preferences and reading-plan progress |
 | lib/theme.dart, lib/ui/, shaders/ | Colors, shared panels, glass bar, light shader |
@@ -253,6 +274,7 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 ## Known issues
 
 ### Not tried on a phone
+- Radio: not heard on a phone, and the live station list has not been seen (tests use a stand-in). Check playing with the screen off, calls interrupting, switching between Wi-Fi and mobile data, and which stations come up.
 - Today screen, search, chapter map, call button, update check and download, map and GitHub link. Check shader, blur and motion for speed and battery.
 - Home screen widgets in all three looks: checked by tests and by drawings made from the layout files, not on a phone. Check how they fit at different sizes, the midnight change, the share, another-verse and tick buttons, adding from inside the app and that taps land in the right place. Some phone makers' launchers limit widget refreshing.
 - The tour, reminder, share sheet and backup files: the screens are tested, the Android side only by building it.

@@ -33,8 +33,9 @@ jobs:
       # Lets read-aloud find the phone's voice and links open the browser.
       - run: sed -i 's#<queries>#<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>#' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'TTS_SERVICE' android/app/src/main/AndroidManifest.xml
-      # Updates: the app is otherwise offline. It looks for a newer version,
-      # downloads it when asked and hands it to Android's installer.
+      # Updates, downloaded voices and radio use the internet; the rest is
+      # offline. A newer version is downloaded when asked and handed to
+      # Android's installer.
       - run: sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application#' android/app/src/main/AndroidManifest.xml
       - run: sed -i 's#</application>#    <receiver android:name=".InstallReceiver" android:exported="false"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml

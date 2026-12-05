@@ -18,6 +18,7 @@ import android.media.MediaMetadata
 import android.media.MediaPlayer
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -49,6 +50,12 @@ class AudioChannel(private val context: Context) : MethodChannel.MethodCallHandl
                     call.argument<String>("subtitle")!!,
                     call.argument<Boolean>("playing")!!,
                 )
+                "stream" -> Playback.stream(
+                    context,
+                    call.argument<String>("url")!!,
+                    call.argument<String>("title")!!,
+                    call.argument<String>("subtitle")!!,
+                )
                 "state" -> {
                     result.success(Playback.state())
                     return
@@ -66,9 +73,10 @@ class AudioChannel(private val context: Context) : MethodChannel.MethodCallHandl
 }
 
 /**
- * The one sound being played. A recording plays here; while the phone's own
- * voice reads, this only keeps the app awake and shows the controls. Either way
- * PlaybackService keeps Android from putting the app to sleep.
+ * The one sound being played. A recording or a radio station plays here; while
+ * the phone's own voice reads, this only keeps the app awake and shows the
+ * controls. Either way PlaybackService keeps Android from putting the app to
+ * sleep.
  */
 object Playback {
     /** Where button presses and the end of a chapter are reported. */
@@ -80,7 +88,15 @@ object Playback {
     private var focus: AudioFocusRequest? = null
     private var focused = false
     private var pausedForCall = false
+
+    /** Set while the app is pausing because something else interrupted. */
+    private var interrupting = false
     private var noisy: BroadcastReceiver? = null
+    private var wifiLock: WifiManager.WifiLock? = null
+
+    /** Whether what is, or was last, playing is a radio station. */
+    var live = false
+        private set
 
     /** Whether the service should be up, and the one that is. */
     var wanted = false
@@ -99,6 +115,11 @@ object Playback {
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
         .build()
 
+    private val music = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_MEDIA)
+        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        .build()
+
     fun load(
         context: Context,
         path: String,
@@ -108,6 +129,7 @@ object Playback {
         newSubtitle: String,
         play: Boolean,
     ) {
+        leaveRadio(context)
         release()
         title = newTitle
         subtitle = newSubtitle
@@ -137,6 +159,84 @@ object Playback {
         }
     }
 
+    /**
+     * Joins a station. It connects in the background and reports "playing",
+     * "buffering", "error" or "ended" as it goes.
+     */
+    fun stream(context: Context, url: String, newTitle: String, newSubtitle: String) {
+        release()
+        // Focus asked for reading aloud is not the kind music wants.
+        if (!live) giveBackFocus(context)
+        live = true
+        title = newTitle
+        subtitle = newSubtitle
+        speed = 1f
+        val next = MediaPlayer()
+        try {
+            next.setAudioAttributes(music)
+            next.setWakeMode(context.applicationContext, PowerManager.PARTIAL_WAKE_LOCK)
+            next.setDataSource(url)
+        } catch (error: Exception) {
+            next.release()
+            throw error
+        }
+        next.setOnPreparedListener {
+            if (player === it && playing) {
+                it.start()
+                onCommand?.invoke("playing")
+            }
+        }
+        next.setOnInfoListener { it, what, _ ->
+            if (player === it) {
+                when (what) {
+                    MediaPlayer.MEDIA_INFO_BUFFERING_START -> onCommand?.invoke("buffering")
+                    MediaPlayer.MEDIA_INFO_BUFFERING_END -> onCommand?.invoke("playing")
+                }
+            }
+            false
+        }
+        next.setOnErrorListener { it, _, _ ->
+            if (player === it) onCommand?.invoke("error")
+            true
+        }
+        next.setOnCompletionListener {
+            if (player === it) onCommand?.invoke("ended")
+        }
+        player = next
+        playing = true
+        takeFocus(context)
+        holdWifi(context)
+        next.prepareAsync()
+        show(context)
+    }
+
+    /** Keeps Wi-Fi from dozing while a station plays with the screen off. */
+    @Suppress("DEPRECATION")
+    private fun holdWifi(context: Context) {
+        runCatching {
+            val manager = context.applicationContext
+                .getSystemService(Context.WIFI_SERVICE) as WifiManager
+            val lock = wifiLock
+                ?: manager.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "gecko:radio")
+                    .also {
+                        it.setReferenceCounted(false)
+                        wifiLock = it
+                    }
+            lock.acquire()
+        }
+    }
+
+    private fun releaseWifi() {
+        wifiLock?.let { if (it.isHeld) it.release() }
+    }
+
+    private fun leaveRadio(context: Context) {
+        if (!live) return
+        live = false
+        releaseWifi()
+        giveBackFocus(context)
+    }
+
     private fun seekTo(player: MediaPlayer, ms: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             player.seekTo(ms.toLong(), MediaPlayer.SEEK_CLOSEST)
@@ -151,6 +251,8 @@ object Playback {
     }
 
     fun play(context: Context) {
+        // A station is joined afresh with stream().
+        if (live) return
         val current = player ?: return
         takeFocus(context)
         current.start()
@@ -160,14 +262,23 @@ object Playback {
     }
 
     fun pause(context: Context) {
-        player?.let { if (it.isPlaying) it.pause() }
+        if (live) {
+            // A broadcast can't be held; hang up and save the data.
+            release()
+            releaseWifi()
+        } else {
+            player?.let { if (it.isPlaying) it.pause() }
+        }
         playing = false
-        pausedForCall = false
+        // An interruption is still waited out; the listener's own pause is not.
+        if (!interrupting) pausedForCall = false
+        interrupting = false
         wakeLock?.let { if (it.isHeld) it.release() }
         if (wanted) show(context)
     }
 
     fun seek(context: Context, ms: Int) {
+        if (live) return
         val current = player ?: return
         seekTo(current, ms)
         show(context, ms)
@@ -175,13 +286,16 @@ object Playback {
 
     fun setSpeed(context: Context, value: Float) {
         speed = value
+        if (live) return
         val current = player ?: return
         if (current.isPlaying) applySpeed(current)
         show(context)
     }
 
     fun hold(context: Context, newTitle: String, newSubtitle: String, nowPlaying: Boolean) {
+        leaveRadio(context)
         release()
+        interrupting = false
         title = newTitle
         subtitle = newSubtitle
         playing = nowPlaying
@@ -201,6 +315,7 @@ object Playback {
     }
 
     fun state(): Map<String, Any>? {
+        if (live) return null
         val current = player ?: return null
         return mapOf(
             "position" to current.currentPosition,
@@ -216,6 +331,8 @@ object Playback {
 
     fun stop(context: Context) {
         release()
+        releaseWifi()
+        live = false
         playing = false
         wakeLock?.let { if (it.isHeld) it.release() }
         giveBackFocus(context)
@@ -238,6 +355,7 @@ object Playback {
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> if (playing) {
                 pausedForCall = true
+                interrupting = true
                 onCommand?.invoke("pause")
             }
             AudioManager.AUDIOFOCUS_GAIN -> if (pausedForCall) {
@@ -253,8 +371,9 @@ object Playback {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         focused = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                .setAudioAttributes(speech)
-                .setWillPauseWhenDucked(true)
+                .setAudioAttributes(if (live) music else speech)
+                // Music can play on quietly under a notification; words can't.
+                .setWillPauseWhenDucked(!live)
                 .setOnAudioFocusChangeListener(focusChanged)
                 .build()
             focus = request
@@ -280,6 +399,7 @@ object Playback {
         focus = null
         focused = false
         pausedForCall = false
+        interrupting = false
     }
 
     /** Pulling out headphones should not start reading to the room. */
@@ -321,6 +441,7 @@ object Playback {
                 }
 
                 override fun onSeekTo(pos: Long) {
+                    if (live) return
                     player?.let { current -> seekTo(current, pos.toInt()) }
                 }
             })
@@ -331,7 +452,9 @@ object Playback {
     /** Brings the controls up to date, starting the service if need be. */
     private fun show(context: Context, at: Int? = null) {
         val current = sessionFor(context)
-        val position = (at ?: player?.currentPosition)?.toLong()
+        // A station has no length, and asking one still connecting breaks it.
+        val timed = if (live) null else player
+        val position = (at ?: timed?.currentPosition)?.toLong()
             ?: PlaybackState.PLAYBACK_POSITION_UNKNOWN
         current.setPlaybackState(
             PlaybackState.Builder()
@@ -340,7 +463,7 @@ object Playback {
                         PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP or
                         PlaybackState.ACTION_SKIP_TO_NEXT or
                         PlaybackState.ACTION_SKIP_TO_PREVIOUS or
-                        (if (player != null) PlaybackState.ACTION_SEEK_TO else 0L),
+                        (if (timed != null) PlaybackState.ACTION_SEEK_TO else 0L),
                 )
                 .setState(
                     if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
@@ -353,7 +476,7 @@ object Playback {
             MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, subtitle)
-                .putLong(MediaMetadata.METADATA_KEY_DURATION, player?.duration?.toLong() ?: -1L)
+                .putLong(MediaMetadata.METADATA_KEY_DURATION, timed?.duration?.toLong() ?: -1L)
                 .build(),
         )
         if (wanted && service != null) {
@@ -373,11 +496,15 @@ object Playback {
     }
 
     fun notification(context: Context): Notification {
-        val channel = "reading"
+        val channel = if (live) "radio" else "reading"
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(
-                NotificationChannel(channel, "Reading aloud", NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(
+                    channel,
+                    if (live) "Christian radio" else "Reading aloud",
+                    NotificationManager.IMPORTANCE_LOW,
+                ),
             )
             Notification.Builder(context, channel)
         } else {
@@ -400,6 +527,7 @@ object Playback {
             ).build()
         }
 
+        val step = if (live) "station" else "chapter"
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
         builder
             .setSmallIcon(android.R.drawable.ic_media_play)
@@ -409,7 +537,7 @@ object Playback {
             .setOngoing(playing)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
-            .addAction(button(android.R.drawable.ic_media_previous, "Previous chapter", "previous"))
+            .addAction(button(android.R.drawable.ic_media_previous, "Previous $step", "previous"))
             .addAction(
                 if (playing) {
                     button(android.R.drawable.ic_media_pause, "Pause", "pause")
@@ -417,7 +545,7 @@ object Playback {
                     button(android.R.drawable.ic_media_play, "Play", "play")
                 },
             )
-            .addAction(button(android.R.drawable.ic_media_next, "Next chapter", "next"))
+            .addAction(button(android.R.drawable.ic_media_next, "Next $step", "next"))
             .addAction(button(android.R.drawable.ic_menu_close_clear_cancel, "Stop", "stop"))
             .setStyle(
                 Notification.MediaStyle()
@@ -433,7 +561,7 @@ object Playback {
     }
 }
 
-/** Only here so that Android lets the reading go on with the screen off. */
+/** Only here so that Android lets the sound go on with the screen off. */
 class PlaybackService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 

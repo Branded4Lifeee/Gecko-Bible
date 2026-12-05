@@ -208,9 +208,9 @@ List<TourStep> tourSteps({required bool widgets}) => [
   ),
   const TourStep(
     'Tools',
-    'Lists keeps your own collections of verses and books. Notes holds your '
-        'highlights and bookmarks and can back them up. Side by side compares '
-        'stories told twice, and there is a dictionary and a timeline.',
+    'Lists keeps your own verses and books, Radio plays Christian stations '
+        'while you read, and Notes holds your highlights and can back them up. '
+        'There is also a side by side view, a dictionary and a timeline.',
     tab: TourTab.today,
     target: 'tools',
   ),
@@ -225,7 +225,7 @@ List<TourStep> tourSteps({required bool widgets}) => [
   ),
   const TourStep(
     "You're ready",
-    'Everything works without a connection. Enjoy your reading.',
+    'Reading and study work without a connection. Enjoy your reading.',
     tab: TourTab.today,
   ),
 ];

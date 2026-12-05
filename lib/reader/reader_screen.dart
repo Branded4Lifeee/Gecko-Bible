@@ -30,6 +30,7 @@ class ReaderScreen extends StatefulWidget {
     required this.settings,
     required this.userData,
     required this.player,
+    this.onRadio,
     required this.onListen,
     this.visible = true,
   });
@@ -41,6 +42,9 @@ class ReaderScreen extends StatefulWidget {
   final Settings settings;
   final UserData userData;
   final ReadingPlayer player;
+
+  /// Opens the radio; null where it can't be played.
+  final VoidCallback? onRadio;
 
   /// Opens the listening screen, starting at the verse in that place of the
   /// chapter, or carrying on if null.
@@ -568,6 +572,7 @@ class ReaderScreenState extends State<ReaderScreen> {
         '${widget.repository.book(passage.book).name} ${passage.chapter}',
       ),
       'Listen': () => _listen(here: unfolded != null),
+      'Christian radio': ?widget.onRadio,
     };
     return PopupMenuButton<String>(
       tooltip: 'More',

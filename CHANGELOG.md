@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.18.0 (2026-12-05)
+- Christian radio to listen to while you study, on Today under Radio. It keeps playing with the screen off. It needs the internet and uses data, and is not offered in the United Kingdom for now
+- Reading lists: keep verses, chapters and books together, put them in order, share them, hear one read straight through or turn it into a plan
+- Build your own reading plan from any books at your own pace, and follow several plans at once
+- A bookshelf showing every book and how much of it you have read. Mark chapters as read
+- Show the King James or American Standard under each verse. The King James is not offered in the United Kingdom for now
+- Pronunciations written so you can read them aloud
+- Share a verse as a picture
+- Folders for your notes, and a gentle reminder to save a backup
+- Return to where you were after following a link, and jump back to recent places
+
 ## 0.17.0 (2026-12-05)
 - Listen: a new screen that follows the reading like song lyrics, lighting each letter as it is said, with the verses around it softly faded
 - Choose who reads: your phone, three recordings of people (Barry Hays, Bob Souer and Jordan Gilbert) or three computer voices (Hannah, Bella and Emma)

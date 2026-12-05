@@ -19,7 +19,8 @@ import kotlin.concurrent.thread
  * asks the reader to confirm (Android refuses it unless it is signed with the
  * same key as this app); passing words and taps between the app and its home
  * screen widgets (Widgets.kt); sharing, files and the daily reminder
- * (DeviceChannel.kt); and playing recordings (Playback.kt).
+ * (DeviceChannel.kt); and playing recordings and radio
+ * (Playback.kt).
  */
 class MainActivity : FlutterActivity() {
     private var widgets: MethodChannel? = null
@@ -84,7 +85,9 @@ class MainActivity : FlutterActivity() {
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gecko/audio")
         channel.setMethodCallHandler(AudioChannel(applicationContext))
         Playback.onCommand = { command ->
-            runOnUiThread { channel.invokeMethod("command", command) }
+            // A station's controls and the reading's are heard separately.
+            val to = if (Playback.live) "radio" else "command"
+            runOnUiThread { channel.invokeMethod(to, command) }
         }
     }
 

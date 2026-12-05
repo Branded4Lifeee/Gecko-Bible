@@ -55,6 +55,10 @@ class AboutScreen extends StatelessWidget {
       'Hannah, Bella, Emma and Michael are made with Kokoro-82M, Apache License 2.0. github.com/hexgrad/kokoro',
     ),
     (
+      'Christian radio',
+      "Stations are found through Radio Browser (radio-browser.info), a free list kept by volunteers, and played from the broadcasters' own streams. Playing one tells Radio Browser it was chosen, and it and the station see your internet address, as any website does. Not offered in the United Kingdom.",
+    ),
+    (
       'Letter timings',
       'Matched with torchaudio (BSD license) and the wav2vec 2.0 English weights (MIT license).',
     ),

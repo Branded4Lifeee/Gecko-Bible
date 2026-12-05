@@ -66,6 +66,7 @@ class FakeAudio implements AudioOut {
   var position = 0;
   var playing = false;
   void Function(String)? command;
+  void Function(String)? radio;
 
   @override
   Future<void> load(
@@ -122,6 +123,19 @@ class FakeAudio implements AudioOut {
 
   @override
   set onCommand(void Function(String command) listener) => command = listener;
+
+  @override
+  Future<void> stream(
+    String url, {
+    required String title,
+    required String subtitle,
+  }) async {
+    playing = true;
+    calls.add('stream $url');
+  }
+
+  @override
+  set onRadio(void Function(String event) listener) => radio = listener;
 }
 
 /// The published files, as tool/voices writes them (test/fixtures).

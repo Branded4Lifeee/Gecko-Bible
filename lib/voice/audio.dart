@@ -40,6 +40,17 @@ abstract class AudioOut {
 
   /// "play", "pause", "next", "previous", "stop" or "ended".
   set onCommand(void Function(String command) listener);
+
+  /// Plays an internet radio station.
+  Future<void> stream(
+    String url, {
+    required String title,
+    required String subtitle,
+  });
+
+  /// "playing", "buffering", "error" or "ended" from a station, and "play",
+  /// "pause", "next", "previous" or "stop" from its controls.
+  set onRadio(void Function(String event) listener);
 }
 
 /// Talks to android_kotlin/Playback.kt.
@@ -102,8 +113,37 @@ class AndroidAudio implements AudioOut {
   });
 
   @override
-  set onCommand(void Function(String command) listener) =>
-      _channel.setMethodCallHandler((call) async {
-        if (call.method == 'command') listener(call.arguments as String);
-      });
+  Future<void> stream(
+    String url, {
+    required String title,
+    required String subtitle,
+  }) => _channel.invokeMethod('stream', {
+    'url': url,
+    'title': title,
+    'subtitle': subtitle,
+  });
+
+  void Function(String)? _command;
+  void Function(String)? _radio;
+
+  @override
+  set onCommand(void Function(String command) listener) {
+    _command = listener;
+    _hear();
+  }
+
+  @override
+  set onRadio(void Function(String event) listener) {
+    _radio = listener;
+    _hear();
+  }
+
+  void _hear() => _channel.setMethodCallHandler((call) async {
+    final listener = switch (call.method) {
+      'command' => _command,
+      'radio' => _radio,
+      _ => null,
+    };
+    listener?.call(call.arguments as String);
+  });
 }

@@ -35,6 +35,7 @@ class TodayScreen extends StatelessWidget {
     required this.onGo,
     required this.onResume,
     this.onListen,
+    this.radioScreen,
     this.updates,
     this.homeWidgets,
     this.onTour,
@@ -53,6 +54,9 @@ class TodayScreen extends StatelessWidget {
 
   /// Reads a list aloud.
   final void Function(List<Passage> entries)? onListen;
+
+  /// The radio's page; null where it can't be played.
+  final Widget Function()? radioScreen;
 
   final Updates? updates;
 
@@ -571,6 +575,7 @@ class TodayScreen extends StatelessWidget {
           onListen: onListen,
         ),
       ),
+      if (radioScreen case final screen?) (Icons.radio, 'Radio', screen),
       (
         Icons.bookmark_border,
         'Notes',
