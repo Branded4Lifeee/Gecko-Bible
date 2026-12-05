@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gecko_bible/app_info_screen.dart';
 import 'package:gecko_bible/compare/parallels.dart';
+import 'package:gecko_bible/compare/parallels_screen.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/library/timeline_screen.dart';
 import 'package:gecko_bible/study/bible_map.dart';
+import 'package:gecko_bible/ui/backdrop.dart';
 
 import 'test_repository.dart';
 
@@ -52,10 +54,40 @@ void main() {
     expect(find.text(sourceAddress), findsOneWidget);
   });
 
-  testWidgets('the timeline starts with the oldest books', (tester) async {
+  testWidgets('the timeline starts with the oldest books and jumps by chart', (
+    tester,
+  ) async {
+    Backdrop.animate = false;
     await tester.pumpWidget(
       MaterialApp(home: TimelineScreen(repository: repository)),
     );
-    expect(find.text('Before 500 BC'), findsOneWidget);
+    final first = find.text('Before 500 BC');
+    expect(first, findsOneWidget);
+    final before = tester.getTopLeft(first).dy;
+
+    // The right-hand end of the chart is the latest books.
+    final chart = find.bySemanticsLabel(RegExp('When the books were written'));
+    final area = tester.getRect(chart);
+    await tester.tapAt(Offset(area.right - 4, area.center.dy));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(first).dy, lessThan(before));
+    expect(
+      tester.getTopLeft(find.text('Later')).dy,
+      lessThan(tester.view.physicalSize.height / tester.view.devicePixelRatio),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an account touched side by side opens beside the first', (
+    tester,
+  ) async {
+    Backdrop.animate = false;
+    await tester.pumpWidget(
+      MaterialApp(home: ParallelsScreen(repository: repository)),
+    );
+    await tester.tap(find.text('Luke').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Matthew 3'), findsOneWidget);
+    expect(find.text('Luke 3'), findsOneWidget);
   });
 }

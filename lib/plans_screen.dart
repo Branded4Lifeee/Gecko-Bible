@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'data/bible_repository.dart';
 import 'data/reading_plan.dart';
 import 'settings.dart';
+import 'ui/panels.dart';
 
 /// One label and starting chapter for each unbroken run within a book.
 List<(String, Passage)> planRuns(
@@ -47,43 +50,168 @@ class PlansScreen extends StatelessWidget {
   final BibleRepository repository;
   final Settings settings;
 
+  /// The usual length of a day's reading.
+  int _usual(ReadingPlan plan) {
+    final chapters = plan
+        .schedule(repository.books, repository.chapterLengths)
+        .expand((day) => day)
+        .toList();
+    return (planMinutes(repository, chapters) / plan.days).ceil();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Reading plans')),
+    final usual = {for (final plan in ReadingPlan.all) plan.key: _usual(plan)};
+    return BackdropScaffold(
+      title: 'Reading plans',
       body: ListenableBuilder(
         listenable: settings,
         builder: (context, _) => ListView(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            0,
+            16,
+            MediaQuery.paddingOf(context).bottom + 24,
+          ),
           children: [
-            for (final plan in ReadingPlan.all)
-              ListTile(
-                title: Text(plan.title),
-                subtitle: Text(
-                  '${settings.daysRead(plan.key).length} of ${plan.days} days',
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Text(
+                'Plans have no dates, so there is nothing to fall behind. '
+                'Run as many as you like.',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-                onTap: () async {
-                  final picked = await Navigator.of(context).push<Passage>(
-                    MaterialPageRoute(
-                      builder: (_) => _PlanScreen(
-                        repository: repository,
-                        settings: settings,
-                        plan: plan,
-                      ),
-                    ),
-                  );
-                  if (picked != null && context.mounted) {
-                    Navigator.of(context).pop(picked);
-                  }
-                },
               ),
+            ),
+            for (final plan in ReadingPlan.all)
+              _card(context, plan, usual[plan.key]!),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, ReadingPlan plan, int minutes) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final read = settings.daysRead(plan.key).length;
+    final active = settings.activePlan == plan.key;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(
+        color: active
+            ? scheme.primary
+            : scheme.outlineVariant.withValues(alpha: 0.6),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
+          onTap: () async {
+            final picked = await Navigator.of(context).push<Passage>(
+              MaterialPageRoute(
+                builder: (_) => _PlanScreen(
+                  repository: repository,
+                  settings: settings,
+                  plan: plan,
+                ),
+              ),
+            );
+            if (picked != null && context.mounted) {
+              Navigator.of(context).pop(picked);
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                _Ring(
+                  value: read / plan.days,
+                  size: 52,
+                  child: Text(
+                    '${(100 * read / plan.days).floor()}%',
+                    textScaler: TextScaler.noScaling,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        plan.title,
+                        style: const TextStyle(
+                          fontFamily: 'Spectral',
+                          fontSize: 17,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$read of ${plan.days} days  ·  about $minutes min a day',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      if (active)
+                        Text(
+                          'Current plan',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.primary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _PlanScreen extends StatelessWidget {
+/// A circle of progress with something in the middle.
+class _Ring extends StatelessWidget {
+  const _Ring({required this.value, required this.size, required this.child});
+
+  final double value;
+  final double size;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: CircularProgressIndicator(
+              value: value,
+              strokeWidth: size / 12,
+              strokeCap: StrokeCap.round,
+              backgroundColor: Theme.of(
+                context,
+              ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// One plan: every day as a square, with the chosen day docked below.
+class _PlanScreen extends StatefulWidget {
   const _PlanScreen({
     required this.repository,
     required this.settings,
@@ -95,84 +223,246 @@ class _PlanScreen extends StatelessWidget {
   final ReadingPlan plan;
 
   @override
+  State<_PlanScreen> createState() => _PlanScreenState();
+}
+
+class _PlanScreenState extends State<_PlanScreen> {
+  static const _cell = 44.0, _gap = 8.0;
+
+  late final schedule = widget.plan.schedule(
+    widget.repository.books,
+    widget.repository.chapterLengths,
+  );
+
+  /// The day the reader touched; otherwise the next one is shown.
+  int? picked;
+  ScrollController? scroll;
+
+  ReadingPlan get plan => widget.plan;
+  Settings get settings => widget.settings;
+
+  @override
+  void dispose() {
+    scroll?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final schedule = plan.schedule(repository.books, repository.chapterLengths);
-    final theme = Theme.of(context);
-
-    Widget day(BuildContext context, int day, Set<int> read) => ListTile(
-      leading: Checkbox(
-        value: read.contains(day),
-        onChanged: (value) {
-          settings.activePlan = plan.key;
-          settings.setDayRead(plan.key, day, value ?? false);
-        },
-      ),
-      title: Text(
-        'Day ${day + 1}  ·  ${planMinutes(repository, schedule[day])} min',
-      ),
-      subtitle: Wrap(
-        spacing: 8,
-        children: [
-          for (final (label, passage) in planRuns(repository, schedule[day]))
-            ActionChip(
-              label: Text(label),
-              onPressed: () {
-                settings.activePlan = plan.key;
-                Navigator.of(context).pop(passage);
-              },
-            ),
-        ],
-      ),
-    );
-
-    return Scaffold(
-      appBar: AppBar(title: Text(plan.title)),
+    return BackdropScaffold(
+      title: plan.title,
       body: ListenableBuilder(
         listenable: settings,
         builder: (context, _) {
           final read = settings.daysRead(plan.key);
-          // The first day not yet ticked. There are no dates to fall behind.
+          // The first day not yet ticked.
           var next = 0;
           while (next < plan.days && read.contains(next)) {
             next++;
           }
-          return ListView.builder(
-            itemCount: schedule.length + 1,
-            itemBuilder: (context, index) {
-              if (index > 0) return day(context, index - 1, read);
-              return Card(
-                margin: const EdgeInsets.all(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              next == plan.days ? 'Finished' : 'Up next',
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            LinearProgressIndicator(
-                              value: read.length / plan.days,
-                            ),
-                            const SizedBox(height: 4),
-                            Text('${read.length} of ${plan.days} days read'),
-                          ],
-                        ),
-                      ),
-                      if (next < plan.days) day(context, next, read),
-                    ],
-                  ),
-                ),
-              );
-            },
+          final shown = picked ?? min(next, plan.days - 1);
+          return Column(
+            children: [
+              Expanded(child: _days(read, next, shown)),
+              _dock(read, shown),
+            ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _days(Set<int> read, int next, int shown) {
+    final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final columns = max(4, (box.maxWidth - 32 + _gap) ~/ (_cell + _gap));
+        // Long plans open near where the reader has got to.
+        final row = min(next, plan.days - 1) ~/ columns;
+        scroll ??= ScrollController(
+          initialScrollOffset: row > 6 ? (row - 3) * (_cell + _gap) : 0,
+        );
+        return CustomScrollView(
+          controller: scroll,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                child: Row(
+                  children: [
+                    _Ring(
+                      value: read.length / plan.days,
+                      size: 96,
+                      child: Text(
+                        '${read.length}',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          fontFamily: 'Spectral',
+                          fontSize: 30,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 18),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${read.length} of ${plan.days} days read',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          Text(
+                            next == plan.days
+                                ? 'Finished. Every day is ticked.'
+                                : 'Next is day ${next + 1}.',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              sliver: SliverToBoxAdapter(child: SectionLabel('Days')),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              sliver: SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: _gap,
+                  crossAxisSpacing: _gap,
+                  mainAxisExtent: _cell,
+                ),
+                itemCount: plan.days,
+                itemBuilder: (context, day) => _square(
+                  day,
+                  read: read.contains(day),
+                  next: day == next,
+                  shown: day == shown,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _square(
+    int day, {
+    required bool read,
+    required bool next,
+    required bool shown,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: BorderSide(
+        width: shown ? 2.5 : 1,
+        color: shown
+            ? scheme.onSurface
+            : next
+            ? scheme.primary
+            : scheme.outlineVariant.withValues(alpha: 0.5),
+      ),
+    );
+    return Semantics(
+      button: true,
+      selected: shown,
+      label: 'Day ${day + 1}, ${read ? 'read' : 'not read'}',
+      excludeSemantics: true,
+      child: Material(
+        color: read ? scheme.primary : scheme.surfaceContainerLow,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
+          onTap: () => setState(() => picked = day),
+          child: Center(
+            child: Text(
+              '${day + 1}',
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                fontSize: 13,
+                color: read ? scheme.onPrimary : scheme.onSurface,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// What to read on one day, and a way to tick it off.
+  Widget _dock(Set<int> read, int day) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final done = read.contains(day);
+    void mark() {
+      // Ticking moves on to the next day; unticking stays put.
+      setState(() => picked = done ? day : null);
+      settings.activePlan = plan.key;
+      settings.setDayRead(plan.key, day, !done);
+    }
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        child: Material(
+          color: scheme.surfaceContainerHigh,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: scheme.primary.withValues(alpha: 0.4)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Day ${day + 1}  ·  '
+                  '${planMinutes(widget.repository, schedule[day])} min'
+                  '${done ? '  ·  read' : ''}',
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final (label, passage) in planRuns(
+                      widget.repository,
+                      schedule[day],
+                    ))
+                      ActionChip(
+                        avatar: const Icon(Icons.arrow_forward, size: 16),
+                        label: Text(label),
+                        onPressed: () {
+                          settings.activePlan = plan.key;
+                          Navigator.of(context).pop(passage);
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                done
+                    ? OutlinedButton(
+                        onPressed: mark,
+                        child: const Text('Mark unread'),
+                      )
+                    : FilledButton.icon(
+                        icon: const Icon(Icons.check),
+                        onPressed: mark,
+                        label: const Text('Mark read'),
+                      ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

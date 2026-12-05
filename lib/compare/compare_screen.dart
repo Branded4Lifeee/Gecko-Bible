@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
 import '../reader/book_picker.dart';
+import '../ui/panels.dart';
 
 /// Pairs of passages worth reading together.
 const comparisons = [
@@ -37,8 +38,8 @@ class _CompareScreenState extends State<CompareScreen> {
   @override
   Widget build(BuildContext context) {
     final repository = widget.repository;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Compare')),
+    return BackdropScaffold(
+      title: 'Compare',
       body: SafeArea(
         child: Column(
           children: [
@@ -92,9 +93,15 @@ class _CompareScreenState extends State<CompareScreen> {
                         onPick: (p) => setState(() => first = p),
                       ),
                     ),
-                    const SizedBox.square(
-                      dimension: 8,
-                      child: ColoredBox(color: Colors.black26),
+                    // A gold hairline between the two.
+                    SizedBox(
+                      width: box.maxWidth > 600 ? 1 : double.infinity,
+                      height: box.maxWidth > 600 ? double.infinity : 1,
+                      child: ColoredBox(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.5),
+                      ),
                     ),
                     Expanded(
                       child: _Pane(

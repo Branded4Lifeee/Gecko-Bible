@@ -164,9 +164,13 @@ void main() {
     await tapOnToday(tester, find.text('Plans'));
     await tester.tap(find.text('New Testament in 90 days'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(Checkbox).first);
+    await tester.tap(find.text('Mark read'));
     await tester.pumpAndSettle();
     expect(settings.daysRead('nt'), {0});
+    expect(find.textContaining('Day 2 '), findsOneWidget);
+    await tester.tap(find.text('1').last); // the square, not the ring
+    await tester.pumpAndSettle();
+    expect(find.text('Mark unread'), findsOneWidget);
     await tester.tap(find.textContaining(RegExp(r'^Matthew 1\D')).first);
     await tester.pumpAndSettle();
     expect(find.text('Matthew 1'), findsOneWidget);

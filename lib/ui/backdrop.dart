@@ -63,7 +63,8 @@ class _BackdropState extends State<Backdrop>
     return RepaintBoundary(
       child: CustomPaint(
         painter: _Light(shader, time, scheme.surface, scheme.primary),
-        child: widget.child,
+        // Its own layer, so the moving light does not repaint the page.
+        child: RepaintBoundary(child: widget.child),
       ),
     );
   }

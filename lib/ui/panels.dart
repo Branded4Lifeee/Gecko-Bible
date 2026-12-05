@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'backdrop.dart';
+
 /// A small spaced-out heading above a group.
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key, this.trailing});
@@ -61,6 +63,28 @@ class Panel extends StatelessWidget {
             child,
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// A page on the moving backdrop with a clear title bar.
+class BackdropScaffold extends StatelessWidget {
+  const BackdropScaffold({super.key, required this.title, required this.body});
+
+  final String title;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: Text(title, style: const TextStyle(fontFamily: 'Spectral')),
+        ),
+        body: body,
       ),
     );
   }
