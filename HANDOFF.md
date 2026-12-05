@@ -83,6 +83,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 
 ## Website and README
 - The site is `docs/index.html` with `docs/site/` (style.css, app.js, data.js, fonts, pictures, sound). It loads nothing from other sites. GitHub Pages serves it once switched on: Settings, Pages, "Deploy from a branch", `main`, `/docs`. Address: https://ghostkrampus.github.io/Gecko-Bible/
+- `index.html` and `.nojekyll` in the top folder cover the other setting, folder "/ (root)", which Pages was first switched on with: the address then forwards to docs/.
 - `python3 tool/make_site_data.py <voice-samples folder>` rewrites data.js from the app's databases (shelf, words, cross-reference arcs, map, guide verses, Psalm 23 timings). The folder is the sample download of the Voices workflow, which also gave docs/site/audio/ (MP3).
 - `python3 tool/make_readme_art.py` redraws the README's banner, buttons and captioned screens. Needs fontTools and Pillow.
 - The app-*.webp and widget pictures in docs/site/img are screenshots taken by hand; replace them when screens change.
