@@ -298,7 +298,10 @@ class ReaderScreenState extends State<ReaderScreen> {
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 showDragHandle: true,
-                builder: (_) => DisplaySheet(settings: settings),
+                builder: (_) => DisplaySheet(
+                  settings: settings,
+                  translations: widget.repository.translations,
+                ),
               ),
             ),
           ),
@@ -374,7 +377,9 @@ class ReaderScreenState extends State<ReaderScreen> {
     // After the text is laid out, see what is on screen.
     WidgetsBinding.instance.addPostFrameCallback((_) => _look());
     final marks = widget.userData.chapter(passage);
-    final beside = settings.beside;
+    final beside = widget.repository.translations.contains(settings.beside)
+        ? settings.beside
+        : null;
     final other = beside == null
         ? const <int, String>{}
         : widget.repository.translated(beside, passage);

@@ -8,6 +8,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'app.dart';
 import 'app_info_screen.dart';
 import 'data/bible_repository.dart';
+import 'data/region.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
 import 'home_widgets/home_widgets.dart';
@@ -22,6 +23,8 @@ Future<void> main() async {
   runApp(const Center(child: CircularProgressIndicator(color: Colors.brown)));
   try {
     final repository = await BibleRepository.openBundled();
+    final device = Platform.isAndroid ? const Device() : null;
+    if (device != null) repository.inUk = await phoneSeemsInUk(device);
     final preferences = await SharedPreferences.getInstance();
     final settings = Settings(preferences);
     final directory = await getApplicationSupportDirectory();
@@ -32,7 +35,7 @@ Future<void> main() async {
         settings: settings,
         userData: userData,
         showTour: true,
-        device: Platform.isAndroid ? const Device() : null,
+        device: device,
         // Downloaded readings stay until removed, unlike the temporary folder.
         voiceStore: Platform.isAndroid
             ? VoiceStore(folder: getApplicationSupportDirectory)

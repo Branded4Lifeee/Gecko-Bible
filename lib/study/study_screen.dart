@@ -82,7 +82,7 @@ class _StudyScreenState extends State<StudyScreen> {
     final comment = repository.study.commentary(passage);
     final original = verse.original;
     final translations = [
-      for (final each in Translation.values)
+      for (final each in repository.translations)
         if (repository.translated(each, passage)[verse.number] case final text?)
           (each, text),
     ];

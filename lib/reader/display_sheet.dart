@@ -4,9 +4,16 @@ import '../data/bible_repository.dart';
 import '../settings.dart';
 
 class DisplaySheet extends StatelessWidget {
-  const DisplaySheet({super.key, required this.settings});
+  const DisplaySheet({
+    super.key,
+    required this.settings,
+    this.translations = Translation.values,
+  });
 
   final Settings settings;
+
+  /// The older translations on offer where the phone is.
+  final List<Translation> translations;
 
   @override
   Widget build(BuildContext context) {
@@ -22,17 +29,24 @@ class DisplaySheet extends StatelessWidget {
             value: settings.showOriginal,
             onChanged: (value) => settings.showOriginal = value,
           ),
-          const ListTile(
-            title: Text('Another translation'),
-            subtitle: Text('Under each verse of the Old and New Testament'),
+          ListTile(
+            title: const Text('Another translation'),
+            subtitle: Text(
+              translations.length == Translation.values.length
+                  ? 'Under each verse of the Old and New Testament'
+                  : 'Under each verse of the Old and New Testament. The King '
+                        "James isn't offered in the United Kingdom for now.",
+            ),
           ),
           Wrap(
             spacing: 8,
             children: [
-              for (final each in [null, ...Translation.values])
+              for (final each in [null, ...translations])
                 ChoiceChip(
                   label: Text(each?.title ?? 'None'),
-                  selected: settings.beside == each,
+                  selected: each == null
+                      ? !translations.contains(settings.beside)
+                      : settings.beside == each,
                   onSelected: (_) => settings.beside = each,
                 ),
             ],

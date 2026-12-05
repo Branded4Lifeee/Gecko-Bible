@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'connect/connect_screen.dart';
 import 'data/bible_repository.dart';
 import 'data/progress.dart';
+import 'data/region.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
 import 'guide/guide_screen.dart';
@@ -139,12 +140,26 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _lookAround();
       _lookForUpdate();
       _takeFromWidgets();
     } else if (state != AppLifecycleState.detached) {
       // The place in the reader changes quietly, so hand it over on leaving.
       _syncWidgets();
     }
+  }
+
+  /// The phone may have crossed a border since the app was last in front.
+  Future<void> _lookAround() async {
+    final device = DeviceScope.of(context);
+    if (device == null) return;
+    final inUk = await phoneSeemsInUk(device);
+    if (!mounted || inUk == widget.repository.inUk) return;
+    player.stop();
+    setState(() => widget.repository.inUk = inUk);
+    final page = reader.currentState!;
+    page.open(page.passage);
+    _syncWidgets();
   }
 
   void _syncWidgets() => widget.homeWidgets?.sync();

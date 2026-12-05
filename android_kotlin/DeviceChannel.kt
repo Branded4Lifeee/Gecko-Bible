@@ -11,10 +11,13 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.telephony.TelephonyManager
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.util.Locale
+import java.util.TimeZone
 import kotlin.concurrent.thread
 
 /** Sharing, files and the daily reminder, for lib/device/device.dart. */
@@ -32,6 +35,7 @@ class DeviceChannel(private val activity: Activity) : MethodChannel.MethodCallHa
                 activity.startActivity(Intent.createChooser(send, null))
                 result.success(null)
             }
+            "region" -> result.success(region())
             "sharePicture" -> sharePicture(call.argument<String>("name"), result)
             "save" -> {
                 val create = Intent(Intent.ACTION_CREATE_DOCUMENT)
@@ -59,6 +63,21 @@ class DeviceChannel(private val activity: Activity) : MethodChannel.MethodCallHa
             }
             else -> result.notImplemented()
         }
+    }
+
+    // Where the phone seems to be, for lib/data/region.dart. None of these
+    // needs a permission, and nothing leaves the phone.
+    private fun region(): Map<String, String> {
+        val phone = activity.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+        // Some tablets without a mobile radio refuse these.
+        val network = runCatching { phone?.networkCountryIso }.getOrNull()
+        val sim = runCatching { phone?.simCountryIso }.getOrNull()
+        return mapOf(
+            "network" to network.orEmpty(),
+            "sim" to sim.orEmpty(),
+            "zone" to TimeZone.getDefault().id,
+            "locale" to Locale.getDefault().country,
+        )
     }
 
     private fun sharePicture(name: String?, result: MethodChannel.Result) {

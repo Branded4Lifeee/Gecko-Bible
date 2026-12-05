@@ -8,7 +8,7 @@ class AboutScreen extends StatelessWidget {
     ('Berean Standard Bible', 'Old and New Testament. Public domain.'),
     (
       'King James Version',
-      'Old and New Testament, shown beside the main text. Public domain, except that in the United Kingdom the right to print it belongs to the Crown\'s patentees. ebible.org',
+      'Old and New Testament, shown beside the main text. Public domain, except in the United Kingdom, where the rights are the Crown\'s. It isn\'t offered there while permission is sought. ebible.org',
     ),
     (
       'American Standard Version (1901)',
@@ -80,7 +80,7 @@ class AboutScreen extends StatelessWidget {
     ),
     (
       'Apocryphal gospels, acts and revelations',
-      'Ante-Nicene Fathers, volumes 8 and 9. Public domain. Text from ccel.org; footnotes and introductions removed.',
+      'Ante-Nicene Fathers, volumes 8 and 9. Public domain in the US. Text from ccel.org; footnotes and introductions removed. Eight books in volume 9, translated by W. A. Craigie and Andrew Rutherfurd, aren\'t offered in the United Kingdom for now.',
     ),
     (
       'Sayings and Gnostic gospels',

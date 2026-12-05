@@ -8,6 +8,11 @@ class Device {
 
   static const channel = MethodChannel('gecko/device');
 
+  /// What the phone says about where it is: the country of its mobile network
+  /// and SIM, its time zone and its language region. Needs no permission.
+  Future<Map<String, String>> region() async =>
+      await channel.invokeMapMethod<String, String>('region') ?? const {};
+
   /// Opens the phone's list of apps to send [text] to.
   Future<void> share(String text) =>
       channel.invokeMethod<void>('share', {'text': text});

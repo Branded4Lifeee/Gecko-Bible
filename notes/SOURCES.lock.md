@@ -80,3 +80,16 @@ Downloaded 2026-12-05 with the owner's go-ahead. Folder names are those `tool/bu
 |---|---|---|
 | eng-kjv2006/ | https://ebible.org/Scriptures/eng-kjv2006_usfm.zip | b6faa67117ccaba49df9e7df224a553f11758ae7c5d58f0f7979e2b73ac4480b |
 | eng-asv/ | https://ebible.org/Scriptures/eng-asv_usfm.zip | 00b7b6c76cb1eb67b22ca51bd5ac13c2df526c13e1c38e78b862a7a2367f7071 |
+
+## Held back in the United Kingdom
+
+Decided 2026-12-05, "for now while permission is sought". The lists are in `lib/data/region.dart`; take an entry out when it is cleared.
+
+| What | Why | To ask |
+|---|---|---|
+| King James Version | Rights are vested in the Crown; Cambridge University Press administers them as patentee ([Cambridge notice](https://assets.cambridge.org/97805211/63347/copyright/9780521163347_copyright_info.pdf)) | Permissions Manager, Cambridge University Press |
+| TAB1, TAB2, AXANT, ZOSIM | Translated by W. A. Craigie, who died 2 September 1957 ([Britannica](https://www.britannica.com/biography/William-Alexander-Craigie)). UK copyright runs 70 years from the end of that year, to 31 December 2027 ([GOV.UK](https://www.gov.uk/government/publications/copyright-notice-duration-of-copyright-term/copyright-notice-duration-of-copyright-term)) | His estate, or wait for 2028 |
+| APPET, VPAUL, APVIR, APSED | Translated by Andrew Rutherfurd ("Rutherford" in one heading). No date of death found, so held as a precaution | Find his dates |
+
+The lock only hides these in the app. The texts are still inside the app file and in this public repository, and releases up to 0.17.0 already show the eight books with no lock. Computer voice recordings of them may be published by the Voices workflow.
+

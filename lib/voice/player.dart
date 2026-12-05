@@ -56,6 +56,14 @@ class ReadingPlayer extends ChangeNotifier {
   Voice reader = Voice.phone;
   ChapterTimings? timings;
 
+  /// A reading list being played, each entry a chapter or one verse of it;
+  /// null when reading straight on.
+  List<Passage>? queue;
+  var queueAt = 0;
+
+  /// The last of [verses] to read before going on, or null for all of them.
+  int? _until;
+
   /// Told of each chapter that is read through to its end.
   void Function(Passage passage)? onFinished;
 
@@ -103,12 +111,43 @@ class ReadingPlayer extends ChangeNotifier {
   }
 
   /// Reads [next] from the verse at [from] in its chapter.
-  Future<void> start(Passage next, {int from = 0, bool play = true}) async {
+  Future<void> start(Passage next, {int from = 0, bool play = true}) {
+    queue = null;
+    _until = null;
+    return _begin(next, from: from, play: play);
+  }
+
+  /// Reads each of [entries] in turn: a whole chapter, or one verse of it.
+  Future<void> playAll(List<Passage> entries, {int at = 0}) async {
+    final heard = [
+      for (final each in entries)
+        if (!repository.isHeld(each.book)) each,
+    ];
+    if (heard.isEmpty) return;
+    queue = heard;
+    await _playEntry(at.clamp(0, heard.length - 1));
+  }
+
+  Future<void> _playEntry(int at, {bool play = true}) async {
+    queueAt = at;
+    final entry = queue![at];
+    var from = 0;
+    _until = null;
+    if (entry.verse != null) {
+      final index = repository
+          .chapter(entry)
+          .indexWhere((verse) => verse.number == entry.verse);
+      if (index >= 0) from = _until = index;
+    }
+    await _begin(entry, from: from, play: play);
+  }
+
+  Future<void> _begin(Passage next, {int from = 0, bool play = true}) async {
     final run = ++_run;
     await _quiet();
     if (run != _run) return;
     final chapter = repository.chapter(next);
-    if (chapter.isEmpty) return stop();
+    if (chapter.isEmpty || repository.isHeld(next.book)) return stop();
     passage = Passage(next.book, next.chapter);
     verses = chapter;
     current = from.clamp(0, chapter.length - 1);
@@ -179,9 +218,11 @@ class ReadingPlayer extends ChangeNotifier {
 
   /// Has the next chapter ready, so reading carries straight on.
   Future<void> _fetchAhead() async {
-    final next = passage == null || !settings.keepReading
-        ? null
-        : repository.adjacent(passage!, 1);
+    final next = switch (queue) {
+      final entries? => entries.elementAtOrNull(queueAt + 1),
+      null when passage == null || !settings.keepReading => null,
+      null => repository.adjacent(passage!, 1),
+    };
     final store = this.store;
     if (next == null || store == null) return;
     final code = repository.book(next.book).code;
@@ -211,7 +252,7 @@ class ReadingPlayer extends ChangeNotifier {
     notifyListeners();
     await _hold();
     try {
-      for (var i = current; i < verses.length; i++) {
+      for (var i = current; i <= (_until ?? verses.length - 1); i++) {
         if (run != _run) return;
         current = i;
         _word = null;
@@ -262,6 +303,10 @@ class ReadingPlayer extends ChangeNotifier {
     final spoken = timings?.at(seen.position);
     if (spoken != null) {
       final index = verses.indexWhere((verse) => verse.ord == spoken.ord);
+      if (_until case final last? when index > last && seen.playing) {
+        await _ended();
+        return;
+      }
       if (index >= 0 && index != current) {
         current = index;
         changed = true;
@@ -335,6 +380,8 @@ class ReadingPlayer extends ChangeNotifier {
   /// Jumps to the verse at [index].
   Future<void> seekVerse(int index) async {
     if (!active || index < 0 || index >= verses.length) return;
+    // Choosing another verse carries on from there.
+    if (index != _until) _until = null;
     if (recorded) {
       if (timings == null) return;
       current = index;
@@ -374,6 +421,11 @@ class ReadingPlayer extends ChangeNotifier {
 
   Future<void> skipChapter(int by) async {
     if (passage == null) return;
+    if (queue case final entries?) {
+      final at = queueAt + by;
+      if (at >= 0 && at < entries.length) await _playEntry(at);
+      return;
+    }
     final next = repository.adjacent(passage!, by);
     if (next != null) await start(next);
   }
@@ -397,7 +449,7 @@ class ReadingPlayer extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    await start(passage!, from: current, play: state != PlayState.paused);
+    await _begin(passage!, from: current, play: state != PlayState.paused);
   }
 
   /// Pauses after [time]; null turns the timer off.
@@ -421,7 +473,12 @@ class ReadingPlayer extends ChangeNotifier {
   }
 
   Future<void> _ended() async {
-    if (passage case final done?) onFinished?.call(done);
+    if (passage case final done? when _until == null) onFinished?.call(done);
+    if (queue case final entries?) {
+      return stopAtEnd || queueAt + 1 >= entries.length
+          ? stop()
+          : _playEntry(queueAt + 1);
+    }
     final next = passage == null || stopAtEnd || !settings.keepReading
         ? null
         : repository.adjacent(passage!, 1);
@@ -468,6 +525,8 @@ class ReadingPlayer extends ChangeNotifier {
     stopAtEnd = false;
     state = PlayState.idle;
     passage = null;
+    queue = null;
+    _until = null;
     downloading = null;
     notifyListeners();
     if (!was) return;
