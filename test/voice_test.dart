@@ -154,6 +154,14 @@ class FakeReleases {
   }
 }
 
+/// Files are really read and written, which takes as long as it takes: this
+/// waits for the outcome rather than guessing how long that is.
+Future<void> until(bool Function() done) async {
+  for (var i = 0; i < 2000 && !done(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+}
+
 void main() {
   late BibleRepository repository;
   setUpAll(() {
@@ -164,7 +172,13 @@ void main() {
 
   late Directory folder;
   setUp(() => folder = Directory.systemTemp.createTempSync('voices'));
-  tearDown(() => folder.deleteSync(recursive: true));
+  tearDown(() {
+    try {
+      folder.deleteSync(recursive: true);
+    } on FileSystemException {
+      // The next chapter may still be arriving.
+    }
+  });
 
   Future<Settings> settings([Map<String, Object> saved = const {}]) async {
     SharedPreferences.setMockInitialValues(saved);
@@ -356,7 +370,7 @@ void main() {
 
     // John 4 is not among the test files, so the phone takes over, and says so.
     audio.command!('ended');
-    await pumpEventQueue(times: 100);
+    await until(() => player.problem != null);
     expect(player.title, 'John 4');
     expect(player.reader, Voice.phone);
     expect(player.problem, contains('Your phone is reading instead.'));
@@ -474,7 +488,7 @@ void main() {
       expect(kept.voice, 'af_heart');
       await tester.tapAt(const Offset(10, 10));
       // The files are really written, which needs real time.
-      for (var i = 0; i < 100 && audio.path == null; i++) {
+      for (var i = 0; i < 1000 && audio.path == null; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
