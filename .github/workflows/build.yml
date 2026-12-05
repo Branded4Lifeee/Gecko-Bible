@@ -21,7 +21,8 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          # Android's code checker stops on the web view package under 17.
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
