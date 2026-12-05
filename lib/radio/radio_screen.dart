@@ -16,11 +16,15 @@ class RadioScreen extends StatefulWidget {
     required this.radio,
     required this.settings,
     required this.repository,
+    this.onKLove,
   });
 
   final RadioPlayer radio;
   final Settings settings;
   final BibleRepository repository;
+
+  /// Opens K-LOVE's own player inside the app.
+  final VoidCallback? onKLove;
 
   @override
   State<RadioScreen> createState() => _RadioScreenState();
@@ -144,6 +148,14 @@ class _RadioScreenState extends State<RadioScreen> {
       );
     }
 
+    // Only the styles there is something of.
+    final styles = {
+      RadioKind.all,
+      kind,
+      for (final station in stations ?? const <Station>[])
+        if (!hidden.contains(station.id)) ...station.kinds,
+    };
+
     // The rows above the long list, which is built as it is scrolled.
     final head = <Widget>[
       Text(
@@ -151,6 +163,27 @@ class _RadioScreenState extends State<RadioScreen> {
         'needs the internet and uses data; Wi-Fi is best.',
         style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
       ),
+      if (widget.onKLove case final open?) ...[
+        const SizedBox(height: 12),
+        Panel(
+          children: [
+            Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                contentPadding: const EdgeInsets.only(left: 12, right: 12),
+                leading: const CircleAvatar(child: Icon(Icons.radio)),
+                title: const Text('K-LOVE'),
+                subtitle: const Text(
+                  'Their own player, inside the app. It may stop with the '
+                  'screen off.',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: open,
+              ),
+            ),
+          ],
+        ),
+      ],
       if (favorites.isNotEmpty) ...[
         const SectionLabel('Favorites'),
         Panel(children: [for (final each in favorites) tile(each, favorites)]),
@@ -168,7 +201,7 @@ class _RadioScreenState extends State<RadioScreen> {
       Wrap(
         spacing: 8,
         children: [
-          for (final each in RadioKind.values)
+          for (final each in RadioKind.values.where(styles.contains))
             ChoiceChip(
               label: Text(each.title),
               selected: kind == each,
@@ -199,7 +232,7 @@ class _RadioScreenState extends State<RadioScreen> {
         ),
       ] else if (shown.isEmpty && stations != null)
         const Text(
-          'No stations of this kind. Try another, or turn off '
+          'No stations of this style. Try another, or turn off '
           '"English only".',
         ),
     ];

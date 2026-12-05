@@ -15,9 +15,16 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Code in lib/radio/. The sound uses the same Android player, notification and lock screen controls as reading aloud (android_kotlin/Playback.kt, `stream`). Starting one stops the other.
 - The station list comes from Radio Browser (https://api.radio-browser.info), a free list kept by volunteers. It is asked only when the radio screen is opened, and told when a station is played, which is how it ranks them.
 - Only secure (https) stations that passed the directory's last check are shown. Talk-only stations and those tagged with other faiths are dropped (lib/radio/station.dart). The tags are written by volunteers, so some stations will be wrong: a long press hides one.
+- Styles (`RadioKind`) are worked out from each station's tags and name. A style button appears only when the list has a station of that style.
 - Nothing is stored or recorded. Pausing disconnects; playing joins the broadcast again. Song titles are not shown.
 - Off where the phone shows it is in the United Kingdom, because linking there to stations without a UK license can break copyright law.
 - The app does not license any music. Each station answers for what it broadcasts.
+
+## K-LOVE
+- lib/radio/klove.dart shows K-LOVE's own web player (https://listen.klove.com/) in a web view inside the app (the webview_flutter package). The app does not take their stream. Links stay in the window; anything that is not https is refused, so the browser is never opened.
+- Their terms (klove.com/policies/terms-of-use) allow personal, non-commercial use and require written consent to republish their content. They say nothing about showing the page inside another app. Asking them is the safe course before sharing widely.
+- The page stays loaded while the window is hidden. It has none of the lock screen controls of the other stations, and Android may stop it with the screen off.
+- Reading aloud, a radio station, the tour or the United Kingdom check closes it.
 
 ## United Kingdom
 - lib/data/region.dart judges the country from the mobile network, SIM and time zone, with no permission and no network use. There the King James is not offered (`ukHeldTranslations`) and radio is off.
@@ -208,7 +215,7 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/compare/, lib/connect/, lib/library/ | Compare and side by side, connection map, library and timeline |
 | lib/guide/ | Guide screen; feelings, verses and study paths in guide_content.dart |
 | lib/lists/, lib/library/bookshelf_screen.dart, lib/plans/ | Reading lists, the bookshelf and the plan builder |
-| lib/radio/ | Christian radio: station list, player, screen and bar |
+| lib/radio/ | Christian radio: station list, player, screen, bar and the K-LOVE window |
 | lib/plans_screen.dart, lib/data/reading_plan.dart | Reading plans |
 | lib/settings.dart | Saved preferences and reading-plan progress |
 | lib/theme.dart, lib/ui/, shaders/ | Colors, shared panels, glass bar, light shader |
@@ -274,7 +281,8 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 ## Known issues
 
 ### Not tried on a phone
-- Radio: not heard on a phone, and the live station list has not been seen (tests use a stand-in). Check playing with the screen off, calls interrupting, switching between Wi-Fi and mobile data, and which stations come up.
+- Radio: not heard on a phone, and the live station list has not been seen (tests use a stand-in). Check playing with the screen off, calls interrupting, switching between Wi-Fi and mobile data, and which stations come up under each style.
+- K-LOVE: their page has not been tried in the app's web view (tests use a stand-in). Check that it plays, keeps playing after Back, and how long it lasts with the screen off.
 - Today screen, search, chapter map, call button, update check and download, map and GitHub link. Check shader, blur and motion for speed and battery.
 - Home screen widgets in all three looks: checked by tests and by drawings made from the layout files, not on a phone. Check how they fit at different sizes, the midnight change, the share, another-verse and tick buttons, adding from inside the app and that taps land in the right place. Some phone makers' launchers limit widget refreshing.
 - The tour, reminder, share sheet and backup files: the screens are tested, the Android side only by building it.

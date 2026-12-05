@@ -1,7 +1,9 @@
 # Changelog
 
 ## 0.18.0 (2026-12-05)
-- Christian radio to listen to while you study, on Today under Radio. It keeps playing with the screen off. It needs the internet and uses data, and is not offered in the United Kingdom for now
+- Christian radio to listen to while you study, on Today under Radio: worship, contemporary, gospel, southern and country, rock and metal, rap and hip hop, reggae, hymns, instrumental and kids. It keeps playing with the screen off
+- K-LOVE, in their own player inside the app
+- Radio needs the internet and uses data, and is not offered in the United Kingdom for now
 - Reading lists: keep verses, chapters and books together, put them in order, share them, hear one read straight through or turn it into a plan
 - Build your own reading plan from any books at your own pace, and follow several plans at once
 - A bookshelf showing every book and how much of it you have read. Mark chapters as read

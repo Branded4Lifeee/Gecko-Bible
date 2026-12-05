@@ -22,12 +22,18 @@ class RadioDirectory {
 
   static const _home = 'api.radio-browser.info';
 
-  /// The tags asked for, and how many stations of each.
+  /// The tags asked for, and how many stations of each. A tag also finds the
+  /// longer ones that hold it, so "christian" brings in Christian rock, rap,
+  /// metal and the rest; the limits are high so that no style is crowded out.
   static const _asked = {
-    'christian': 300,
-    'gospel': 120,
-    'worship': 120,
-    'hymn': 80,
+    'christian': 3000,
+    'gospel': 1000,
+    'worship': 500,
+    'praise': 300,
+    'hymn': 200,
+    'ccm': 200,
+    'jesus': 200,
+    'holy hip': 100,
   };
 
   /// The servers there are today, in a random order to share the load.
@@ -68,7 +74,7 @@ class RadioDirectory {
       return await response
           .transform(utf8.decoder)
           .join()
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 30));
     } finally {
       client.close(force: true);
     }

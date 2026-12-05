@@ -59,6 +59,10 @@ class AboutScreen extends StatelessWidget {
       "Stations are found through Radio Browser (radio-browser.info), a free list kept by volunteers, and played from the broadcasters' own streams. Playing one tells Radio Browser it was chosen, and it and the station see your internet address, as any website does. Not offered in the United Kingdom.",
     ),
     (
+      'K-LOVE',
+      "Shown as K-LOVE's own web player (listen.klove.com) in a window inside the app. The page, its music and its name belong to K-LOVE; their terms and privacy rules apply there, and the page may keep cookies. The app is not connected with K-LOVE.",
+    ),
+    (
       'Letter timings',
       'Matched with torchaudio (BSD license) and the wav2vec 2.0 English weights (MIT license).',
     ),

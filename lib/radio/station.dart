@@ -1,22 +1,49 @@
-/// The kinds of Christian music the station list can be narrowed to.
+/// The styles of Christian music the station list can be narrowed to. A station
+/// is of a style if one of its tags starts a word with it, or its name, with
+/// spaces and marks taken out, holds one of [names].
 enum RadioKind {
-  all('All', []),
-  worship('Worship', ['worship', 'praise']),
-  hymns('Hymns', ['hymn']),
-  gospel('Gospel', ['gospel']),
-  contemporary('Contemporary', ['contemporary', 'ccm']);
+  all('All'),
+  worship('Worship', tags: 'worship|praise', names: ['worship', 'praise']),
+  contemporary(
+    'Contemporary',
+    tags: 'contemporary|ccm|christian pop|christian hits',
+    names: ['christianhits'],
+  ),
+  gospel('Gospel', tags: 'gospel', names: ['gospel']),
+  country(
+    'Southern & country',
+    tags: 'southern gospel|country|bluegrass',
+    names: ['southerngospel', 'countrygospel', 'christiancountry', 'bluegrass'],
+  ),
+  rock(
+    'Rock & metal',
+    tags: 'rock|metal|alternative|punk|hardcore',
+    names: ['christianrock', 'hardrock', 'classicrock', 'metal'],
+  ),
+  rap(
+    'Rap & hip hop',
+    tags: r'rap\b|trap|hip[ -]?hop|r&b|rnb|urban',
+    names: ['hiphop', 'christianrap'],
+  ),
+  reggae('Reggae', tags: 'reggae', names: ['reggae']),
+  hymns('Hymns', tags: 'hymn|sacred', names: ['hymn']),
+  instrumental(
+    'Instrumental',
+    tags: 'instrumental|piano|classical',
+    names: ['instrumental'],
+  ),
+  kids('Kids', tags: 'kids|children', names: ['kids', 'children']);
 
-  const RadioKind(this.title, this.words);
+  const RadioKind(this.title, {this.tags = '', this.names = const []});
 
   final String title;
-
-  /// A station is of this kind if any of its tags holds one of these.
-  final List<String> words;
+  final String tags;
+  final List<String> names;
 }
 
 /// One internet radio station, as the directory describes it.
 class Station {
-  const Station({
+  Station({
     required this.id,
     required this.name,
     required this.url,
@@ -55,7 +82,18 @@ class Station {
     'teaching',
     'bible teaching',
   };
-  static const _music = ['music', 'worship', 'praise', 'hymn', 'song'];
+  static const _music = [
+    'music',
+    'worship',
+    'praise',
+    'hymn',
+    'song',
+    'contemporary',
+    'ccm',
+    'rock',
+    'hip hop',
+    'country',
+  ];
 
   // "Worship" alone is used by other faiths too.
   static const _otherFaiths = [
@@ -132,12 +170,29 @@ class Station {
   /// A station kept by [toJson].
   static Station? fromJson(Object? json) => fromDirectory(json);
 
-  bool isA(RadioKind kind) =>
-      kind == RadioKind.all || tags.any((tag) => kind.words.any(tag.contains));
+  static final _patterns = {
+    for (final kind in RadioKind.values)
+      if (kind.tags.isNotEmpty) kind: RegExp('\\b(?:${kind.tags})'),
+  };
 
-  /// Many stations don't say their language, so the country stands in.
+  /// The styles this station is listed under.
+  late final Set<RadioKind> kinds = _kinds();
+
+  Set<RadioKind> _kinds() {
+    final plain = name.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
+    return {
+      RadioKind.all,
+      for (final MapEntry(key: kind, value: pattern) in _patterns.entries)
+        if (tags.any(pattern.hasMatch) || kind.names.any(plain.contains)) kind,
+    };
+  }
+
+  bool isA(RadioKind kind) => kinds.contains(kind);
+
+  /// Many stations don't say their language, so the country stands in. One
+  /// that says neither is not hidden.
   bool get english => language.isEmpty
-      ? const {'US', 'GB', 'CA', 'AU', 'NZ', 'IE'}.contains(country)
+      ? const {'', 'US', 'GB', 'CA', 'AU', 'NZ', 'IE'}.contains(country)
       : language.contains('english');
 
   /// Country, quality and what an hour costs in data.

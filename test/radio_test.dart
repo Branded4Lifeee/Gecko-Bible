@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/radio/directory.dart';
+import 'package:gecko_bible/radio/klove.dart';
 import 'package:gecko_bible/radio/radio_player.dart';
 import 'package:gecko_bible/radio/radio_screen.dart';
 import 'package:gecko_bible/radio/station.dart';
@@ -65,6 +66,28 @@ class FakeDirectory {
   );
 }
 
+/// K-LOVE's page, standing still.
+class FakePage implements WebPage {
+  FakePage(this.address);
+
+  final Uri address;
+  var pages = 0;
+  var closed = false;
+
+  @override
+  Widget view() => const Text('their player');
+
+  @override
+  Future<bool> back() async {
+    if (pages == 0) return false;
+    pages--;
+    return true;
+  }
+
+  @override
+  Future<void> close() async => closed = true;
+}
+
 void main() {
   late BibleRepository repository;
   setUpAll(() {
@@ -76,6 +99,14 @@ void main() {
   Future<Settings> newSettings() async {
     SharedPreferences.setMockInitialValues({});
     return Settings(await SharedPreferences.getInstance());
+  }
+
+  Future<void> show(WidgetTester tester, Widget screen) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(home: screen));
+    await tester.pumpAndSettle();
   }
 
   Station station(String id) => Station.fromDirectory(entry(id))!;
@@ -98,6 +129,151 @@ void main() {
     );
     expect(Station.fromDirectory(entry('f', tags: 'worship,bhajan')), isNull);
     expect(Station.fromDirectory('nonsense'), isNull);
+  });
+
+  test('stations are sorted into every style', () {
+    Set<RadioKind> of(String tags, [String name = 'A station']) =>
+        Station.fromDirectory(
+          entry('x', name: name, tags: tags),
+        )!.kinds.difference({RadioKind.all});
+
+    expect(of('christian rock'), {RadioKind.rock});
+    expect(of('christian,metalcore'), {RadioKind.rock});
+    expect(of('christian rap'), {RadioKind.rap});
+    expect(of('christian,hip-hop'), {RadioKind.rap});
+    expect(of('holy hip hop'), {RadioKind.rap});
+    expect(of('southern gospel'), {RadioKind.gospel, RadioKind.country});
+    expect(of('christian,country'), {RadioKind.country});
+    expect(of('christian,reggae'), {RadioKind.reggae});
+    expect(of('christian,instrumental'), {RadioKind.instrumental});
+    expect(of('christian,children'), {RadioKind.kids});
+    expect(of('ccm'), {RadioKind.contemporary});
+    // A name says it where the tags don't.
+    expect(of('christian', 'ChristianHardRock.Net'), {RadioKind.rock});
+    expect(of('christian', 'Holy Hip Hop Radio'), {RadioKind.rap});
+    // A word inside another word, or a church's name, says nothing.
+    expect(of('christian,therapy', 'Solid Rock Church Radio'), isEmpty);
+  });
+
+  test('a station of unknown language and country is not hidden', () {
+    final unknown = Station.fromDirectory({
+      ...entry('x', language: ''),
+      'countrycode': '',
+    })!;
+    expect(unknown.english, isTrue);
+  });
+
+  test("K-LOVE's window never hands anything to another app", () {
+    expect(kloveAddress.toString(), 'https://listen.klove.com/');
+    expect(staysInside('https://listen.klove.com/pop'), isTrue);
+    expect(staysInside('about:blank'), isTrue);
+    for (final away in [
+      'http://listen.klove.com/',
+      'intent://listen#Intent;end',
+      'market://details?id=x',
+      'tel:8005255683',
+      'mailto:a@example.org',
+      'nonsense',
+    ]) {
+      expect(staysInside(away), isFalse, reason: away);
+    }
+  });
+
+  testWidgets('K-LOVE opens inside the app and plays on until something else '
+      'is heard', (tester) async {
+    final settings = await newSettings();
+    final audio = FakeAudio();
+    final pages = <FakePage>[];
+    await show(
+      tester,
+      Shell(
+        repository: repository,
+        settings: settings,
+        userData: UserData(sqlite3.openInMemory()),
+        audio: audio,
+        speech: FakeSpeech(),
+        radioDirectory: FakeDirectory().directory,
+        webPage: (address) {
+          final page = FakePage(address);
+          pages.add(page);
+          return page;
+        },
+      ),
+    );
+    Future<void> openRadio() async {
+      await tester.scrollUntilVisible(
+        find.text('Radio'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Radio'));
+      await tester.pumpAndSettle();
+    }
+
+    await openRadio();
+    expect(find.widgetWithText(ChoiceChip, 'Hymns'), findsOneWidget);
+    expect(
+      find.widgetWithText(ChoiceChip, 'Rap & hip hop'),
+      findsNothing,
+      reason: 'there is none of it in this list',
+    );
+    await tester.tap(find.text('K-LOVE'));
+    await tester.pumpAndSettle();
+    expect(pages.single.address, kloveAddress);
+    expect(find.text('their player'), findsOneWidget);
+
+    // Back goes back a page of theirs first, then back to the app.
+    pages.single.pages = 1;
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('their player'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('their player'), findsNothing);
+    expect(find.text('K-LOVE · tap to open'), findsOneWidget);
+    expect(pages.single.closed, isFalse, reason: 'it plays on');
+
+    await tester.tap(find.text('K-LOVE · tap to open'));
+    await tester.pumpAndSettle();
+    expect(pages, hasLength(1), reason: 'the same page');
+    await tester.tap(find.byTooltip('Back to the app'));
+    await tester.pumpAndSettle();
+
+    // A station takes over.
+    await openRadio();
+    await tester.tap(find.text('Praise'));
+    await tester.pump();
+    await tester.pump();
+    expect(pages.single.closed, isTrue);
+    audio.radio!('playing');
+    await tester.pumpAndSettle();
+
+    // And K-LOVE takes over from a station.
+    audio.calls.clear();
+    await tester.tap(find.text('K-LOVE'));
+    await tester.pumpAndSettle();
+    expect(audio.calls, ['stop']);
+    expect(pages, hasLength(2));
+    await tester.tap(find.text('Stop'));
+    await tester.pumpAndSettle();
+    expect(pages.last.closed, isTrue);
+    expect(find.text('K-LOVE · tap to open'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the directory is asked for everything Christian', (
+    tester,
+  ) async {
+    final fake = FakeDirectory();
+    await tester.runAsync(fake.directory.christianStations);
+    final christian = fake.asked.firstWhere(
+      (a) => a.queryParameters['tag'] == 'christian',
+    );
+    expect(int.parse(christian.queryParameters['limit']!), 3000);
+    expect(
+      fake.asked.map((a) => a.queryParameters['tag']),
+      containsAll(['gospel', 'worship', 'hymn', 'holy hip']),
+    );
   });
 
   test('the directory merges its answers and tries another server', () async {
@@ -187,14 +363,6 @@ void main() {
     expect(audio.calls, isEmpty);
     expect(radio.active, isFalse);
   });
-
-  Future<void> show(WidgetTester tester, Widget screen) async {
-    tester.view.physicalSize = const Size(360, 740);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: screen));
-    await tester.pumpAndSettle();
-  }
 
   testWidgets('stations are chosen, starred, narrowed and hidden', (
     tester,

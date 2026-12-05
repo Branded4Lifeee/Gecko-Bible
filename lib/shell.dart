@@ -13,6 +13,7 @@ import 'guide/guide_screen.dart';
 import 'home_widgets/home_widgets.dart';
 import 'library/library_screen.dart';
 import 'radio/directory.dart';
+import 'radio/klove.dart';
 import 'radio/radio_bar.dart';
 import 'radio/radio_player.dart';
 import 'radio/radio_screen.dart';
@@ -45,6 +46,7 @@ class Shell extends StatefulWidget {
     this.voiceStore,
     this.audio,
     this.radioDirectory,
+    this.webPage,
     this.showTour = false,
   });
 
@@ -63,6 +65,9 @@ class Shell extends StatefulWidget {
 
   /// Radio Browser, unless a test stands in for it.
   final RadioDirectory? radioDirectory;
+
+  /// The phone's web view, unless a test stands in for it.
+  final WebPage Function(Uri address)? webPage;
 
   /// Whether to walk a newcomer through the app.
   final bool showTour;
@@ -104,9 +109,29 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     null => null,
   };
 
-  /// Reading aloud takes over from the radio.
+  /// K-LOVE plays in its own page, which is kept while the app is used.
+  late final klove = KLove(open: widget.webPage);
+
+  /// Only one thing is heard at a time: reading aloud ends the others, and so
+  /// does a station.
   void _readingChanged() {
-    if (player.active) radio?.yieldToReading();
+    if (!player.active) return;
+    radio?.yieldToReading();
+    klove.close();
+  }
+
+  void _radioChanged() {
+    if (radio?.playing ?? false) klove.close();
+  }
+
+  void _kloveChanged() => setState(() {});
+
+  void _openKLove() {
+    if (widget.repository.inUk) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    player.stop();
+    radio?.stop();
+    klove.show();
   }
 
   Future<void> _openRadio() async {
@@ -121,6 +146,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     radio: radio,
     settings: widget.settings,
     repository: widget.repository,
+    onKLove: _openKLove,
   );
 
   /// A chapter heard to its end counts as read.
@@ -151,6 +177,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     widget.settings.addListener(_syncWidgets);
     player.addListener(_readingChanged);
+    radio?.addListener(_radioChanged);
+    klove.addListener(_kloveChanged);
     // After the first frame, so that opening the app never waits for these.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.homeWidgets?.listen(_openFromWidget);
@@ -177,6 +205,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     widget.settings.removeListener(_syncWidgets);
     WidgetsBinding.instance.removeObserver(this);
     player.removeListener(_readingChanged);
+    klove.removeListener(_kloveChanged);
+    klove.close();
+    klove.dispose();
     radio?.dispose();
     player.dispose();
     super.dispose();
@@ -201,7 +232,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final inUk = await phoneSeemsInUk(device);
     if (!mounted || inUk == widget.repository.inUk) return;
     setState(() => widget.repository.inUk = inUk);
-    if (inUk) await radio?.stop();
+    if (!inUk) return;
+    await klove.close();
+    await radio?.stop();
   }
 
   void _syncWidgets() => widget.homeWidgets?.sync();
@@ -217,6 +250,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final step = _steps[index];
     player.stop();
     radio?.stop();
+    klove.close();
     if (step.tab != tab) _show(step.tab);
     if (step.verseOpen case final open?) reader.currentState!.showExample(open);
     setState(() => _tour = index);
@@ -250,6 +284,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   void _back() {
+    if (klove.shown) {
+      klove.back();
+      return;
+    }
     if (_tour case final index?) {
       index == 0 ? _endTour() : _enterStep(index - 1);
       return;
@@ -263,6 +301,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void _openFromWidget(WidgetTarget target) {
     if (!mounted) return;
     _endTour(seen: false);
+    klove.hide();
     Navigator.of(context).popUntil((route) => route.isFirst);
     switch (target.open) {
       case WidgetOpen.passage:
@@ -280,7 +319,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     await updates.checkQuietly();
     // The message opens only on Today, never over reading, the tour or another
     // page.
-    if (!mounted || tab != _today || _tour != null) return;
+    if (!mounted || tab != _today || _tour != null || klove.shown) return;
     if (!ModalRoute.of(context)!.isCurrent) return;
     final update = updates.announce();
     if (update != null) await showUpdate(context, updates, update);
@@ -402,6 +441,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           MiniPlayer(player: player, onOpen: () => _listen(null, null)),
           if (radio case final radio?)
             RadioBar(radio: radio, onOpen: _openRadio),
+          KLoveBar(klove: klove),
           TourTarget(
             id: 'navbar',
             child: GlassNav(
@@ -417,7 +457,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       ),
     );
     return PopScope(
-      canPop: _tour == null && tab == _today,
+      canPop: !klove.shown && _tour == null && tab == _today,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -438,6 +478,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                 onBack: _back,
                 onEnd: _endTour,
               ),
+            KLoveWindow(klove: klove),
           ],
         ),
       ),
