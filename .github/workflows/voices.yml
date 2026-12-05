@@ -1,0 +1,94 @@
+# The read-aloud voices. A push that changes the tools makes short samples to
+# listen to and publishes nothing. "Run workflow" makes whole voices and
+# publishes them as releases the app downloads from; it takes many hours, and
+# running it again carries on where it stopped.
+name: Voices
+
+on:
+  push:
+    paths:
+      - "tool/voices/**"
+      - ".github/workflows/voices.yml"
+      - ".github/actions/voice-setup/**"
+  workflow_dispatch:
+    inputs:
+      voices:
+        description: Which voices to make and publish
+        type: choice
+        default: all
+        options: [all, people, computer, hays, souer, gilbert, af_heart, af_bella, bf_emma, am_michael]
+
+jobs:
+  sample:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/voice-setup
+      - run: python sample.py "$GITHUB_WORKSPACE/samples"
+        working-directory: tool/voices
+      - uses: actions/upload-artifact@v7
+        with:
+          name: voice-samples
+          path: samples
+          retention-days: 14
+
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      voices: ${{ steps.plan.outputs.voices }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        run: python3 plan.py "$CHOSEN" >> "$GITHUB_OUTPUT"
+        working-directory: tool/voices
+        env:
+          CHOSEN: ${{ inputs.voices }}
+
+  make:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.voice }} part ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/voice-setup
+      - run: python make.py make --voice "$VOICE" --books "$BOOKS" --release "$RELEASE" --out "$RUNNER_TEMP/out"
+        working-directory: tool/voices
+        env:
+          VOICE: ${{ matrix.voice }}
+          BOOKS: ${{ matrix.books }}
+          RELEASE: ${{ matrix.release }}
+          GH_TOKEN: ${{ github.token }}
+
+  index:
+    needs: [plan, make]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.voices) }}
+    name: list ${{ matrix.voice }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/voice-setup
+      - run: python make.py index --voice "$VOICE" --release "$RELEASE" --out "$RUNNER_TEMP/out"
+        working-directory: tool/voices
+        env:
+          VOICE: ${{ matrix.voice }}
+          RELEASE: ${{ matrix.release }}
+          GH_TOKEN: ${{ github.token }}

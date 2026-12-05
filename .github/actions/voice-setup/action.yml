@@ -1,0 +1,16 @@
+name: Voice tools
+description: Python, ffmpeg and the speech libraries used by tool/voices
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.11"
+        cache: pip
+        cache-dependency-path: tool/voices/requirements.txt
+    - shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
+    - shell: bash
+      run: pip install -q -r tool/voices/requirements.txt
