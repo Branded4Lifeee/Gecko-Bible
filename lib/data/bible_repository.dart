@@ -146,7 +146,7 @@ class BibleRepository {
       study = StudyRepository(_db);
 
   /// Bump when either bundled database changes so devices unpack the new copy.
-  static const contentVersion = 10;
+  static const contentVersion = 11;
 
   final Database _db;
   final List<Book> books;

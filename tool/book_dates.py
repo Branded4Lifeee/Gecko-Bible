@@ -1,18 +1,17 @@
 """When each book was probably written, as "CODE|date" lines.
 
-These are rounded scholarly estimates written for this app. They have not been
-checked entry by entry against a cited reference, and religious traditions often
-date books much earlier. They give the date of writing, not of the events told.
-See docs/DATES.md.
+These are rounded estimates. docs/DATES.md records which reference page each was
+compared with, and which could not be checked. Religious traditions often date
+books much earlier. The dates are of writing, not of the events told.
 """
 
 import re
 
 _DATE_TEXT = """
-GEN|Compiled about 950–450 BC from older traditions
-EXO|Compiled about 950–450 BC from older traditions
-LEV|About 700–400 BC
-NUM|Compiled about 950–400 BC
+GEN|Final form after the exile, about 540–250 BC, from older material
+EXO|Compiled over centuries; finished by about 250 BC
+LEV|In the exile or later, about 580–250 BC
+NUM|Older material; finished about 540–250 BC
 DEU|Core about 7th century BC; completed later
 JOS|About 640–500 BC
 JDG|About 700–500 BC, with older poetry
@@ -23,12 +22,12 @@ RUT|About 500–350 BC; some date it earlier
 2KI|About 600–540 BC
 1CH|About 400–300 BC
 2CH|About 400–300 BC
-EZR|About 400–300 BC
-NEH|About 400–300 BC
+EZR|About 400–200 BC
+NEH|About 400–200 BC
 EST|About 400–200 BC
 JOB|About 600–300 BC
 PSA|Collected over centuries, about 1000–200 BC
-PRO|Collected about 900–300 BC
+PRO|Very hard to date; collected over many centuries
 ECC|About 300–200 BC
 SNG|Uncertain; often about 400–200 BC
 ISA|About 740–450 BC, in stages
@@ -91,19 +90,19 @@ MAN|About 200 BC–AD 50
 JUB|About 160–100 BC
 3MA|About 100 BC–AD 50
 4MA|About AD 20–130
-PS2|Before the 1st century AD; exact date unknown
+PS2|About 300 BC–AD 100; exact date unknown
 1CLEM|About AD 96
 2CLEM|About AD 100–160
-IGEPH|About AD 107–117
-IGMAG|About AD 107–117
-IGTRL|About AD 107–117
-IGROM|About AD 107–117
-IGPHL|About AD 107–117
-IGSMY|About AD 107–117
-IGPOL|About AD 107–117
+IGEPH|About AD 107–117; some date it later
+IGMAG|About AD 107–117; some date it later
+IGTRL|About AD 107–117; some date it later
+IGROM|About AD 107–117; some date it later
+IGPHL|About AD 107–117; some date it later
+IGSMY|About AD 107–117; some date it later
+IGPOL|About AD 107–117; some date it later
 POLYC|About AD 110–140
-MPOL|About AD 155–170
-DIDAC|About AD 70–120
+MPOL|After AD 155, perhaps not until about 200
+DIDAC|About AD 50–120
 BARN|About AD 70–135
 HERM|About AD 90–150
 DIOGN|About AD 130–200
@@ -115,16 +114,16 @@ GJUD|About AD 140–180
 SJAS|About AD 100–200
 STRAN|About AD 200–300
 GPET|About AD 100–190
-EGER2|About AD 100–150
+EGER2|Debated, about AD 50–150; the copy is about AD 200
 P5575|Papyrus copy about 2nd century AD
-SMARK|Disputed; known only from a letter reported in 1958
+SMARK|Disputed; known only from a letter said to be found in 1958
 PROTJ|About AD 145–200
 PSMAT|About AD 600–700
-NATMA|About AD 800–1000
+NATMA|About AD 870–1000
 JOSEP|About AD 400–700
 INFTA|Earliest form about AD 150–200
 INFTB|Later form; date uncertain
-INFTL|Later Latin form, about AD 400–600 or after
+INFTL|Later Latin form; date uncertain
 ARABI|About AD 500–700 or later
 DORMJ|About AD 400–600
 PASSM|About AD 400–700
@@ -134,11 +133,11 @@ DESCG|About AD 400–600
 APILL|About AD 400–600
 DESCL|About AD 400–600
 LPILA|About AD 200–500
-RPILA|Late antique or medieval; date uncertain
-RPILB|Late antique or medieval; date uncertain
-GUPIL|Late antique or medieval; date uncertain
+RPILA|About AD 380–500; date uncertain
+RPILB|About AD 380–500; date uncertain
+GUPIL|About AD 300–500; date uncertain
 DPILA|Medieval
-NJOSA|Medieval; date uncertain
+NJOSA|After the 5th century; date unknown
 AVENG|About AD 700–900
 APEPA|About AD 450–600
 ATHEC|About AD 150–190
@@ -151,10 +150,10 @@ AMATT|Late antique; date uncertain
 ATHOM|About AD 200–250
 CTHOM|Later than the Acts of Thomas; date uncertain
 MBART|About AD 400–600
-ATHAD|About AD 500–700
+ATHAD|About AD 600–900
 AJOHN|About AD 400–600
-AXANT|About AD 250–600
-ADDAI|About AD 400–450
+AXANT|About AD 250–400
+ADDAI|About AD 380–450
 TAPOS|About AD 200–400
 LAOD|About AD 200–400
 PSEN|About AD 300–400
@@ -164,10 +163,10 @@ APPAU|About AD 380–420
 VPAUL|Latin form of a work from about AD 380–420
 TAB1|About AD 1–200
 TAB2|About AD 1–200
-ZOSIM|About AD 300–500, using older material
+ZOSIM|About AD 300–600, using older material
 APMOS|About 100 BC–AD 200
 APESD|About AD 150–850; date very uncertain
-APJOH|About AD 350–800
+APJOH|About AD 350–850; date uncertain
 APVIR|About AD 800–1100
 APSED|About AD 150–500 or later
 EPAPO|About AD 120–180
@@ -176,7 +175,7 @@ AJNPK|About AD 150–250
 GHEB|About AD 100–150
 GEBI|About AD 100–170
 2EN|Often 1st century AD; strongly debated
-PSSOL|About 70–40 BC
+PSSOL|About 70–5 BC
 ODES|About AD 70–200
 SIB1|Jewish core, Christian revision; about 30 BC–AD 250
 SIB2|Jewish core, Christian revision; about 30 BC–AD 250
@@ -186,7 +185,7 @@ SIB5|About AD 70–150
 SIB6|About AD 100–300
 SIB7|About AD 100–300
 SIB8|About AD 150–300
-SIB11|About 30 BC–AD 250
+SIB11|About 30 BC–AD 300; debated
 SIB12|About AD 235 or later
 SIB13|About AD 265
 SIB14|Very late; about AD 300–700
@@ -199,12 +198,13 @@ _YEARS = {
     "JOL": (-500, -350), "SNG": (-400, -200), "REV": (90, 100),
     "HAG": (-520, -520), "DEU": (-700, -400), "ESG": (-200, -1),
     "DAG": (-200, -1), "2ES": (90, 300), "1EN": (-300, 50),
-    "PS2": (-300, 1), "P5575": (100, 200), "SMARK": None, "INFTB": None,
-    "INFTL": (400, 600), "APILB": None, "RPILA": None, "RPILB": None,
-    "GUPIL": None, "DPILA": None, "NJOSA": None, "AMATT": None,
+    "PS2": (-300, 100), "P5575": (100, 200), "SMARK": None, "INFTB": None,
+    "INFTL": None, "APILB": None,
+    "DPILA": None, "NJOSA": None, "AMATT": None,
     "CTHOM": None, "ABGAR": (200, 300), "VPAUL": None, "2EN": None,
     "SIB4": (75, 85), "SIB3": (-160, -30), "SIB13": (260, 270),
-    "SIB12": (235, 300), "NATMA": (800, 1000),
+    "SIB12": (235, 300), "NATMA": (870, 1000), "EXO": (-950, -250),
+    "PRO": None, "MPOL": (155, 200),
 }
 
 
