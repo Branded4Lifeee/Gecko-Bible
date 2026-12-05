@@ -74,11 +74,10 @@ class MarksScreen extends StatelessWidget {
   }
 
   String _restore(String text) {
-    final (marks, plans) = restoreBackup(text, userData, settings);
+    final got = restoreBackup(text, userData, settings);
     String many(int count, String name) =>
         '$count $name${count == 1 ? '' : 's'}';
-    return 'Restored ${many(marks, 'mark')}'
-        '${plans == 0 ? '' : ' and ${many(plans, 'reading plan')}'}.';
+    return 'Restored ${[many(got.marks, 'mark'), if (got.plans > 0) many(got.plans, 'reading plan'), if (got.lists > 0) many(got.lists, 'reading list')].join(', ')}.';
   }
 
   @override

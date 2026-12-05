@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'connect/connect_screen.dart';
 import 'data/bible_repository.dart';
+import 'data/progress.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
 import 'guide/guide_screen.dart';
@@ -77,7 +78,19 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     speech: widget.speech ?? PhoneSpeech(),
     store: widget.voiceStore,
     audio: widget.audio,
-  );
+  )..onFinished = _finished;
+
+  /// A chapter heard to its end counts as read.
+  void _finished(Passage passage) {
+    if (!widget.settings.autoRead) return;
+    markChapterRead(
+      widget.repository,
+      widget.settings,
+      widget.userData,
+      passage.book,
+      passage.chapter,
+    );
+  }
 
   /// The verse the Connect tab starts from.
   late Passage focus;
@@ -181,9 +194,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void _back() {
     if (_tour case final index?) {
       index == 0 ? _endTour() : _enterStep(index - 1);
-    } else {
-      _show(_today);
+      return;
     }
+    if (tab == _reader && reader.currentState!.back()) return;
+    final from = tab == _reader ? _cameFrom : null;
+    _cameFrom = null;
+    _show(from ?? _today);
   }
 
   void _openFromWidget(WidgetTarget target) {
@@ -212,9 +228,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (update != null) await showUpdate(context, updates, update);
   }
 
+  /// The tab a passage was opened from, which Back returns to.
+  int? _cameFrom;
+
   void _read(Passage passage) {
+    if (tab != _reader) _cameFrom = tab;
     setState(() => tab = _reader);
-    reader.currentState?.open(passage);
+    reader.currentState?.jump(passage);
   }
 
   Future<void> _listen(Passage? passage, int? from) async {
@@ -269,6 +289,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             userData: widget.userData,
             player: player,
             onListen: _listen,
+            visible: tab == _reader,
           ),
           when(
             _library,
@@ -298,7 +319,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           MiniPlayer(player: player, onOpen: () => _listen(null, null)),
           TourTarget(
             id: 'navbar',
-            child: GlassNav(index: tab, onChanged: _show),
+            child: GlassNav(
+              index: tab,
+              onChanged: (next) {
+                // Choosing a tab starts afresh from there.
+                _cameFrom = null;
+                _show(next);
+              },
+            ),
           ),
         ],
       ),

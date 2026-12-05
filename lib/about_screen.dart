@@ -7,6 +7,14 @@ class AboutScreen extends StatelessWidget {
   static const _credits = [
     ('Berean Standard Bible', 'Old and New Testament. Public domain.'),
     (
+      'King James Version',
+      'Old and New Testament, shown beside the main text. Public domain, except that in the United Kingdom the right to print it belongs to the Crown\'s patentees. ebible.org',
+    ),
+    (
+      'American Standard Version (1901)',
+      'Old and New Testament, shown beside the main text. Public domain. ebible.org',
+    ),
+    (
       'World English Bible',
       'Apocrypha. Public domain. "World English Bible" is a trademark of eBible.org.',
     ),

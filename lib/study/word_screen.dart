@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
 import '../data/study_repository.dart';
+import 'pronounce.dart';
 
 /// Dictionary entry for a word and the verses that use it.
 class WordScreen extends StatelessWidget {
@@ -45,7 +46,8 @@ class WordScreen extends StatelessWidget {
       children: [
         if (entry != null) ...[
           Text(
-            '${entry.translit}  ·  ${entry.gloss}',
+            '${word.strong.startsWith('H') ? sayIt(entry.translit) : entry.translit}'
+            '  ·  ${entry.gloss}',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 12),

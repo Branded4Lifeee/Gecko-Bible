@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,6 +26,16 @@ class Settings extends ChangeNotifier {
       (_store.getDouble('textSize') ?? 19).clamp(minTextSize, maxTextSize);
 
   bool get showOriginal => _store.getBool('showOriginal') ?? true;
+
+  /// The older translation shown under each verse, or null.
+  Translation? get beside =>
+      Translation.values.asNameMap()[_store.getString('beside')];
+
+  set beside(Translation? value) => _save(
+    value == null
+        ? _store.remove('beside')
+        : _store.setString('beside', value.name),
+  );
 
   /// Whether the map of the chapter's places is docked above the text.
   bool get showMap => _store.getBool('showMap') ?? false;
@@ -105,17 +117,172 @@ class Settings extends ChangeNotifier {
   /// The reading plan last worked on, or null.
   String? get activePlan => _store.getString('activePlan');
 
+  /// Choosing a plan also follows it.
   set activePlan(String? key) {
-    if (key == null || key == activePlan) return;
+    if (key == null) return;
+    follow(key);
+    if (key == activePlan) return;
     _save(_store.setString('activePlan', key));
   }
 
-  /// The plan last worked on, or else any with a day ticked.
-  ReadingPlan? get currentPlan =>
-      ReadingPlan.all.where((plan) => plan.key == activePlan).firstOrNull ??
-      ReadingPlan.all
-          .where((plan) => daysRead(plan.key).isNotEmpty)
-          .firstOrNull;
+  /// The plan last worked on, or else any being followed.
+  ReadingPlan? get currentPlan => plan(activePlan) ?? followed.firstOrNull;
+
+  /// The ready-made plans and the reader's own.
+  List<ReadingPlan> get plans => [...ReadingPlan.all, ...ownPlans];
+
+  ReadingPlan? plan(String? key) =>
+      plans.where((plan) => plan.key == key).firstOrNull;
+
+  List<ReadingPlan> get ownPlans => [
+    for (final text in _store.getStringList('ownPlans') ?? const <String>[])
+      ?_ownPlan(text),
+  ];
+
+  static ReadingPlan? _ownPlan(String text) {
+    try {
+      if (jsonDecode(text) case {
+        'key': String key,
+        'title': String title,
+        'days': int days,
+        'chapters': List<Object?> chapters,
+      } when key.startsWith('own.') && days > 0) {
+        return ReadingPlan.own(key, title, [
+          for (final each in chapters)
+            if (each case [int book, int chapter]) Passage(book, chapter),
+        ], days);
+      }
+    } on FormatException {
+      // A damaged plan is left out.
+    }
+    return null;
+  }
+
+  /// A plan as it is stored and backed up.
+  static Map<String, Object> planData(ReadingPlan plan) => {
+    'key': plan.key,
+    'title': plan.title,
+    'days': plan.days,
+    'chapters': [
+      for (final each in plan.chapters!) [each.book, each.chapter],
+    ],
+  };
+
+  /// Keeps a plan the reader made, replacing any with the same key.
+  void saveOwnPlan(ReadingPlan plan) => _save(
+    _store.setStringList('ownPlans', [
+      for (final each in ownPlans)
+        if (each.key != plan.key) jsonEncode(planData(each)),
+      jsonEncode(planData(plan)),
+    ]),
+  );
+
+  void deleteOwnPlan(String key) {
+    unfollow(key);
+    _store.remove('plan.$key');
+    _store.remove('planStart.$key');
+    _save(
+      _store.setStringList('ownPlans', [
+        for (final each in ownPlans)
+          if (each.key != key) jsonEncode(planData(each)),
+      ]),
+    );
+  }
+
+  /// The plans shown on Today, in the order they were taken up.
+  List<ReadingPlan> get followed {
+    // Before there was a choice, a plan was followed by working on it.
+    final keys =
+        _store.getStringList('following') ??
+        {
+          ?activePlan,
+          for (final plan in plans)
+            if (daysRead(plan.key).isNotEmpty) plan.key,
+        }.toList();
+    return [for (final key in keys) ?plan(key)];
+  }
+
+  bool follows(String key) => followed.any((plan) => plan.key == key);
+
+  void follow(String key, {DateTime? now}) {
+    if (follows(key)) return;
+    final keys = [for (final plan in followed) plan.key, key];
+    // Chapters read before this day do not count towards a new plan.
+    if (daysRead(key).isEmpty) {
+      _store.setInt(
+        'planStart.$key',
+        (now ?? DateTime.now()).millisecondsSinceEpoch,
+      );
+    }
+    _save(_store.setStringList('following', keys));
+  }
+
+  void unfollow(String key) {
+    final keys = [
+      for (final plan in followed)
+        if (plan.key != key) plan.key,
+    ];
+    if (activePlan == key) {
+      keys.isEmpty
+          ? _store.remove('activePlan')
+          : _store.setString('activePlan', keys.first);
+    }
+    _save(_store.setStringList('following', keys));
+  }
+
+  /// When a plan was taken up, in milliseconds.
+  int planStart(String key) => _store.getInt('planStart.$key') ?? 0;
+
+  /// Whether reading a chapter ticks it off.
+  bool get autoRead => _store.getBool('autoRead') ?? true;
+
+  set autoRead(bool value) => _save(_store.setBool('autoRead', value));
+
+  static const _places = 8;
+
+  /// Chapters read lately, newest first, one for each book.
+  List<Passage> get recentPlaces => [
+    for (final each in _store.getStringList('recent') ?? const <String>[])
+      if (each.split('.').map(int.tryParse).toList() case [
+        final book?,
+        final chapter?,
+      ])
+        Passage(book, chapter),
+  ];
+
+  void addRecent(Passage passage) {
+    final places = [
+      passage,
+      for (final each in recentPlaces)
+        if (each.book != passage.book) each,
+    ];
+    _save(
+      _store.setStringList('recent', [
+        for (final each in places.take(_places)) '${each.book}.${each.chapter}',
+      ]),
+    );
+  }
+
+  /// The day, as a day number, of the last backup; null if never.
+  int? get backedUp => _store.getInt('backedUp');
+
+  set backedUp(int? day) => _save(
+    day == null ? _store.remove('backedUp') : _store.setInt('backedUp', day),
+  );
+
+  /// The day until which the reminder to back up stays quiet.
+  int get backupQuiet => _store.getInt('backupQuiet') ?? 0;
+
+  set backupQuiet(int day) => _save(_store.setInt('backupQuiet', day));
+
+  /// The study path last opened, or null.
+  String? get activePath => _store.getString('activePath');
+
+  set activePath(String? key) => _save(
+    key == null
+        ? _store.remove('activePath')
+        : _store.setString('activePath', key),
+  );
 
   /// The first day not yet ticked; equal to [ReadingPlan.days] when finished.
   int nextDay(ReadingPlan plan) {

@@ -101,7 +101,7 @@ void main() {
     const verse = Passage(1, 1, 1);
     from.save(verse, const Mark(highlight: 2, note: 'hi'));
     final to = UserData(sqlite3.openInMemory());
-    expect(to.restore(from.backup()), 1);
+    expect(to.restore(from.backup()).marks, 1);
     expect(to.mark(verse).note, 'hi');
     expect(() => to.restore('hello'), throwsFormatException);
     expect(

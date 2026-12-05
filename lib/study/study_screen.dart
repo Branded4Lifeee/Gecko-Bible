@@ -9,6 +9,7 @@ import 'extras.dart';
 import 'grammar.dart';
 import 'mark_bar.dart';
 import 'name_screen.dart';
+import 'pronounce.dart';
 import 'word_screen.dart';
 
 /// Everything about one verse on a single page.
@@ -80,6 +81,11 @@ class _StudyScreenState extends State<StudyScreen> {
     final fuller = repository.study.fuller(passage);
     final comment = repository.study.commentary(passage);
     final original = verse.original;
+    final translations = [
+      for (final each in Translation.values)
+        if (repository.translated(each, passage)[verse.number] case final text?)
+          (each, text),
+    ];
     // The Old Testament and Apocrypha words are Hebrew or Aramaic.
     final hebrew = passage.book < 55;
 
@@ -161,6 +167,31 @@ class _StudyScreenState extends State<StudyScreen> {
                     : section('Your note', [Text(note)]);
               },
             ),
+            if (translations.isNotEmpty)
+              section('Other translations', [
+                for (final (translation, text) in translations)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '${translation.title}\n',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                          TextSpan(text: text),
+                        ],
+                      ),
+                      style: const TextStyle(
+                        fontFamily: 'Spectral',
+                        fontSize: 17,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+              ]),
             section('About ${book.name}', [
               Text('Written: ${book.date}'),
               const SizedBox(height: 4),
@@ -193,7 +224,7 @@ class _StudyScreenState extends State<StudyScreen> {
                     ),
                     subtitle: Text(
                       [
-                        word.translit,
+                        hebrew ? sayIt(word.translit) : word.translit,
                         describeGrammar(word.morph, greek: !hebrew),
                       ].where((text) => text.isNotEmpty).join('\n'),
                     ),

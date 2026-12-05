@@ -81,12 +81,16 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final fresh = await newSettings();
       final restored = newData();
-      expect(restoreBackup(text, restored, fresh), (1, 1));
+      expect(restoreBackup(text, restored, fresh), (
+        marks: 1,
+        plans: 1,
+        lists: 0,
+      ));
       expect(restored.mark(verse).note, 'loved');
       expect(fresh.daysRead('john'), {0, 2});
       expect(fresh.activePlan, 'john');
       // Older versions can still read the marks.
-      expect(newData().restore(text), 1);
+      expect(newData().restore(text).marks, 1);
     });
 
     test('adds to what is there and keeps the plan in use', () async {
@@ -102,7 +106,11 @@ void main() {
         },
         'activePlan': 'john',
       });
-      expect(restoreBackup(text, newData(), settings), (0, 1));
+      expect(restoreBackup(text, newData(), settings), (
+        marks: 0,
+        plans: 1,
+        lists: 0,
+      ));
       expect(settings.daysRead('john'), {1, 5});
       expect(settings.activePlan, 'nt');
     });
@@ -110,7 +118,11 @@ void main() {
     test('reads marks-only backups and rejects damaged ones whole', () async {
       final settings = await newSettings();
       final data = newData()..save(verse, const Mark(bookmarked: true));
-      expect(restoreBackup(data.backup(), newData(), settings), (1, 0));
+      expect(restoreBackup(data.backup(), newData(), settings), (
+        marks: 1,
+        plans: 0,
+        lists: 0,
+      ));
 
       final target = newData();
       for (final text in [

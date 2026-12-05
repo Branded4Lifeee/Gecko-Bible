@@ -148,10 +148,27 @@ class CrossReference {
   final String preview;
 }
 
+/// An older English translation that can be read beside the main text.
+enum Translation {
+  kjv('KJV', 'King James'),
+  asv('ASV', 'American Standard');
+
+  const Translation(this.short, this.title);
+
+  final String short;
+  final String title;
+}
+
 class BibleRepository {
-  BibleRepository(this._db)
+  BibleRepository(this._db, [this._translations])
     : books = _loadBooks(_db),
       study = StudyRepository(_db);
+
+  /// The older translations; null where they were not unpacked.
+  final Database? _translations;
+
+  /// Bump when translations.db.gz changes.
+  static const translationsVersion = 1;
 
   /// Bump when either bundled database changes so devices unpack the new copy.
   static const contentVersion = 11;
@@ -183,8 +200,32 @@ class BibleRepository {
         }
       }
     }
-    return BibleRepository(sqlite3.open(file.path, mode: OpenMode.readOnly));
+    final other = File(
+      '${directory.path}/translations-$translationsVersion.db',
+    );
+    if (!other.existsSync()) {
+      final partial = File('${other.path}.partial');
+      await _unpack('assets/translations.db.gz', partial);
+      await partial.rename(other.path);
+    }
+    return BibleRepository(
+      sqlite3.open(file.path, mode: OpenMode.readOnly),
+      sqlite3.open(other.path, mode: OpenMode.readOnly),
+    );
   }
+
+  /// One chapter of an older translation, by verse number. Empty for books it
+  /// does not have.
+  Map<int, String> translated(Translation translation, Passage passage) => {
+    for (final row
+        in _translations?.select(
+              'SELECT number, text FROM verse '
+              'WHERE code = ? AND book = ? AND chapter = ?',
+              [translation.name, passage.book, passage.chapter],
+            ) ??
+            const <Row>[])
+      row['number'] as int: row['text'] as String,
+  };
 
   static Future<void> _unpack(String asset, File target) async {
     final packed = await rootBundle.load(asset);
@@ -554,5 +595,8 @@ class BibleRepository {
   ResultSet _query(String sql, List<Object?> parameters) =>
       _db.select(sql, parameters);
 
-  void close() => _db.close();
+  void close() {
+    _db.close();
+    _translations?.close();
+  }
 }

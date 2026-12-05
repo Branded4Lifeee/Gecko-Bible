@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../compare/compare_screen.dart';
 import '../data/bible_repository.dart';
+import '../data/progress.dart';
 import '../data/user_data.dart';
 import '../marks_screen.dart';
 import '../search_screen.dart';
@@ -28,7 +30,11 @@ class ReaderScreen extends StatefulWidget {
     required this.userData,
     required this.player,
     required this.onListen,
+    this.visible = true,
   });
+
+  /// Whether the reader is the page being looked at.
+  final bool visible;
 
   final BibleRepository repository;
   final Settings settings;
@@ -53,10 +59,124 @@ class ReaderScreenState extends State<ReaderScreen> {
   /// Numbers of the verses on screen, which the map lights up.
   final inView = ValueNotifier<Set<int>>(const {});
 
+  /// Places to go back to after following links, newest last. The flag says
+  /// whether its study panel was open.
+  final _trail = <(Passage, bool)>[];
+
+  /// Counts the time spent on a chapter.
+  Timer? _dwell;
+
+  /// Whether the chapter has been open long enough to have been read, and
+  /// whether its end has come into view.
+  var _lingered = false;
+  var _atEnd = false;
+
   @override
   void dispose() {
+    _dwell?.cancel();
     inView.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(ReaderScreen old) {
+    super.didUpdateWidget(old);
+    if (old.visible != widget.visible) _startDwell();
+  }
+
+  /// Whether the chapter can really be seen.
+  bool get _watched {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return mounted &&
+        widget.visible &&
+        (state == null || state == AppLifecycleState.resumed) &&
+        (ModalRoute.of(context)?.isCurrent ?? true);
+  }
+
+  /// A few seconds on a chapter make it a place visited; about a quarter of
+  /// the time it takes to read, with the end in view, makes it read.
+  void _startDwell() {
+    _dwell?.cancel();
+    _lingered = false;
+    if (!widget.visible) return;
+    const glance = 5;
+    final size = verses.fold(0, (sum, verse) => sum + verse.english.length);
+    _dwell = Timer(const Duration(seconds: glance), () {
+      if (!_watched) return;
+      widget.settings.addRecent(Passage(passage.book, passage.chapter));
+      _dwell = Timer(
+        Duration(seconds: (size ~/ 60).clamp(glance + 1, 60) - glance),
+        () {
+          _lingered = true;
+          _noteIfRead();
+        },
+      );
+    });
+  }
+
+  void _noteIfRead() {
+    if (!_lingered || !_atEnd || !widget.settings.autoRead || !_watched) {
+      return;
+    }
+    if (!widget.userData.isRead(passage.book, passage.chapter)) _markRead();
+    _lingered = false;
+  }
+
+  void _markRead() => markChapterRead(
+    widget.repository,
+    widget.settings,
+    widget.userData,
+    passage.book,
+    passage.chapter,
+  );
+
+  bool _scrolled(ScrollMetrics metrics, int depth) {
+    if (depth == 0 && metrics.axis == Axis.vertical) {
+      _atEnd = metrics.extentAfter < 120;
+      _noteIfRead();
+    }
+    return false;
+  }
+
+  /// The first verse with some of itself on screen.
+  int? get _topVerse {
+    final page = pageKey.currentContext?.findRenderObject() as RenderBox?;
+    if (page == null || !page.attached) return null;
+    final top = page.localToGlobal(Offset.zero).dy;
+    for (var i = 0; i < verses.length; i++) {
+      final box = verseKeys[i].currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.attached) continue;
+      if (box.localToGlobal(Offset.zero).dy + box.size.height > top + 8) {
+        return i == 0 ? null : verses[i].number;
+      }
+    }
+    return null;
+  }
+
+  /// Goes where a link points, remembering the way back.
+  void follow(Passage next) {
+    _trail.add((
+      Passage(passage.book, passage.chapter, unfolded ?? _topVerse),
+      unfolded != null,
+    ));
+    if (_trail.length > 20) _trail.removeAt(0);
+    open(next);
+  }
+
+  /// Returns to where the last link was followed from. False if there is
+  /// nowhere to return to.
+  bool back() {
+    if (_trail.isEmpty) return false;
+    final (place, studying) = _trail.removeLast();
+    open(place);
+    if (studying) setState(() => unfolded = place.verse);
+    return true;
+  }
+
+  /// Shows a passage chosen afresh, so there is no way back from it.
+  void jump(Passage next) {
+    _trail.clear();
+    open(next);
   }
 
   /// Works out which verses are on screen, or takes the unfolded one.
@@ -117,7 +237,9 @@ class ReaderScreenState extends State<ReaderScreen> {
     verseKeys = [for (final _ in verses) GlobalKey()];
     places = widget.repository.placesIn(next);
     inView.value = const {};
+    _atEnd = false;
     widget.settings.rememberPassage(next);
+    _startDwell();
   }
 
   /// Shows a passage chosen here or on another tab.
@@ -132,15 +254,15 @@ class ReaderScreenState extends State<ReaderScreen> {
   }
 
   Future<void> _pickPassage() async {
-    await _openFrom(BookPicker(books: widget.repository.books));
+    await _openFrom(BookPicker(books: widget.repository.books), jump);
   }
 
   /// Shows a screen that may return a passage to read.
-  Future<void> _openFrom(Widget screen) async {
+  Future<void> _openFrom(Widget screen, [ValueChanged<Passage>? go]) async {
     final picked = await Navigator.of(
       context,
     ).push<Passage>(MaterialPageRoute(builder: (_) => screen));
-    if (picked != null && mounted) open(picked);
+    if (picked != null && mounted) (go ?? follow)(picked);
   }
 
   @override
@@ -193,31 +315,36 @@ class ReaderScreenState extends State<ReaderScreen> {
               onOpen: _openName,
               onClose: () => _showMap(false),
             ),
+          if (_trail.isNotEmpty) _wayBack(),
           Expanded(
             key: pageKey,
             child: TourTarget(
               id: 'page',
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (_) {
-                  _look();
-                  return false;
-                },
-                child: GestureDetector(
-                  onHorizontalDragEnd: (details) {
-                    final speed = details.primaryVelocity ?? 0;
-                    if (speed.abs() < 300) return;
-                    final next = widget.repository.adjacent(
-                      passage,
-                      speed < 0 ? 1 : -1,
-                    );
-                    if (next != null) open(next);
+              // The first reports the size of a page, the second its scrolling.
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (n) => _scrolled(n.metrics, n.depth),
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    _look();
+                    return _scrolled(n.metrics, n.depth);
                   },
-                  child: ListenableBuilder(
-                    listenable: Listenable.merge([
-                      widget.userData,
-                      widget.player,
-                    ]),
-                    builder: (context, _) => _page(context),
+                  child: GestureDetector(
+                    onHorizontalDragEnd: (details) {
+                      final speed = details.primaryVelocity ?? 0;
+                      if (speed.abs() < 300) return;
+                      final next = widget.repository.adjacent(
+                        passage,
+                        speed < 0 ? 1 : -1,
+                      );
+                      if (next != null) open(next);
+                    },
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([
+                        widget.userData,
+                        widget.player,
+                      ]),
+                      builder: (context, _) => _page(context),
+                    ),
                   ),
                 ),
               ),
@@ -247,6 +374,10 @@ class ReaderScreenState extends State<ReaderScreen> {
     // After the text is laid out, see what is on screen.
     WidgetsBinding.instance.addPostFrameCallback((_) => _look());
     final marks = widget.userData.chapter(passage);
+    final beside = settings.beside;
+    final other = beside == null
+        ? const <int, String>{}
+        : widget.repository.translated(beside, passage);
     // A new key per chapter starts each one at the top and fades it in.
     return TweenAnimationBuilder<double>(
       key: ValueKey('${passage.book}.${passage.chapter}'),
@@ -285,6 +416,8 @@ class ReaderScreenState extends State<ReaderScreen> {
                             ? index == widget.player.current
                             : verse.number == passage.verse,
                         mark: marks[verse.number] ?? const Mark(),
+                        beside: other[verse.number],
+                        besideName: beside?.short ?? '',
                         onTap: () {
                           HapticFeedback.selectionClick();
                           setState(
@@ -302,7 +435,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                                   verse.number,
                                 ),
                                 userData: widget.userData,
-                                onGo: open,
+                                onGo: follow,
                               )
                             : null,
                       ),
@@ -312,6 +445,27 @@ class ReaderScreenState extends State<ReaderScreen> {
             ),
             _chapterBar(),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _wayBack() {
+    final (place, _) = _trail.last;
+    final verse = place.verse == null ? '' : ':${place.verse}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: InputChip(
+          avatar: const Icon(Icons.arrow_back, size: 16),
+          label: Text(
+            'Back to ${widget.repository.book(place.book).name} '
+            '${place.chapter}$verse',
+          ),
+          onPressed: back,
+          deleteButtonTooltipMessage: 'Stay here',
+          onDeleted: () => setState(_trail.clear),
         ),
       ),
     );
@@ -423,12 +577,25 @@ class ReaderScreenState extends State<ReaderScreen> {
       );
     }
 
+    final read = widget.userData.isRead(passage.book, passage.chapter);
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           button(-1, Icons.arrow_back, 'Previous chapter'),
+          Flexible(
+            child: TextButton.icon(
+              icon: Icon(read ? Icons.check_circle : Icons.circle_outlined),
+              label: Text(
+                read ? 'Read' : 'Mark as read',
+                overflow: TextOverflow.ellipsis,
+              ),
+              onPressed: () => read
+                  ? widget.userData.markUnread(passage.book, passage.chapter)
+                  : _markRead(),
+            ),
+          ),
           button(1, Icons.arrow_forward, 'Next chapter'),
         ],
       ),

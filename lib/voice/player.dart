@@ -56,6 +56,9 @@ class ReadingPlayer extends ChangeNotifier {
   Voice reader = Voice.phone;
   ChapterTimings? timings;
 
+  /// Told of each chapter that is read through to its end.
+  void Function(Passage passage)? onFinished;
+
   /// Whether reading stops at the end of this chapter.
   var stopAtEnd = false;
 
@@ -418,6 +421,7 @@ class ReadingPlayer extends ChangeNotifier {
   }
 
   Future<void> _ended() async {
+    if (passage case final done?) onFinished?.call(done);
     final next = passage == null || stopAtEnd || !settings.keepReading
         ? null
         : repository.adjacent(passage!, 1);

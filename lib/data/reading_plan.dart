@@ -3,7 +3,17 @@ import 'bible_repository.dart';
 /// Whole chapters spread over a number of days so that each day is about the
 /// same amount of reading, not just the same number of chapters.
 class ReadingPlan {
-  const ReadingPlan(this.key, this.title, this.tracks, this.days);
+  const ReadingPlan(
+    this.key,
+    this.title,
+    this.tracks,
+    this.days, {
+    this.chapters,
+  });
+
+  /// A plan the reader made, reading [chapters] in order.
+  const ReadingPlan.own(this.key, this.title, this.chapters, this.days)
+    : tracks = const [];
 
   /// Used to save progress; never change it.
   final String key;
@@ -13,6 +23,11 @@ class ReadingPlan {
   /// books, given as first and last book id.
   final List<List<(int, int)>> tracks;
   final int days;
+
+  /// For a plan the reader made, what to read, in order; otherwise null.
+  final List<Passage>? chapters;
+
+  bool get isOwn => chapters != null;
 
   // Ids 40-54 are the Apocrypha, so the New Testament is 55-81.
   static const all = [
@@ -53,13 +68,17 @@ class ReadingPlan {
     Map<(int, int), int> lengths = const {},
   ]) {
     final result = List.generate(days, (_) => <Passage>[]);
-    for (final runs in tracks) {
-      final chapters = [
-        for (final book in library)
-          if (runs.any((run) => book.id >= run.$1 && book.id <= run.$2))
-            for (var chapter = 1; chapter <= book.chapters; chapter++)
-              Passage(book.id, chapter),
-      ];
+    final lists = [
+      ?this.chapters,
+      for (final runs in tracks)
+        [
+          for (final book in library)
+            if (runs.any((run) => book.id >= run.$1 && book.id <= run.$2))
+              for (var chapter = 1; chapter <= book.chapters; chapter++)
+                Passage(book.id, chapter),
+        ],
+    ];
+    for (final chapters in lists) {
       int size(Passage p) => lengths[(p.book, p.chapter)] ?? 1;
       final total = chapters.fold(0, (sum, p) => sum + size(p));
       var done = 0;

@@ -14,6 +14,8 @@ class VerseTile extends StatelessWidget {
     required this.onTap,
     this.mark = const Mark(),
     this.panel,
+    this.beside,
+    this.besideName = '',
   });
 
   final Verse verse;
@@ -25,6 +27,10 @@ class VerseTile extends StatelessWidget {
 
   /// Study material unfolded under this verse, if it is open.
   final Widget? panel;
+
+  /// The verse in another translation, if one is shown, and its short name.
+  final String? beside;
+  final String besideName;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +79,30 @@ class VerseTile extends StatelessWidget {
                     fontStyle: isTitle ? FontStyle.italic : null,
                   ),
                 ),
+                if (beside case final other?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '$besideName  ',
+                            style: TextStyle(
+                              fontSize: textSize * 0.65,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                          TextSpan(text: other),
+                        ],
+                      ),
+                      style: TextStyle(
+                        fontFamily: 'Spectral',
+                        fontSize: textSize * 0.85,
+                        height: 1.5,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 if (showOriginal && original != null)
                   Text(
                     original,

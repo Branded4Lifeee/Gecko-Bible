@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/bible_repository.dart';
 import '../settings.dart';
 
 class DisplaySheet extends StatelessWidget {
@@ -20,6 +21,27 @@ class DisplaySheet extends StatelessWidget {
             subtitle: const Text('Hebrew, Aramaic or Greek under each verse'),
             value: settings.showOriginal,
             onChanged: (value) => settings.showOriginal = value,
+          ),
+          const ListTile(
+            title: Text('Another translation'),
+            subtitle: Text('Under each verse of the Old and New Testament'),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final each in [null, ...Translation.values])
+                ChoiceChip(
+                  label: Text(each?.title ?? 'None'),
+                  selected: settings.beside == each,
+                  onSelected: (_) => settings.beside = each,
+                ),
+            ],
+          ),
+          SwitchListTile(
+            title: const Text('Mark chapters read'),
+            subtitle: const Text('When you reach the end of one'),
+            value: settings.autoRead,
+            onChanged: (value) => settings.autoRead = value,
           ),
           const ListTile(title: Text('Text size')),
           Slider(

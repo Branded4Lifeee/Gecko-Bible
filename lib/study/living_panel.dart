@@ -9,6 +9,7 @@ import 'extras.dart';
 import 'grammar.dart';
 import 'mark_bar.dart';
 import 'name_screen.dart';
+import 'pronounce.dart';
 import 'study_screen.dart';
 import 'word_screen.dart';
 
@@ -180,7 +181,9 @@ class _LivingPanelState extends State<LivingPanel> {
           ),
           subtitle: Text(
             [
-              chosen.translit,
+              widget.passage.book < 55
+                  ? sayIt(chosen.translit)
+                  : chosen.translit,
               describeGrammar(chosen.morph, greek: widget.passage.book >= 55),
             ].where((text) => text.isNotEmpty).join('\n'),
           ),

@@ -1,55 +1,98 @@
 import 'dart:convert';
 
 import '../settings.dart';
+import 'bible_repository.dart';
 import 'reading_plan.dart';
 import 'user_data.dart';
 
-/// Every mark and how far each reading plan has got. The marks keep the shape
-/// that older versions read.
+/// Everything the reader has made: marks, lists, progress and plans. The marks
+/// keep the shape that older versions read.
 String makeBackup(UserData userData, Settings settings) {
-  final data = jsonDecode(userData.backup()) as Map<String, dynamic>;
+  final data = userData.export();
   data['plans'] = {
-    for (final plan in ReadingPlan.all)
+    for (final plan in settings.plans)
       if (settings.daysRead(plan.key) case final read when read.isNotEmpty)
         plan.key: read.toList()..sort(),
   };
+  data['ownPlans'] = [
+    for (final plan in settings.ownPlans) Settings.planData(plan),
+  ];
+  data['following'] = [for (final plan in settings.followed) plan.key];
   data['activePlan'] = settings.activePlan;
   return jsonEncode(data);
 }
 
+/// How much a backup brought back.
+typedef Restored = ({int marks, int plans, int lists});
+
 /// Adds what a backup holds to what is here: marks replace those on the same
-/// verses, and ticked days are added. Returns how many marks and plans were
-/// read; throws [FormatException] without changing anything if the text is not
-/// a backup.
-(int, int) restoreBackup(String text, UserData userData, Settings settings) {
+/// verses, and ticked days are added. Throws [FormatException] without
+/// changing anything if the text is not a backup.
+Restored restoreBackup(String text, UserData userData, Settings settings) {
   final data = jsonDecode(text);
   if (data is! Map) throw const FormatException('Not a Gecko Bible backup');
   // The plans are checked before anything is changed.
-  final plans = <ReadingPlan, List<int>>{};
-  final saved = data['plans'] ?? const <String, Object>{};
-  if (saved is! Map) throw const FormatException('Damaged backup');
-  for (final MapEntry(:key, value: days) in saved.entries) {
-    if (days is! List || days.any((day) => day is! int)) {
-      throw const FormatException('Damaged backup');
+  Never damaged() => throw const FormatException('Damaged backup');
+  final own = <ReadingPlan>[];
+  for (final entry in switch (data['ownPlans']) {
+    null => const <Object?>[],
+    final List<Object?> list => list,
+    _ => damaged(),
+  }) {
+    if (entry case {
+      'key': String key,
+      'title': String title,
+      'days': int days,
+      'chapters': List<Object?> chapters,
+    } when key.startsWith('own.') && days > 0) {
+      own.add(
+        ReadingPlan.own(key, title, [
+          for (final each in chapters)
+            if (each case [int book, int chapter])
+              Passage(book, chapter)
+            else
+              damaged(),
+        ], days),
+      );
+    } else {
+      damaged();
     }
+  }
+  final saved = data['plans'] ?? const <String, Object>{};
+  if (saved is! Map) damaged();
+  final known = {
+    for (final plan in [...settings.plans, ...own]) plan.key: plan,
+  };
+  final plans = <String, List<int>>{};
+  for (final MapEntry(:key, value: days) in saved.entries) {
+    if (days is! List || days.any((day) => day is! int)) damaged();
     // A plan this version does not have is left out.
-    final plan = ReadingPlan.all.where((plan) => plan.key == key).firstOrNull;
+    final plan = known[key];
     if (plan == null) continue;
-    plans[plan] = [
+    plans[plan.key] = [
       for (final day in days.cast<int>())
         if (day >= 0 && day < plan.days) day,
     ];
   }
 
-  // Checks every mark before saving the first.
-  final marks = userData.restore(text);
-  for (final MapEntry(key: plan, value: days) in plans.entries) {
-    settings.addDaysRead(plan.key, days);
+  // Checks everything else before saving any of it.
+  final restored = userData.restore(text);
+  for (final plan in own) {
+    settings.saveOwnPlan(plan);
+  }
+  for (final MapEntry(key: key, value: days) in plans.entries) {
+    settings.addDaysRead(key, days);
+  }
+  if (data['following'] case final List<Object?> keys) {
+    for (final key in keys) {
+      if (key is String && settings.plan(key) != null) settings.follow(key);
+    }
   }
   final active = data['activePlan'];
   if (settings.activePlan == null &&
-      ReadingPlan.all.any((plan) => plan.key == active)) {
-    settings.activePlan = active as String;
+      active is String &&
+      settings.plan(active) != null) {
+    settings.activePlan = active;
   }
-  return (marks, plans.length);
+  return (marks: restored.marks, plans: plans.length, lists: restored.lists);
 }
