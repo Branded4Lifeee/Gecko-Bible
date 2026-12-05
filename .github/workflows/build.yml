@@ -54,6 +54,9 @@ jobs:
       - run: grep -q 'FOREGROUND_SERVICE_MEDIA_PLAYBACK' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'android.permission.WAKE_LOCK' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'PlaybackService' android/app/src/main/AndroidManifest.xml
+      # Sending a verse as a picture: only the app it is sent to may read it.
+      - run: sed -i 's#</application>#    <provider android:name=".ShareProvider" android:authorities="io.github.ghostkrampus.gecko_bible.share" android:exported="false" android:grantUriPermissions="true"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'ShareProvider' android/app/src/main/AndroidManifest.xml
       - run: |
           activity=android/app/src/main/kotlin/io/github/ghostkrampus/gecko_bible
           test -f "$activity/MainActivity.kt"

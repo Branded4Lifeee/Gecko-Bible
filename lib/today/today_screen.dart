@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../app_info_screen.dart';
 import '../compare/parallels_screen.dart';
+import '../data/backup_actions.dart';
 import '../data/bible_repository.dart';
 import '../data/reading_plan.dart';
 import '../data/user_data.dart';
+import '../device/device.dart';
 import '../home_widgets/home_widgets.dart';
 import '../home_widgets/looks_screen.dart';
 import '../library/timeline_screen.dart';
@@ -160,8 +162,13 @@ class TodayScreen extends StatelessWidget {
                     ],
                   ),
                 ],
+                if (_backUpDue(time)) ...[
+                  const SizedBox(height: 12),
+                  _backUpCard(context, time),
+                ],
                 const SectionLabel('Continue reading'),
                 TourTarget(id: 'continue', child: _continue(context)),
+                ..._recent(),
                 const SectionLabel("Today's reading"),
                 TourTarget(id: 'plan', child: _plan(context)),
                 const SectionLabel('Tools'),
@@ -342,6 +349,87 @@ class TodayScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Whether there is enough here to be sorry to lose, and no recent copy.
+  bool _backUpDue(DateTime time) {
+    final today = dayNumber(time);
+    final last = settings.backedUp;
+    return userData.kept >= 5 &&
+        (last == null || today - last >= 30) &&
+        today >= settings.backupQuiet;
+  }
+
+  Widget _backUpCard(BuildContext context, DateTime time) {
+    final device = DeviceScope.of(context);
+    return Panel(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Keep your notes safe',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'They live only on this phone. Save a backup somewhere else '
+                'in case it is lost.',
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  FilledButton.tonal(
+                    onPressed: () => runBackup(
+                      ScaffoldMessenger.of(context),
+                      device == null ? BackupWay.copy : BackupWay.save,
+                      userData,
+                      settings,
+                      device,
+                    ),
+                    child: const Text('Back up now'),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        settings.backupQuiet = dayNumber(time) + 30,
+                    child: const Text('Not now'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Chips for places read lately, other than the one to carry on with.
+  List<Widget> _recent() {
+    final last = settings.lastPassage;
+    final places = [
+      for (final each in settings.recentPlaces)
+        if (each.book != last.book) each,
+    ];
+    if (places.isEmpty) return const [];
+    return [
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final place in places.take(5))
+            ActionChip(
+              avatar: const Icon(Icons.history, size: 16),
+              label: Text(
+                '${repository.book(place.book).name} ${place.chapter}',
+              ),
+              onPressed: () => onGo(place),
+            ),
+        ],
+      ),
+    ];
   }
 
   Widget _plan(BuildContext context) {

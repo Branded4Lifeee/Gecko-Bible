@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -31,6 +32,7 @@ class DeviceChannel(private val activity: Activity) : MethodChannel.MethodCallHa
                 activity.startActivity(Intent.createChooser(send, null))
                 result.success(null)
             }
+            "sharePicture" -> sharePicture(call.argument<String>("name"), result)
             "save" -> {
                 val create = Intent(Intent.ACTION_CREATE_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE)
@@ -57,6 +59,24 @@ class DeviceChannel(private val activity: Activity) : MethodChannel.MethodCallHa
             }
             else -> result.notImplemented()
         }
+    }
+
+    private fun sharePicture(name: String?, result: MethodChannel.Result) {
+        if (name == null || !java.io.File(ShareProvider.folder(activity), name).isFile) {
+            result.error("file", "No picture to send", null)
+            return
+        }
+        val uri = ShareProvider.address(activity, name)
+        val send = Intent(Intent.ACTION_SEND)
+            .setType("image/png")
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // Carries the permission through the list of apps.
+        send.clipData = ClipData.newUri(activity.contentResolver, "Verse", uri)
+        val chooser = Intent.createChooser(send, null)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        activity.startActivity(chooser)
+        result.success(null)
     }
 
     private fun ask(intent: Intent, code: Int, result: MethodChannel.Result): Boolean {
