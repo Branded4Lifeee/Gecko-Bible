@@ -266,9 +266,8 @@ class HomeWidgets {
       final ticks = await channel.invokeMethod<List<Object?>>('ticks');
       for (final tick in ticks ?? const <Object?>[]) {
         if (tick is! Map) continue;
-        final plan = ReadingPlan.all
-            .where((plan) => plan.key == tick['plan'])
-            .firstOrNull;
+        final key = tick['plan'];
+        final plan = key is String ? settings.plan(key) : null;
         final day = tick['day'];
         if (plan == null || day is! int || day < 0 || day >= plan.days) {
           continue;

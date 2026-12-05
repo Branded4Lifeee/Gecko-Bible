@@ -10,6 +10,7 @@ import '../device/device.dart';
 import '../home_widgets/home_widgets.dart';
 import '../home_widgets/looks_screen.dart';
 import '../library/timeline_screen.dart';
+import '../lists/lists_screen.dart';
 import '../marks_screen.dart';
 import '../plans_screen.dart';
 import '../search_screen.dart';
@@ -33,6 +34,7 @@ class TodayScreen extends StatelessWidget {
     required this.userData,
     required this.onGo,
     required this.onResume,
+    this.onListen,
     this.updates,
     this.homeWidgets,
     this.onTour,
@@ -48,6 +50,9 @@ class TodayScreen extends StatelessWidget {
 
   /// Returns to the reader as it was left.
   final VoidCallback onResume;
+
+  /// Reads a list aloud.
+  final void Function(List<Passage> entries)? onListen;
 
   final Updates? updates;
 
@@ -170,7 +175,7 @@ class TodayScreen extends StatelessWidget {
                 TourTarget(id: 'continue', child: _continue(context)),
                 ..._recent(),
                 const SectionLabel("Today's reading"),
-                TourTarget(id: 'plan', child: _plan(context)),
+                TourTarget(id: 'plan', child: _plans(context)),
                 const SectionLabel('Tools'),
                 TourTarget(id: 'tools', child: _tools(context)),
                 ..._extras(context),
@@ -432,30 +437,24 @@ class TodayScreen extends StatelessWidget {
     ];
   }
 
-  Widget _plan(BuildContext context) {
+  /// A card for each plan being followed.
+  Widget _plans(BuildContext context) {
     final theme = Theme.of(context);
-    final plan = settings.currentPlan;
-    final plans = TextButton(
+    final followed = settings.followed;
+    final all = TextButton(
       onPressed: () => _open(
         context,
-        PlansScreen(repository: repository, settings: settings),
+        PlansScreen(
+          repository: repository,
+          settings: settings,
+          userData: userData,
+        ),
       ),
       child: const Text('All plans'),
     );
-    Widget card(List<Widget> children) => Panel(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
-        ),
-      ],
-    );
 
-    if (plan == null) {
-      return card([
+    if (followed.isEmpty) {
+      return _card([
         Text('Read a little each day', style: theme.textTheme.titleMedium),
         const SizedBox(height: 4),
         const Text('Plans have no dates, so there is nothing to fall behind.'),
@@ -468,26 +467,57 @@ class TodayScreen extends StatelessWidget {
               onPressed: () => settings.activePlan = ReadingPlan.all.first.key,
               child: const Text('Start John in 21 days'),
             ),
-            plans,
+            all,
           ],
         ),
       ]);
     }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final plan in followed) ...[
+          _plan(context, plan),
+          const SizedBox(height: 10),
+        ],
+        Align(alignment: Alignment.centerRight, child: all),
+      ],
+    );
+  }
 
+  Widget _card(List<Widget> children) => Panel(
+    children: [
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    ],
+  );
+
+  Widget _plan(BuildContext context, ReadingPlan plan) {
+    final theme = Theme.of(context);
     final read = settings.daysRead(plan.key);
     final next = settings.nextDay(plan);
     if (next == plan.days) {
-      return card([
+      return _card([
         Text(plan.title, style: theme.textTheme.titleMedium),
         const Text('Finished. Every day is ticked.'),
-        Align(alignment: Alignment.centerLeft, child: plans),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () => settings.unfollow(plan.key),
+            child: const Text('Take off Today'),
+          ),
+        ),
       ]);
     }
     final chapters = plan.schedule(
       repository.books,
       repository.chapterLengths,
     )[next];
-    return card([
+    return _card([
       Text(plan.title, style: theme.textTheme.titleMedium),
       const SizedBox(height: 4),
       Text(
@@ -514,20 +544,16 @@ class TodayScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(2),
       ),
       const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        alignment: WrapAlignment.spaceBetween,
-        children: [
-          FilledButton.tonalIcon(
-            icon: const Icon(Icons.check),
-            label: const Text('Mark day read'),
-            onPressed: () {
-              settings.activePlan = plan.key;
-              settings.setDayRead(plan.key, next, true);
-            },
-          ),
-          plans,
-        ],
+      Align(
+        alignment: Alignment.centerLeft,
+        child: FilledButton.tonalIcon(
+          icon: const Icon(Icons.check),
+          label: const Text('Mark day read'),
+          onPressed: () {
+            settings.activePlan = plan.key;
+            settings.setDayRead(plan.key, next, true);
+          },
+        ),
       ),
     ]);
   }
@@ -535,6 +561,16 @@ class TodayScreen extends StatelessWidget {
   Widget _tools(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final tools = <(IconData, String, Widget Function())>[
+      (
+        Icons.playlist_play,
+        'Lists',
+        () => ListsScreen(
+          repository: repository,
+          userData: userData,
+          settings: settings,
+          onListen: onListen,
+        ),
+      ),
       (
         Icons.bookmark_border,
         'Notes',
@@ -547,7 +583,11 @@ class TodayScreen extends StatelessWidget {
       (
         Icons.calendar_month_outlined,
         'Plans',
-        () => PlansScreen(repository: repository, settings: settings),
+        () => PlansScreen(
+          repository: repository,
+          settings: settings,
+          userData: userData,
+        ),
       ),
       (
         Icons.splitscreen,

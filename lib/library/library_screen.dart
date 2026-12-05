@@ -3,9 +3,13 @@ import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
 import '../data/sections.dart';
+import '../data/user_data.dart';
+import '../lists/lists_screen.dart';
+import '../settings.dart';
 import '../reader/book_picker.dart';
 import '../tour/tour_target.dart';
 import '../ui/backdrop.dart';
+import 'bookshelf_screen.dart';
 import 'timeline_screen.dart';
 
 /// Every book on one shelf. Choosing a tradition lights the books it includes.
@@ -13,10 +17,14 @@ class LibraryScreen extends StatefulWidget {
   const LibraryScreen({
     super.key,
     required this.repository,
+    required this.settings,
+    required this.userData,
     required this.onGo,
   });
 
   final BibleRepository repository;
+  final Settings settings;
+  final UserData userData;
   final ValueChanged<Passage> onGo;
 
   @override
@@ -64,18 +72,27 @@ class _LibraryScreenState extends State<LibraryScreen> {
             const SizedBox(height: 8),
             Text(dateNote, style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
-            FilledButton.tonalIcon(
-              icon: const Icon(Icons.timeline),
-              label: const Text('See them on a timeline'),
-              onPressed: () async {
-                final picked = await Navigator.of(context).push<Passage>(
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        TimelineScreen(repository: widget.repository),
+            Wrap(
+              spacing: 8,
+              children: [
+                FilledButton.tonalIcon(
+                  icon: const Icon(Icons.timeline),
+                  label: const Text('See them on a timeline'),
+                  onPressed: () =>
+                      _open(TimelineScreen(repository: widget.repository)),
+                ),
+                FilledButton.tonalIcon(
+                  icon: const Icon(Icons.shelves),
+                  label: const Text('Your bookshelf'),
+                  onPressed: () => _open(
+                    BookshelfScreen(
+                      repository: widget.repository,
+                      settings: widget.settings,
+                      userData: widget.userData,
+                    ),
                   ),
-                );
-                if (picked != null && mounted) widget.onGo(picked);
-              },
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             TourTarget(
@@ -121,6 +138,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ),
       ),
     );
+  }
+
+  /// Shows a page that may return a passage to read.
+  Future<void> _open(Widget screen) async {
+    final picked = await Navigator.of(
+      context,
+    ).push<Passage>(MaterialPageRoute(builder: (_) => screen));
+    if (picked != null && mounted) widget.onGo(picked);
   }
 
   Widget _tile(Book book) {
@@ -183,7 +208,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
               acceptance(book),
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            const SizedBox(height: 8),
+            TextButton.icon(
+              icon: const Icon(Icons.playlist_add),
+              label: const Text('Add book to a list'),
+              onPressed: () => showAddToList(
+                context,
+                widget.userData,
+                ListItem(book.id),
+                book.name,
+              ),
+            ),
             Wrap(
               children: [
                 for (var chapter = 1; chapter <= book.chapters; chapter++)

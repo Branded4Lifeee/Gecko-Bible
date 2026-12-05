@@ -133,8 +133,8 @@ List<TourStep> tourSteps({required bool widgets}) => [
   ),
   const TourStep(
     'Keep it or send it',
-    'Highlight in four colors, bookmark, write a note, copy the verse or '
-        'share it.',
+    'Highlight in four colors, bookmark, write a note, add it to a list, copy '
+        'it or share it.',
     tab: TourTab.read,
     target: 'marks',
     verseOpen: true,
@@ -201,16 +201,16 @@ List<TourStep> tourSteps({required bool widgets}) => [
   ),
   const TourStep(
     'Reading plans',
-    'Read a little each day and tick it off. All plans has the others, and a '
-        'daily reminder you can turn on.',
+    'Read a little each day. Finishing the chapters ticks the day off. All '
+        'plans has more, lets you make your own, and has a daily reminder.',
     tab: TourTab.today,
     target: 'plan',
   ),
   const TourStep(
     'Tools',
-    'Notes holds your highlights and bookmarks and can back them up. Side by '
-        'side compares stories told twice. There is also a dictionary, a '
-        'timeline, and About, with sources and updates.',
+    'Lists keeps your own collections of verses and books. Notes holds your '
+        'highlights and bookmarks and can back them up. Side by side compares '
+        'stories told twice, and there is a dictionary and a timeline.',
     tab: TourTab.today,
     target: 'tools',
   ),

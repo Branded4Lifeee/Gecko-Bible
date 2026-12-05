@@ -9,6 +9,7 @@ import '../compare/compare_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/progress.dart';
 import '../data/user_data.dart';
+import '../lists/lists_screen.dart';
 import '../marks_screen.dart';
 import '../search_screen.dart';
 import '../settings.dart';
@@ -559,6 +560,12 @@ class ReaderScreenState extends State<ReaderScreen> {
           first: focus,
           second: widget.repository.reference('1 Enoch 1')!,
         ),
+      ),
+      'Add chapter to a list': () => showAddToList(
+        context,
+        widget.userData,
+        ListItem(passage.book, passage.chapter),
+        '${widget.repository.book(passage.book).name} ${passage.chapter}',
       ),
       'Listen': () => _listen(here: unfolded != null),
     };

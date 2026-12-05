@@ -24,6 +24,7 @@ class ListenScreen extends StatefulWidget {
     required this.player,
     this.chooseVoice = false,
     this.from,
+    this.list,
   });
 
   final ReadingPlayer player;
@@ -33,6 +34,9 @@ class ListenScreen extends StatefulWidget {
 
   /// Where to start reading once open; null to leave the player as it is.
   final (Passage, int)? from;
+
+  /// A reading list to read through once open.
+  final List<Passage>? list;
 
   @override
   State<ListenScreen> createState() => _ListenScreenState();
@@ -71,6 +75,7 @@ class _ListenScreenState extends State<ListenScreen>
     if (widget.from case (final passage, final verse)) {
       await player.start(passage, from: verse);
     }
+    if (widget.list case final list?) await player.playAll(list);
     if (mounted) _changed();
   }
 
@@ -187,7 +192,7 @@ class _ListenScreenState extends State<ListenScreen>
             onPressed: _close,
           ),
           IconButton(
-            tooltip: 'Previous chapter',
+            tooltip: player.queue == null ? 'Previous chapter' : 'Previous',
             icon: const Icon(Icons.chevron_left),
             onPressed: active ? () => player.skipChapter(-1) : null,
           ),
@@ -195,7 +200,12 @@ class _ListenScreenState extends State<ListenScreen>
             child: Column(
               children: [
                 Text(
-                  active ? player.title : 'Listen',
+                  !active
+                      ? 'Listen'
+                      : player.queue == null
+                      ? player.title
+                      : '${player.title}  ·  ${player.queueAt + 1} of '
+                            '${player.queue!.length}',
                   style: theme.textTheme.titleMedium,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -216,7 +226,7 @@ class _ListenScreenState extends State<ListenScreen>
             ),
           ),
           IconButton(
-            tooltip: 'Next chapter',
+            tooltip: player.queue == null ? 'Next chapter' : 'Next',
             icon: const Icon(Icons.chevron_right),
             onPressed: active ? () => player.skipChapter(1) : null,
           ),

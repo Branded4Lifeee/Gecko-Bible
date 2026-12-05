@@ -70,10 +70,16 @@ class Panel extends StatelessWidget {
 
 /// A page on the moving backdrop with a clear title bar.
 class BackdropScaffold extends StatelessWidget {
-  const BackdropScaffold({super.key, required this.title, required this.body});
+  const BackdropScaffold({
+    super.key,
+    required this.title,
+    required this.body,
+    this.actions,
+  });
 
   final String title;
   final Widget body;
+  final List<Widget>? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +89,7 @@ class BackdropScaffold extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           title: Text(title, style: const TextStyle(fontFamily: 'Spectral')),
+          actions: actions,
         ),
         body: body,
       ),

@@ -265,6 +265,20 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     }
   }
 
+  /// Reads one of the reader's lists aloud, from its own page.
+  Future<void> _listenList(List<Passage> entries) async {
+    await Navigator.of(context).push<Passage>(
+      MaterialPageRoute(
+        builder: (_) => ListenScreen(
+          player: player,
+          chooseVoice:
+              widget.voiceStore != null && !widget.settings.voiceChosen,
+          list: entries,
+        ),
+      ),
+    );
+  }
+
   void _show(int next) => setState(() {
     if (next == _connect) focus = reader.currentState!.focus;
     tab = next;
@@ -291,6 +305,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               onTour: () => _enterStep(0),
               onGo: _read,
               onResume: () => _show(_reader),
+              onListen: _listenList,
             ),
           ),
           ReaderScreen(
@@ -304,7 +319,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           ),
           when(
             _library,
-            () => LibraryScreen(repository: widget.repository, onGo: _read),
+            () => LibraryScreen(
+              repository: widget.repository,
+              settings: widget.settings,
+              userData: widget.userData,
+              onGo: _read,
+            ),
           ),
           when(
             _connect,

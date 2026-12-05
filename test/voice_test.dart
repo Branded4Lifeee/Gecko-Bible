@@ -330,6 +330,42 @@ void main() {
     expect(player.state, PlayState.idle, reason: 'told to stop at the end');
   });
 
+  test('a list is read in its own order, a lone verse by itself', () async {
+    final speech = FakeSpeech();
+    final player = ReadingPlayer(
+      repository: repository,
+      settings: await settings(),
+      speech: speech,
+    );
+    final psalm = repository.reference('Psalm 117')!;
+    final verses = repository.chapter(psalm);
+    unawaited(player.playAll([const Passage(58, 3, 16), psalm]));
+    await pumpEventQueue();
+    expect(player.queueAt, 0);
+    expect(player.current, 15);
+    expect(speech.said.single, repository.verseText(const Passage(58, 3, 16)));
+
+    // One verse was asked for, so the psalm is next, not John 3:17.
+    speech.finish();
+    await pumpEventQueue();
+    expect(player.queueAt, 1);
+    expect(player.title, 'Psalms 117');
+    expect(speech.said.last, verses.first.english);
+
+    // Like start, these finish only when the reading does.
+    unawaited(player.skipChapter(-1));
+    await pumpEventQueue();
+    expect(player.queueAt, 0);
+    unawaited(player.skipChapter(1));
+    await pumpEventQueue();
+    for (var i = 0; i < verses.length; i++) {
+      speech.finish();
+      await pumpEventQueue();
+    }
+    expect(player.state, PlayState.idle, reason: 'the list is done');
+    expect(player.queue, isNull);
+  });
+
   test('a download follows its timings and carries on', () async {
     final audio = FakeAudio();
     var now = 0;

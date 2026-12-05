@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../device/device.dart';
+import '../lists/lists_screen.dart';
 import 'verse_picture.dart';
 
 /// Highlight colours, translucent so text stays readable in every theme.
@@ -99,6 +100,16 @@ class MarkBar extends StatelessWidget {
               ),
             ]),
             row([
+              IconButton(
+                tooltip: 'Add to a list',
+                icon: const Icon(Icons.playlist_add),
+                onPressed: () => showAddToList(
+                  context,
+                  userData,
+                  ListItem(passage.book, passage.chapter, passage.verse!),
+                  quote.split('\n— ').last,
+                ),
+              ),
               IconButton(
                 tooltip: 'Copy verse',
                 icon: const Icon(Icons.copy),

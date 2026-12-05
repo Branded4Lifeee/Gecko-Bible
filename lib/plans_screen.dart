@@ -5,7 +5,10 @@ import 'package:flutter/services.dart';
 
 import 'data/bible_repository.dart';
 import 'data/reading_plan.dart';
+import 'data/user_data.dart';
 import 'device/device.dart';
+import 'library/bookshelf_screen.dart';
+import 'plans/plan_builder.dart';
 import 'settings.dart';
 import 'ui/panels.dart';
 
@@ -47,10 +50,12 @@ class PlansScreen extends StatelessWidget {
     super.key,
     required this.repository,
     required this.settings,
+    required this.userData,
   });
 
   final BibleRepository repository;
   final Settings settings;
+  final UserData userData;
 
   /// The usual length of a day's reading.
   int _usual(ReadingPlan plan) {
@@ -63,44 +68,94 @@ class PlansScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final usual = {for (final plan in ReadingPlan.all) plan.key: _usual(plan)};
     return BackdropScaffold(
       title: 'Reading plans',
       body: ListenableBuilder(
         listenable: settings,
-        builder: (context, _) => ListView(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            0,
-            16,
-            MediaQuery.paddingOf(context).bottom + 24,
-          ),
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: Text(
-                'Plans have no dates, so there is nothing to fall behind. '
-                'Run as many as you like.',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+        builder: (context, _) {
+          final followed = settings.followed;
+          final others = [
+            for (final plan in settings.plans)
+              if (!settings.follows(plan.key)) plan,
+          ];
+          Widget card(ReadingPlan plan) => _card(context, plan, _usual(plan));
+          return ListView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              MediaQuery.paddingOf(context).bottom + 24,
+            ),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Text(
+                  'Plans have no dates, so there is nothing to fall behind. '
+                  'Follow as many as you like. Reading a chapter ticks it '
+                  'off.',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
-            if (DeviceScope.of(context) case final device?)
-              _Reminder(device: device, settings: settings),
-            for (final plan in ReadingPlan.all)
-              _card(context, plan, usual[plan.key]!),
-          ],
-        ),
+              FilledButton.icon(
+                icon: const Icon(Icons.add),
+                label: const Text('Make your own plan'),
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => PlanBuilderScreen(
+                      repository: repository,
+                      settings: settings,
+                      userData: userData,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.shelves),
+                label: const Text('Your bookshelf'),
+                onPressed: () => _go(
+                  context,
+                  BookshelfScreen(
+                    repository: repository,
+                    settings: settings,
+                    userData: userData,
+                  ),
+                ),
+              ),
+              if (DeviceScope.of(context) case final device?) ...[
+                const SizedBox(height: 14),
+                _Reminder(device: device, settings: settings),
+              ],
+              if (followed.isNotEmpty) ...[
+                const SectionLabel('On Today'),
+                for (final plan in followed) card(plan),
+              ],
+              if (others.isNotEmpty) ...[
+                const SectionLabel('More plans'),
+                for (final plan in others) card(plan),
+              ],
+            ],
+          );
+        },
       ),
     );
+  }
+
+  /// Opens a page that may return a passage, and passes it on.
+  Future<void> _go(BuildContext context, Widget screen) async {
+    final picked = await Navigator.of(
+      context,
+    ).push<Passage>(MaterialPageRoute(builder: (_) => screen));
+    if (picked != null && context.mounted) Navigator.of(context).pop(picked);
   }
 
   Widget _card(BuildContext context, ReadingPlan plan, int minutes) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final read = settings.daysRead(plan.key).length;
-    final active = settings.activePlan == plan.key;
+    final active = settings.follows(plan.key);
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
       side: BorderSide(
@@ -116,20 +171,10 @@ class PlansScreen extends StatelessWidget {
         shape: shape,
         child: InkWell(
           customBorder: shape,
-          onTap: () async {
-            final picked = await Navigator.of(context).push<Passage>(
-              MaterialPageRoute(
-                builder: (_) => _PlanScreen(
-                  repository: repository,
-                  settings: settings,
-                  plan: plan,
-                ),
-              ),
-            );
-            if (picked != null && context.mounted) {
-              Navigator.of(context).pop(picked);
-            }
-          },
+          onTap: () => _go(
+            context,
+            _PlanScreen(repository: repository, settings: settings, plan: plan),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -162,13 +207,6 @@ class PlansScreen extends StatelessWidget {
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
-                      if (active)
-                        Text(
-                          'Current plan',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.primary,
-                          ),
-                        ),
                     ],
                   ),
                 ),
@@ -325,10 +363,54 @@ class _PlanScreenState extends State<_PlanScreen> {
     super.dispose();
   }
 
+  Widget _options() => ListenableBuilder(
+    listenable: settings,
+    builder: (context, _) {
+      final choices = <String, VoidCallback>{
+        if (settings.follows(plan.key))
+          'Take off Today': () => settings.unfollow(plan.key)
+        else
+          'Show on Today': () => settings.activePlan = plan.key,
+        if (plan.isOwn)
+          'Delete plan': () async {
+            final sure = await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text('Delete "${plan.title}"?'),
+                content: const Text('Its ticks are deleted with it.'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text('Keep it'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: const Text('Delete'),
+                  ),
+                ],
+              ),
+            );
+            if (sure != true || !mounted) return;
+            Navigator.of(this.context).pop();
+            settings.deleteOwnPlan(plan.key);
+          },
+      };
+      return PopupMenuButton<String>(
+        tooltip: 'Plan options',
+        onSelected: (choice) => choices[choice]!(),
+        itemBuilder: (_) => [
+          for (final choice in choices.keys)
+            PopupMenuItem(value: choice, child: Text(choice)),
+        ],
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     return BackdropScaffold(
       title: plan.title,
+      actions: [_options()],
       body: ListenableBuilder(
         listenable: settings,
         builder: (context, _) {

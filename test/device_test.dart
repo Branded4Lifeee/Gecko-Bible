@@ -219,7 +219,11 @@ void main() {
       final settings = await newSettings();
       await show(
         tester,
-        PlansScreen(repository: repository, settings: settings),
+        PlansScreen(
+          repository: repository,
+          settings: settings,
+          userData: UserData(sqlite3.openInMemory()),
+        ),
       );
       return settings;
     }
