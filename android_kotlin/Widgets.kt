@@ -232,7 +232,9 @@ object Widgets {
                 val resume = content?.optJSONObject("resume")
                 if (resume != null) drawResume(context, views, look, resume, size)
             }
-            Kind.PLAN -> if (content != null) {
+            // Until the app has been opened after an update, what an older
+            // version handed over holds no plan days: leave "open the app".
+            Kind.PLAN -> if (content != null && content.has("looks")) {
                 val plan = planNow(context)
                 drawPlan(context, views, look, plan, size)
                 val entry = plan?.entry
