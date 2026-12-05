@@ -72,6 +72,19 @@ class Name {
   final String summary;
 }
 
+/// A place named in a chapter and where it is thought to have been.
+class ChapterPlace {
+  ChapterPlace(this.name, {required this.matched});
+
+  final Name name;
+
+  /// True when only the spelling ties this verse's word to the Bible's place.
+  final bool matched;
+
+  /// Numbers of the verses that name it.
+  final Set<int> verses = {};
+}
+
 class SearchResult {
   const SearchResult(this.target, this.label, this.text);
 
@@ -261,6 +274,29 @@ class BibleRepository {
     ))
       _name(row),
   ];
+
+  /// The places named in a chapter that can be put on a map, by name.
+  List<ChapterPlace> placesIn(Passage passage) {
+    final found = <int, ChapterPlace>{};
+    for (final table in const ['mention', 'guess']) {
+      for (final row in _query(
+        'SELECT $table.verse AS at, name.* FROM $table '
+        'JOIN name ON name.id = $table.name '
+        'WHERE book = ? AND chapter = ? AND name.latitude IS NOT NULL',
+        [passage.book, passage.chapter],
+      )) {
+        found
+            .putIfAbsent(
+              row['id'] as int,
+              () => ChapterPlace(_name(row), matched: table == 'guess'),
+            )
+            .verses
+            .add(row['at'] as int);
+      }
+    }
+    return found.values.toList()
+      ..sort((a, b) => a.name.name.compareTo(b.name.name));
+  }
 
   /// People and places whose name starts with [text]: an exact name first,
   /// then the most often mentioned. The number is how many verses name them.

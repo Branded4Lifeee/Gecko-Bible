@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,7 +8,9 @@ import '../data/user_data.dart';
 import '../marks_screen.dart';
 import '../search_screen.dart';
 import '../settings.dart';
+import '../study/chapter_map.dart';
 import '../study/living_panel.dart';
+import '../study/name_screen.dart';
 import '../ui/backdrop.dart';
 import 'book_picker.dart';
 import 'display_sheet.dart';
@@ -33,14 +36,48 @@ class ReaderScreen extends StatefulWidget {
 class ReaderScreenState extends State<ReaderScreen> {
   late Passage passage;
   late List<Verse> verses;
-  final targetKey = GlobalKey();
+  late List<GlobalKey> verseKeys;
+  late List<ChapterPlace> places;
+  final pageKey = GlobalKey();
   final voice = ReadAloud();
+
+  /// Numbers of the verses on screen, which the map lights up.
+  final inView = ValueNotifier<Set<int>>(const {});
 
   @override
   void dispose() {
     voice.dispose();
+    inView.dispose();
     super.dispose();
   }
+
+  /// Works out which verses are on screen, or takes the unfolded one.
+  void _look() {
+    if (!mounted || !widget.settings.showMap) return;
+    final seen = <int>{};
+    final page = pageKey.currentContext?.findRenderObject() as RenderBox?;
+    if (unfolded != null) {
+      seen.add(unfolded!);
+    } else if (page != null && page.attached) {
+      final top = page.localToGlobal(Offset.zero).dy;
+      // The navigation bar floats over the foot of the page.
+      final bottom =
+          top + page.size.height - MediaQuery.paddingOf(context).bottom;
+      for (var i = 0; i < verses.length; i++) {
+        final box =
+            verseKeys[i].currentContext?.findRenderObject() as RenderBox?;
+        if (box == null || !box.attached) continue;
+        final y = box.localToGlobal(Offset.zero).dy;
+        if (y < bottom && y + box.size.height > top) seen.add(verses[i].number);
+      }
+    }
+    if (!setEquals(seen, inView.value)) inView.value = seen;
+  }
+
+  void _showMap(bool show) => setState(() => widget.settings.showMap = show);
+
+  Future<void> _openName(Name name) =>
+      _openFrom(NameScreen(repository: widget.repository, name: name));
 
   /// Number of the verse whose study panel is unfolded.
   int? unfolded;
@@ -63,6 +100,9 @@ class ReaderScreenState extends State<ReaderScreen> {
     passage = next;
     unfolded = null;
     verses = widget.repository.chapter(next);
+    verseKeys = [for (final _ in verses) GlobalKey()];
+    places = widget.repository.placesIn(next);
+    inView.value = const {};
     widget.settings.rememberPassage(next);
   }
 
@@ -71,7 +111,8 @@ class ReaderScreenState extends State<ReaderScreen> {
     setState(() => _load(next));
     if (next.verse == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = targetKey.currentContext;
+      final index = verses.indexWhere((v) => v.number == next.verse);
+      final target = index < 0 ? null : verseKeys[index].currentContext;
       if (target != null) Scrollable.ensureVisible(target);
     });
   }
@@ -133,23 +174,49 @@ class ReaderScreenState extends State<ReaderScreen> {
           _menu(),
         ],
       ),
-      body: GestureDetector(
-        onHorizontalDragEnd: (details) {
-          final speed = details.primaryVelocity ?? 0;
-          if (speed.abs() < 300) return;
-          final next = widget.repository.adjacent(passage, speed < 0 ? 1 : -1);
-          if (next != null) open(next);
-        },
-        child: ListenableBuilder(
-          listenable: Listenable.merge([widget.userData, voice]),
-          builder: (context, _) => _page(context),
-        ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (settings.showMap)
+            ChapterMap(
+              places: places,
+              inView: inView,
+              onOpen: _openName,
+              onClose: () => _showMap(false),
+            ),
+          Expanded(
+            key: pageKey,
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (_) {
+                _look();
+                return false;
+              },
+              child: GestureDetector(
+                onHorizontalDragEnd: (details) {
+                  final speed = details.primaryVelocity ?? 0;
+                  if (speed.abs() < 300) return;
+                  final next = widget.repository.adjacent(
+                    passage,
+                    speed < 0 ? 1 : -1,
+                  );
+                  if (next != null) open(next);
+                },
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([widget.userData, voice]),
+                  builder: (context, _) => _page(context),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _page(BuildContext context) {
     final settings = widget.settings;
+    // After the text is laid out, see what is on screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _look());
     final marks = widget.userData.chapter(passage);
     // A new key per chapter starts each one at the top and fades it in.
     return TweenAnimationBuilder<double>(
@@ -177,9 +244,9 @@ class ReaderScreenState extends State<ReaderScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final verse in verses)
+                  for (final (index, verse) in verses.indexed)
                     VerseTile(
-                      key: verse.number == passage.verse ? targetKey : null,
+                      key: verseKeys[index],
                       verse: verse,
                       textSize: settings.textSize,
                       showOriginal: settings.showOriginal,
@@ -241,6 +308,17 @@ class ReaderScreenState extends State<ReaderScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(book.date, style: theme.textTheme.bodySmall),
+                  if (places.isNotEmpty && !widget.settings.showMap) ...[
+                    const SizedBox(height: 4),
+                    ActionChip(
+                      avatar: const Icon(Icons.map_outlined, size: 16),
+                      label: Text(
+                        '${places.length} '
+                        '${places.length == 1 ? 'place' : 'places'}  ·  map',
+                      ),
+                      onPressed: () => _showMap(true),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                 ],
               ),

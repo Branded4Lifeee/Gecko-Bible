@@ -21,7 +21,9 @@ MapLines decodeMap(List<int> packed) {
 }
 
 Future<MapLines>? _loaded;
-Future<MapLines> _load() => _loaded ??= rootBundle
+
+/// The map's lines, read once.
+Future<MapLines> loadMap() => _loaded ??= rootBundle
     .load('assets/map.json.gz')
     .then((data) => decodeMap(data.buffer.asUint8List()));
 
@@ -42,7 +44,7 @@ class BibleMap extends StatelessWidget {
         child: ColoredBox(
           color: scheme.surfaceContainer,
           child: FutureBuilder(
-            future: _load(),
+            future: loadMap(),
             builder: (context, snapshot) => snapshot.data == null
                 ? const SizedBox.expand()
                 : InteractiveViewer(

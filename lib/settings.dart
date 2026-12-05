@@ -23,6 +23,11 @@ class Settings extends ChangeNotifier {
 
   bool get showOriginal => _store.getBool('showOriginal') ?? true;
 
+  /// Whether the map of the chapter's places is docked above the text.
+  bool get showMap => _store.getBool('showMap') ?? false;
+
+  set showMap(bool value) => _save(_store.setBool('showMap', value));
+
   /// Finished days of a reading plan, counting from zero.
   Set<int> daysRead(String plan) => {
     for (final day in _store.getStringList('plan.$plan') ?? const <String>[])
