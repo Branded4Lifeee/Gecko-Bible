@@ -15,9 +15,9 @@ import '../study/living_panel.dart';
 import '../study/name_screen.dart';
 import '../tour/tour_target.dart';
 import '../ui/backdrop.dart';
+import '../voice/player.dart';
 import 'book_picker.dart';
 import 'display_sheet.dart';
-import 'read_aloud.dart';
 import 'verse_tile.dart';
 
 class ReaderScreen extends StatefulWidget {
@@ -26,11 +26,18 @@ class ReaderScreen extends StatefulWidget {
     required this.repository,
     required this.settings,
     required this.userData,
+    required this.player,
+    required this.onListen,
   });
 
   final BibleRepository repository;
   final Settings settings;
   final UserData userData;
+  final ReadingPlayer player;
+
+  /// Opens the listening screen, starting at the verse in that place of the
+  /// chapter, or carrying on if null.
+  final void Function(Passage passage, int? from) onListen;
 
   @override
   State<ReaderScreen> createState() => ReaderScreenState();
@@ -42,14 +49,12 @@ class ReaderScreenState extends State<ReaderScreen> {
   late List<GlobalKey> verseKeys;
   late List<ChapterPlace> places;
   final pageKey = GlobalKey();
-  final voice = ReadAloud();
 
   /// Numbers of the verses on screen, which the map lights up.
   final inView = ValueNotifier<Set<int>>(const {});
 
   @override
   void dispose() {
-    voice.dispose();
     inView.dispose();
     super.dispose();
   }
@@ -106,7 +111,6 @@ class ReaderScreenState extends State<ReaderScreen> {
   }
 
   void _load(Passage next) {
-    voice.stop();
     passage = next;
     unfolded = null;
     verses = widget.repository.chapter(next);
@@ -145,17 +149,6 @@ class ReaderScreenState extends State<ReaderScreen> {
     final title =
         '${widget.repository.book(passage.book).name} ${passage.chapter}';
     return Scaffold(
-      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
-      floatingActionButton: ListenableBuilder(
-        listenable: voice,
-        builder: (context, _) => voice.speaking
-            ? FloatingActionButton.extended(
-                onPressed: voice.stop,
-                icon: const Icon(Icons.stop),
-                label: const Text('Stop reading'),
-              )
-            : const SizedBox.shrink(),
-      ),
       appBar: AppBar(
         title: TourTarget(
           id: 'book',
@@ -220,7 +213,10 @@ class ReaderScreenState extends State<ReaderScreen> {
                     if (next != null) open(next);
                   },
                   child: ListenableBuilder(
-                    listenable: Listenable.merge([widget.userData, voice]),
+                    listenable: Listenable.merge([
+                      widget.userData,
+                      widget.player,
+                    ]),
                     builder: (context, _) => _page(context),
                   ),
                 ),
@@ -230,6 +226,20 @@ class ReaderScreenState extends State<ReaderScreen> {
         ],
       ),
     );
+  }
+
+  /// Whether the chapter on screen is the one being read aloud.
+  bool get _reading =>
+      widget.player.passage?.book == passage.book &&
+      widget.player.passage?.chapter == passage.chapter;
+
+  /// Reads aloud from the verse being looked at, or opens what is already
+  /// reading this chapter.
+  void _listen({bool here = false}) {
+    final from = verses
+        .indexWhere((v) => v.number == focus.verse)
+        .clamp(0, verses.length - 1);
+    widget.onListen(passage, _reading && !here ? null : from);
   }
 
   Widget _page(BuildContext context) {
@@ -271,9 +281,9 @@ class ReaderScreenState extends State<ReaderScreen> {
                         verse: verse,
                         textSize: settings.textSize,
                         showOriginal: settings.showOriginal,
-                        highlighted: voice.current == null
-                            ? verse.number == passage.verse
-                            : identical(verses[voice.current!], verse),
+                        highlighted: _reading
+                            ? index == widget.player.current
+                            : verse.number == passage.verse,
                         mark: marks[verse.number] ?? const Mark(),
                         onTap: () {
                           HapticFeedback.selectionClick();
@@ -334,17 +344,26 @@ class ReaderScreenState extends State<ReaderScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(book.date, style: theme.textTheme.bodySmall),
-                  if (places.isNotEmpty && !widget.settings.showMap) ...[
-                    const SizedBox(height: 4),
-                    ActionChip(
-                      avatar: const Icon(Icons.map_outlined, size: 16),
-                      label: Text(
-                        '${places.length} '
-                        '${places.length == 1 ? 'place' : 'places'}  ·  map',
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ActionChip(
+                        avatar: const Icon(Icons.headphones_outlined, size: 16),
+                        label: const Text('Listen'),
+                        onPressed: _listen,
                       ),
-                      onPressed: () => _showMap(true),
-                    ),
-                  ],
+                      if (places.isNotEmpty && !widget.settings.showMap)
+                        ActionChip(
+                          avatar: const Icon(Icons.map_outlined, size: 16),
+                          label: Text(
+                            '${places.length} '
+                            '${places.length == 1 ? 'place' : 'places'}  ·  map',
+                          ),
+                          onPressed: () => _showMap(true),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 12),
                 ],
               ),
@@ -382,12 +401,7 @@ class ReaderScreenState extends State<ReaderScreen> {
           second: widget.repository.reference('1 Enoch 1')!,
         ),
       ),
-      'Read aloud': () => voice.start(
-        [for (final verse in verses) verse.english],
-        from: verses
-            .indexWhere((v) => v.number == focus.verse)
-            .clamp(0, verses.length - 1),
-      ),
+      'Listen': () => _listen(here: unfolded != null),
     };
     return PopupMenuButton<String>(
       tooltip: 'More',

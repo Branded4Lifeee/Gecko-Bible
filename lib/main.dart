@@ -14,6 +14,8 @@ import 'home_widgets/home_widgets.dart';
 import 'settings.dart';
 import 'update/update_install.dart';
 import 'update/updates.dart';
+import 'voice/audio.dart';
+import 'voice/voice_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +33,11 @@ Future<void> main() async {
         userData: userData,
         showTour: true,
         device: Platform.isAndroid ? const Device() : null,
+        // Downloaded readings stay until removed, unlike the temporary folder.
+        voiceStore: Platform.isAndroid
+            ? VoiceStore(folder: getApplicationSupportDirectory)
+            : null,
+        audio: Platform.isAndroid ? AndroidAudio() : null,
         homeWidgets: Platform.isAndroid
             ? HomeWidgets(repository, settings)
             : null,

@@ -19,4 +19,13 @@ Home screen widgets (verse of the day, continue reading, today's reading) come i
 
 The workflow signs the APK and publishes the release. Installed apps notice it within a day of being opened with internet, and can download and install it themselves.
 
+## Make the voices
+The app's own voices are made on GitHub and published as releases of this repository (`audio-hays`, `audio-souer`, `audio-gilbert`, `audio-af_heart`, `audio-af_bella`, `audio-bf_emma`, `audio-am_michael`). The app's updater ignores them.
+
+1. On GitHub open Actions, Voices, "Run workflow", choose `all` and run it. It takes most of a day of GitHub's free time, in about 90 parts.
+2. If some parts fail or run out of time, run it again: finished books are skipped.
+3. To add one voice later, run it with that voice's name, for example `af_heart`.
+
+Until a computer voice has been made, the app says it is not ready and the phone reads instead. The recordings of people play right away; their letters light up once `people` has been run. A push that changes tool/voices/ only makes a short sample (the `voice-samples` download of that run) and publishes nothing.
+
 See the 20-phase plan: [docs/PLAN.md](docs/PLAN.md).

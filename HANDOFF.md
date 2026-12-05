@@ -1,9 +1,25 @@
 # Gecko Bible handoff
 
-Version 0.16.0.
+Version 0.17.0.
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.17.0
+- A Listen screen that follows the reading letter by letter, and a bar that stays while moving around the app
+- Seven choices of reader: the phone, Barry Hays, Bob Souer, Jordan Gilbert (recordings), Hannah, Bella and Emma (computer voices). Michael, a computer voice, stands in where the men have no recording
+- Playback with the screen off, lock screen controls, speed, sleep timer, downloads kept for offline use
+
+## Voices
+**To do once, before or after publishing the app:** GitHub, Actions, Voices, "Run workflow" with `all` (README.md). Nothing is published by pushing.
+
+- The files live in releases `audio-<voice>`: one `<BOOK>.pack` per book (each chapter's sound, then its timings) with an `index.json` per voice. The app fetches one chapter as one range of a pack and checks its SHA-256 (lib/voice/voice_store.dart). People's recordings come from openbible.com; their packs hold timings only.
+- tool/voices/: `book_text.py` reads the text as the app does, `synth.py` speaks it, `align.py` finds each letter in the sound, `timing.py` turns that into a time for every character, `pack.py` writes the files, `make.py` and `plan.py` split the work into jobs, `sample.py` makes the sample.
+- After a change to any text, its readings no longer match: run Voices again for the books concerned. The app copes with a small difference, but the lighting drifts.
+- A finished book is skipped when Voices runs again. To remake one, delete its `.pack` and `.json` from the release first.
+- App side: lib/voice/ (player, store, listen screen, letter painter, voice sheet, mini player) and android_kotlin/Playback.kt (player, media session, notification).
+- The phone voice follows word by word where the phone reports words, otherwise at an even pace.
+- Nothing is downloaded until a voice is played or "All of <book>" is tapped.
 
 ## New in 0.16.0
 - A first-launch tour over the real app, which can be replayed from Today
@@ -95,7 +111,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - People and places for each verse, with every verse that mentions them
 - Nine reading plans balanced by length, with minutes per day and progress
 - Highlights, bookmarks and notes, with backup and restore through a file or copied text
-- Read aloud (phone's voice), copy or share a verse, system, light, sepia and dark themes, text size
+- Listen with a choice of voices, following letter by letter; copy or share a verse, system, light, sepia and dark themes, text size
 - Optional daily reminder, home screen widgets and a tour of the app
 
 ### Study material for the Apocrypha, 1 Enoch and Jubilees
@@ -126,7 +142,8 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | 14 Dictionary | Started | No topics |
 | 15 Maps and timeline | Mostly done | Check on a phone; map artwork is plain coastlines, rivers and lakes |
 | 16 Personal study | Mostly done | Full-text index |
-| 17-19 | Not started | Read aloud uses the phone's voice, not the planned recordings |
+| 17 Audio | Built | Make the voices (Voices workflow); try on a phone |
+| 18-19 | Not started | |
 | 20 Release | Started | Privacy policy, app bundle, store listing, testers |
 
 ## Layout
@@ -138,7 +155,9 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/today/ | Today screen |
 | lib/search_screen.dart | The one search |
 | lib/marks_screen.dart | Saved marks |
-| lib/reader/ | Reader, verse, picker, display sheet, read aloud |
+| lib/reader/ | Reader, verse, picker, display sheet |
+| lib/voice/ | Listening: who reads, downloads, playback and the letter-by-letter screen |
+| tool/voices/ | Makes the readings and letter timings (Voices workflow) |
 | lib/study/ | Living panel, Study view, word, name and dictionary screens, commentary |
 | lib/study/chapter_map.dart, bible_map.dart | Map over the text and full map |
 | lib/compare/, lib/connect/, lib/library/ | Compare and side by side, connection map, library and timeline |
@@ -151,7 +170,7 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/home_widgets/ | What the home screen widgets show, the daily verse list and the screen that picks a look |
 | lib/device/, lib/data/backup.dart | Sharing, files and the reminder; what a backup holds |
 | assets/widget_looks/ | Pictures of the widget looks |
-| android_kotlin/ | Replaces the generated activity in builds: installer, home screen widgets, sharing, files and reminder |
+| android_kotlin/ | Replaces the generated activity in builds: installer, home screen widgets, sharing, files, reminder and audio playback |
 | android_res/ | App icon, opening screen and widget resources, copied into the build |
 | tool/make_widgets.py, make_widget_art.py, render_widget_looks.py | Write the widget resources, pictures and previews |
 | CHANGELOG.md | What changed in each version; bundled in the app and published with releases |
@@ -206,9 +225,11 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 ## Known issues
 
 ### Not tried on a phone
-- Today screen, search, chapter map, call button, update check and download, read aloud, map and GitHub link. Check shader, blur and motion for speed and battery.
+- Today screen, search, chapter map, call button, update check and download, map and GitHub link. Check shader, blur and motion for speed and battery.
 - Home screen widgets in all three looks: checked by tests and by drawings made from the layout files, not on a phone. Check how they fit at different sizes, the midnight change, the share, another-verse and tick buttons, adding from inside the app and that taps land in the right place. Some phone makers' launchers limit widget refreshing.
 - The tour, reminder, share sheet and backup files: the screens are tested, the Android side only by building it.
+- Listening: playback with the screen off, lock screen and headphone buttons, calls interrupting, downloads over mobile data, and the speed of the letter lighting on a slower phone.
+- The computer voices can mispronounce unusual names, and a few letter timings in hard passages may run early or late. Only John 3 and Psalm 23 were checked closely.
 
 ### Study data
 - Names in the books outside the 66 are matched by spelling and can be wrong; the app says so. On the chapter map such places carry a "?".

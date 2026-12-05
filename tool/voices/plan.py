@@ -11,9 +11,11 @@ import sys
 import book_text
 import catalog
 
-# Letters of text to a job. Speaking is far slower than matching.
-SPOKEN_PER_JOB = 450_000
-RECORDED_PER_JOB = 1_300_000
+# Letters of text to a job. Speaking is far slower than matching: a runner
+# speaks and times about 27 letters a second, and matches about 90 of a
+# recording, so each job takes around four hours of the six allowed.
+SPOKEN_PER_JOB = 400_000
+RECORDED_PER_JOB = 1_200_000
 
 
 def books_for(voice, books):

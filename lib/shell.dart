@@ -18,6 +18,12 @@ import 'tour/tour_target.dart';
 import 'ui/glass_nav.dart';
 import 'update/update_views.dart';
 import 'update/updates.dart';
+import 'voice/audio.dart';
+import 'voice/listen_screen.dart';
+import 'voice/mini_player.dart';
+import 'voice/player.dart';
+import 'voice/speech.dart';
+import 'voice/voice_store.dart';
 
 /// The places of the app, keeping the reader as it was left.
 class Shell extends StatefulWidget {
@@ -28,6 +34,9 @@ class Shell extends StatefulWidget {
     required this.userData,
     this.updates,
     this.homeWidgets,
+    this.speech,
+    this.voiceStore,
+    this.audio,
     this.showTour = false,
   });
 
@@ -36,6 +45,13 @@ class Shell extends StatefulWidget {
   final UserData userData;
   final Updates? updates;
   final HomeWidgets? homeWidgets;
+
+  /// The phone's voice, unless a test stands in for it.
+  final Speech? speech;
+
+  /// Null where no voices can be downloaded and played.
+  final VoiceStore? voiceStore;
+  final AudioOut? audio;
 
   /// Whether to walk a newcomer through the app.
   final bool showTour;
@@ -53,6 +69,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   final reader = GlobalKey<ReaderScreenState>();
   var tab = _today;
+
+  /// Reading aloud carries on wherever the reader goes in the app.
+  late final player = ReadingPlayer(
+    repository: widget.repository,
+    settings: widget.settings,
+    speech: widget.speech ?? PhoneSpeech(),
+    store: widget.voiceStore,
+    audio: widget.audio,
+  );
 
   /// The verse the Connect tab starts from.
   late Passage focus;
@@ -94,6 +119,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void dispose() {
     widget.settings.removeListener(_syncWidgets);
     WidgetsBinding.instance.removeObserver(this);
+    player.dispose();
     super.dispose();
   }
 
@@ -119,7 +145,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   /// Brings the app to where a step of the tour happens.
   void _enterStep(int index) {
     final step = _steps[index];
-    reader.currentState!.voice.stop();
+    player.stop();
     if (step.tab != tab) _show(step.tab);
     if (step.verseOpen case final open?) reader.currentState!.showExample(open);
     setState(() => _tour = index);
@@ -191,8 +217,24 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     reader.currentState?.open(passage);
   }
 
+  Future<void> _listen(Passage? passage, int? from) async {
+    final stopped = await Navigator.of(context).push<Passage>(
+      MaterialPageRoute(
+        builder: (_) => ListenScreen(
+          player: player,
+          chooseVoice:
+              widget.voiceStore != null && !widget.settings.voiceChosen,
+          from: passage == null || from == null ? null : (passage, from),
+        ),
+      ),
+    );
+    // Turn the page to where the reading got to.
+    if (stopped != null && mounted && tab == _reader) {
+      reader.currentState?.open(stopped);
+    }
+  }
+
   void _show(int next) => setState(() {
-    if (next != _reader) reader.currentState!.voice.stop();
     if (next == _connect) focus = reader.currentState!.focus;
     tab = next;
   });
@@ -225,6 +267,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             repository: widget.repository,
             settings: widget.settings,
             userData: widget.userData,
+            player: player,
+            onListen: _listen,
           ),
           when(
             _library,
@@ -248,9 +292,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           ),
         ],
       ),
-      bottomNavigationBar: TourTarget(
-        id: 'navbar',
-        child: GlassNav(index: tab, onChanged: _show),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MiniPlayer(player: player, onOpen: () => _listen(null, null)),
+          TourTarget(
+            id: 'navbar',
+            child: GlassNav(index: tab, onChanged: _show),
+          ),
+        ],
       ),
     );
     return PopScope(

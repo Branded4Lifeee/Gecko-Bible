@@ -94,7 +94,8 @@ List<TourStep> tourSteps({required bool widgets}) => [
   ),
   const TourStep(
     'More while you read',
-    'Your bookmarks and notes, two texts side by side, and Read aloud.',
+    'Your bookmarks and notes, two texts side by side, and Listen: a '
+        'chapter read to you in the voice you choose, lit up letter by letter.',
     tab: TourTab.read,
     target: 'more',
     action: TourAction.tryIt,

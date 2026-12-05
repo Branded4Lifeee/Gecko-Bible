@@ -39,6 +39,18 @@ class AboutScreen extends StatelessWidget {
       'Coastlines, rivers and lakes from Natural Earth, public domain. Place locations from STEPBible TIPNR, CC BY 4.0.',
     ),
     (
+      'Recorded voices',
+      'Barry Hays, Bob Souer and Jordan Gilbert reading the Berean Standard Bible. Public domain. openbible.com/audio',
+    ),
+    (
+      'Computer voices',
+      'Hannah, Bella, Emma and Michael are made with Kokoro-82M, Apache License 2.0. github.com/hexgrad/kokoro',
+    ),
+    (
+      'Letter timings',
+      'Matched with torchaudio (BSD license) and the wav2vec 2.0 English weights (MIT license).',
+    ),
+    (
       'Fonts',
       'Spectral, Noto Serif Hebrew and a few bracket marks from Cardo, SIL Open Font License 1.1.',
     ),

@@ -8,6 +8,9 @@ import 'settings.dart';
 import 'shell.dart';
 import 'theme.dart';
 import 'update/updates.dart';
+import 'voice/audio.dart';
+import 'voice/speech.dart';
+import 'voice/voice_store.dart';
 
 class GeckoBibleApp extends StatelessWidget {
   const GeckoBibleApp({
@@ -18,6 +21,9 @@ class GeckoBibleApp extends StatelessWidget {
     this.updates,
     this.homeWidgets,
     this.device,
+    this.speech,
+    this.voiceStore,
+    this.audio,
     this.showTour = false,
   });
 
@@ -33,6 +39,13 @@ class GeckoBibleApp extends StatelessWidget {
 
   /// Null where sharing, files and reminders are not to be had.
   final Device? device;
+
+  /// The phone's voice, unless a test stands in for it.
+  final Speech? speech;
+
+  /// Null where no voices can be downloaded and played, as in most tests.
+  final VoiceStore? voiceStore;
+  final AudioOut? audio;
 
   /// Whether to walk a newcomer through the app, once.
   final bool showTour;
@@ -62,6 +75,9 @@ class GeckoBibleApp extends StatelessWidget {
             userData: userData,
             updates: updates,
             homeWidgets: homeWidgets,
+            speech: speech,
+            voiceStore: voiceStore,
+            audio: audio,
             showTour: showTour,
           ),
         ),

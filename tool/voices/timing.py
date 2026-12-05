@@ -24,6 +24,11 @@ def character_times(text, words, heard):
         ends.append(stop)
 
         first, last = word[0][1], word[-1][1]
+        # What follows the word (spaces, marks) is reached as the word ends, so
+        # that its last letter has time to fill like the others.
+        after = words[i + 1][0][1] if i + 1 < len(words) else len(text)
+        for index in range(last + 1, after):
+            times[index] = stop
         count = last - first + 1
         marked = {}
         for (_, index), (begin, _) in zip(word, spans):

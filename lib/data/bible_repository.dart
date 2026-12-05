@@ -10,6 +10,7 @@ import 'study_repository.dart';
 class Book {
   const Book({
     required this.id,
+    this.code = '',
     required this.name,
     required this.section,
     required this.chapters,
@@ -21,6 +22,9 @@ class Book {
   });
 
   final int id;
+
+  /// A short fixed name such as "GEN" or "1EN".
+  final String code;
   final String name;
   final String section;
   final int chapters;
@@ -117,6 +121,7 @@ class Verse {
   const Verse({
     required this.label,
     required this.english,
+    this.ord = 0,
     this.heading,
     this.original,
     this.language,
@@ -125,6 +130,9 @@ class Verse {
   /// Printed verse number. "0" is a psalm title; ranges look like "15-16".
   final String label;
   final String english;
+
+  /// The verse's place in its chapter, from zero.
+  final int ord;
   final String? heading;
   final String? original;
   final OriginalLanguage? language;
@@ -189,13 +197,14 @@ class BibleRepository {
 
   static List<Book> _loadBooks(Database db) => [
     for (final row in db.select(
-      'SELECT id, name, section, intro, canons, date, year_from, year_to, MAX(chapter) AS chapters '
+      'SELECT id, code, name, section, intro, canons, date, year_from, year_to, MAX(chapter) AS chapters '
       'FROM book JOIN verse ON verse.book = book.id '
       'LEFT JOIN book_info ON book_info.book = book.id '
       'GROUP BY id ORDER BY id',
     ))
       Book(
         id: row['id'] as int,
+        code: row['code'] as String,
         name: row['name'] as String,
         section: row['section'] as String,
         chapters: row['chapters'] as int,
@@ -211,12 +220,13 @@ class BibleRepository {
 
   List<Verse> chapter(Passage passage) => [
     for (final row in _query(
-      'SELECT label, heading, english, original, lang FROM verse '
+      'SELECT ord, label, heading, english, original, lang FROM verse '
       'WHERE book = ? AND chapter = ? ORDER BY ord',
       [passage.book, passage.chapter],
     ))
       Verse(
         label: row['label'] as String,
+        ord: row['ord'] as int,
         heading: row['heading'] as String?,
         english: row['english'] as String,
         original: row['original'] as String?,

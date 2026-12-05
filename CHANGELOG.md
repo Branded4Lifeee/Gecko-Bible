@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.0 (2026-12-05)
+- Listen: a new screen that follows the reading like song lyrics, lighting each letter as it is said, with the verses around it softly faded
+- Choose who reads: your phone, three recordings of people (Barry Hays, Bob Souer and Jordan Gilbert) or three computer voices (Hannah, Bella and Emma)
+- The computer voices also read the Apocrypha and the other ancient writings
+- Reading carries on with the screen off, with controls on the lock screen and in the notifications
+- Speed, sleep timer and a small bar that stays with you around the app
+- Chapters you play are kept for listening offline, or download a whole book
+
 ## 0.16.0 (2026-12-04)
 - A tour on first launch that walks you through the whole app, using the app itself. Replay it any time from Today, under More
 - New home screen widgets in three looks: Icon artwork, Manuscript page and Original words. Choose a look for each one and add it from Today, More, Home screen widgets

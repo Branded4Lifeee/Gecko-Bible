@@ -15,11 +15,11 @@ import kotlin.concurrent.thread
 
 /**
  * Replaces the generated activity in builds (see .github/workflows/build.yml).
- * Adds three things: handing a downloaded update to Android's installer, which
+ * Adds four things: handing a downloaded update to Android's installer, which
  * asks the reader to confirm (Android refuses it unless it is signed with the
  * same key as this app); passing words and taps between the app and its home
- * screen widgets (Widgets.kt); and sharing, files and the daily reminder
- * (DeviceChannel.kt).
+ * screen widgets (Widgets.kt); sharing, files and the daily reminder
+ * (DeviceChannel.kt); and playing recordings (Playback.kt).
  */
 class MainActivity : FlutterActivity() {
     private var widgets: MethodChannel? = null
@@ -80,6 +80,23 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun connectAudio(flutterEngine: FlutterEngine) {
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gecko/audio")
+        channel.setMethodCallHandler(AudioChannel(applicationContext))
+        Playback.onCommand = { command ->
+            runOnUiThread { channel.invokeMethod("command", command) }
+        }
+    }
+
+    override fun onDestroy() {
+        // The app is closing for good, and its reading with it.
+        if (isFinishing) {
+            Playback.stop(applicationContext)
+            Playback.onCommand = null
+        }
+        super.onDestroy()
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (!device.onActivityResult(requestCode, resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data)
@@ -99,6 +116,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         connectWidgets(flutterEngine)
+        connectAudio(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gecko/device")
             .setMethodCallHandler(device)
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gecko/update")

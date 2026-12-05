@@ -46,7 +46,9 @@ Used for phase 11 (exact files in SOURCES.lock.md): CCEL Ante-Nicene Fathers VII
 | D5 | [Matthew Henry (CrossWire module)](https://wiki.crosswire.org/EnduserFAQ) | Commentary | Work public domain; check the file's terms | CHECK | 13 |
 | D6 | [Easton's Dictionary (1897)](https://en.wikisource.org/wiki/Easton's_Bible_Dictionary_(1897)) | Bible dictionary | Public domain | CHECK | 14 |
 | D7 | [Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) | Places and maps | CC BY 4.0; OSM parts ODbL; images vary | OK | 15 |
-| D8 | Berean Standard Bible audio | Listening | No download license confirmed | HOLD | 17 |
+| D8 | [Berean Standard Bible audio](https://bereanbible.com/audio/) (Hays, Souer, Gilbert; files from openbible.com/audio) | Listening | Public domain (CC0), see berean.bible/terms.htm | OK | 17 |
+| D10 | [Kokoro-82M](https://github.com/hexgrad/kokoro) | Computer voices | Apache-2.0 | OK | 17 |
+| D11 | [torchaudio wav2vec 2.0 English weights](https://pytorch.org/audio/) | Letter timings | MIT | OK | 17 |
 | D9 | Book introductions, timeline, reading plans | Original writing for this app | Ours | OK | 8, 15, 16 |
 
 ### Fonts (bundled, offline)
@@ -179,10 +181,10 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 - Needs: D9; share_plus, file_picker, archive, flutter_local_notifications, timezone, intl.
 - Done when: a backup restores on a fresh install.
 
-### 17. Audio (only if a source is cleared)
-- Work: download per book, verify, play in background.
-- Needs: D8; just_audio, audio_service, http, crypto.
-- Done when: audio plays with the screen off. Skip the phase if D8 stays on hold.
+### 17. Audio
+- Work: download by chapter or book, verify, play in background, follow letter by letter. Built in 0.17.0 with Android's own player (android_kotlin/Playback.kt) instead of just_audio, audio_service and http.
+- Needs: D8, D10, D11; crypto; tool/voices (run by the Voices workflow).
+- Done when: audio plays with the screen off. Left: make the voices and try it on a phone.
 
 ### 18. Extras: sync, Ge'ez, scrolls
 - Work: optional account sync; add Ge'ez or scroll fragments only if licensed.

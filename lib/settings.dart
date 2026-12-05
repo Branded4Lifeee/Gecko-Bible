@@ -30,6 +30,35 @@ class Settings extends ChangeNotifier {
 
   set showMap(bool value) => _save(_store.setBool('showMap', value));
 
+  /// Who reads aloud: a Voice's id.
+  String get voice => _store.getString('voice') ?? 'phone';
+
+  set voice(String id) => _save(_store.setString('voice', id));
+
+  /// Whether a voice has been picked, so the choice is offered once.
+  bool get voiceChosen => _store.containsKey('voice');
+
+  /// Which of the phone's voices reads, as "name|locale"; null for its usual.
+  String? get phoneVoice => _store.getString('phoneVoice');
+
+  set phoneVoice(String? value) => _save(
+    value == null
+        ? _store.remove('phoneVoice')
+        : _store.setString('phoneVoice', value),
+  );
+
+  static const speeds = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+
+  double get voiceSpeed =>
+      (_store.getDouble('voiceSpeed') ?? 1).clamp(speeds.first, speeds.last);
+
+  set voiceSpeed(double value) => _save(_store.setDouble('voiceSpeed', value));
+
+  /// Whether reading carries on into the next chapter.
+  bool get keepReading => _store.getBool('keepReading') ?? true;
+
+  set keepReading(bool value) => _save(_store.setBool('keepReading', value));
+
   /// Finished days of a reading plan, counting from zero.
   Set<int> daysRead(String plan) => {
     for (final day in _store.getStringList('plan.$plan') ?? const <String>[])
