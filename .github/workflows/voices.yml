@@ -59,7 +59,8 @@ jobs:
       contents: write
     strategy:
       fail-fast: false
-      max-parallel: 20
+      # GitHub allows 20 at once; leave room to build the app meanwhile.
+      max-parallel: 18
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     name: ${{ matrix.voice }} part ${{ matrix.part }}
     steps:
