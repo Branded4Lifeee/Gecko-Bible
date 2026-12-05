@@ -73,6 +73,16 @@ jobs:
           BOOKS: ${{ matrix.books }}
           RELEASE: ${{ matrix.release }}
           GH_TOKEN: ${{ github.token }}
+      # So that what is finished can be heard without waiting for the rest. Two
+      # jobs may try this at once; the "list" jobs below settle it at the end.
+      - run: python make.py index --voice "$VOICE" --release "$RELEASE" --out "$RUNNER_TEMP/out"
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        working-directory: tool/voices
+        env:
+          VOICE: ${{ matrix.voice }}
+          RELEASE: ${{ matrix.release }}
+          GH_TOKEN: ${{ github.token }}
 
   index:
     needs: [plan, make]

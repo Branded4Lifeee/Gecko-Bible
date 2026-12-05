@@ -26,6 +26,6 @@ The app's own voices are made on GitHub and published as releases of this reposi
 2. If some parts fail or run out of time, run it again: finished books are skipped.
 3. To add one voice later, run it with that voice's name, for example `af_heart`.
 
-Until a computer voice has been made, the app says it is not ready and the phone reads instead. The recordings of people play right away; their letters light up once `people` has been run. A push that changes tool/voices/ only makes a short sample (the `voice-samples` download of that run) and publishes nothing.
+Books can be heard in the app as each part finishes. Until a book has been made for a computer voice, the app says it is not ready and the phone reads instead. The recordings of people play right away; their letters light up as `people` parts finish. A push that changes tool/voices/ only makes a short sample (the `voice-samples` download of that run) and publishes nothing.
 
 See the 20-phase plan: [docs/PLAN.md](docs/PLAN.md).
