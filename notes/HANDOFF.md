@@ -10,8 +10,34 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Seven choices of reader: the phone, Barry Hays, Bob Souer, Jordan Gilbert (recordings), Hannah, Bella and Emma (computer voices). Michael, a computer voice, stands in where the men have no recording
 - Playback with the screen off, lock screen controls, speed, sleep timer, downloads kept for offline use
 
+## Publish a version
+1. Raise the version in `pubspec.yaml`, and `appVersion` and `appBuild` in `lib/app_info_screen.dart`. The build number must always go up.
+2. Add that version at the top of `CHANGELOG.md`. This is the text people see before updating.
+3. Push to `main` and wait for the Build to pass.
+4. On GitHub open Actions, Build, "Run workflow", tick "Publish this version for everyone" and run it. (Pushing a tag such as `v0.14.0` does the same.)
+
+The workflow signs the APK and publishes the release. Installed apps notice it within a day of being opened with internet, and can download and install it themselves.
+
+## Make the voices
+The app's own voices are made on GitHub and published as releases of this repository (`audio-hays`, `audio-souer`, `audio-gilbert`, `audio-af_heart`, `audio-af_bella`, `audio-bf_emma`, `audio-am_michael`). The app's updater ignores them.
+
+1. On GitHub open Actions, Voices, "Run workflow", choose `all` and run it. It takes about a day of GitHub's free time, in about 130 parts.
+2. If some parts fail or run out of time, run it again: finished books are skipped.
+3. To add one voice later, run it with that voice's name, for example `af_heart`.
+
+Books can be heard in the app as each part finishes. Until a book has been made for a computer voice, the app says it is not ready and the phone reads instead. The recordings of people play right away; their letters light up as `people` parts finish. A push that changes tool/voices/ only makes a short sample (the `voice-samples` download of that run) and publishes nothing.
+
+## Website and README
+- The site is `docs/` (index.html, 404.html, site.webmanifest and `site/`). It loads nothing from other sites. GitHub Pages publishes it from branch `main`, folder `/docs`, on every push: https://ghostkrampus.github.io/Gecko-Bible/
+- Everything in `docs/` is public on the website, so project notes live in `notes/`.
+- `python3 tool/make_site_data.py <voice-samples folder>` rewrites data.js from the app's databases (shelf, words, cross-reference arcs, map, guide verses, Psalm 23 timings). The folder is the sample download of the Voices workflow, which also gave docs/site/audio/ (MP3).
+- `python3 tool/make_site_art.py` redraws the website's fonts and icons and the README's banner, buttons and captioned screens. Needs fontTools and Pillow.
+- The app-*.webp and widget pictures in docs/site/img are screenshots taken by hand; replace them when screens change.
+- "Why I made this" (site and README) was written for the owner from his words and is his to edit.
+- Written by hand, so update if they change: book counts by shelf and canon (README), 181 and 216,000, the minimum Android version and the download size (site and README), and the questions (site and README).
+
 ## Voices
-**To do once, before or after publishing the app:** GitHub, Actions, Voices, "Run workflow" with `all` (README.md). Nothing is published by pushing.
+All voices were started on 2026-12-05. If parts fail, run it again (see "Make the voices" above). Nothing is published by pushing.
 
 - The files live in releases `audio-<voice>`: one `<BOOK>.pack` per book (each chapter's sound, then its timings) with an `index.json` per voice. The app fetches one chapter as one range of a pack and checks its SHA-256 (lib/voice/voice_store.dart). People's recordings come from openbible.com; their packs hold timings only.
 - tool/voices/: `book_text.py` reads the text as the app does, `synth.py` speaks it, `align.py` finds each letter in the sound, `timing.py` turns that into a time for every character, `pack.py` writes the files, `make.py` and `plan.py` split the work into jobs, `sample.py` makes the sample.
@@ -57,7 +83,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - A backup holds highlights, bookmarks, notes and ticked plan days. Restoring adds to what is there.
 
 ## New in 0.14.0
-- Published downloads on the GitHub Releases page (how to publish: README.md, under "For whoever looks after the project")
+- Published downloads on the GitHub Releases page (how to publish: see "Publish a version" above)
 - An optional message when a newer version is published, with the full changelog (CHANGELOG.md, also in the app under About)
 - Download and install inside the app
 
@@ -79,23 +105,14 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Redesigned timeline, side-by-side list and reading plans
 - A map above the text that lights the places named in the verses on screen
 - Crisis line chosen by the phone's country, with other countries listed
-- Book dates compared with reference pages: 32 changed (docs/DATES.md)
-
-## Website and README
-- The site is `docs/index.html` with `docs/site/` (style.css, app.js, data.js, fonts, pictures, sound). It loads nothing from other sites. GitHub Pages serves it once switched on: Settings, Pages, "Deploy from a branch", `main`, `/docs`. Address: https://ghostkrampus.github.io/Gecko-Bible/
-- `index.html` and `.nojekyll` in the top folder cover the other setting, folder "/ (root)", which Pages was first switched on with: the address then forwards to docs/.
-- `python3 tool/make_site_data.py <voice-samples folder>` rewrites data.js from the app's databases (shelf, words, cross-reference arcs, map, guide verses, Psalm 23 timings). The folder is the sample download of the Voices workflow, which also gave docs/site/audio/ (MP3).
-- `python3 tool/make_readme_art.py` redraws the README's banner, buttons and captioned screens. Needs fontTools and Pillow.
-- The app-*.webp and widget pictures in docs/site/img are screenshots taken by hand; replace them when screens change.
-- "Why I made this" (site and README) was written for the owner from his words and is his to edit.
-- Numbers written by hand that need updating if the data changes: book counts by shelf and canon (README), 181 and 216,000 (site and README).
+- Book dates compared with reference pages: 32 changed (notes/DATES.md)
 
 ## Working now
 
 ### Texts
 - 39 Old Testament and 27 New Testament books (Berean Standard Bible)
 - 15 Apocrypha sections (World English Bible), 1 Enoch and Jubilees, English only
-- 98 more ancient writings (English), 181 books in all: see docs/BOOKS.md
+- 98 more ancient writings (English), 181 books in all: see notes/BOOKS.md
 - Hebrew, Aramaic and Greek subtext for the 66 books
 - Introduction for every book, a filter by tradition and a plain explanation of each section (lib/data/sections.dart)
 
@@ -132,7 +149,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 
 All of them also have names matched by spelling and English dictionary lookup. None has commentary or original-language words.
 
-## Phase status (see docs/PLAN.md)
+## Phase status (see notes/PLAN.md)
 | Phase | State | Left to do |
 |---|---|---|
 | 1 Foundation | Mostly done | Install check on a real phone; code license undecided |
@@ -144,8 +161,8 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | 7 Word study | Mostly done | Full BDB |
 | 8 Library and credits | Mostly done | Longer introductions; check canon lists |
 | 9 Apocrypha | Mostly done | Greek subtext on hold (license) |
-| 10 Pseudepigrapha | Started | Enoch, Jubilees, Testament of Abraham; others listed in docs/BOOKS.md |
-| 11 Christian writings | Mostly done | Gaps in docs/BOOKS.md; proofread |
+| 10 Pseudepigrapha | Started | Enoch, Jubilees, Testament of Abraham; others listed in notes/BOOKS.md |
+| 11 Christian writings | Mostly done | Gaps in notes/BOOKS.md; proofread |
 | 12 Cross-references | Done | |
 | 13 Commentary | Mostly done | 66 books only |
 | 14 Dictionary | Started | No topics |
@@ -174,7 +191,7 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/plans_screen.dart, lib/data/reading_plan.dart | Reading plans |
 | lib/settings.dart | Saved preferences and reading-plan progress |
 | lib/theme.dart, lib/ui/, shaders/ | Colors, shared panels, glass bar, light shader |
-| lib/ui/helplines.dart, urgent_help.dart | Crisis lines (sources in docs/HELPLINES.md) |
+| lib/ui/helplines.dart, urgent_help.dart | Crisis lines (sources in notes/HELPLINES.md) |
 | lib/update/ | Update check, download, update message and changelog |
 | lib/home_widgets/ | What the home screen widgets show, the daily verse list and the screen that picks a look |
 | lib/device/, lib/data/backup.dart | Sharing, files and the reminder; what a backup holds |
@@ -194,8 +211,9 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | tool/core_extras.py | Notes, headings and links for the Apocrypha, 1 Enoch and Jubilees |
 | tool/import_study.py | Study data and the 1 Enoch and Jubilees text |
 | tool/build_study.py, tool/build_map.py | Build assets/study.db.gz and assets/map.json.gz |
-| docs/ | Plan, books, dates, crisis lines, signing, source versions, and the website (index.html, site/) |
-| tool/make_site_data.py, tool/make_readme_art.py | Write the website's data and the README's pictures |
+| docs/ | The website |
+| notes/ | This handoff, plan, books, dates, crisis lines, signing and source versions |
+| tool/make_site_data.py, tool/make_site_art.py | Write the website's data, fonts and icons and the README's pictures |
 | test/ | tests, most against the real database |
 
 ## Commands
@@ -214,7 +232,7 @@ Flutter 3.50.1.
 
 The second folder for build_writings.py holds `eng-web/`, `enoch/` and `jub/`. After rebuilding any bundled database, raise `BibleRepository.contentVersion`. Raise the version in `pubspec.yaml` and `appVersion` and `appBuild` in lib/app_info_screen.dart together, and add the version to CHANGELOG.md.
 
-Android builds run in GitHub Actions as release APKs, signed with the key in the repository secrets (docs/SIGNING.md). The `android/` folder is generated there and not committed. Published versions are on the Releases page; other builds are the `gecko-bible-apk` artifact of a Build run.
+Android builds run in GitHub Actions as release APKs, signed with the key in the repository secrets (notes/SIGNING.md). The `android/` folder is generated there and not committed. Published versions are on the Releases page; other builds are the `gecko-bible-apk` artifact of a Build run.
 
 ## Where this differs from the plan
 - Uses `sqlite3` directly, not Drift.
@@ -228,7 +246,7 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 ## Before sharing widely
 - Install on a phone and try it. With an earlier published version installed, publishing 0.16.0 shows the update message.
 - Choose a license (or decide to keep the code closed). The public repository has none.
-- Published versions are signed with the current key (docs/SIGNING.md). Changing it later means everyone uninstalls once.
+- Published versions are signed with the current key (notes/SIGNING.md). Changing it later means everyone uninstalls once.
 - Have someone knowledgeable read the book dates, introductions, section explanations and feeling verses.
 - Test-call or re-check the crisis numbers.
 
@@ -262,16 +280,16 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 - In the later writings, paragraph numbers stand in for verse numbers where the source has none. Many are one long chapter with long paragraphs.
 - The later writings were checked at their first and last lines and by automated checks, not proofread throughout. Section headings are detected by rule and some may be misplaced.
 - 2 Enoch has not been compared with Morfill's 1896 edition. The Platt text of Psalms of Solomon names no translator.
-- The sources in docs/EXPANSION_SOURCES.md marked † are unverified and are not used in the app.
+- The sources in notes/EXPANSION_SOURCES.md marked † are unverified and are not used in the app.
 
 ### Wording and facts that need the owner's review
-- Book dates were compared with general reference pages, not reviewed by a scholar; 22 were not checked (docs/DATES.md). Genesis to Numbers now show later dates and Proverbs shows no year.
+- Book dates were compared with general reference pages, not reviewed by a scholar; 22 were not checked (notes/DATES.md). Genesis to Numbers now show later dates and Proverbs shows no year.
 - Book introductions, canon lists, section explanations, the verses for each feeling and the study-path wording were written for this app. Canons differ within traditions (for example 2 Esdras and 4 Maccabees).
 - The verses for the verse of the day were chosen for this app.
 - The side-by-side list was chosen for the app; only the opening verses are checked to exist.
 
 ### Safety
-- Crisis lines cover nine countries (docs/HELPLINES.md), picked from the phone's country setting. Others are pointed to findahelpline.com and local emergency services. None of the numbers has been test-called.
+- Crisis lines cover nine countries (notes/HELPLINES.md), picked from the phone's country setting. Others are pointed to findahelpline.com and local emergency services. None of the numbers has been test-called.
 - Detection of danger words is simple and can miss things.
 
 ### App

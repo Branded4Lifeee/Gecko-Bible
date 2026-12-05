@@ -1,6 +1,6 @@
 """When each book was probably written, as "CODE|date" lines.
 
-These are rounded estimates. docs/DATES.md records which reference page each was
+These are rounded estimates. notes/DATES.md records which reference page each was
 compared with, and which could not be checked. Religious traditions often date
 books much earlier. The dates are of writing, not of the events told.
 """

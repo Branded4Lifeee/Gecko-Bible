@@ -126,7 +126,7 @@
 
   /* ---------- listening: Psalm 23 ---------- */
   const audio = new Audio("site/audio/psalm23.mp3");
-  audio.preload = "metadata";
+  audio.preload = "none";
   const sample = new Audio();
 
   (() => {

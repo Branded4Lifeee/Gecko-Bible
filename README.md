@@ -8,7 +8,16 @@
   <a href="https://ghostkrampus.github.io/Gecko-Bible/"><img src="docs/site/img/button-website.svg" height="48" alt="Visit the website"></a>
 </p>
 
-<p align="center"><strong>181 books. Hebrew, Aramaic and Greek underneath. Study notes, dictionaries, maps and voices.<br>No price, no ads, no account. Reading works without a signal.</strong></p>
+<p align="center"><strong>181 books. Hebrew, Aramaic and Greek underneath. Study notes, dictionaries, maps and voices.<br>No price, no ads, no account. Works offline.</strong></p>
+
+<p align="center">
+  <a href="#why-i-made-this">Why</a> &nbsp;&nbsp;
+  <a href="#a-look-inside">Screens</a> &nbsp;&nbsp;
+  <a href="#what-you-get">Features</a> &nbsp;&nbsp;
+  <a href="#the-books">Books</a> &nbsp;&nbsp;
+  <a href="#install">Install</a> &nbsp;&nbsp;
+  <a href="#questions">Questions</a>
+</p>
 
 ---
 
@@ -24,7 +33,7 @@ So I put them together in one place and I am giving it away. No price, no ads, n
 
 If you know someone who has wanted to learn more and hit a price, send them here.
 
-— GhostKrampus
+*GhostKrampus*
 
 ---
 
@@ -49,39 +58,39 @@ If you know someone who has wanted to learn more and hit a price, send them here
 
 ## What you get
 
-### Reading
-- English text with **Hebrew, Aramaic or Greek underneath** each verse of the Old and New Testament, which you can switch off
+### Read
+- English with **Hebrew, Aramaic or Greek underneath** each verse of the Old and New Testament, which you can switch off
 - Dark, light and sepia looks, text from small to very large, and swiping between chapters
 - A **map above the chapter** that lights the places in the verses on your screen
-- A short tour on first launch; replay it from Today, under More
+- A short tour the first time you open it
 
-### Studying
+### Study
 - Tap a verse to open its **words, cross-references, people, places and commentary**
-- Word by word meaning and grammar, with every verse that uses the same word
+- The meaning and grammar of each word, with every verse that uses it
 - **More than 216,000 cross-references**, and a moving map of how verses connect
 - Matthew Henry's Concise Commentary, and Jamieson, Fausset and Brown
 - Easton's and Smith's Bible dictionaries
 - A timeline, stories told side by side, and a plain introduction to every book
 - Translators' notes, names and links for many of the extra books
 
-### Listening
+### Listen
 - **Letters light as they are spoken**, like song lyrics
-- Recordings of three people: Barry Hays, Bob Souer and Jordan Gilbert (Old and New Testament)
-- Three computer voices, Hannah, Bella and Emma, for every book, including those nobody has recorded. A book can be heard in a computer voice once it has been made; until then your phone reads it
-- When you pick one of the men for a book he never recorded, a fourth computer voice, Michael, stands in
+- Recordings of Barry Hays, Bob Souer and Jordan Gilbert reading the Old and New Testament
+- Three computer voices, Hannah, Bella and Emma, for every book, including those nobody has recorded
+- Pick one of the men for a book he never recorded and a fourth computer voice, Michael, reads it
 - Your phone's own voice, with nothing to download
-- Screen-off playback, lock screen controls, speed, sleep timer and downloads for offline listening
+- Playback with the screen off, lock screen controls, speed, a sleep timer and offline downloads
 
-### Finding your way
-- **The Guide:** say how you are feeling and get verses for it. What you type is never saved. If it sounds like you are in danger, a crisis line comes first
+### Find your way
+- **The Guide:** say how you are feeling and get verses for it. What you type is never saved, and if it sounds like you are in danger, a crisis line comes first
 - One search for references, books, people and places, feelings, your notes, the dictionary and verses
 - Nine reading plans, from John in 21 days to the Old and New Testament in a year
 - An optional daily reminder, off until you turn it on
 
-### Keeping what matters
+### Keep what matters
 - Highlights, bookmarks and notes, with a backup you can save and restore
 - Share any verse
-- Three home screen widgets (verse of the day, continue reading, today's reading) in three looks
+- Three home screen widgets (verse of the day, continue reading, today's reading), each in three looks
 
 <p align="center">
   <img src="docs/site/img/verse_art.webp" width="32%" alt="Verse of the day widget">
@@ -91,7 +100,7 @@ If you know someone who has wanted to learn more and hit a price, send them here
 
 ## The books
 
-181 in all ([the full list](docs/BOOKS.md)). Some old books survive in more than one version, and those are listed separately.
+181 in all, and you can [browse every one on the website](https://ghostkrampus.github.io/Gecko-Bible/#books). Some old books survive in more than one version, and those are listed separately.
 
 | Shelf | Books |
 |---|---:|
@@ -106,26 +115,70 @@ If you know someone who has wanted to learn more and hit a price, send them here
 
 Which books count as Scripture depends on who you ask, and the app says so for each one. Counted the way the app lists them:
 
-| Jewish | Protestant | Catholic | Orthodox | Ethiopian |
-|:---:|:---:|:---:|:---:|:---:|
-| 39 | 66 | 75 | 79 | 79 |
+| Bible | Books |
+|---|---:|
+| Jewish | 39 |
+| Protestant | 66 |
+| Catholic | 75 |
+| Orthodox | 79 |
+| Ethiopian | 79 |
 
 The rest are old writings that are not in any of these five Bibles. They are here so you can read them for yourself.
 
-## Install it
+## Install
 
-Android only for now. It is not on the Google Play store.
+For Android 7.0 or newer. About 76 MB. Not on the Google Play store.
 
 1. On your phone, tap [**Download Gecko Bible**](https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk).
 2. Open the file when it finishes.
 3. If Android asks, allow installs from your browser.
 4. Open Gecko Bible. A short tour shows you around.
 
-Older versions are on the [Releases page](https://github.com/GhostKrampus/Gecko-Bible/releases), and what changed in each is in [CHANGELOG.md](CHANGELOG.md).
+[What's new](CHANGELOG.md) &nbsp;&nbsp; [All versions](https://github.com/GhostKrampus/Gecko-Bible/releases)
 
-## Offline and private
+## Questions
 
-There are no ads and there is no account. Everything you read is on your phone. The app itself goes online only to look for a new version, which you can turn off, and to fetch a voice when you ask to hear it. Your notes are never sent to me.
+<details>
+<summary><strong>Is it really free?</strong></summary>
+<br>
+Yes. There is no price, no ads, no account and nothing to unlock.
+</details>
+
+<details>
+<summary><strong>Does it work without internet?</strong></summary>
+<br>
+Yes. Reading, the study tools, maps, your notes and your phone's own voice all work offline. The other voices download a chapter the first time you play it, or a whole book ahead of time.
+</details>
+
+<details>
+<summary><strong>What about my privacy?</strong></summary>
+<br>
+There are no ads and there is no account. The app itself goes online only to look for a new version, which you can turn off, and to fetch a voice when you ask to hear it. Your notes are never sent to me.
+</details>
+
+<details>
+<summary><strong>Why does Android ask before installing it?</strong></summary>
+<br>
+Android checks with you before installing any app that does not come from the Play store. Gecko Bible is built on GitHub from the code here and signed with the same key each time, and Android refuses an update signed with a different one.
+</details>
+
+<details>
+<summary><strong>Are the extra books in Hebrew or Greek too?</strong></summary>
+<br>
+The original languages sit under the Old and New Testament. The other books are in English.
+</details>
+
+<details>
+<summary><strong>Is there an iPhone version?</strong></summary>
+<br>
+No. Gecko Bible is for Android.
+</details>
+
+<details>
+<summary><strong>I found a mistake. Where do I report it?</strong></summary>
+<br>
+<a href="https://github.com/GhostKrampus/Gecko-Bible/issues">Open an issue</a> and say which book and verse, or which screen.
+</details>
 
 ## Where the texts come from
 
@@ -137,39 +190,8 @@ There are no ads and there is no account. Everything you read is on your phone. 
 - Map shapes: Natural Earth (public domain)
 - Computer voices: Kokoro-82M (Apache License 2.0)
 
-The full list is in the app under About, then Sources and credits. Exact versions are recorded in [docs/SOURCES.lock.md](docs/SOURCES.lock.md).
+The complete list is in the app, under About.
 
 ---
-
-<details>
-<summary><strong>For whoever looks after the project</strong></summary>
-
-Start with [HANDOFF.md](HANDOFF.md). The plan is in [docs/PLAN.md](docs/PLAN.md).
-
-### Publish a version
-1. Raise the version in `pubspec.yaml`, and `appVersion` and `appBuild` in `lib/app_info_screen.dart`. The build number must always go up.
-2. Add that version at the top of `CHANGELOG.md`. This is the text people see before updating.
-3. Push to `main` and wait for the Build to pass.
-4. On GitHub open Actions, Build, "Run workflow", tick "Publish this version for everyone" and run it. (Pushing a tag such as `v0.14.0` does the same.)
-
-The workflow signs the APK and publishes the release. Installed apps notice it within a day of being opened with internet, and can download and install it themselves.
-
-### Make the voices
-The app's own voices are made on GitHub and published as releases of this repository (`audio-hays`, `audio-souer`, `audio-gilbert`, `audio-af_heart`, `audio-af_bella`, `audio-bf_emma`, `audio-am_michael`). The app's updater ignores them.
-
-1. On GitHub open Actions, Voices, "Run workflow", choose `all` and run it. It takes about a day of GitHub's free time, in about 130 parts.
-2. If some parts fail or run out of time, run it again: finished books are skipped.
-3. To add one voice later, run it with that voice's name, for example `af_heart`.
-
-Books can be heard in the app as each part finishes. Until a book has been made for a computer voice, the app says it is not ready and the phone reads instead. The recordings of people play right away; their letters light up as `people` parts finish. A push that changes tool/voices/ only makes a short sample (the `voice-samples` download of that run) and publishes nothing.
-
-### The website
-The site is the `docs/` folder, served by GitHub Pages. Switch it on once: Settings, Pages, "Deploy from a branch", branch `main`, folder `/docs`, Save. After that every push to `main` updates it.
-
-- `docs/index.html`, `docs/site/style.css`, `docs/site/app.js`: the page, with nothing loaded from other sites
-- `python3 tool/make_site_data.py <voice-samples folder>` rewrites `docs/site/data.js` from the app's own data
-- `python3 tool/make_readme_art.py` redraws the banner and buttons above
-
-</details>
 
 <p align="center">Made by GhostKrampus.</p>

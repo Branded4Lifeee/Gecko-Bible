@@ -76,7 +76,7 @@ jobs:
           kinds=$(unzip -Z1 build/app/outputs/flutter-apk/app-release.apk 'lib/*' | cut -d/ -f2 | sort -u | tr '\n' ' ')
           echo "$kinds"
           test "$kinds" = "arm64-v8a armeabi-v7a "
-      # Re-sign with the owner's key when its secrets exist (docs/SIGNING.md).
+      # Re-sign with the owner's key when its secrets exist (notes/SIGNING.md).
       # Without them the APK keeps a throwaway key.
       - name: Sign with the permanent key
         env:

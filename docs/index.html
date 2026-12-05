@@ -6,28 +6,52 @@
 <title>Gecko Bible: a free study Bible</title>
 <meta name="description" content="A free, offline study Bible for Android with 181 books, the Hebrew and Greek underneath, notes, maps and voices that read to you.">
 <meta name="theme-color" content="#0b1330">
+<meta name="author" content="GhostKrampus">
+<link rel="canonical" href="https://ghostkrampus.github.io/Gecko-Bible/">
+<meta property="og:site_name" content="Gecko Bible">
 <meta property="og:title" content="Gecko Bible: a free study Bible">
 <meta property="og:description" content="No one should have to pay to learn about God.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ghostkrampus.github.io/Gecko-Bible/">
 <meta property="og:image" content="https://ghostkrampus.github.io/Gecko-Bible/site/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Gecko Bible cover beside the words: No one should have to pay to learn about God.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="site/img/icon.png">
-<link rel="apple-touch-icon" href="site/img/icon.png">
-<link rel="preload" href="site/fonts/Spectral-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="site/img/hero.webp" as="image">
+<link rel="icon" type="image/png" sizes="48x48" href="site/img/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="site/img/icon.png">
+<link rel="apple-touch-icon" href="site/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="site/fonts/Spectral-SemiBold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" as="image" imagesrcset="site/img/hero-640.webp 640w, site/img/hero.webp 900w" imagesizes="min(82vw, 40svh, 460px)">
 <link rel="stylesheet" href="site/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "Gecko Bible",
+  "description": "A free, offline study Bible with 181 books, the Hebrew and Greek underneath, notes, maps and voices that read to you.",
+  "operatingSystem": "Android 7.0 or newer",
+  "applicationCategory": "ReferenceApplication",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "GhostKrampus" },
+  "downloadUrl": "https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk",
+  "url": "https://ghostkrampus.github.io/Gecko-Bible/",
+  "image": "https://ghostkrampus.github.io/Gecko-Bible/site/img/icon-512.png"
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 
 <header class="top">
-  <a class="brand" href="#top"><img src="site/img/icon.png" alt="" width="32" height="32"><span>Gecko Bible</span></a>
+  <a class="brand" href="#top"><img src="site/img/icon-96.webp" alt="" width="32" height="32"><span>Gecko Bible</span></a>
   <nav aria-label="On this page">
     <a href="#listen">Listen</a>
     <a href="#books">Books</a>
     <a href="#words">Words</a>
     <a href="#inside">Screens</a>
+    <a href="#questions">Questions</a>
   </nav>
   <a class="btn small" href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk">Download</a>
 </header>
@@ -38,7 +62,7 @@
   <canvas id="embers" aria-hidden="true"></canvas>
   <div class="hero-art">
     <div class="halo" aria-hidden="true"></div>
-    <img src="site/img/hero.webp" width="900" height="900" alt="A scorched leather Bible with a glowing cross on the cover and a green shoot growing from it">
+    <img src="site/img/hero.webp" srcset="site/img/hero-640.webp 640w, site/img/hero.webp 900w" sizes="min(82vw, 40svh, 460px)" width="900" height="900" fetchpriority="high" alt="A scorched leather Bible with a glowing cross on the cover and a green shoot growing from it">
   </div>
   <div class="hero-words">
     <h1 data-rise>No one should have to pay to learn about God.</h1>
@@ -58,7 +82,7 @@
 
 <section class="listen" id="listen" aria-labelledby="listen-h">
   <h2 id="listen-h">It reads to you, and each letter lights as it is said</h2>
-  <p class="intro">Press play to hear Psalm 23. The lighting uses the same letter-by-letter timing the app does.</p>
+  <p class="intro">Press play and follow Psalm 23 as it lights up, just as it does in the app.</p>
   <div class="reader">
     <div class="lyrics" id="lyrics" aria-label="Psalm 23"></div>
     <div class="transport">
@@ -160,7 +184,7 @@
 
 <section class="inside" id="inside" aria-labelledby="inside-h">
   <h2 id="inside-h">Inside the app</h2>
-  <p class="intro">Real screens. Swipe along.</p>
+  <p class="intro">Swipe through the screens.</p>
   <div class="rail" id="rail" tabindex="0" aria-label="Screens from the app">
     <figure><img src="site/img/app-today.webp" alt="The Today screen" width="660" height="1428" loading="lazy"><figcaption><strong>Today</strong> Where you left off, today’s reading and your tools.</figcaption></figure>
     <figure><img src="site/img/app-hebrew.webp" alt="Genesis 1 with Hebrew under each verse" width="660" height="1428" loading="lazy"><figcaption><strong>Read</strong> English with the original underneath, or on its own.</figcaption></figure>
@@ -196,9 +220,9 @@
   <h3>On your home screen</h3>
   <p class="intro">Verse of the day, continue reading and today’s reading, each in three looks. An optional daily reminder stays off until you turn it on.</p>
   <div class="widgets">
-    <img src="site/img/verse_art.webp" alt="Verse of the day widget with the book artwork" loading="lazy">
-    <img src="site/img/continue_page.webp" alt="Continue reading widget styled like a manuscript page" loading="lazy">
-    <img src="site/img/plan_words.webp" alt="Today’s reading widget with original-language words" loading="lazy">
+    <img src="site/img/verse_art.webp" alt="Verse of the day widget with the book artwork" width="680" height="360" loading="lazy">
+    <img src="site/img/continue_page.webp" alt="Continue reading widget styled like a manuscript page" width="680" height="360" loading="lazy">
+    <img src="site/img/plan_words.webp" alt="Today’s reading widget with original-language words" width="680" height="360" loading="lazy">
   </div>
 </section>
 
@@ -206,6 +230,42 @@
   <p class="zero" id="zero" aria-hidden="true">$0</p>
   <h2 id="price-h"><span>No price.</span> <span>No ads.</span> <span>No account.</span></h2>
   <p>Everything you read is on your phone. The app itself goes online only to look for a new version, which you can turn off, and to fetch a voice when you ask to hear it. There is no account, and your notes are never sent to me.</p>
+</section>
+
+<section class="questions" id="questions" aria-labelledby="questions-h">
+  <h2 id="questions-h">Questions</h2>
+  <details>
+    <summary>Is it really free?</summary>
+    <p>Yes. There is no price, no ads, no account and nothing to unlock.</p>
+  </details>
+  <details>
+    <summary>Does it work without internet?</summary>
+    <p>Yes. Reading, the study tools, maps, your notes and your phone’s own voice all work offline. The other voices download a chapter the first time you play it, or a whole book ahead of time.</p>
+  </details>
+  <details>
+    <summary>Why does Android ask before installing it?</summary>
+    <p>Android checks with you before installing any app that does not come from the Play store. Gecko Bible is built on GitHub from its public code and signed with the same key each time, and Android refuses an update signed with a different one.</p>
+  </details>
+  <details>
+    <summary>Which books do most Bibles leave out?</summary>
+    <p>Some are Scripture to Catholic, Orthodox or Ethiopian churches, such as Tobit, 1 Maccabees and 1 Enoch. Others, such as the Gospel of Thomas, are not in any of these Bibles. The app says which is which.</p>
+  </details>
+  <details>
+    <summary>Are the extra books in Hebrew or Greek too?</summary>
+    <p>The original languages sit under the Old and New Testament. The other books are in English.</p>
+  </details>
+  <details>
+    <summary>How do I get new versions?</summary>
+    <p>The app tells you when there is one, shows what changed and can install it for you. You can switch that check off.</p>
+  </details>
+  <details>
+    <summary>Is there an iPhone version?</summary>
+    <p>No. Gecko Bible is for Android.</p>
+  </details>
+  <details>
+    <summary>I found a mistake. Where do I report it?</summary>
+    <p><a href="https://github.com/GhostKrampus/Gecko-Bible/issues">Open an issue on GitHub</a> and say which book and verse, or which screen.</p>
+  </details>
 </section>
 
 <section class="get" id="download" aria-labelledby="get-h">
@@ -220,13 +280,19 @@
     <a class="btn" href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk">Download Gecko Bible</a>
     <a class="btn quiet" href="https://github.com/GhostKrampus/Gecko-Bible/releases">All versions</a>
   </div>
-  <p class="note">Android only for now. It is not on the Google Play store.</p>
+  <p class="note">For Android 7.0 or newer. About 76 MB. Not on the Google Play store.</p>
 </section>
 
 </main>
 
 <footer>
-  <p>Made by GhostKrampus. <a href="https://github.com/GhostKrampus/Gecko-Bible">See the source on GitHub</a>.</p>
+  <a class="brand" href="#top"><img src="site/img/icon-96.webp" alt="" width="40" height="40" loading="lazy"><span>Gecko Bible</span></a>
+  <ul class="links">
+    <li><a href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk">Download</a></li>
+    <li><a href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest">What’s new</a></li>
+    <li><a href="https://github.com/GhostKrampus/Gecko-Bible/issues">Report a problem</a></li>
+    <li><a href="https://github.com/GhostKrampus/Gecko-Bible">Source on GitHub</a></li>
+  </ul>
   <details>
     <summary>Where the texts and data come from</summary>
     <ul>
@@ -240,8 +306,9 @@
       <li>Computer voices: Kokoro-82M, Apache License 2.0.</li>
       <li>Fonts: Spectral and Noto Serif Hebrew, SIL Open Font License.</li>
     </ul>
-    <p>The full list is in the app under About, then Sources and credits.</p>
+    <p>The complete list is in the app, under About.</p>
   </details>
+  <p class="maker">Made by GhostKrampus.</p>
 </footer>
 
 <noscript><p class="noscript">Turn on JavaScript to try the interactive parts of this page.</p></noscript>

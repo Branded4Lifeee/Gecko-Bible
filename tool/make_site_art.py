@@ -1,10 +1,10 @@
-"""Draws the pictures README.md uses: the moving banner, two buttons and the
-captioned screens.
+"""Makes the website's fonts and icons, and the pictures README.md uses: the
+moving banner, two buttons and the captioned screens.
 
-    python3 tool/make_readme_art.py
+    python3 tool/make_site_art.py
 
-GitHub shows them as pictures, which cannot load fonts, so the words are drawn
-as outlines of the site's own font. Needs fontTools and Pillow.
+GitHub shows the banner and buttons as pictures, which cannot load fonts, so
+their words are drawn as outlines. Needs fontTools and Pillow.
 """
 
 import base64
@@ -12,15 +12,58 @@ import io
 import random
 from pathlib import Path
 
+from fontTools import subset
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
 root = Path(__file__).resolve().parent.parent
-fonts = root / "docs/site/fonts"
+fonts = root / "assets/fonts"
+web_fonts = root / "docs/site/fonts"
 images = root / "docs/site/img"
 
 DEEP, GOLD, IVORY, MIST, EMBER = "#0b1330", "#e2b65c", "#f4f0e4", "#b3bcd9", "#ee8a3d"
+
+
+# The characters the page can show: Latin with its marks, and Hebrew.
+LATIN = "U+0000-024F,U+02B0-036F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2100-214F,U+2190-21FF,U+2212,U+25A0-25FF"
+HEBREW = "U+0020,U+0591-05F4,U+200C-200F,U+25CC,U+FB1D-FB4F"
+
+
+def shrink_fonts():
+    """Smaller copies of the app's fonts, so the page loads quickly on a phone."""
+    web_fonts.mkdir(parents=True, exist_ok=True)
+    for name, characters in (("Spectral-Regular", LATIN), ("Spectral-SemiBold", LATIN), ("NotoSerifHebrew", HEBREW)):
+        subset.main([
+            str(fonts / f"{name}.ttf"), f"--unicodes={characters}", "--flavor=woff",
+            "--layout-features=*", "--drop-tables+=meta", f"--output-file={web_fonts / name}.woff",
+        ])
+
+
+def small_hero():
+    """The cover at the size a phone shows it, so that it arrives sooner."""
+    picture = Image.open(images / "hero.webp").convert("RGBA").resize((640, 640), Image.LANCZOS)
+    picture.save(images / "hero-640.webp", quality=82, method=6)
+
+
+def icons():
+    """The app icon in the sizes browsers and phones ask for."""
+    source = Image.open(root / "tool/icon/source.png").convert("RGB")
+
+    def sized(size, rounded):
+        picture = source.resize((size, size), Image.LANCZOS)
+        if rounded:
+            mask = Image.new("L", (size * 4, size * 4), 0)
+            ImageDraw.Draw(mask).rounded_rectangle((0, 0, size * 4 - 1, size * 4 - 1), size, fill=255)
+            picture = picture.convert("RGBA")
+            picture.putalpha(mask.resize((size, size), Image.LANCZOS))
+        return picture
+
+    sized(48, True).save(images / "favicon.png", optimize=True)
+    sized(96, True).save(images / "icon-96.webp", quality=90, method=6)
+    sized(180, False).save(images / "apple-touch-icon.png", optimize=True)
+    sized(192, True).quantize(256, method=Image.FASTOCTREE).save(images / "icon.png", optimize=True)
+    sized(512, False).quantize(256, method=Image.MEDIANCUT).save(images / "icon-512.png", optimize=True)
 
 
 class Type:
@@ -173,6 +216,9 @@ def screen(key, title, about):
     card.save(images / f"screen-{key}.webp", quality=84, method=6)
 
 
+shrink_fonts()
+small_hero()
+icons()
 for entry in SCREENS:
     screen(*entry)
 

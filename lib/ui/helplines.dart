@@ -1,5 +1,5 @@
 /// A crisis line for one country. Each number was read from the service's own
-/// or a government page; docs/HELPLINES.md records where and when.
+/// or a government page; notes/HELPLINES.md records where and when.
 class Helpline {
   const Helpline(this.region, this.country, this.service, this.number);
 
