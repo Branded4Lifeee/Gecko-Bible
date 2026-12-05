@@ -80,7 +80,7 @@ class AboutScreen extends StatelessWidget {
     ),
     (
       'Apocryphal gospels, acts and revelations',
-      'Ante-Nicene Fathers, volumes 8 and 9. Public domain in the US. Text from ccel.org; footnotes and introductions removed. Eight books in volume 9, translated by W. A. Craigie and Andrew Rutherfurd, aren\'t offered in the United Kingdom for now.',
+      'Ante-Nicene Fathers, volumes 8 and 9. Public domain in the US. Text from ccel.org; footnotes and introductions removed.',
     ),
     (
       'Sayings and Gnostic gospels',

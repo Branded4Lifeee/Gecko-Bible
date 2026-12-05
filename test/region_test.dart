@@ -14,11 +14,6 @@ void main() {
   tearDownAll(() => repository.close());
   tearDown(() => repository.inUk = false);
 
-  Book coded(String code) {
-    repository.inUk = false;
-    return repository.books.firstWhere((book) => book.code == code);
-  }
-
   test('any sign of the United Kingdom counts', () {
     bool uk({
       String network = '',
@@ -44,54 +39,19 @@ void main() {
     expect(uk(), false);
   });
 
-  test('every held book is in the app under that code', () {
-    final codes = {for (final book in repository.books) book.code};
-    expect(codes.containsAll(ukHeldBooks), true);
-    expect(repository.books, hasLength(181));
-  });
-
-  test('in the United Kingdom the held texts are nowhere to be had', () {
-    final abraham = coded('TAB1');
-    final john = const Passage(58, 3, 16);
-    final words = repository.chapter(Passage(abraham.id, 1)).first.english;
-    final phrase = words.split(' ').take(6).join(' ');
-    expect(repository.search('"$phrase"'), isNotEmpty);
+  test('only the King James is held in the United Kingdom', () {
+    const john = Passage(58, 3, 16);
+    expect(repository.translations, Translation.values);
     expect(repository.translated(Translation.kjv, john), isNotEmpty);
 
     repository.inUk = true;
 
-    expect(repository.books, hasLength(181 - ukHeldBooks.length));
     expect(repository.translations, [Translation.asv]);
     expect(repository.translated(Translation.kjv, john), isEmpty);
     expect(repository.translated(Translation.asv, john), isNotEmpty);
-    for (final code in ukHeldBooks) {
-      expect(repository.books.any((book) => book.code == code), false);
-    }
-    // A way in from a bookmark or a list shows why, not the text.
-    final shown = repository.chapter(Passage(abraham.id, 1));
-    expect(shown.single.english, ukNotice);
-    expect(repository.verseText(Passage(abraham.id, 1, 1)), '');
-    expect(repository.search('"$phrase"'), isEmpty);
-    expect(repository.reference('${abraham.name} 1'), isNull);
-    // Its name is still known, for the note or list that points there.
-    expect(repository.book(abraham.id).name, abraham.name);
-  });
-
-  test('turning the page steps over a held book', () {
-    final abraham = coded('TAB1');
-    repository.inUk = true;
-    final all = <int>[];
-    Passage? page = const Passage(1, 1);
-    while (page != null) {
-      if (all.isEmpty || all.last != page.book) all.add(page.book);
-      page = repository.adjacent(page, 1);
-    }
-    expect(all, [for (final book in repository.books) book.id]);
-    // Also from inside one, as when the phone has just arrived.
-    final next = repository.adjacent(Passage(abraham.id, 3), 1)!;
-    expect(repository.isHeld(next.book), false);
-    final before = repository.adjacent(Passage(abraham.id, 3), -1)!;
-    expect(repository.isHeld(before.book), false);
+    // Every book and the main text are there as anywhere else.
+    expect(repository.books, hasLength(181));
+    expect(repository.verseText(john), isNotEmpty);
   });
 
   testWidgets('the King James is not offered there, and the sheet says why', (

@@ -12,8 +12,6 @@ void markChapterRead(
   int chapter, {
   DateTime? now,
 }) {
-  // Nothing was there to read.
-  if (repository.isHeld(book)) return;
   userData.markRead(book, chapter, at: now);
   final read = userData.chaptersRead();
   for (final plan in settings.followed) {

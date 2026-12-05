@@ -257,7 +257,7 @@ class _VoiceSheetState extends State<VoiceSheet> {
                     onPressed: () => _stop = true,
                     child: const Text('Stop'),
                   ),
-                ] else if (about.ready && !player.repository.isHeld(book.id))
+                ] else if (about.ready)
                   TextButton.icon(
                     icon: const Icon(Icons.download),
                     label: Text(

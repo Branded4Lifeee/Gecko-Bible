@@ -1,27 +1,11 @@
 import '../device/device.dart';
 
-// What is not offered in the United Kingdom while permission is sought. When it
-// is given, take the entry out.
-
-/// Translations shown beside the main text, by name.
+/// The older translations not offered in the United Kingdom while permission is
+/// sought, by name. When it is given, take the entry out.
 const ukHeldTranslations = {
   // The King James: rights in the United Kingdom are vested in the Crown.
   'kjv',
 };
-
-/// Whole books, by code.
-const ukHeldBooks = {
-  // Translated by W. A. Craigie (1867–1957): in United Kingdom copyright until
-  // the end of 2027.
-  'TAB1', 'TAB2', 'AXANT', 'ZOSIM',
-  // Translated by Andrew Rutherfurd, whose date of death has not been found.
-  'APPET', 'VPAUL', 'APVIR', 'APSED',
-};
-
-/// Shown where a held book's text would be.
-const ukNotice =
-    "This translation isn't offered in the United Kingdom for now, while "
-    'permission is being sought.';
 
 // The United Kingdom, with Guernsey, Jersey and the Isle of Man.
 const _countries = {'gb', 'uk', 'gg', 'je', 'im'};

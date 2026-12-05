@@ -119,13 +119,9 @@ class ReadingPlayer extends ChangeNotifier {
 
   /// Reads each of [entries] in turn: a whole chapter, or one verse of it.
   Future<void> playAll(List<Passage> entries, {int at = 0}) async {
-    final heard = [
-      for (final each in entries)
-        if (!repository.isHeld(each.book)) each,
-    ];
-    if (heard.isEmpty) return;
-    queue = heard;
-    await _playEntry(at.clamp(0, heard.length - 1));
+    if (entries.isEmpty) return;
+    queue = List.of(entries);
+    await _playEntry(at.clamp(0, entries.length - 1));
   }
 
   Future<void> _playEntry(int at, {bool play = true}) async {
@@ -147,7 +143,7 @@ class ReadingPlayer extends ChangeNotifier {
     await _quiet();
     if (run != _run) return;
     final chapter = repository.chapter(next);
-    if (chapter.isEmpty || repository.isHeld(next.book)) return stop();
+    if (chapter.isEmpty) return stop();
     passage = Passage(next.book, next.chapter);
     verses = chapter;
     current = from.clamp(0, chapter.length - 1);

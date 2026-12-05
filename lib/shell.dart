@@ -155,11 +155,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (device == null) return;
     final inUk = await phoneSeemsInUk(device);
     if (!mounted || inUk == widget.repository.inUk) return;
-    player.stop();
     setState(() => widget.repository.inUk = inUk);
-    final page = reader.currentState!;
-    page.open(page.passage);
-    _syncWidgets();
   }
 
   void _syncWidgets() => widget.homeWidgets?.sync();

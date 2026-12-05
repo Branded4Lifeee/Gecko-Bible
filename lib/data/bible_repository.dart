@@ -162,7 +162,7 @@ enum Translation {
 
 class BibleRepository {
   BibleRepository(this._db, [this._translations])
-    : _all = _loadBooks(_db),
+    : books = _loadBooks(_db),
       study = StudyRepository(_db);
 
   /// The older translations; null where they were not unpacked.
@@ -175,38 +175,8 @@ class BibleRepository {
   static const contentVersion = 11;
 
   final Database _db;
-  final List<Book> _all;
+  final List<Book> books;
   final StudyRepository study;
-
-  /// The books on offer where the phone is.
-  late List<Book> books = _all;
-
-  var _inUk = false;
-  late final Set<int> _ukHeld = {
-    for (final book in _all)
-      if (ukHeldBooks.contains(book.code)) book.id,
-  };
-
-  /// Whether to leave out what is not offered in the United Kingdom. See
-  /// region.dart.
-  bool get inUk => _inUk;
-
-  set inUk(bool value) {
-    _inUk = value;
-    books = [
-      for (final book in _all)
-        if (!isHeld(book.id)) book,
-    ];
-  }
-
-  /// Whether a book's text may not be shown here.
-  bool isHeld(int book) => _inUk && _ukHeld.contains(book);
-
-  /// The older translations on offer here.
-  List<Translation> get translations => [
-    for (final each in Translation.values)
-      if (!_inUk || !ukHeldTranslations.contains(each.name)) each,
-  ];
 
   static Future<BibleRepository> openBundled() async {
     final directory = await getApplicationSupportDirectory();
@@ -244,6 +214,15 @@ class BibleRepository {
       sqlite3.open(other.path, mode: OpenMode.readOnly),
     );
   }
+
+  /// Whether the phone is in the United Kingdom. See region.dart.
+  var inUk = false;
+
+  /// The older translations on offer here.
+  List<Translation> get translations => [
+    for (final each in Translation.values)
+      if (!inUk || !ukHeldTranslations.contains(each.name)) each,
+  ];
 
   /// One chapter of an older translation, by verse number. Empty for books it
   /// does not have.
@@ -289,29 +268,25 @@ class BibleRepository {
       ),
   ];
 
-  /// A book by id, also one not on offer here, so that a note or list that
-  /// points to it can still name it.
-  Book book(int id) => _all.firstWhere((book) => book.id == id);
+  Book book(int id) => books.firstWhere((book) => book.id == id);
 
-  List<Verse> chapter(Passage passage) => isHeld(passage.book)
-      ? const [Verse(label: '0', ord: 0, english: ukNotice)]
-      : [
-          for (final row in _query(
-            'SELECT ord, label, heading, english, original, lang FROM verse '
-            'WHERE book = ? AND chapter = ? ORDER BY ord',
-            [passage.book, passage.chapter],
-          ))
-            Verse(
-              label: row['label'] as String,
-              ord: row['ord'] as int,
-              heading: row['heading'] as String?,
-              english: row['english'] as String,
-              original: row['original'] as String?,
-              language: OriginalLanguage.values
-                  .where((language) => language.code == row['lang'])
-                  .firstOrNull,
-            ),
-        ];
+  List<Verse> chapter(Passage passage) => [
+    for (final row in _query(
+      'SELECT ord, label, heading, english, original, lang FROM verse '
+      'WHERE book = ? AND chapter = ? ORDER BY ord',
+      [passage.book, passage.chapter],
+    ))
+      Verse(
+        label: row['label'] as String,
+        ord: row['ord'] as int,
+        heading: row['heading'] as String?,
+        english: row['english'] as String,
+        original: row['original'] as String?,
+        language: OriginalLanguage.values
+            .where((language) => language.code == row['lang'])
+            .firstOrNull,
+      ),
+  ];
 
   static const _shortNames = {
     'mt': 'matthew',
@@ -345,31 +320,28 @@ class BibleRepository {
 
   /// People and places named in one verse.
   List<Name> names(Passage passage) => [
-    if (!isHeld(passage.book))
-      for (final row in _query(
-        'SELECT name.* FROM mention JOIN name ON name.id = mention.name '
-        'WHERE book = ? AND chapter = ? AND verse = ? ORDER BY name.name',
-        [passage.book, passage.chapter, passage.verse],
-      ))
-        _name(row),
+    for (final row in _query(
+      'SELECT name.* FROM mention JOIN name ON name.id = mention.name '
+      'WHERE book = ? AND chapter = ? AND verse = ? ORDER BY name.name',
+      [passage.book, passage.chapter, passage.verse],
+    ))
+      _name(row),
   ];
 
   /// Names in the later books that match a Bible name by spelling only, so
   /// they may belong to someone else.
   List<Name> matchedNames(Passage passage) => [
-    if (!isHeld(passage.book))
-      for (final row in _query(
-        'SELECT name.* FROM guess JOIN name ON name.id = guess.name '
-        'WHERE book = ? AND chapter = ? AND verse = ? ORDER BY name.name',
-        [passage.book, passage.chapter, passage.verse],
-      ))
-        _name(row),
+    for (final row in _query(
+      'SELECT name.* FROM guess JOIN name ON name.id = guess.name '
+      'WHERE book = ? AND chapter = ? AND verse = ? ORDER BY name.name',
+      [passage.book, passage.chapter, passage.verse],
+    ))
+      _name(row),
   ];
 
   /// The places named in a chapter that can be put on a map, by name.
   List<ChapterPlace> placesIn(Passage passage) {
     final found = <int, ChapterPlace>{};
-    if (isHeld(passage.book)) return const [];
     for (final table in const ['mention', 'guess']) {
       for (final row in _query(
         'SELECT $table.verse AS at, name.* FROM $table '
@@ -420,12 +392,11 @@ class BibleRepository {
 
   /// The translators' and editors' footnotes on one verse.
   List<String> notes(Passage passage) => [
-    if (!isHeld(passage.book))
-      for (final row in _query(
-        'SELECT body FROM note WHERE book = ? AND chapter = ? AND verse = ?',
-        [passage.book, passage.chapter, passage.verse],
-      ))
-        row['body'] as String,
+    for (final row in _query(
+      'SELECT body FROM note WHERE book = ? AND chapter = ? AND verse = ?',
+      [passage.book, passage.chapter, passage.verse],
+    ))
+      row['body'] as String,
   ];
 
   /// Every verse that mentions a name, in reading order.
@@ -438,7 +409,7 @@ class BibleRepository {
       'WHERE mention.name = ? ORDER BY verse.book, verse.chapter, ord',
       [name.id],
     ))
-      if (!isHeld(row['book'] as int)) _searchResult(row),
+      _searchResult(row),
   ];
 
   /// The best matches for [text]. See [find].
@@ -484,7 +455,6 @@ class BibleRepository {
           '%${term.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}')}%',
       ],
     )) {
-      if (isHeld(row['book'] as int)) continue;
       if (allowed != null && !allowed.contains(row['book'])) continue;
       final english = row['english'] as String;
       if (!starts.every((term) => term.hasMatch(english))) continue;
@@ -524,7 +494,6 @@ class BibleRepository {
 
   /// The text of one verse, or an empty string if there is no such verse.
   String verseText(Passage passage) {
-    if (isHeld(passage.book)) return '';
     final rows = _query(
       'SELECT english FROM verse WHERE book = ? AND chapter = ? '
       'AND CAST(label AS INTEGER) = ? ORDER BY ord LIMIT 1',
@@ -535,11 +504,6 @@ class BibleRepository {
 
   /// Related passages for one verse, strongest first.
   List<CrossReference> crossReferences(Passage passage, {int limit = 30}) => [
-    for (final link in _crossReferences(passage, limit))
-      if (!isHeld(passage.book) && !isHeld(link.target.book)) link,
-  ];
-
-  List<CrossReference> _crossReferences(Passage passage, int limit) => [
     for (final row in _query(
       'SELECT to_book, to_chapter, to_verse, to_end, english '
       'FROM xref JOIN verse ON verse.book = to_book '
@@ -592,7 +556,6 @@ class BibleRepository {
       'ORDER BY verse.book, verse.chapter, ord',
       [passage.book, passage.chapter, passage.verse],
     )) {
-      if (isHeld(row['book'] as int)) continue;
       var result = _searchResult(row);
       if (row['whole'] == 1) {
         final from = result.target;
@@ -630,18 +593,14 @@ class BibleRepository {
 
   /// The chapter before (-1) or after (+1), crossing book boundaries.
   Passage? adjacent(Passage passage, int step) {
-    var index = _all.indexWhere((book) => book.id == passage.book);
+    final index = books.indexWhere((book) => book.id == passage.book);
     final chapter = passage.chapter + step;
-    if (!isHeld(passage.book) &&
-        chapter >= 1 &&
-        chapter <= _all[index].chapters) {
+    if (chapter >= 1 && chapter <= books[index].chapters) {
       return Passage(passage.book, chapter);
     }
-    do {
-      index += step;
-      if (index < 0 || index >= _all.length) return null;
-    } while (isHeld(_all[index].id));
-    return Passage(_all[index].id, step > 0 ? 1 : _all[index].chapters);
+    final next = index + step;
+    if (next < 0 || next >= books.length) return null;
+    return Passage(books[next].id, step > 0 ? 1 : books[next].chapters);
   }
 
   ResultSet _query(String sql, List<Object?> parameters) =>
