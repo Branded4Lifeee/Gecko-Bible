@@ -1,0 +1,56 @@
+# Changelog
+
+## 0.14.0 (2026-12-04)
+- First published download
+- Optional updates: when there is internet, the app checks GitHub for a newer version, shows what changed, and can download and install it inside the app. Everything else works offline, and the check can be turned off
+- What's new page with the full history
+
+## 0.13.0 (2026-12-04)
+- Notes, headings, links and names for the Apocrypha, 1 Enoch and Jubilees, and cleaner 1 Enoch text
+- One search for references, books, people and places, feelings, stories, your notes, the dictionary and verses
+- New Today screen with continue reading, the day's plan, tools and recent marks
+- Redesigned timeline, side-by-side list and reading plans
+- Map above the text that lights the places in the verses on screen
+- Crisis line chosen by your phone's country, with other countries listed
+- Book dates compared with reference pages, and 32 changed
+- Editors' bracket marks in some old texts now display
+
+## 0.12.0 (2026-12-04)
+- Translators' notes, names, dictionary lookup and links for the extra books
+- Second commentary (Jamieson, Fausset and Brown) and Smith's Bible Dictionary
+
+## 0.11.0 (2026-12-04)
+- About page, timeline of books, side-by-side accounts, offline maps and read aloud
+
+## 0.10.0 (2026-12-04)
+- Links from the ancient writings to Bible passages, taken from editors' footnotes
+
+## 0.9.0 (2026-12-04)
+- Commentary shown in readable parts, plainer word study, better search and nine reading plans
+
+## 0.8.0 (2026-12-04)
+- Study view, writing dates for books and explanations of each section
+
+## 0.7.1 (2026-12-04)
+- New app icon
+
+## 0.7.0 (2026-12-04)
+- Compare two passages, app icon, opening screen and a signed build
+
+## 0.6.0 (2026-12-04)
+- New lapis and gold look, four tabs and a connection map
+
+## 0.5.0 (2026-12-04)
+- Study tools that unfold under a verse, a guide for feelings, study paths and a night look
+
+## 0.4.0 (2026-12-04)
+- People and places, jump to a reference, reading plans and backup of your marks
+
+## 0.3.0 (2026-12-04)
+- 20 more ancient writings
+
+## 0.2.0 (2026-12-04)
+- Early Christian era books, introductions, tradition filters, highlights, notes and search
+
+## 0.1.0 (2026-12-04)
+- Offline reader with Hebrew, Aramaic and Greek, cross-references, word study, commentary, dictionary, 1 Enoch and Jubilees

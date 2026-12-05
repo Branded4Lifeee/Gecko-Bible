@@ -1,19 +1,25 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'app.dart';
+import 'app_info_screen.dart';
 import 'data/bible_repository.dart';
 import 'data/user_data.dart';
 import 'settings.dart';
+import 'update/update_install.dart';
+import 'update/updates.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const Center(child: CircularProgressIndicator(color: Colors.brown)));
   try {
     final repository = await BibleRepository.openBundled();
-    final settings = Settings(await SharedPreferences.getInstance());
+    final preferences = await SharedPreferences.getInstance();
+    final settings = Settings(preferences);
     final directory = await getApplicationSupportDirectory();
     final userData = UserData(sqlite3.open('${directory.path}/user.db'));
     runApp(
@@ -21,6 +27,18 @@ Future<void> main() async {
         repository: repository,
         settings: settings,
         userData: userData,
+        // Published builds are for Android only.
+        updates: Platform.isAndroid
+            ? Updates(
+                preferences,
+                installed: appVersion,
+                installedBuild: appBuild,
+                installer: UpdateInstall(
+                  folder: getTemporaryDirectory,
+                  installer: AndroidInstaller(),
+                ),
+              )
+            : null,
       ),
     );
   } catch (error) {

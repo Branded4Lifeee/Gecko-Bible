@@ -15,6 +15,8 @@ import '../study/mark_bar.dart';
 import '../theme.dart';
 import '../ui/backdrop.dart';
 import '../ui/panels.dart';
+import '../update/update_views.dart';
+import '../update/updates.dart';
 
 /// Where the app opens: carry on reading, the day's plan, the tools and what
 /// was marked lately.
@@ -26,6 +28,7 @@ class TodayScreen extends StatelessWidget {
     required this.userData,
     required this.onGo,
     required this.onResume,
+    this.updates,
     this.now,
   });
 
@@ -38,6 +41,8 @@ class TodayScreen extends StatelessWidget {
 
   /// Returns to the reader as it was left.
   final VoidCallback onResume;
+
+  final Updates? updates;
 
   /// Tests fix the time of day.
   final DateTime? now;
@@ -87,7 +92,12 @@ class TodayScreen extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: ListenableBuilder(
-          listenable: Listenable.merge([settings, userData]),
+          listenable: Listenable.merge([
+            settings,
+            userData,
+            ?updates,
+            ?updates?.installer,
+          ]),
           builder: (context, _) => ListView(
             padding: EdgeInsets.fromLTRB(
               16,
@@ -122,6 +132,20 @@ class TodayScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               _search(context),
+              if (updates?.offered case final update?) ...[
+                const SizedBox(height: 12),
+                Panel(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.system_update_outlined),
+                      title: Text('Version ${update.version} is ready'),
+                      subtitle: Text(updateStatus(updates!.installer)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => showUpdate(context, updates!, update),
+                    ),
+                  ],
+                ),
+              ],
               const SectionLabel('Continue reading'),
               _continue(context),
               const SectionLabel("Today's reading"),
@@ -404,7 +428,7 @@ class TodayScreen extends StatelessWidget {
         'Timeline',
         () => TimelineScreen(repository: repository),
       ),
-      (Icons.info_outline, 'About', () => const AppInfoScreen()),
+      (Icons.info_outline, 'About', () => AppInfoScreen(updates: updates)),
     ];
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),

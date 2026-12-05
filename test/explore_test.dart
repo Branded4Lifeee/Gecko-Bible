@@ -44,7 +44,7 @@ void main() {
   test('the shown version matches the package', () {
     expect(
       File('pubspec.yaml').readAsStringSync(),
-      contains('version: $appVersion+'),
+      contains('version: $appVersion+$appBuild'),
     );
   });
 

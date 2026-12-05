@@ -9,6 +9,8 @@ import 'reader/reader_screen.dart';
 import 'settings.dart';
 import 'today/today_screen.dart';
 import 'ui/glass_nav.dart';
+import 'update/update_views.dart';
+import 'update/updates.dart';
 
 /// The places of the app, keeping the reader as it was left.
 class Shell extends StatefulWidget {
@@ -17,17 +19,19 @@ class Shell extends StatefulWidget {
     required this.repository,
     required this.settings,
     required this.userData,
+    this.updates,
   });
 
   final BibleRepository repository;
   final Settings settings;
   final UserData userData;
+  final Updates? updates;
 
   @override
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends State<Shell> with WidgetsBindingObserver {
   static const _today = 0;
   static const _reader = 1;
   static const _library = 2;
@@ -39,6 +43,35 @@ class _ShellState extends State<Shell> {
 
   /// The verse the Connect tab starts from.
   late Passage focus;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // After the first frame, so that opening the app never waits for this.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _lookForUpdate());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _lookForUpdate();
+  }
+
+  Future<void> _lookForUpdate() async {
+    final updates = widget.updates;
+    if (updates == null) return;
+    await updates.checkQuietly();
+    // The message opens only on Today, never over reading or another page.
+    if (!mounted || tab != _today || !ModalRoute.of(context)!.isCurrent) return;
+    final update = updates.announce();
+    if (update != null) await showUpdate(context, updates, update);
+  }
 
   void _read(Passage passage) {
     setState(() => tab = _reader);
@@ -72,6 +105,7 @@ class _ShellState extends State<Shell> {
                 repository: widget.repository,
                 settings: widget.settings,
                 userData: widget.userData,
+                updates: widget.updates,
                 onGo: _read,
                 onResume: () => _show(_reader),
               ),

@@ -28,6 +28,17 @@ jobs:
       # Lets read-aloud find the phone's voice and links open the browser.
       - run: sed -i 's#<queries>#<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>#' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'TTS_SERVICE' android/app/src/main/AndroidManifest.xml
+      # Updates: the app is otherwise offline. It looks for a newer version,
+      # downloads it when asked and hands it to Android's installer.
+      - run: sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+      - run: sed -i 's#</application>#    <receiver android:name=".InstallReceiver" android:exported="false"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'REQUEST_INSTALL_PACKAGES' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'InstallReceiver' android/app/src/main/AndroidManifest.xml
+      - run: |
+          activity=android/app/src/main/kotlin/io/github/ghostkrampus/gecko_bible
+          test -f "$activity/MainActivity.kt"
+          cp android_kotlin/*.kt "$activity/"
       # App icon and opening screen.
       - run: cp -r android_res/. android/app/src/main/res/
       - run: flutter pub get
@@ -46,6 +57,10 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE" ]; then
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+              echo "::error::A release needs the signing key."
+              exit 1
+            fi
             echo "::warning::No signing key set; this APK cannot update an older install."
             exit 0
           fi
@@ -59,3 +74,22 @@ jobs:
         with:
           name: gecko-bible-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
+  # Pushing a tag such as v0.14.0 publishes that version.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: gecko-bible-apk
+          path: out
+      - run: mv out/app-release.apk out/gecko-bible.apk
+      - run: python3 tool/release_info.py "$GITHUB_REF_NAME" out
+      - run: gh release create "$GITHUB_REF_NAME" out/gecko-bible.apk out/update.json --verify-tag --latest --title "Gecko Bible ${GITHUB_REF_NAME#v}" --notes-file out/notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

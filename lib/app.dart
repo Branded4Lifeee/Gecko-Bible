@@ -5,6 +5,7 @@ import 'data/user_data.dart';
 import 'settings.dart';
 import 'shell.dart';
 import 'theme.dart';
+import 'update/updates.dart';
 
 class GeckoBibleApp extends StatelessWidget {
   const GeckoBibleApp({
@@ -12,11 +13,15 @@ class GeckoBibleApp extends StatelessWidget {
     required this.repository,
     required this.settings,
     required this.userData,
+    this.updates,
   });
 
   final BibleRepository repository;
   final Settings settings;
   final UserData userData;
+
+  /// Null where the app should never look for updates, as in most tests.
+  final Updates? updates;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +46,7 @@ class GeckoBibleApp extends StatelessWidget {
           repository: repository,
           settings: settings,
           userData: userData,
+          updates: updates,
         ),
       ),
     );

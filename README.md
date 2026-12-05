@@ -5,6 +5,13 @@ English study Bible with Hebrew, Aramaic and Greek subtext that can be switched 
 Offline reader with 181 books ([list](docs/BOOKS.md)), original-language subtext, study tools, maps, reading plans, notes and one search across all of it. Start with [HANDOFF.md](HANDOFF.md).
 
 ## Get the Android app
-Open the Actions tab, pick the latest successful Build run, and download `gecko-bible-apk`.
+[Download the latest version](https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk) on an Android phone and open the file. What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+
+## Publish a version
+1. Raise the version in `pubspec.yaml`, and `appVersion` and `appBuild` in `lib/app_info_screen.dart`. The build number must always go up.
+2. Add that version at the top of `CHANGELOG.md`. This is the text people see before updating.
+3. Commit, push, then push a tag with the same number: `git tag v0.14.0 && git push origin v0.14.0`.
+
+The Build workflow signs the APK and publishes the release. Installed apps notice it within a day of being opened with internet, and can download and install it themselves.
 
 See the 20-phase plan: [docs/PLAN.md](docs/PLAN.md).

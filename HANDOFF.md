@@ -1,9 +1,25 @@
 # Gecko Bible handoff
 
-Version 0.13.0.
+Version 0.14.0.
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.14.0
+- Published downloads on the GitHub Releases page (how to publish: README.md)
+- An optional message when a newer version is published, with the full changelog (CHANGELOG.md, also in the app under About)
+- Download and install inside the app
+
+## Updates and going online
+- The app holds the Android internet and install-packages permissions only for updates (lib/update/, android_kotlin/). Everything else works with no connection.
+- It asks for `releases/latest/download/update.json` after opening or returning, at most once a day after a successful answer. No connection, no release or a bad answer does nothing.
+- The message opens by itself once per version and only on Today; after that a card stays on Today until the version is installed or skipped. About has "Check for updates" and a switch to turn the automatic check off.
+- Nothing is downloaded until the reader taps. The APK goes to the app's cache, its size and SHA-256 are compared with update.json, then it is handed to Android's installer, which asks the reader to confirm (and, the first time, to allow installs from Gecko Bible). A browser download is offered if that fails.
+- Only addresses under this project's releases are accepted, and Android refuses an APK signed with a different key.
+- Google Play does not allow apps to update themselves. A Play build would need this removed.
+- Versions before 0.14.0 cannot notice updates; install 0.14.0 or later once by hand.
+- The `release` job in .github/workflows/build.yml runs for tags starting with `v` and fails without the signing key, or if the tag, pubspec.yaml and CHANGELOG.md do not agree (tool/release_info.py).
+- Nothing is shown while the app is closed (no phone notification).
 
 ## New in 0.13.0
 - Study material for the Apocrypha, 1 Enoch and Jubilees (table below), and cleaner 1 Enoch verses
@@ -94,6 +110,10 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/settings.dart | Saved preferences and reading-plan progress |
 | lib/theme.dart, lib/ui/, shaders/ | Colors, shared panels, glass bar, light shader |
 | lib/ui/helplines.dart, urgent_help.dart | Crisis lines (sources in docs/HELPLINES.md) |
+| lib/update/ | Update check, download, update message and changelog |
+| android_kotlin/ | Replaces the generated activity in builds to run the installer |
+| CHANGELOG.md | What changed in each version; bundled in the app and published with releases |
+| tool/release_info.py | Builds update.json and release notes |
 | lib/data/bible_repository.dart | All text database access and models |
 | lib/data/study_repository.dart | Word, commentary and dictionary access |
 | lib/data/user_data.dart | Highlights, bookmarks and notes (user.db, never replaced by updates) |
@@ -105,7 +125,7 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | tool/import_study.py | Study data and the 1 Enoch and Jubilees text |
 | tool/build_study.py, tool/build_map.py | Build assets/study.db.gz and assets/map.json.gz |
 | docs/ | Plan, books, dates, crisis lines, signing, source versions |
-| test/ | 64 tests against the real database |
+| test/ | tests, most against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -118,9 +138,9 @@ Flutter 3.50.1.
     python3 tool/build_study.py <sources-dir>
     python3 tool/build_map.py <natural-earth-dir>
 
-The second folder for build_writings.py holds `eng-web/`, `enoch/` and `jub/`. After rebuilding any bundled database, raise `BibleRepository.contentVersion`. Raise the version in `pubspec.yaml` and `appVersion` in lib/app_info_screen.dart together.
+The second folder for build_writings.py holds `eng-web/`, `enoch/` and `jub/`. After rebuilding any bundled database, raise `BibleRepository.contentVersion`. Raise the version in `pubspec.yaml` and `appVersion` and `appBuild` in lib/app_info_screen.dart together, and add the version to CHANGELOG.md.
 
-Android builds run in GitHub Actions as release APKs, signed with the key in the repository secrets (docs/SIGNING.md). The `android/` folder is generated there and not committed. Download `gecko-bible-apk` from a Build run.
+Android builds run in GitHub Actions as release APKs, signed with the key in the repository secrets (docs/SIGNING.md). The `android/` folder is generated there and not committed. Published versions are on the Releases page; other builds are the `gecko-bible-apk` artifact of a Build run.
 
 ## Where this differs from the plan
 - Uses `sqlite3` directly, not Drift.
@@ -132,16 +152,16 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 - New books and their study data go in `writings.db.gz` (under 2 MB), so the 28 MB `bible.db.gz` does not need to change for them.
 
 ## Before sharing widely
-- Install on a phone and try it; nothing in 0.13.0 has been tried on one.
+- Install on a phone and try it; 0.13.0 and 0.14.0 have not been tried on one. The update message can be seen on a phone only once a later version is published.
 - Choose a license (or decide to keep the code closed). The public repository has none.
-- Decide whether to keep the current signing key (docs/SIGNING.md). Changing it means everyone uninstalls once.
+- Published versions are signed with the current key (docs/SIGNING.md). Changing it later means everyone uninstalls once.
 - Have someone knowledgeable read the book dates, introductions, section explanations and feeling verses.
 - Test-call or re-check the crisis numbers.
 
 ## Known issues
 
 ### Not tried on a phone
-- Today screen, search, chapter map, call button, read aloud, map and GitHub link. Check shader, blur and motion for speed and battery.
+- Today screen, search, chapter map, call button, update check and download, read aloud, map and GitHub link. Check shader, blur and motion for speed and battery.
 
 ### Study data
 - Names in the books outside the 66 are matched by spelling and can be wrong; the app says so. On the chapter map such places carry a "?".
@@ -188,5 +208,5 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 
 ## Open decisions
 - Open or closed source, and which license.
-- Signing key: keep or replace before release.
+- Signing key: keep, or replace before more people install.
 - Nag Hammadi texts: link out or seek permission. 4 Baruch: accept a non-commercial license or leave out.

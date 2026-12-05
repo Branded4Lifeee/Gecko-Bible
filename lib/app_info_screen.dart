@@ -3,15 +3,20 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'about_screen.dart';
+import 'update/update_views.dart';
+import 'update/updates.dart';
 
 const sourceAddress = 'https://github.com/GhostKrampus/Gecko-Bible';
 
-/// Keep in step with the version in pubspec.yaml.
-const appVersion = '0.13.0';
+/// Keep both in step with the version in pubspec.yaml.
+const appVersion = '0.14.0';
+const appBuild = 15;
 
 /// Who made the app and where its source is.
 class AppInfoScreen extends StatelessWidget {
-  const AppInfoScreen({super.key});
+  const AppInfoScreen({super.key, this.updates});
+
+  final Updates? updates;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +61,17 @@ class AppInfoScreen extends StatelessWidget {
                 Clipboard.setData(const ClipboardData(text: sourceAddress)),
           ),
           const Divider(height: 32),
+          ListTile(
+            title: const Text("What's new"),
+            subtitle: const Text('What changed in each version'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ChangelogScreen(installed: appVersion),
+              ),
+            ),
+          ),
+          if (updates case final updates?) UpdateSettings(updates: updates),
           ListTile(
             title: const Text('Sources and credits'),
             subtitle: const Text('Where every text and data set comes from'),
