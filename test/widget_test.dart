@@ -233,7 +233,43 @@ void main() {
     await tester.enterText(find.byType(TextField), 'I want to die');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
-    expect(find.textContaining('988'), findsOneWidget);
+    expect(find.text('Call 988'), findsOneWidget);
+  });
+
+  testWidgets('urgent help follows the country the phone is set to', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localeTestValue = const Locale('en', 'AU');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    await pump(tester);
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'I want to die');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('Call 13 11 14'), findsOneWidget);
+    expect(find.text('Call 988'), findsNothing);
+
+    await tester.ensureVisible(find.text('Lines in other countries'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lines in other countries'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Another country'), findsOneWidget);
+  });
+
+  testWidgets('an unlisted country is sent to local emergency help', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localeTestValue = const Locale('en', 'KE');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    await pump(tester);
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'I want to die');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.text('Call your local emergency number.'), findsOneWidget);
+    expect(find.textContaining('988'), findsNothing);
   });
 
   testWidgets('compare shows Jude beside 1 Enoch', (tester) async {

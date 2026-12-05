@@ -194,12 +194,6 @@ bool needsUrgentHelp(String text) => RegExp(
   caseSensitive: false,
 ).hasMatch(text);
 
-const urgentHelp =
-    'If you might hurt yourself or you are in danger, please reach a person '
-    'now. In the US, call or text 988 (Suicide & Crisis Lifeline). Anywhere '
-    'else, call your local emergency number. Telling someone near you helps '
-    'too.';
-
 class Step {
   const Step(this.title, this.body, [this.references = const []]);
 
