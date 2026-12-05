@@ -6,10 +6,25 @@ Version 0.18.0, not yet published (the last published version is 0.17.0).
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
 
 ## New in 0.18.0
+- Study paths and learning verses by heart (below)
 - Christian radio (below)
 - Reading lists, your own plans, several plans at once and a bookshelf
 - King James and American Standard under each verse, readable pronunciations, verse pictures, note folders, a backup reminder, recent places and a way back after links
 - The King James is held back in the United Kingdom (below)
+
+## Study paths
+- The text of the paths is in lib/study/paths_content.dart: readings, a short note, a question and things to look into for each step. Screens are in lib/study/paths_screen.dart.
+- **The owner should read the notes and questions** before sharing widely. They aim to say only what the text and the sources say, without taking one church's side.
+- A path's `id` must never change once released, and steps are saved by position: add new steps at the end.
+- Readings name a book in full, such as "John 1:1-18" or "Psalms 23". test/paths_test.dart checks that every reading, verse, place and word in the paths exists.
+- Every book also has a path, one step per chapter, built from the book's introduction.
+- Written answers are in the user database (table `step`), shown under Bookmarks and notes, and included in backups.
+- Today shows "Continue your study" for the path last opened until it is finished.
+
+## Learn by heart
+- lib/memory/memory_screen.dart. A verse is added from the buttons under it, or from the starting suggestions.
+- Practice goes read, fill the gaps, then from memory; the reader says whether they knew it. Each success sends the verse further off (`memoryGaps` in lib/data/user_data.dart: 1, 3, 7, 14, 30, 90 days); a miss starts it again.
+- Today shows how many are due. There is no notification for it.
 
 ## Christian radio
 - Code in lib/radio/. The sound uses the same Android player, notification and lock screen controls as reading aloud (android_kotlin/Playback.kt, `stream`). Starting one stops the other.
@@ -105,7 +120,7 @@ All voices were started on 2026-12-05. If parts fail, run it again (see "Make th
 ## Reminder, sharing and backup
 - The daily reminder is off until turned on under Plans. Android asks for the notification permission then. It is not exact to the minute, and is set again after a restart or an update.
 - Sharing, saving and opening files go through android_kotlin/DeviceChannel.kt; the app asks for no storage permission.
-- A backup holds highlights, bookmarks, notes and ticked plan days. Restoring adds to what is there.
+- A backup holds highlights, bookmarks, notes and their folders, lists, verses being learned, study progress and answers, chapters read and ticked plan days. Restoring adds to what is there.
 
 ## New in 0.14.0
 - Published downloads on the GitHub Releases page (how to publish: see "Publish a version" above)
@@ -143,14 +158,14 @@ All voices were started on 2026-12-05. If parts fail, run it again (see "Make th
 
 ### Screens
 - Five tabs: Today, Read, Library, Connect, Guide. Back from another tab returns to Today
-- Today: search, continue reading, the day of each followed plan, tools (including lists and radio) and recent marks and places
+- Today: search, continue reading, the day of each followed plan, verses due and the study path under way, tools (lists, radio, notes, plans, paths, learn, side by side, dictionary, timeline), More (widgets, tour, About) and recent marks and places
 - Read: swipe between chapters, book and chapter picker, last position remembered
 - Tap a verse and Words, Links, People, Commentary and marks unfold under it
 - Study view: text, original, book date and canon, words, links, people and places, commentary and marks on one page
 - Chapter map: tap "N places" under the chapter heading
 - Library with a canon switch, timeline of books, side-by-side accounts, compare two passages
 - Connect: animated cross-reference map
-- Guide: verses for a typed or chosen feeling (nothing saved), urgent help with a call button, two study paths
+- Guide: verses for a typed or chosen feeling (nothing saved), urgent help with a call button, the two question paths and a way to all study paths
 - About page (maker, source link) and sources and credits
 
 ### Study
@@ -212,8 +227,10 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | tool/voices/ | Makes the readings and letter timings (Voices workflow) |
 | lib/study/ | Living panel, Study view, word, name and dictionary screens, commentary |
 | lib/study/chapter_map.dart, bible_map.dart | Map over the text and full map |
+| lib/study/paths_content.dart, paths_screen.dart | Study paths: their text and their screens |
+| lib/memory/ | Learning verses by heart |
 | lib/compare/, lib/connect/, lib/library/ | Compare and side by side, connection map, library and timeline |
-| lib/guide/ | Guide screen; feelings, verses and study paths in guide_content.dart |
+| lib/guide/ | Guide screen; feelings and their verses in guide_content.dart |
 | lib/lists/, lib/library/bookshelf_screen.dart, lib/plans/ | Reading lists, the bookshelf and the plan builder |
 | lib/radio/ | Christian radio: station list, player, screen, bar and the K-LOVE window |
 | lib/plans_screen.dart, lib/data/reading_plan.dart | Reading plans |

@@ -165,7 +165,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   late Passage focus;
 
   final _targets = TourRegistry();
-  late final _steps = tourSteps(widgets: widget.homeWidgets != null);
+  late final _steps = tourSteps(
+    widgets: widget.homeWidgets != null,
+    radio: radio != null && !widget.repository.inUk,
+  );
 
   /// The step of the tour being shown; null when there is no tour.
   int? _tour;
@@ -429,6 +432,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             _guide,
             () => GuideScreen(
               repository: widget.repository,
+              userData: widget.userData,
+              settings: widget.settings,
               onGo: _read,
               onUrgent: _endTour,
             ),

@@ -52,8 +52,8 @@ class TourStep {
 }
 
 /// A walk through everything the app does. [widgets] is false where there are
-/// no home screen widgets to speak of.
-List<TourStep> tourSteps({required bool widgets}) => [
+/// no home screen widgets to speak of, and [radio] where there is no radio.
+List<TourStep> tourSteps({required bool widgets, bool radio = true}) => [
   const TourStep(
     'Welcome to Gecko Bible',
     'A short tour shows you everything the app can do, using the app itself. '
@@ -206,11 +206,13 @@ List<TourStep> tourSteps({required bool widgets}) => [
     tab: TourTab.today,
     target: 'plan',
   ),
-  const TourStep(
+  TourStep(
     'Tools',
-    'Lists keeps your own verses and books, Radio plays Christian stations '
-        'while you read, and Notes holds your highlights and can back them up. '
-        'There is also a side by side view, a dictionary and a timeline.',
+    'Paths takes you through a subject step by step, and Learn helps you know '
+        'verses by heart. Lists keeps your own verses and books, '
+        '${radio ? 'Radio plays Christian stations while you read, ' : ''}'
+        'and Notes holds your highlights and can back them up. There is also a '
+        'side by side view, a dictionary and a timeline.',
     tab: TourTab.today,
     target: 'tools',
   ),

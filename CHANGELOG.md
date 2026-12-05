@@ -1,6 +1,10 @@
 # Changelog
 
 ## 0.18.0 (2026-12-05)
+- Study paths: guided readings with something to think about at each step. New to the Bible, the books left out, Abraham, David, Paul, prayer, forgiveness, worry, original-language words, or any book chapter by chapter
+- What you write in a study path is kept with your notes and in your backups
+- Learn verses by heart: fill in the missing words, then say them from memory. A verse comes round less often the better you know it
+- About has moved to the bottom of Today, under More
 - Christian radio to listen to while you study, on Today under Radio: worship, contemporary, gospel, southern and country, rock and metal, rap and hip hop, reggae, hymns, instrumental and kids. It keeps playing with the screen off
 - K-LOVE, in their own player inside the app
 - Radio needs the internet and uses data, and is not offered in the United Kingdom for now

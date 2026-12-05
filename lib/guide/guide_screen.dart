@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../compare/compare_screen.dart';
 import '../data/bible_repository.dart';
+import '../data/user_data.dart';
+import '../settings.dart';
+import '../study/paths_content.dart';
+import '../study/paths_screen.dart';
 import '../tour/tour_target.dart';
 import '../ui/backdrop.dart';
 import '../ui/urgent_help.dart';
@@ -13,11 +16,15 @@ class GuideScreen extends StatefulWidget {
   const GuideScreen({
     super.key,
     required this.repository,
+    required this.userData,
+    required this.settings,
     required this.onGo,
     this.onUrgent,
   });
 
   final BibleRepository repository;
+  final UserData userData;
+  final Settings settings;
   final ValueChanged<Passage> onGo;
 
   /// Called when urgent help appears, so that nothing is left covering it.
@@ -126,32 +133,48 @@ class _GuideScreenState extends State<GuideScreen> {
               const SizedBox(height: 28),
               Text('Study paths', style: theme.textTheme.titleMedium),
               for (final path in studyPaths)
-                Card(
-                  margin: const EdgeInsets.only(top: 10),
-                  child: ListTile(
-                    title: Text(path.question),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () async {
-                      final picked = await Navigator.of(context).push<Passage>(
-                        MaterialPageRoute(
-                          builder: (_) => _PathScreen(
-                            repository: widget.repository,
-                            path: path,
-                          ),
-                        ),
-                      );
-                      if (picked != null && mounted) {
-                        widget.onGo(picked);
-                      }
-                    },
+                if (path.group == 'Questions')
+                  _link(
+                    path.title,
+                    null,
+                    PathScreen(
+                      repository: widget.repository,
+                      userData: widget.userData,
+                      settings: widget.settings,
+                      path: path,
+                    ),
                   ),
+              _link(
+                'All study paths',
+                'People, themes, original words and any book',
+                PathsScreen(
+                  repository: widget.repository,
+                  userData: widget.userData,
+                  settings: widget.settings,
                 ),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+
+  /// A card that opens a page of study paths.
+  Widget _link(String title, String? subtitle, Widget screen) => Card(
+    margin: const EdgeInsets.only(top: 10),
+    child: ListTile(
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        final picked = await Navigator.of(
+          context,
+        ).push<Passage>(MaterialPageRoute(builder: (_) => screen));
+        if (picked != null && mounted) widget.onGo(picked);
+      },
+    ),
+  );
 
   Widget _verse(String reference) {
     final passage = widget.repository.reference(reference)!;
@@ -183,87 +206,6 @@ class _GuideScreenState extends State<GuideScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PathScreen extends StatelessWidget {
-  const _PathScreen({required this.repository, required this.path});
-
-  final BibleRepository repository;
-  final StudyPath path;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              path.question,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontFamily: 'Spectral',
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(path.opening),
-            if (path == studyPaths.first)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: FilledButton.icon(
-                  icon: const Icon(Icons.splitscreen),
-                  label: const Text('Compare Jude and 1 Enoch'),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => CompareScreen(
-                        repository: repository,
-                        first: repository.reference(comparisons.first.$2)!,
-                        second: repository.reference(comparisons.first.$3)!,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            for (final (index, step) in path.steps.indexed)
-              Card(
-                margin: const EdgeInsets.only(top: 12),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${index + 1} · ${step.title}',
-                        style: TextStyle(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(step.body),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          for (final reference in step.references)
-                            ActionChip(
-                              label: Text('Read $reference'),
-                              onPressed: () => Navigator.of(
-                                context,
-                              ).pop(repository.reference(reference)),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
         ),
       ),
     );

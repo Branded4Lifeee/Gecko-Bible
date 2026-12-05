@@ -368,6 +368,14 @@ class UserData extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The paths with a step finished or written in.
+  Set<String> startedPaths() => {
+    for (final row in _db.select(
+      "SELECT DISTINCT path FROM step WHERE done = 1 OR answer <> ''",
+    ))
+      row['path'] as String,
+  };
+
   /// Every written answer, by path and step.
   List<(String, int, String)> answers() => [
     for (final row in _db.select(

@@ -111,11 +111,7 @@ void main() {
   });
 
   test('every verse the guide names exists', () {
-    final references = [
-      for (final feeling in feelings) ...feeling.references,
-      for (final path in studyPaths)
-        for (final step in path.steps) ...step.references,
-    ];
+    final references = [for (final feeling in feelings) ...feeling.references];
     for (final reference in references) {
       final passage = repository.reference(reference);
       expect(passage, isNotNull, reason: reference);

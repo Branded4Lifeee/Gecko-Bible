@@ -12,11 +12,14 @@ import '../home_widgets/looks_screen.dart';
 import '../library/timeline_screen.dart';
 import '../lists/lists_screen.dart';
 import '../marks_screen.dart';
+import '../memory/memory_screen.dart';
 import '../plans_screen.dart';
 import '../search_screen.dart';
 import '../settings.dart';
 import '../study/dictionary_screen.dart';
 import '../study/mark_bar.dart';
+import '../study/paths_content.dart';
+import '../study/paths_screen.dart';
 import '../theme.dart';
 import '../tour/tour_target.dart';
 import '../ui/backdrop.dart';
@@ -180,6 +183,7 @@ class TodayScreen extends StatelessWidget {
                 ..._recent(),
                 const SectionLabel("Today's reading"),
                 TourTarget(id: 'plan', child: _plans(context)),
+                ..._study(context, time),
                 const SectionLabel('Tools'),
                 TourTarget(id: 'tools', child: _tools(context)),
                 ..._extras(context),
@@ -192,10 +196,60 @@ class TodayScreen extends StatelessWidget {
     );
   }
 
+  /// Verses due to practice and the study path under way, if there are any.
+  List<Widget> _study(BuildContext context, DateTime time) {
+    final today = dayNumber(time);
+    final due = userData.memories().where((each) => each.due <= today).length;
+    var path = findPath(repository, settings.activePath);
+    final next = path == null ? 0 : pathProgress(userData, path).next;
+    // A finished path has nothing to carry on with.
+    if (path != null && next == path.steps.length) path = null;
+    if (due == 0 && path == null) return const [];
+    const chevron = Icon(Icons.chevron_right);
+    return [
+      const SectionLabel('Study'),
+      Panel(
+        children: [
+          if (due > 0)
+            ListTile(
+              leading: const Icon(Icons.psychology_outlined),
+              title: Text(
+                due == 1 ? '1 verse to practice' : '$due verses to practice',
+              ),
+              subtitle: const Text('Learn by heart'),
+              trailing: chevron,
+              onTap: () => _open(context, _memory()),
+            ),
+          if (path != null)
+            ListTile(
+              leading: const Icon(Icons.signpost_outlined),
+              title: const Text('Continue your study'),
+              subtitle: Text(
+                '${path.title}  ·  step ${next + 1} of ${path.steps.length}',
+              ),
+              trailing: chevron,
+              onTap: () => _open(
+                context,
+                StepScreen(
+                  repository: repository,
+                  userData: userData,
+                  settings: settings,
+                  path: path!,
+                  index: next,
+                ),
+              ),
+            ),
+        ],
+      ),
+    ];
+  }
+
+  Widget _memory() =>
+      MemoryScreen(repository: repository, userData: userData, now: now);
+
   List<Widget> _extras(BuildContext context) {
     final widgets = homeWidgets;
     final tour = onTour;
-    if (widgets == null && tour == null) return const [];
     const chevron = Icon(Icons.chevron_right);
     return [
       const SectionLabel('More'),
@@ -222,6 +276,13 @@ class TodayScreen extends StatelessWidget {
                 trailing: chevron,
                 onTap: tour,
               ),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: const Text('About'),
+              subtitle: const Text('Version, updates and sources'),
+              trailing: chevron,
+              onTap: () => _open(context, AppInfoScreen(updates: updates)),
+            ),
           ],
         ),
       ),
@@ -595,6 +656,16 @@ class TodayScreen extends StatelessWidget {
         ),
       ),
       (
+        Icons.signpost_outlined,
+        'Paths',
+        () => PathsScreen(
+          repository: repository,
+          userData: userData,
+          settings: settings,
+        ),
+      ),
+      (Icons.psychology_outlined, 'Learn', _memory),
+      (
         Icons.splitscreen,
         'Side by side',
         () => ParallelsScreen(repository: repository),
@@ -609,7 +680,6 @@ class TodayScreen extends StatelessWidget {
         'Timeline',
         () => TimelineScreen(repository: repository),
       ),
-      (Icons.info_outline, 'About', () => AppInfoScreen(updates: updates)),
     ];
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),

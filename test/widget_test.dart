@@ -280,6 +280,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text("Why isn't Enoch in most Bibles?"));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Compare Jude and 1 Enoch'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Compare Jude and 1 Enoch'));
     await tester.pumpAndSettle();
     expect(find.text('Jude 1'), findsOneWidget);

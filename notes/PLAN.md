@@ -97,7 +97,7 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 | package_info_plus | 10.2.2 | Version on About screen | 20 |
 
 **Content pipeline:** Python 3.11+ standard library only (`sqlite3`, `xml.etree`, `csv`, `json`, `hashlib`, `urllib`).
-**GitHub Actions:** checkout, setup-java, setup-python, subosito/flutter-action, upload-artifact. Flutter pinned to 3.50.1, Java 17.
+**GitHub Actions:** checkout, setup-java, setup-python, subosito/flutter-action, upload-artifact. Flutter pinned to 3.50.1, Java 21.
 
 ## Phases
 

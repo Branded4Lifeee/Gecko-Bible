@@ -6,8 +6,12 @@ import 'data/user_data.dart';
 import 'device/device.dart';
 import 'settings.dart';
 import 'study/mark_bar.dart';
+import 'study/paths_content.dart';
+import 'study/paths_screen.dart';
+import 'ui/panels.dart';
 
-/// Every highlight, bookmark and note. Pops with the chosen [Passage].
+/// Every highlight, bookmark, note and study answer. Pops with the chosen
+/// [Passage].
 class MarksScreen extends StatefulWidget {
   const MarksScreen({
     super.key,
@@ -40,6 +44,16 @@ class _MarksScreenState extends State<MarksScreen> {
       for (final each in widget.userData.all())
         if (folder == null || each.$2.folder == folder) each,
     ];
+    // Study answers are in no folder.
+    final answers = [
+      for (final (id, step, answer)
+          in folder == null
+              ? widget.userData.answers()
+              : const <(String, int, String)>[])
+        if (findPath(widget.repository, id) case final path?
+            when step >= 0 && step < path.steps.length)
+          (path, step, answer),
+    ];
     return Scaffold(
       appBar: AppBar(
         title: const Text('Bookmarks and notes'),
@@ -62,19 +76,55 @@ class _MarksScreenState extends State<MarksScreen> {
           ),
         ],
       ),
-      body: marks.isEmpty
+      body: marks.isEmpty && answers.isEmpty
           ? const Center(child: Text('Tap a verse to mark it.'))
           : Column(
               children: [
                 if (folders.isNotEmpty) _folders(folders),
                 Expanded(
-                  child: ListView.builder(
-                    itemCount: marks.length,
-                    itemBuilder: (context, index) => _tile(marks[index]),
+                  child: ListView(
+                    children: [
+                      for (final each in marks) _tile(each),
+                      if (answers.isNotEmpty) ...[
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: SectionLabel('Study answers'),
+                        ),
+                        for (final each in answers) _answer(each),
+                      ],
+                    ],
                   ),
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _answer((StudyPath, int, String) entry) {
+    final (path, step, answer) = entry;
+    return ListTile(
+      leading: const Icon(Icons.edit_note),
+      title: Text(path.steps[step].title),
+      subtitle: Text(
+        '${path.title}\n$answer',
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
+      onTap: () async {
+        final navigator = Navigator.of(context);
+        final picked = await navigator.push<Passage>(
+          MaterialPageRoute(
+            builder: (_) => StepScreen(
+              repository: widget.repository,
+              userData: widget.userData,
+              settings: widget.settings,
+              path: path,
+              index: step,
+            ),
+          ),
+        );
+        if (picked != null && mounted) navigator.pop(picked);
+      },
     );
   }
 

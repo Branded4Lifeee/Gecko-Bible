@@ -111,6 +111,19 @@ class MarkBar extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: userData.isLearning(passage)
+                    ? 'Stop learning this verse'
+                    : 'Learn by heart',
+                icon: Icon(
+                  userData.isLearning(passage)
+                      ? Icons.psychology
+                      : Icons.psychology_outlined,
+                ),
+                onPressed: () => userData.isLearning(passage)
+                    ? userData.forget(passage)
+                    : userData.learn(passage),
+              ),
+              IconButton(
                 tooltip: 'Copy verse',
                 icon: const Icon(Icons.copy),
                 onPressed: () => Clipboard.setData(ClipboardData(text: quote)),
