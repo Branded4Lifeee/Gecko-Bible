@@ -1,0 +1,492 @@
+import 'package:flutter/material.dart';
+
+import '../app_info_screen.dart';
+import '../compare/parallels_screen.dart';
+import '../data/bible_repository.dart';
+import '../data/reading_plan.dart';
+import '../data/user_data.dart';
+import '../library/timeline_screen.dart';
+import '../marks_screen.dart';
+import '../plans_screen.dart';
+import '../search_screen.dart';
+import '../settings.dart';
+import '../study/dictionary_screen.dart';
+import '../study/mark_bar.dart';
+import '../theme.dart';
+import '../ui/backdrop.dart';
+import '../ui/panels.dart';
+
+/// Where the app opens: carry on reading, the day's plan, the tools and what
+/// was marked lately.
+class TodayScreen extends StatelessWidget {
+  const TodayScreen({
+    super.key,
+    required this.repository,
+    required this.settings,
+    required this.userData,
+    required this.onGo,
+    required this.onResume,
+    this.now,
+  });
+
+  final BibleRepository repository;
+  final Settings settings;
+  final UserData userData;
+
+  /// Opens a passage in the reader.
+  final ValueChanged<Passage> onGo;
+
+  /// Returns to the reader as it was left.
+  final VoidCallback onResume;
+
+  /// Tests fix the time of day.
+  final DateTime? now;
+
+  static const _days = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+  static const _months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  /// Opens a page that may return a passage.
+  Future<void> _open(BuildContext context, Widget screen) async {
+    final picked = await Navigator.of(
+      context,
+    ).push<Passage>(MaterialPageRoute(builder: (_) => screen));
+    if (picked != null && context.mounted) onGo(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final time = now ?? DateTime.now();
+    final greeting = time.hour < 12
+        ? 'Good morning'
+        : time.hour < 18
+        ? 'Good afternoon'
+        : 'Good evening';
+    return Backdrop(
+      child: SafeArea(
+        bottom: false,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([settings, userData]),
+          builder: (context, _) => ListView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              20,
+              16,
+              MediaQuery.paddingOf(context).bottom + 20,
+            ),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${_days[time.weekday - 1]} ${time.day} '
+                              '${_months[time.month - 1]}'
+                          .toUpperCase(),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        letterSpacing: 2.4,
+                      ),
+                    ),
+                    Text(
+                      greeting,
+                      style: const TextStyle(
+                        fontFamily: 'Spectral',
+                        fontSize: 36,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              _search(context),
+              const SectionLabel('Continue reading'),
+              _continue(context),
+              const SectionLabel("Today's reading"),
+              _plan(context),
+              const SectionLabel('Tools'),
+              _tools(context),
+              ..._marks(context),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _search(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final shape = StadiumBorder(
+      side: BorderSide(color: scheme.primary.withValues(alpha: 0.45)),
+    );
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: shape,
+      child: InkWell(
+        customBorder: shape,
+        onTap: () => _open(
+          context,
+          SearchScreen(repository: repository, userData: userData),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Row(
+            children: [
+              Icon(Icons.search, color: scheme.primary),
+              const SizedBox(width: 12),
+              Text(
+                'Verse, name, word or feeling',
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _continue(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    final passage = settings.lastPassage;
+    final book = repository.book(passage.book);
+    final opening = repository
+        .chapter(passage)
+        .where((verse) => verse.label != '0')
+        .firstOrNull;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(24),
+      side: BorderSide(color: scheme.primary.withValues(alpha: 0.35)),
+    );
+    return Material(
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: dark
+                ? const [Lapis.high, Lapis.raised]
+                : [scheme.secondaryContainer, scheme.surfaceContainerLow],
+          ),
+        ),
+        child: InkWell(
+          onTap: onResume,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            book.name,
+                            style: const TextStyle(
+                              fontFamily: 'Spectral',
+                              fontSize: 26,
+                              fontWeight: FontWeight.w600,
+                              height: 1.2,
+                            ),
+                          ),
+                          Text(
+                            'Chapter ${passage.chapter} of ${book.chapters}',
+                            style: TextStyle(color: scheme.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                    ExcludeSemantics(
+                      child: Text(
+                        '${passage.chapter}',
+                        style: TextStyle(
+                          fontFamily: 'Spectral',
+                          fontSize: 56,
+                          height: 1,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (opening != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    opening.english,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Spectral',
+                      fontSize: 16,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                LinearProgressIndicator(
+                  value: passage.chapter / book.chapters,
+                  minHeight: 3,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The plan last worked on, or else any with a day ticked.
+  ReadingPlan? get _active =>
+      ReadingPlan.all
+          .where((plan) => plan.key == settings.activePlan)
+          .firstOrNull ??
+      ReadingPlan.all
+          .where((plan) => settings.daysRead(plan.key).isNotEmpty)
+          .firstOrNull;
+
+  Widget _plan(BuildContext context) {
+    final theme = Theme.of(context);
+    final plan = _active;
+    final plans = TextButton(
+      onPressed: () => _open(
+        context,
+        PlansScreen(repository: repository, settings: settings),
+      ),
+      child: const Text('All plans'),
+    );
+    Widget card(List<Widget> children) => Panel(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ],
+    );
+
+    if (plan == null) {
+      return card([
+        Text('Read a little each day', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        const Text('Plans have no dates, so there is nothing to fall behind.'),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            FilledButton(
+              onPressed: () => settings.activePlan = ReadingPlan.all.first.key,
+              child: const Text('Start John in 21 days'),
+            ),
+            plans,
+          ],
+        ),
+      ]);
+    }
+
+    final read = settings.daysRead(plan.key);
+    var next = 0;
+    while (next < plan.days && read.contains(next)) {
+      next++;
+    }
+    if (next == plan.days) {
+      return card([
+        Text(plan.title, style: theme.textTheme.titleMedium),
+        const Text('Finished. Every day is ticked.'),
+        Align(alignment: Alignment.centerLeft, child: plans),
+      ]);
+    }
+    final chapters = plan.schedule(
+      repository.books,
+      repository.chapterLengths,
+    )[next];
+    return card([
+      Text(plan.title, style: theme.textTheme.titleMedium),
+      const SizedBox(height: 4),
+      Text(
+        'Day ${next + 1} of ${plan.days}  ·  '
+        '${planMinutes(repository, chapters)} min',
+        style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final (label, passage) in planRuns(repository, chapters))
+            ActionChip(
+              avatar: const Icon(Icons.arrow_forward, size: 16),
+              label: Text(label),
+              onPressed: () => onGo(passage),
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      LinearProgressIndicator(
+        value: read.length / plan.days,
+        minHeight: 3,
+        borderRadius: BorderRadius.circular(2),
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          FilledButton.tonalIcon(
+            icon: const Icon(Icons.check),
+            label: const Text('Mark day read'),
+            onPressed: () {
+              settings.activePlan = plan.key;
+              settings.setDayRead(plan.key, next, true);
+            },
+          ),
+          plans,
+        ],
+      ),
+    ]);
+  }
+
+  Widget _tools(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tools = <(IconData, String, Widget Function())>[
+      (
+        Icons.bookmark_border,
+        'Notes',
+        () => MarksScreen(repository: repository, userData: userData),
+      ),
+      (
+        Icons.calendar_month_outlined,
+        'Plans',
+        () => PlansScreen(repository: repository, settings: settings),
+      ),
+      (
+        Icons.splitscreen,
+        'Side by side',
+        () => ParallelsScreen(repository: repository),
+      ),
+      (
+        Icons.menu_book_outlined,
+        'Dictionary',
+        () => DictionaryScreen(study: repository.study),
+      ),
+      (
+        Icons.timeline,
+        'Timeline',
+        () => TimelineScreen(repository: repository),
+      ),
+      (Icons.info_outline, 'About', () => const AppInfoScreen()),
+    ];
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth > 560 ? 6 : 3;
+        final width = (constraints.maxWidth - 10 * (columns - 1)) / columns;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final (icon, label, screen) in tools)
+              SizedBox(
+                width: width,
+                child: Material(
+                  color: scheme.surfaceContainerLow,
+                  shape: shape,
+                  child: InkWell(
+                    customBorder: shape,
+                    onTap: () => _open(context, screen()),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Column(
+                        children: [
+                          Icon(icon, color: scheme.primary),
+                          const SizedBox(height: 8),
+                          Text(label, textAlign: TextAlign.center),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  List<Widget> _marks(BuildContext context) {
+    final recent = userData.recent(3);
+    if (recent.isEmpty) return const [];
+    return [
+      SectionLabel(
+        'Marked lately',
+        trailing: TextButton(
+          onPressed: () => _open(
+            context,
+            MarksScreen(repository: repository, userData: userData),
+          ),
+          child: const Text('All'),
+        ),
+      ),
+      Panel(
+        children: [
+          for (final (passage, mark) in recent)
+            ListTile(
+              leading: Icon(
+                mark.note.isNotEmpty
+                    ? Icons.sticky_note_2_outlined
+                    : mark.bookmarked
+                    ? Icons.bookmark
+                    : Icons.circle,
+                color: mark.highlight == null
+                    ? null
+                    : highlightColors[mark.highlight!].withAlpha(255),
+              ),
+              title: Text(
+                '${repository.book(passage.book).name} '
+                '${passage.chapter}:${passage.verse}',
+              ),
+              subtitle: Text(
+                mark.note.isEmpty ? repository.verseText(passage) : mark.note,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              onTap: () => onGo(passage),
+            ),
+        ],
+      ),
+    ];
+  }
+}

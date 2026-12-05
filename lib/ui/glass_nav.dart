@@ -11,6 +11,7 @@ class GlassNav extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   static const tabs = [
+    (Icons.wb_twilight_outlined, 'Today'),
     (Icons.menu_book_outlined, 'Read'),
     (Icons.local_library_outlined, 'Library'),
     (Icons.hub_outlined, 'Connect'),

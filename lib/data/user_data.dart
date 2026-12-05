@@ -58,6 +58,19 @@ class UserData extends ChangeNotifier {
       ),
   ];
 
+  /// The marks changed most recently, newest first.
+  List<(Passage, Mark)> recent(int limit) => [
+    // Saving replaces the row, which gives it the highest row number.
+    for (final row in _db.select(
+      'SELECT * FROM mark ORDER BY rowid DESC LIMIT ?',
+      [limit],
+    ))
+      (
+        Passage(row['book'] as int, row['chapter'] as int, row['verse'] as int),
+        _mark(row),
+      ),
+  ];
+
   void save(Passage passage, Mark mark) {
     final key = [passage.book, passage.chapter, passage.verse];
     if (mark.isEmpty) {

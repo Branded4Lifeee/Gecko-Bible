@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../app_info_screen.dart';
 import '../compare/compare_screen.dart';
-import '../compare/parallels_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../marks_screen.dart';
-import '../plans_screen.dart';
 import '../search_screen.dart';
 import '../settings.dart';
-import '../study/dictionary_screen.dart';
 import '../study/living_panel.dart';
 import '../ui/backdrop.dart';
 import 'book_picker.dart';
@@ -284,14 +280,6 @@ class ReaderScreenState extends State<ReaderScreen> {
             .indexWhere((v) => v.number == focus.verse)
             .clamp(0, verses.length - 1),
       ),
-      'Same story side by side': () =>
-          _openFrom(ParallelsScreen(repository: widget.repository)),
-      'Reading plans': () => _openFrom(
-        PlansScreen(repository: widget.repository, settings: widget.settings),
-      ),
-      'Bible dictionary': () =>
-          _openFrom(DictionaryScreen(study: widget.repository.study)),
-      'About Gecko Bible': () => _openFrom(const AppInfoScreen()),
     };
     return PopupMenuButton<String>(
       tooltip: 'More',

@@ -35,6 +35,14 @@ class Settings extends ChangeNotifier {
     _save(_store.setStringList('plan.$plan', [for (final day in days) '$day']));
   }
 
+  /// The reading plan last worked on, or null.
+  String? get activePlan => _store.getString('activePlan');
+
+  set activePlan(String? key) {
+    if (key == null || key == activePlan) return;
+    _save(_store.setString('activePlan', key));
+  }
+
   Passage get lastPassage =>
       Passage(_store.getInt('book') ?? 1, _store.getInt('chapter') ?? 1);
 

@@ -18,7 +18,8 @@ void main() {
   });
   tearDownAll(() => repository.close());
 
-  Future<Settings> pump(WidgetTester tester) async {
+  /// Opens the app, by default moving on from Today to the reader.
+  Future<Settings> pump(WidgetTester tester, {bool read = true}) async {
     SharedPreferences.setMockInitialValues({});
     final settings = Settings(await SharedPreferences.getInstance());
     await tester.pumpWidget(
@@ -28,8 +29,66 @@ void main() {
         userData: UserData(sqlite3.openInMemory()),
       ),
     );
+    if (read) {
+      await tester.tap(find.text('Read'));
+      await tester.pumpAndSettle();
+    }
     return settings;
   }
+
+  /// Scrolls Today until [target] can be tapped, then taps it.
+  Future<void> tapOnToday(WidgetTester tester, Finder target) async {
+    await tester.scrollUntilVisible(
+      target,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('today leads on to the reader and back', (tester) async {
+    await pump(tester, read: false);
+    expect(find.text('Genesis'), findsOneWidget);
+    await tester.tap(find.text('Chapter 1 of 50'));
+    await tester.pumpAndSettle();
+    expect(find.text('Genesis 1'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Continue reading'.toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('today starts a plan and keeps it moving', (tester) async {
+    final settings = await pump(tester, read: false);
+    await tapOnToday(tester, find.text('Start John in 21 days'));
+    expect(settings.activePlan, 'john');
+    await tapOnToday(tester, find.text('Mark day read'));
+    expect(settings.daysRead('john'), {0});
+    expect(find.textContaining('Day 2 of 21'), findsOneWidget);
+    await tapOnToday(tester, find.byType(ActionChip).first);
+    expect(find.textContaining(RegExp(r'^John \d+$')), findsOneWidget);
+  });
+
+  testWidgets('today lists what was marked lately', (tester) async {
+    await pump(tester);
+    await tester.tap(find.textContaining('In the beginning God created'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byTooltip('Bookmark'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bookmark'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Genesis 1:1'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('MARKED LATELY'), findsOneWidget);
+  });
 
   testWidgets('original text can be switched off and back on', (tester) async {
     final settings = await pump(tester);
@@ -101,11 +160,8 @@ void main() {
   });
 
   testWidgets('a reading plan day can be ticked and opened', (tester) async {
-    final settings = await pump(tester);
-    await tester.tap(find.byTooltip('More'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Reading plans'));
-    await tester.pumpAndSettle();
+    final settings = await pump(tester, read: false);
+    await tapOnToday(tester, find.text('Plans'));
     await tester.tap(find.text('New Testament in 90 days'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox).first);

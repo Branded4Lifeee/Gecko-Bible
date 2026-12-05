@@ -7,9 +7,10 @@ import 'guide/guide_screen.dart';
 import 'library/library_screen.dart';
 import 'reader/reader_screen.dart';
 import 'settings.dart';
+import 'today/today_screen.dart';
 import 'ui/glass_nav.dart';
 
-/// The four places of the app, keeping each one as it was left.
+/// The places of the app, keeping the reader as it was left.
 class Shell extends StatefulWidget {
   const Shell({
     super.key,
@@ -27,20 +28,26 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> {
+  static const _today = 0;
+  static const _reader = 1;
+  static const _library = 2;
+  static const _connect = 3;
+  static const _guide = 4;
+
   final reader = GlobalKey<ReaderScreenState>();
-  var tab = 0;
+  var tab = _today;
 
   /// The verse the Connect tab starts from.
   late Passage focus;
 
   void _read(Passage passage) {
-    setState(() => tab = 0);
+    setState(() => tab = _reader);
     reader.currentState?.open(passage);
   }
 
   void _show(int next) => setState(() {
-    if (next != 0) reader.currentState!.voice.stop();
-    if (next == 2) focus = reader.currentState!.focus;
+    if (next != _reader) reader.currentState!.voice.stop();
+    if (next == _connect) focus = reader.currentState!.focus;
     tab = next;
   });
 
@@ -50,15 +57,25 @@ class _ShellState extends State<Shell> {
     Widget when(int index, Widget Function() screen) =>
         tab == index ? screen() : const SizedBox.shrink();
     return PopScope(
-      canPop: tab == 0,
+      canPop: tab == _today,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => tab = 0);
+        if (!didPop) _show(_today);
       },
       child: Scaffold(
         extendBody: true,
         body: IndexedStack(
           index: tab,
           children: [
+            when(
+              _today,
+              () => TodayScreen(
+                repository: widget.repository,
+                settings: widget.settings,
+                userData: widget.userData,
+                onGo: _read,
+                onResume: () => _show(_reader),
+              ),
+            ),
             ReaderScreen(
               key: reader,
               repository: widget.repository,
@@ -66,11 +83,11 @@ class _ShellState extends State<Shell> {
               userData: widget.userData,
             ),
             when(
-              1,
+              _library,
               () => LibraryScreen(repository: widget.repository, onGo: _read),
             ),
             when(
-              2,
+              _connect,
               () => ConnectScreen(
                 repository: widget.repository,
                 start: focus,
@@ -78,7 +95,7 @@ class _ShellState extends State<Shell> {
               ),
             ),
             when(
-              3,
+              _guide,
               () => GuideScreen(repository: widget.repository, onGo: _read),
             ),
           ],

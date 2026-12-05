@@ -4,6 +4,38 @@ import 'data/bible_repository.dart';
 import 'data/reading_plan.dart';
 import 'settings.dart';
 
+/// One label and starting chapter for each unbroken run within a book.
+List<(String, Passage)> planRuns(
+  BibleRepository repository,
+  List<Passage> chapters,
+) {
+  final runs = <(Passage, Passage)>[];
+  for (final passage in chapters) {
+    if (runs.isNotEmpty && runs.last.$2.book == passage.book) {
+      runs.last = (runs.last.$1, passage);
+    } else {
+      runs.add((passage, passage));
+    }
+  }
+  return [
+    for (final (first, last) in runs)
+      (
+        '${repository.book(first.book).name} ${first.chapter}'
+            '${last.chapter == first.chapter ? '' : '–${last.chapter}'}',
+        first,
+      ),
+  ];
+}
+
+/// About 1,000 characters a minute is an unhurried reading pace.
+int planMinutes(BibleRepository repository, List<Passage> chapters) {
+  final size = chapters.fold(
+    0,
+    (sum, p) => sum + (repository.chapterLengths[(p.book, p.chapter)] ?? 0),
+  );
+  return (size / 1000).ceil();
+}
+
 /// The list of reading plans. Pops with a [Passage] to read.
 class PlansScreen extends StatelessWidget {
   const PlansScreen({
@@ -62,35 +94,6 @@ class _PlanScreen extends StatelessWidget {
   final Settings settings;
   final ReadingPlan plan;
 
-  /// One entry for each unbroken run of chapters in a book.
-  List<(String, Passage)> _runs(List<Passage> chapters) {
-    final runs = <(Passage, Passage)>[];
-    for (final passage in chapters) {
-      if (runs.isNotEmpty && runs.last.$2.book == passage.book) {
-        runs.last = (runs.last.$1, passage);
-      } else {
-        runs.add((passage, passage));
-      }
-    }
-    return [
-      for (final (first, last) in runs)
-        (
-          '${repository.book(first.book).name} ${first.chapter}'
-              '${last.chapter == first.chapter ? '' : '–${last.chapter}'}',
-          first,
-        ),
-    ];
-  }
-
-  // About 1,000 characters a minute is an unhurried reading pace.
-  int _minutes(List<Passage> chapters) {
-    final size = chapters.fold(
-      0,
-      (sum, p) => sum + (repository.chapterLengths[(p.book, p.chapter)] ?? 0),
-    );
-    return (size / 1000).ceil();
-  }
-
   @override
   Widget build(BuildContext context) {
     final schedule = plan.schedule(repository.books, repository.chapterLengths);
@@ -99,17 +102,24 @@ class _PlanScreen extends StatelessWidget {
     Widget day(BuildContext context, int day, Set<int> read) => ListTile(
       leading: Checkbox(
         value: read.contains(day),
-        onChanged: (value) =>
-            settings.setDayRead(plan.key, day, value ?? false),
+        onChanged: (value) {
+          settings.activePlan = plan.key;
+          settings.setDayRead(plan.key, day, value ?? false);
+        },
       ),
-      title: Text('Day ${day + 1}  ·  ${_minutes(schedule[day])} min'),
+      title: Text(
+        'Day ${day + 1}  ·  ${planMinutes(repository, schedule[day])} min',
+      ),
       subtitle: Wrap(
         spacing: 8,
         children: [
-          for (final (label, passage) in _runs(schedule[day]))
+          for (final (label, passage) in planRuns(repository, schedule[day]))
             ActionChip(
               label: Text(label),
-              onPressed: () => Navigator.of(context).pop(passage),
+              onPressed: () {
+                settings.activePlan = plan.key;
+                Navigator.of(context).pop(passage);
+              },
             ),
         ],
       ),
