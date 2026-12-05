@@ -29,6 +29,7 @@ Future<void> main() async {
         repository: repository,
         settings: settings,
         userData: userData,
+        showTour: true,
         device: Platform.isAndroid ? const Device() : null,
         homeWidgets: Platform.isAndroid
             ? HomeWidgets(repository, settings)

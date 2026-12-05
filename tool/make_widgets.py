@@ -4,8 +4,15 @@
     python3 tool/make_widgets.py                  # rewrites android_res/
     python3 tool/make_widgets.py manifest <path>  # adds the receivers (CI)
 
+There are three widgets, each in three looks and four themes:
+
+    art    the app's icon artwork (pictures from tool/make_widget_art.py)
+    page   an illuminated manuscript page
+    words  the Hebrew or Greek first
+
 The colours mirror lib/theme.dart; test/home_widgets_test.dart fails if they
 drift apart. The Kotlin that fills the layouts is android_kotlin/Widgets.kt.
+This also writes android_kotlin/WidgetLayouts.kt.
 """
 
 import gzip
@@ -18,10 +25,12 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "android_res"
+KOTLIN = ROOT / "android_kotlin/WidgetLayouts.kt"
 ANDROID = 'xmlns:android="http://schemas.android.com/apk/res/android"'
 HEADER = '<?xml version="1.0" encoding="utf-8"?>\n<!-- Written by tool/make_widgets.py -->\n'
 
 DARK = {
+    # The app's own roles.
     "start": "#FF1E2D60",
     "end": "#FF15214A",
     "edge": "#59E2B65C",
@@ -29,6 +38,20 @@ DARK = {
     "muted": "#FFB3BCD9",
     "accent": "#FFE2B65C",
     "track": "#FF33447D",
+    # For writing on the accent.
+    "on": "#FF10183A",
+    # Round buttons and the empty part of a ring.
+    "chip": "#1FFFFFFF",
+    "grow": "#FF7FBF3F",
+    # The manuscript page.
+    "rubric": "#FFE2B65C",
+    "frame": "#FFC99A45",
+    "initial": "#FF14204A",
+    # The original words.
+    "gold": "#FFF0CC7D",
+    "stonestart": "#FF22232E",
+    "stoneend": "#FF10111A",
+    "glow": "#33E9C06A",
 }
 LIGHT = {
     "start": "#FFDDE1F9",
@@ -38,17 +61,35 @@ LIGHT = {
     "muted": "#FF45464F",
     "accent": "#FF4B5C92",
     "track": "#FFC5C6D0",
+    "on": "#FFFFFFFF",
+    "chip": "#1A141E46",
+    "grow": "#FF4E8C1F",
+    "rubric": "#FF9B2D1F",
+    "frame": "#FFA97C2C",
+    "initial": "#FF7D1F14",
+    "gold": "#FF765008",
+    "stonestart": "#FFFBF7EC",
+    "stoneend": "#FFEDE6D3",
+    "glow": "#2EC99A45",
 }
-SEPIA = {**LIGHT, "start": "#FFF4ECD8", "end": "#FFF4ECD8"}
+SEPIA = {
+    **LIGHT,
+    "start": "#FFF4ECD8",
+    "end": "#FFF4ECD8",
+    "chip": "#1F3C230A",
+    "stonestart": "#FFF7EFDC",
+    "stoneend": "#FFE9DCBC",
+}
 
 # "system" is light by day and dark by night.
 THEMES = ("dark", "light", "sepia", "system")
+LOOKS = ("art", "page", "words")
 
-# kind: (name in the widget list, description, label on the widget)
+# kind: (name in the widget list, description, receiver class)
 KINDS = {
-    "verse": ("Verse of the day", "A new verse each day", "VERSE OF THE DAY"),
-    "continue": ("Continue reading", "Return to where you left off", "CONTINUE READING"),
-    "plan": ("Today's reading", "The next day of your reading plan", "TODAY'S READING"),
+    "verse": ("Verse of the day", "A new verse each day", "VerseWidget"),
+    "continue": ("Continue reading", "Return to where you left off", "ContinueWidget"),
+    "plan": ("Today's reading", "The next day of your reading plan", "PlanWidget"),
 }
 
 OPEN_FIRST = "Open Gecko Bible to fill this in"
@@ -60,6 +101,9 @@ def write(path, body):
     target.write_text(HEADER + body, encoding="utf-8")
 
 
+# Colours and drawings
+
+
 def colours(themes):
     rows = [
         f'    <color name="gw_{theme}_{role}">{value}</color>'
@@ -69,33 +113,76 @@ def colours(themes):
     return "<resources>\n" + "\n".join(rows) + "\n</resources>\n"
 
 
-def background(theme):
-    return f"""<shape {ANDROID} android:shape="rectangle">
+def gradient(theme, start, end, radius=24, angle=225, stroke=None):
+    line = (
+        f'\n    <stroke android:width="1dp" android:color="@color/gw_{theme}_{stroke}" />'
+        if stroke
+        else ""
+    )
+    return f"""<shape android:shape="rectangle">
+    <corners android:radius="{radius}dp" />
+    <gradient
+        android:angle="{angle}"
+        android:startColor="@color/gw_{theme}_{start}"
+        android:endColor="@color/gw_{theme}_{end}" />{line}
+</shape>"""
+
+
+def frame_line(theme, width, radius):
+    return f"""<shape android:shape="rectangle">
+    <corners android:radius="{radius}dp" />
+    <stroke android:width="{width}dp" android:color="@color/gw_{theme}_frame" />
+</shape>"""
+
+
+def layers(*items):
+    rows = []
+    for inset, shape in items:
+        sides = "".join(
+            f' android:{side}="{inset}dp"' for side in ("left", "top", "right", "bottom")
+        ) if inset else ""
+        rows.append(f"    <item{sides}>\n{indent(shape, 8)}\n    </item>")
+    return f"<layer-list {ANDROID}>\n" + "\n".join(rows) + "\n</layer-list>\n"
+
+
+def backgrounds(theme):
+    glow = f"""<shape android:shape="rectangle">
     <corners android:radius="24dp" />
     <gradient
-        android:angle="225"
-        android:startColor="@color/gw_{theme}_start"
-        android:endColor="@color/gw_{theme}_end" />
-    <stroke
-        android:width="1dp"
-        android:color="@color/gw_{theme}_edge" />
-</shape>
-"""
+        android:type="radial"
+        android:centerX="0.5"
+        android:centerY="0.0"
+        android:gradientRadius="180dp"
+        android:startColor="@color/gw_{theme}_glow"
+        android:endColor="#00000000" />
+</shape>"""
+    return {
+        "art": layers((0, gradient(theme, "start", "end", stroke="edge"))),
+        "page": layers(
+            (0, gradient(theme, "start", "end")),
+            (9, frame_line(theme, 1.5, 15)),
+            (13, frame_line(theme, 0.7, 12)),
+        ),
+        "words": layers(
+            (0, gradient(theme, "stonestart", "stoneend", angle=270)),
+            (0, glow),
+        ),
+    }
 
 
-def bar(theme):
+def bar(theme, colour):
     return f"""<layer-list {ANDROID}>
     <item android:id="@android:id/background">
         <shape>
             <corners android:radius="2dp" />
-            <solid android:color="@color/gw_{theme}_track" />
+            <solid android:color="@color/gw_{theme}_chip" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape>
                 <corners android:radius="2dp" />
-                <solid android:color="@color/gw_{theme}_accent" />
+                <solid android:color="@color/gw_{theme}_{colour}" />
             </shape>
         </clip>
     </item>
@@ -103,150 +190,497 @@ def bar(theme):
 """
 
 
-def text(theme, name, size, role, value="", bold=False, serif=True, extra=()):
-    """A TextView; [name] gives it an id the Kotlin can fill."""
-    lines = []
-    if name:
-        lines.append(f'android:id="@+id/{name}"')
-    if not any(item.startswith("android:layout_width") for item in extra):
-        lines.append('android:layout_width="match_parent"')
-    if not any(item.startswith("android:layout_height") for item in extra):
-        lines.append('android:layout_height="wrap_content"')
-    if serif:
-        font = "spectral_semibold" if bold else "spectral_regular"
-        lines.append(f'android:fontFamily="@font/{font}"')
-    elif bold:
-        lines.append('android:textStyle="bold"')
-    lines += [
-        'android:ellipsize="end"',
-        f'android:textColor="@color/gw_{theme}_{role}"',
-        f'android:textSize="{size}sp"',
-    ]
-    if value:
-        lines.append(f'android:text="{value}"')
-    lines += extra
-    return "<TextView\n    " + "\n    ".join(lines) + " />"
+def ring(theme):
+    def circle(colour, level):
+        return f"""<shape
+    android:innerRadius="38dp"
+    android:shape="ring"
+    android:thickness="7dp"
+    android:useLevel="{level}">
+    <solid android:color="@color/gw_{theme}_{colour}" />
+</shape>"""
+
+    return f"""<layer-list {ANDROID}>
+    <item android:id="@android:id/background">
+{indent(circle("chip", "false"), 8)}
+    </item>
+    <item android:id="@android:id/progress">
+        <rotate
+            android:fromDegrees="270"
+            android:toDegrees="270">
+{indent(circle("accent", "true"), 12)}
+        </rotate>
+    </item>
+</layer-list>
+"""
 
 
-def progress(theme, percent):
-    return f"""<ProgressBar
-    android:id="@+id/gw_bar"
-    style="?android:attr/progressBarStyleHorizontal"
-    android:layout_width="match_parent"
-    android:layout_height="4dp"
-    android:layout_marginTop="6dp"
-    android:max="100"
-    android:maxHeight="4dp"
-    android:minHeight="4dp"
-    android:progress="{percent}"
-    android:progressDrawable="@drawable/gw_bar_{theme}" />"""
+def shape(theme, form, colour, radius=0):
+    corners = f'\n    <corners android:radius="{radius}dp" />' if radius else ""
+    return f"""<shape {ANDROID} android:shape="{form}">{corners}
+    <solid android:color="@color/gw_{theme}_{colour}" />
+</shape>
+"""
 
 
-def label(theme, kind):
-    return text(
-        theme,
-        None,
-        11,
-        "accent",
-        f"@string/gw_{kind}_label",
-        bold=True,
-        serif=False,
-        extra=['android:letterSpacing="0.14"', 'android:maxLines="1"'],
-    )
+def vector(size, viewport, body):
+    return f"""<vector {ANDROID}
+    android:width="{size[0]}dp"
+    android:height="{size[1]}dp"
+    android:viewportWidth="{viewport[0]}"
+    android:viewportHeight="{viewport[1]}">
+{indent(body, 4)}
+</vector>
+"""
 
 
-ONE = 'android:maxLines="1"'
-FILL = ['android:layout_height="0dp"', 'android:layout_weight="1"']
-
-
-def parts(theme, kind, shown):
-    """The rows of one widget. [shown] holds the words it starts with."""
-    if kind == "verse":
-        return [
-            label(theme, kind),
-            text(theme, "gw_text", 16, "text", shown["text"], extra=FILL + [
-                'android:gravity="center_vertical"',
-                'android:maxLines="5"',
-            ]),
-            text(theme, "gw_ref", 13, "muted", shown["ref"], bold=True, extra=[
-                'android:gravity="end"',
-                ONE,
-            ]),
+def path(data, fill=None, stroke=None, width=None):
+    rows = [f'android:pathData="{data}"']
+    if fill:
+        rows.append(f'android:fillColor="{fill}"')
+    if stroke:
+        rows += [
+            f'android:strokeColor="{stroke}"',
+            f'android:strokeWidth="{width}"',
+            'android:strokeLineCap="round"',
         ]
-    if kind == "continue":
-        names = "\n".join([
-            text(theme, "gw_title", 22, "text", shown["title"], bold=True, extra=[ONE]),
-            text(theme, "gw_detail", 13, "muted", shown["detail"], extra=[ONE]),
-        ])
-        number = text(theme, "gw_number", 40, "accent", shown["number"], extra=[
-            'android:layout_width="wrap_content"',
-            'android:layout_marginStart="12dp"',
-            'android:includeFontPadding="false"',
-            ONE,
-        ])
-        head = f"""<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal">
+    return "<path\n    " + "\n    ".join(rows) + " />"
 
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
 
-{indent(names, 8)}
-    </LinearLayout>
+def dot(x, y, r, **paint):
+    return path(f"M{x - r},{y}a{r},{r} 0,1 0,{2 * r},0a{r},{r} 0,1 0,-{2 * r},0z", **paint)
 
-{indent(number, 4)}
-</LinearLayout>"""
-        return [
-            label(theme, kind),
-            head,
-            text(theme, "gw_text", 14, "text", shown["text"], extra=FILL + [
-                'android:layout_marginTop="4dp"',
-                'android:maxLines="2"',
-            ]),
-            progress(theme, shown["percent"]),
-        ]
-    return [
-        label(theme, kind),
-        text(theme, "gw_title", 15, "text", shown["title"], bold=True, extra=[ONE]),
-        text(theme, "gw_detail", 12, "muted", shown["detail"], extra=[ONE]),
-        text(theme, "gw_readings", 19, "accent", shown["readings"], extra=FILL + [
-            'android:gravity="center_vertical"',
-            'android:maxLines="2"',
-        ]),
-        progress(theme, shown["percent"]),
-    ]
+
+def share_icon(theme):
+    colour = f"@color/gw_{theme}_text"
+    return vector((18, 18), (24, 24), "\n".join([
+        path("M8.3,10.7L15.7,6.4M8.3,13.3L15.7,17.6", stroke=colour, width=1.8),
+        dot(18, 5, 2.8, fill=colour),
+        dot(6, 12, 2.8, fill=colour),
+        dot(18, 19, 2.8, fill=colour),
+    ]))
+
+
+def next_icon(theme):
+    colour = f"@color/gw_{theme}_text"
+    return vector((18, 18), (24, 24), "\n".join([
+        path("M20,12a8,8 0,1 1,-2.4,-5.7", stroke=colour, width=2),
+        path("M18,2.5V6.7H13.8", stroke=colour, width=2),
+    ]))
+
+
+def corner(theme, flip_x, flip_y):
+    colour = f"@color/gw_{theme}_frame"
+    body = "\n".join([
+        path("M2,26V9Q2,2 9,2H26M7,20Q7,7 20,7M9,9L14,14", stroke=colour, width=1.6),
+        dot(15, 15, 2.4, fill=colour),
+    ])
+    turns = []
+    if flip_x:
+        turns += ['android:scaleX="-1"', 'android:translateX="28"']
+    if flip_y:
+        turns += ['android:scaleY="-1"', 'android:translateY="28"']
+    if turns:
+        body = "<group " + " ".join(turns) + ">\n" + indent(body, 4) + "\n</group>"
+    return vector((28, 28), (28, 28), body)
+
+
+CORNERS = {"tl": (False, False), "tr": (True, False), "bl": (False, True), "br": (True, True)}
+
+
+def drawings():
+    """Drawings that are the same in every theme."""
+    write("drawable/gw_ribbon.xml", vector((44, 96), (44, 96), "\n".join([
+        path("M0,0H44V96L22,77L0,96Z", fill="#FF8E2218"),
+        path("M5,0V84M39,0V84", stroke="#FFE9C06A", width=1),
+    ])))
+    write("drawable/gw_seal_today.xml", vector((20, 20), (20, 20), "\n".join([
+        dot(10, 10, 9, fill="#FFE9C06A"),
+        dot(10, 10, 7, fill="#FF9B2418"),
+    ])))
+    write("drawable/gw_seal_todo.xml", vector((20, 20), (20, 20),
+          dot(10, 10, 6, stroke="#FFC99A45", width=1.4)))
+
+
+# Layouts
 
 
 def indent(block, by):
     return "\n".join(" " * by + line if line else line for line in block.split("\n"))
 
 
-def layout(theme, kind, shown):
-    rows = "\n\n".join(indent(row, 4) for row in parts(theme, kind, shown))
-    return f"""<LinearLayout {ANDROID}
+def element(tag, attributes, children=()):
+    rows = "\n    ".join(f'{name}="{value}"' for name, value in attributes)
+    if not children:
+        return f"<{tag}\n    {rows} />"
+    inside = "\n\n".join(indent(child, 4) for child in children)
+    return f"<{tag}\n    {rows}>\n\n{inside}\n</{tag}>"
+
+
+def attributes(name=None, w="match_parent", h="wrap_content", **more):
+    """Android attributes; [more] is written without the android: prefix."""
+    rows = []
+    if name:
+        rows.append(("android:id", f"@+id/{name}"))
+    rows.append(("android:layout_width", w))
+    rows.append(("android:layout_height", h))
+    rows += [(f"android:{key}", value) for key, value in more.items()]
+    return rows
+
+
+def column(*children, name=None, w="match_parent", h="wrap_content", **more):
+    return element(
+        "LinearLayout", attributes(name, w, h, orientation="vertical", **more), children
+    )
+
+
+def row(*children, name=None, w="match_parent", h="wrap_content", **more):
+    return element(
+        "LinearLayout", attributes(name, w, h, orientation="horizontal", **more), children
+    )
+
+
+def frame(*children, name=None, w="match_parent", h="match_parent", **more):
+    return element("FrameLayout", attributes(name, w, h, **more), children)
+
+
+class Theme:
+    """The parts of a widget layout in one theme.
+
+    [words] are what each element starts with. A [preview] is the picture in
+    Android's list of widgets; otherwise buttons stay hidden until the app has
+    handed over something for them to act on.
+    """
+
+    def __init__(self, theme, words, preview):
+        self.theme = theme
+        self.words = words
+        self.preview = preview
+
+    def colour(self, role):
+        return f"@color/gw_{self.theme}_{role}"
+
+    def text(self, name, size, role="text", *, font="regular", lines=1,
+             w="match_parent", h="wrap_content", value=None, **more):
+        extra = {}
+        if font == "original":
+            # The phone's serif has Greek and Hebrew; Spectral does not.
+            extra["fontFamily"] = "serif"
+        else:
+            extra["fontFamily"] = f"@font/spectral_{font}"
+        extra["ellipsize"] = "end"
+        extra["maxLines"] = str(lines)
+        extra["textColor"] = self.colour(role) if not role.startswith("#") else role
+        extra["textSize"] = f"{size}sp"
+        words = value if value is not None else self.words.get(name, "")
+        if words:
+            extra["text"] = words
+        extra.update(more)
+        return element("TextView", attributes(name, w, h, **extra))
+
+    def fill(self, name, size, role="text", **more):
+        """Text taking whatever height is left."""
+        more.setdefault("gravity", "center_vertical")
+        return self.text(name, size, role, h="0dp", layout_weight="1", **more)
+
+    def picture(self, drawable, name=None, w="wrap_content", h="wrap_content", **more):
+        more.setdefault("importantForAccessibility", "no")
+        return element(
+            "ImageView", attributes(name, w, h, src=f"@drawable/{drawable}", **more)
+        )
+
+    def button(self, name, icon, label, chip=True, **more):
+        """A round button; hidden until there is something for it to act on."""
+        extra = {
+            "contentDescription": f"@string/{label}",
+            "importantForAccessibility": "yes",
+            "padding": "8dp",
+            "scaleType": "fitCenter",
+        }
+        if chip:
+            extra["background"] = f"@drawable/gw_chip_{self.theme}"
+        if not self.preview:
+            extra["visibility"] = "invisible"
+        extra.update(more)
+        return self.picture(f"{icon}_{self.theme}", name, "34dp", "34dp", **extra)
+
+    def share(self, **more):
+        return self.button("gw_share", "gw_ic_share", "gw_share_label", **more)
+
+    def another(self, **more):
+        more.setdefault("layout_marginStart", "8dp")
+        return self.button("gw_another", "gw_ic_next", "gw_another_label", **more)
+
+    def mark(self, **more):
+        extra = {
+            "background": f"@drawable/gw_pill_{self.theme}",
+            "paddingLeft": "14dp",
+            "paddingRight": "14dp",
+            "paddingTop": "6dp",
+            "paddingBottom": "6dp",
+        }
+        if not self.preview:
+            extra["visibility"] = "gone"
+        extra.update(more)
+        return self.text("gw_mark", 13, "on", font="semibold", w="wrap_content",
+                         value="@string/gw_mark_read", **extra)
+
+    def progress(self, drawable="gw_bar", **more):
+        more.setdefault("layout_marginTop", "6dp")
+        rows = [("style", "?android:attr/progressBarStyleHorizontal")]
+        rows += attributes(
+            "gw_bar", "match_parent", "4dp", max="100", maxHeight="4dp",
+            minHeight="4dp", progress=str(self.words.get("percent", 0)),
+            progressDrawable=f"@drawable/{drawable}_{self.theme}", **more,
+        )
+        return element("ProgressBar", rows)
+
+    def ring(self):
+        rows = [("style", "?android:attr/progressBarStyleHorizontal")]
+        rows += attributes(
+            "gw_ring", "92dp", "92dp", indeterminate="false", max="100",
+            maxHeight="92dp", minHeight="92dp",
+            progress=str(self.words.get("percent", 0)),
+            progressDrawable=f"@drawable/gw_ring_{self.theme}",
+        )
+        return element("ProgressBar", rows)
+
+    def corners(self):
+        places = {"tl": "top|left", "tr": "top|right", "bl": "bottom|left", "br": "bottom|right"}
+        return [
+            self.picture(f"gw_corner_{key}_{self.theme}", w="28dp", h="28dp",
+                         layout_gravity=where, layout_margin="5dp")
+            for key, where in places.items()
+        ]
+
+    # art
+
+    def art_verse(self):
+        return [
+            self.picture("gw_art_cross", "gw_art", h="match_parent",
+                         adjustViewBounds="true", scaleType="fitStart"),
+            column(
+                self.fill("gw_text", 16, lines=5),
+                self.text("gw_original", 12, "muted", font="original", lines=2,
+                          layout_marginTop="4dp"),
+                row(
+                    self.text("gw_ref", 14, "accent", font="semibold", w="0dp",
+                              layout_weight="1"),
+                    self.share(),
+                    self.another(),
+                    gravity="center_vertical", layout_marginTop="6dp",
+                ),
+                name="gw_content", h="match_parent", paddingLeft="144dp",
+                paddingTop="14dp", paddingRight="14dp", paddingBottom="12dp",
+            ),
+        ]
+
+    def art_continue(self):
+        return [
+            self.picture("gw_art_pages", "gw_art", "match_parent", "match_parent",
+                         scaleType="fitEnd"),
+            column(
+                row(
+                    column(
+                        self.text("gw_title", 28, font="semibold", lines=2),
+                        self.text("gw_detail", 14, "muted", lines=2),
+                        w="0dp", layout_weight="1",
+                    ),
+                    self.text("gw_number", 50, "accent", w="wrap_content",
+                              includeFontPadding="false",
+                              layout_marginStart="12dp"),
+                ),
+                self.progress(),
+                paddingLeft="18dp", paddingTop="10dp", paddingRight="18dp",
+                paddingBottom="10dp",
+            ),
+        ]
+
+    def art_plan(self):
+        return [
+            self.picture("gw_art_shoot", "gw_art", h="match_parent",
+                         adjustViewBounds="true", layout_gravity="right",
+                         scaleType="fitEnd"),
+            column(
+                self.text("gw_title", 15, font="semibold"),
+                self.text("gw_detail", 12, "muted", lines=2),
+                self.fill("gw_readings", 26, "accent", lines=2),
+                self.progress("gw_grow"),
+                self.mark(layout_marginTop="8dp"),
+                name="gw_content", h="match_parent", paddingLeft="18dp",
+                paddingTop="12dp", paddingRight="104dp", paddingBottom="12dp",
+            ),
+        ]
+
+    # page
+
+    def page_verse(self):
+        initial = {
+            "background": "@drawable/gw_initial",
+            "gravity": "center",
+            "includeFontPadding": "false",
+        }
+        if not self.preview:
+            initial["visibility"] = "gone"
+        return [
+            *self.corners(),
+            column(
+                row(
+                    self.text("gw_initial", 38, "initial", font="semibold",
+                              w="50dp", h="54dp", layout_marginRight="10dp",
+                              **initial),
+                    self.text("gw_text", 16, w="0dp", h="match_parent",
+                              layout_weight="1", lines=5),
+                    h="0dp", layout_weight="1",
+                ),
+                self.text("gw_original", 12, "muted", font="original", lines=2,
+                          gravity="center_horizontal", layout_marginTop="4dp"),
+                row(
+                    self.share(chip=False),
+                    self.text("gw_ref", 14, "rubric", font="semibold", w="0dp",
+                              layout_weight="1", gravity="center"),
+                    self.another(chip=False, layout_marginStart="0dp"),
+                    gravity="center_vertical",
+                ),
+                name="gw_content", h="match_parent", paddingLeft="28dp",
+                paddingTop="24dp", paddingRight="26dp", paddingBottom="16dp",
+            ),
+        ]
+
+    def page_continue(self):
+        return [
+            *self.corners(),
+            self.picture("gw_ribbon", w="44dp", h="96dp", layout_gravity="top|right",
+                         layout_marginRight="30dp", scaleType="fitXY"),
+            self.text("gw_number", 28, "#FFF7E3B0", font="semibold", w="44dp",
+                      h="80dp", gravity="center", layout_gravity="top|right",
+                      layout_marginRight="30dp"),
+            column(
+                self.text("gw_title", 28, font="semibold", lines=2),
+                self.text("gw_detail", 14, "muted", lines=2),
+                self.text("gw_hint", 13, "rubric", value="@string/gw_continue_reading",
+                          layout_marginTop="8dp"),
+                name="gw_content", h="match_parent", gravity="center_vertical",
+                paddingLeft="28dp",
+                paddingTop="16dp", paddingRight="86dp", paddingBottom="16dp",
+            ),
+        ]
+
+    def page_plan(self):
+        seals = [
+            self.picture("gw_seal_todo", f"gw_seal{n}", "17dp", "17dp",
+                         layout_marginLeft="4dp", layout_marginRight="4dp")
+            for n in range(1, 8)
+        ]
+        return [
+            *self.corners(),
+            column(
+                self.text("gw_title", 13, "muted", gravity="center_horizontal"),
+                self.text("gw_readings", 26, font="semibold",
+                          gravity="center_horizontal"),
+                row(*seals, name="gw_seals", gravity="center",
+                    layout_marginTop="6dp"),
+                row(
+                    self.text("gw_detail", 12, "rubric", w="0dp", layout_weight="1",
+                              lines=2, gravity="center"),
+                    self.mark(layout_marginStart="8dp"),
+                    gravity="center", layout_marginTop="6dp",
+                ),
+                h="match_parent", gravity="center", paddingLeft="24dp",
+                paddingTop="16dp", paddingRight="24dp", paddingBottom="16dp",
+            ),
+        ]
+
+    # words
+
+    def words_verse(self):
+        return [
+            column(
+                self.text("gw_original", 21, "gold", font="original", lines=2,
+                          gravity="center_horizontal"),
+                element("ImageView", attributes(
+                    "gw_rule", "80dp", "1dp", background=self.colour("frame"),
+                    layout_gravity="center_horizontal", layout_marginTop="6dp",
+                    importantForAccessibility="no",
+                )),
+                self.fill("gw_text", 15, lines=4, gravity="center"),
+                row(
+                    self.text("gw_ref", 14, "accent", font="semibold", w="0dp",
+                              layout_weight="1"),
+                    self.share(),
+                    self.another(),
+                    gravity="center_vertical",
+                ),
+                name="gw_content", h="match_parent", paddingLeft="18dp",
+                paddingTop="12dp", paddingRight="14dp", paddingBottom="12dp",
+            ),
+        ]
+
+    def words_continue(self):
+        return [
+            column(
+                self.text("gw_original", 26, "gold", font="original",
+                          gravity="center_horizontal"),
+                self.fill("gw_text", 13, "muted", lines=2, gravity="center"),
+                row(
+                    self.text("gw_title", 22, font="semibold", w="0dp",
+                              layout_weight="1"),
+                    self.text("gw_detail", 13, "muted", w="wrap_content"),
+                    gravity="bottom",
+                ),
+                self.progress(),
+                h="match_parent", paddingLeft="18dp", paddingTop="12dp",
+                paddingRight="18dp", paddingBottom="14dp",
+            ),
+        ]
+
+    def words_plan(self):
+        return [
+            row(
+                frame(
+                    self.ring(),
+                    column(
+                        self.text("gw_number", 22, "accent", font="semibold",
+                                  gravity="center_horizontal",
+                                  includeFontPadding="false"),
+                        self.text("gw_total", 11, "muted",
+                                  gravity="center_horizontal"),
+                        h="match_parent", gravity="center",
+                    ),
+                    name="gw_ring_box", w="92dp", h="92dp",
+                    layout_marginRight="18dp",
+                ),
+                column(
+                    self.text("gw_title", 13, "muted"),
+                    self.text("gw_readings", 24, font="semibold", lines=2),
+                    self.mark(layout_marginTop="8dp"),
+                    w="0dp", layout_weight="1",
+                ),
+                h="match_parent", gravity="center_vertical", paddingLeft="18dp",
+                paddingTop="10dp", paddingRight="14dp", paddingBottom="10dp",
+            ),
+        ]
+
+
+def layout(theme, look, kind, words, preview=False):
+    parts = Theme(theme, words, preview)
+    children = getattr(parts, f"{look}_{kind}")()
+    rows = "\n\n".join(indent(child, 4) for child in children)
+    return f"""<FrameLayout {ANDROID}
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/gw_bg_{theme}"
-    android:orientation="vertical"
-    android:paddingBottom="14dp"
-    android:paddingLeft="18dp"
-    android:paddingRight="18dp"
-    android:paddingTop="14dp">
+    android:background="@drawable/gw_bg_{look}_{theme}">
 
 {rows}
-</LinearLayout>
+</FrameLayout>
 """
 
 
 def info(kind):
     return f"""<appwidget-provider {ANDROID}
     android:description="@string/gw_{kind}_description"
-    android:initialLayout="@layout/gw_{kind}_dark"
+    android:initialLayout="@layout/gw_{kind}_art_dark"
     android:minHeight="110dp"
     android:minResizeHeight="110dp"
     android:minResizeWidth="180dp"
@@ -260,20 +694,17 @@ def info(kind):
 """
 
 
-def sample_verses():
+def sample_words():
     """Real text for the pictures in Android's list of widgets."""
     with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "bible.db"
-        path.write_bytes(gzip.decompress((ROOT / "assets/bible.db.gz").read_bytes()))
-        database = sqlite3.connect(path)
-        found = [
-            database.execute(
-                "SELECT english FROM verse JOIN book ON book.id = verse.book "
-                "WHERE book.name = ? AND chapter = ? AND label = ?",
-                where,
-            ).fetchone()[0]
-            for where in (("Psalms", 119, "105"), ("John", 3, "1"))
-        ]
+        file = Path(folder) / "bible.db"
+        file.write_bytes(gzip.decompress((ROOT / "assets/bible.db.gz").read_bytes()))
+        database = sqlite3.connect(file)
+        found = database.execute(
+            "SELECT english, original FROM verse JOIN book ON book.id = verse.book "
+            "WHERE book.name = ? AND chapter = ? AND label = ?",
+            ("Psalms", 119, "105"),
+        ).fetchone()
         database.close()
     return found
 
@@ -283,51 +714,111 @@ def string(value):
     return escape(value).replace("'", "\\'").replace('"', '\\"')
 
 
+# What shows before the app has handed anything over, by element.
+EMPTY = {
+    "verse": {"gw_text": "@string/gw_open_first"},
+    "continue": {"gw_title": "Gecko Bible", "gw_detail": "@string/gw_open_first"},
+    "plan": {"gw_title": "Gecko Bible", "gw_detail": "@string/gw_open_first",
+             "gw_readings": ""},
+}
+
+
+def empty(look, kind):
+    words = dict(EMPTY[kind])
+    if look == "words" and kind == "continue":
+        # Its detail sits beside the title, with no room for a sentence.
+        words = {"gw_title": "Gecko Bible", "gw_text": "@string/gw_open_first"}
+    if look == "words" and kind == "plan":
+        words = {"gw_title": "@string/gw_open_first", "gw_readings": "Gecko Bible"}
+    return words
+
+
+SAMPLE = {
+    "verse": {"gw_text": "@string/gw_sample_verse", "gw_ref": "Psalm 119:105",
+              "gw_original": "@string/gw_sample_original"},
+    "continue": {"gw_title": "John", "gw_detail": "Chapter 3 of 21",
+                 "gw_number": "3", "percent": 14},
+    "plan": {"gw_title": "John in 21 days", "gw_detail": "Day 3 of 21",
+             "gw_readings": "John 3", "percent": 10},
+}
+
+
+def kotlin_layouts():
+    rows = "".join(
+        f'        "{kind}_{look}_{theme}" -> R.layout.gw_{kind}_{look}_{theme}\n'
+        for kind in KINDS
+        for look in LOOKS
+        for theme in THEMES
+    )
+    KOTLIN.write_text(f"""// Written by tool/make_widgets.py
+package io.github.ghostkrampus.gecko_bible
+
+/** Each widget layout by name, spelled out so that the build keeps them all. */
+internal fun widgetLayout(kind: String, look: String, theme: String): Int =
+    when ("${{kind}}_${{look}}_$theme") {{
+{rows}        else -> when (kind) {{
+            "continue" -> R.layout.gw_continue_art_dark
+            "plan" -> R.layout.gw_plan_art_dark
+            else -> R.layout.gw_verse_art_dark
+        }}
+    }}
+""", encoding="utf-8")
+
+
 def resources():
+    # Start clean, so that nothing from an earlier design is left behind.
+    for folder in ("layout", "xml"):
+        shutil.rmtree(RES / folder, ignore_errors=True)
+    for old in (RES / "drawable").glob("gw_*.xml"):
+        old.unlink()
+
     day = {"dark": DARK, "light": LIGHT, "sepia": SEPIA, "system": LIGHT}
     write("values/gw_colors.xml", colours(day))
     write("values-night/gw_colors.xml", colours({"system": DARK}))
 
-    lamp, opening = sample_verses()
+    verse, original = sample_words()
     strings = {
         "gw_no_plan": "No reading plan yet",
         "gw_no_plan_detail": "Tap to choose one",
         "gw_open_first": OPEN_FIRST,
-        "gw_sample_verse": lamp,
-        "gw_sample_opening": opening,
+        "gw_continue_reading": "Continue reading",
+        "gw_mark_read": "✓  Mark read",
+        "gw_share_label": "Share this verse",
+        "gw_another_label": "Show another verse",
+        "gw_finished": "Finished",
+        "gw_finished_detail": "Every day is ticked",
+        "gw_more": "Open the app to go on",
+        "gw_sample_verse": verse,
+        "gw_sample_original": original,
     }
-    for kind, (name, description, heading) in KINDS.items():
+    for kind, (name, description, _) in KINDS.items():
         strings[f"gw_{kind}_name"] = name
         strings[f"gw_{kind}_description"] = description
-        strings[f"gw_{kind}_label"] = heading
     rows = "\n".join(
         f'    <string name="{key}">{string(value)}</string>'
         for key, value in strings.items()
     )
     write("values/gw_strings.xml", f"<resources>\n{rows}\n</resources>\n")
 
-    # What shows before the app has handed anything over.
-    empty = {
-        "verse": {"text": "@string/gw_open_first", "ref": ""},
-        "continue": {"title": "Gecko Bible", "detail": "@string/gw_open_first",
-                     "number": "", "text": "", "percent": 0},
-        "plan": {"title": "Gecko Bible", "detail": "@string/gw_open_first",
-                 "readings": "", "percent": 0},
-    }
-    sample = {
-        "verse": {"text": "@string/gw_sample_verse", "ref": "Psalm 119:105"},
-        "continue": {"title": "John", "detail": "Chapter 3 of 21", "number": "3",
-                     "text": "@string/gw_sample_opening", "percent": 14},
-        "plan": {"title": "Start here: John in 21 days", "detail": "Day 3 of 21",
-                 "readings": "John 3", "percent": 10},
-    }
+    drawings()
     for theme in THEMES:
-        write(f"drawable/gw_bg_{theme}.xml", background(theme))
-        write(f"drawable/gw_bar_{theme}.xml", bar(theme))
-        for kind in KINDS:
-            write(f"layout/gw_{kind}_{theme}.xml", layout(theme, kind, empty[kind]))
+        for look, body in backgrounds(theme).items():
+            write(f"drawable/gw_bg_{look}_{theme}.xml", body)
+        write(f"drawable/gw_bar_{theme}.xml", bar(theme, "accent"))
+        write(f"drawable/gw_grow_{theme}.xml", bar(theme, "grow"))
+        write(f"drawable/gw_ring_{theme}.xml", ring(theme))
+        write(f"drawable/gw_chip_{theme}.xml", shape(theme, "oval", "chip"))
+        write(f"drawable/gw_pill_{theme}.xml", shape(theme, "rectangle", "accent", 16))
+        write(f"drawable/gw_ic_share_{theme}.xml", share_icon(theme))
+        write(f"drawable/gw_ic_next_{theme}.xml", next_icon(theme))
+        for key, (flip_x, flip_y) in CORNERS.items():
+            write(f"drawable/gw_corner_{key}_{theme}.xml", corner(theme, flip_x, flip_y))
+        for look in LOOKS:
+            for kind in KINDS:
+                write(f"layout/gw_{kind}_{look}_{theme}.xml",
+                      layout(theme, look, kind, empty(look, kind)))
     for kind in KINDS:
-        write(f"layout/gw_{kind}_preview.xml", layout("dark", kind, sample[kind]))
+        write(f"layout/gw_{kind}_preview.xml", layout("dark", "art", kind, SAMPLE[kind], preview=True))
         write(f"xml/gw_{kind}_info.xml", info(kind))
 
     (RES / "font").mkdir(exist_ok=True)
@@ -336,6 +827,7 @@ def resources():
             ROOT / f"assets/fonts/Spectral-{weight}.ttf",
             RES / f"font/spectral_{weight.lower()}.ttf",
         )
+    kotlin_layouts()
 
 
 def receiver(kind, name):
@@ -353,20 +845,15 @@ def receiver(kind, name):
 """
 
 
-def manifest(path):
-    path = Path(path)
-    text_ = path.read_text(encoding="utf-8")
+def manifest(file):
+    file = Path(file)
+    text_ = file.read_text(encoding="utf-8")
     if ".VerseWidget" in text_:
         return
     if text_.count("</application>") != 1:
-        sys.exit(f"{path}: expected one </application>")
-    added = "".join(
-        receiver(kind, name)
-        for kind, name in (("verse", "VerseWidget"),
-                           ("continue", "ContinueWidget"),
-                           ("plan", "PlanWidget"))
-    )
-    path.write_text(
+        sys.exit(f"{file}: expected one </application>")
+    added = "".join(receiver(kind, name) for kind, (_, _, name) in KINDS.items())
+    file.write_text(
         text_.replace("</application>", added + "    </application>"),
         encoding="utf-8",
     )

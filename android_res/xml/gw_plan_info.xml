@@ -2,7 +2,7 @@
 <!-- Written by tool/make_widgets.py -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/gw_plan_description"
-    android:initialLayout="@layout/gw_plan_dark"
+    android:initialLayout="@layout/gw_plan_art_dark"
     android:minHeight="110dp"
     android:minResizeHeight="110dp"
     android:minResizeWidth="180dp"

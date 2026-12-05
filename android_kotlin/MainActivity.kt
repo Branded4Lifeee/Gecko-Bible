@@ -61,12 +61,16 @@ class MainActivity : FlutterActivity() {
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gecko/widgets")
         widgets = channel
         channel.setMethodCallHandler { call, result ->
+            // The words for the widgets, or which widget to add.
             val content = call.arguments as? String
             when {
                 call.method == "update" && content != null -> {
                     Widgets.save(applicationContext, content)
                     result.success(null)
                 }
+                call.method == "ticks" -> result.success(Widgets.takeTicks(applicationContext))
+                call.method == "pin" && content != null ->
+                    result.success(Widgets.pin(applicationContext, content))
                 call.method == "launch" -> {
                     listening = true
                     result.success(takeTarget(intent))

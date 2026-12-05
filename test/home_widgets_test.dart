@@ -9,6 +9,7 @@ import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/home_widgets/daily_verses.dart';
 import 'package:gecko_bible/home_widgets/home_widgets.dart';
+import 'package:gecko_bible/home_widgets/widget_look.dart';
 import 'package:gecko_bible/settings.dart';
 import 'package:gecko_bible/theme.dart';
 import 'package:gecko_bible/ui/backdrop.dart';
@@ -73,17 +74,109 @@ void main() {
     expect(resume['text'], startsWith('Now there was a man'));
     expect(resume['percent'], 14);
     final plan = content['plan']! as Map;
-    expect(plan['detail'], startsWith('Day 2 of 21'));
-    expect(plan['readings'], 'John 2');
-    expect((plan['book'], plan['chapter']), (58, 2));
+    expect((plan['key'], plan['done'], plan['total']), ('john', 1, 21));
+    final upcoming = (plan['upcoming'] as List).cast<Map>();
+    expect(upcoming, hasLength(20));
+    final today = upcoming.first;
+    expect(today['day'], 1);
+    expect(today['detail'], startsWith('Day 2 of 21, about '));
+    expect(today['readings'], 'John 2');
+    expect(today['seals'], 'dtooooo');
+    expect((today['book'], today['chapter']), (58, 2));
+    // The days after it count the ones before as read by then.
+    expect(upcoming[1]['seals'], 'ddtoooo');
+    expect(upcoming.last['seals'], 'ddddddt');
 
     for (var day = 0; day < 21; day++) {
       settings.setDayRead('john', day, true);
     }
     final done = widgets.content()['plan']! as Map;
-    expect(done['readings'], 'Finished');
-    expect(done['percent'], 100);
-    expect(done.containsKey('book'), isFalse);
+    expect(done['done'], 21);
+    expect(done['upcoming'], isEmpty);
+  });
+
+  test('a long plan hands over a month at a time', () async {
+    final settings = await newSettings();
+    settings.activePlan = 'bible';
+    final plan = HomeWidgets(repository, settings).content()['plan']! as Map;
+    expect(plan['upcoming'], hasLength(30));
+  });
+
+  test('a verse is split for its first letter only at a sentence', () {
+    expect(illuminate('For God so loved'), (
+      initial: 'F',
+      rest: 'or God so loved',
+    ));
+    expect(illuminate('“Come to me.”'), (initial: 'C', rest: 'ome to me.”'));
+    expect(illuminate('I am the way'), (initial: 'I', rest: 'am the way'));
+    expect(illuminate('…only be still.'), (
+      initial: '',
+      rest: '…only be still.',
+    ));
+  });
+
+  test('each widget keeps its own look and the words it needs', () async {
+    final settings = await newSettings();
+    final widgets = HomeWidgets(repository, settings);
+    expect(widgets.content()['looks'], {
+      'verse': 'art',
+      'continue': 'art',
+      'plan': 'art',
+    });
+    settings.setWidgetLook(WidgetKind.resume, WidgetLook.words);
+    settings.rememberPassage(const Passage(1, 1));
+    final content = widgets.content();
+    expect((content['looks'] as Map)['continue'], 'words');
+    expect((content['looks'] as Map)['verse'], 'art');
+    final resume = content['resume']! as Map;
+    expect(resume['short'], 'Genesis 1');
+    expect(resume['of'], 'of 50 chapters');
+    expect((resume['original'] as String).split(' '), hasLength(3));
+    final verses = (content['verses']! as List).cast<Map>();
+    for (final verse in verses) {
+      expect('${verse['initial']}'.length, lessThanOrEqualTo(1));
+    }
+    expect(verses.where((verse) => verse['original'] != ''), isNotEmpty);
+  });
+
+  test('days ticked on the widget are recorded', () async {
+    final settings = await newSettings();
+    final widgets = HomeWidgets(repository, settings);
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(HomeWidgets.channel, (call) async {
+      if (call.method != 'ticks') return null;
+      return [
+        {'plan': 'john', 'day': 0},
+        {'plan': 'john', 'day': 99},
+        {'plan': 'nothing', 'day': 1},
+        'noise',
+      ];
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(HomeWidgets.channel, null),
+    );
+    await widgets.collectTicks();
+    expect(settings.activePlan, 'john');
+    expect(settings.daysRead('john'), {0});
+  });
+
+  test('asking for a widget says whether it could be asked', () async {
+    final widgets = HomeWidgets(repository, await newSettings());
+    // Nothing is listening, as on a phone that cannot.
+    expect(await widgets.pin(WidgetKind.plan), isFalse);
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final asked = <Object?>[];
+    messenger.setMockMethodCallHandler(HomeWidgets.channel, (call) async {
+      asked.add(call.arguments);
+      return true;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(HomeWidgets.channel, null),
+    );
+    expect(await widgets.pin(WidgetKind.resume), isTrue);
+    expect(asked, ['continue']);
   });
 
   test('only sensible taps are believed', () {
@@ -115,6 +208,8 @@ void main() {
         HomeWidgets.channel,
         (call) async {
           if (call.method == 'launch') return launch;
+          if (call.method == 'ticks') return const <Object?>[];
+          if (call.method == 'pin') return false;
           sent.add(
             jsonDecode(call.arguments as String) as Map<String, dynamic>,
           );
@@ -193,6 +288,43 @@ void main() {
       await tapped(tester, {'open': 'today'});
       expect(find.widgetWithText(TextButton, 'Genesis 1'), findsNothing);
     });
+
+    testWidgets('a look can be chosen and a widget asked for', (tester) async {
+      launch = null;
+      native(tester);
+      final settings = await open(tester);
+      final entry = find.text('Home screen widgets');
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Plan'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add to home screen'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('cannot be asked'), findsOneWidget);
+
+      final manuscript = find.text('Manuscript page');
+      await tester.ensureVisible(manuscript);
+      await tester.pumpAndSettle();
+      await tester.tap(manuscript);
+      await tester.pumpAndSettle();
+      expect(settings.widgetLook(WidgetKind.plan), WidgetLook.page);
+      expect(settings.widgetLook(WidgetKind.verse), WidgetLook.art);
+      expect((sent.last['looks'] as Map)['plan'], 'page');
+    });
+  });
+
+  test('every look of every widget has its picture', () async {
+    for (final kind in WidgetKind.values) {
+      for (final look in WidgetLook.values) {
+        final picture = await rootBundle.load(
+          'assets/widget_looks/${kind.id}_${look.name}.webp',
+        );
+        expect(picture.lengthInBytes, greaterThan(1000));
+      }
+    }
   });
 
   group('Android resources', () {
@@ -256,12 +388,21 @@ void main() {
 
     test('layouts use only what a widget may hold', () {
       final layouts = files.keys.where((path) => path.startsWith('layout/'));
-      expect(layouts, hasLength(15));
+      // Three widgets in three looks and four themes, and the three previews.
+      expect(layouts, hasLength(39));
       for (final path in layouts) {
         final tags = RegExp(r'<([A-Za-z][\w.]*)').allMatches(xml(path));
         expect(
           {for (final tag in tags) tag[1]},
-          everyElement(isIn(['LinearLayout', 'TextView', 'ProgressBar'])),
+          everyElement(
+            isIn([
+              'FrameLayout',
+              'LinearLayout',
+              'TextView',
+              'ImageView',
+              'ProgressBar',
+            ]),
+          ),
           reason: path,
         );
       }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.0 (2026-12-04)
+- A tour on first launch that walks you through the whole app, using the app itself. Replay it any time from Today, under More
+- New home screen widgets in three looks: Icon artwork, Manuscript page and Original words. Choose a look for each one and add it from Today, More, Home screen widgets
+- On the verse widget you can share the verse or ask for another. On the plan widget you can tick the day without opening the app
+- Share a verse from the page you are reading
+- Save a backup to a file and restore it, now with your reading plan progress
+- Optional daily reminder, off until you turn it on under Plans
+- Smaller download. Android devices with Intel processors, which are rare, are no longer supported
+
 ## 0.15.0 (2026-12-04)
 - Home screen widgets: Verse of the day, Continue reading and Today's reading, in the colors of your chosen look
 - To add one, hold an empty spot on your home screen, choose Widgets, then Gecko Bible

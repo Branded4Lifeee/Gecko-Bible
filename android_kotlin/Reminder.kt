@@ -9,7 +9,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import org.json.JSONObject
 import java.util.Calendar
 
 /**
@@ -77,20 +76,15 @@ object Reminder {
             )
         }
 
-        val content = Widgets.content(context)
-        val plan = content?.optJSONObject("plan")?.takeIf { it.has("book") }
-        val verses = content?.optJSONArray("verses")
-        val verse: JSONObject? = if (verses == null || verses.length() == 0) {
-            null
-        } else {
-            verses.optJSONObject((Widgets.today() % verses.length()).toInt())
-        }
+        val plan = Widgets.planNow(context)
+        val reading = plan?.entry?.takeIf { it.has("book") }
+        val verse = Widgets.verse(Widgets.content(context))
         val title: String
         val text: String
-        val target = plan ?: verse
-        if (plan != null) {
-            title = context.getString(R.string.reminder_reading, plan.optString("readings"))
-            text = "${plan.optString("title")}  ·  ${plan.optString("detail")}"
+        val target = reading ?: verse
+        if (plan != null && reading != null) {
+            title = context.getString(R.string.reminder_reading, reading.optString("readings"))
+            text = "${plan.title}. ${reading.optString("detail")}"
         } else if (verse != null) {
             title = context.getString(R.string.reminder_verse, verse.optString("ref"))
             text = verse.optString("text")

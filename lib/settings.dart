@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/bible_repository.dart';
 import 'data/reading_plan.dart';
+import 'home_widgets/widget_look.dart';
 
 enum Appearance { system, light, sepia, dark }
 
@@ -45,6 +46,18 @@ class Settings extends ChangeNotifier {
     final all = daysRead(plan)..addAll(days);
     _save(_store.setStringList('plan.$plan', [for (final day in all) '$day']));
   }
+
+  WidgetLook widgetLook(WidgetKind kind) =>
+      WidgetLook.values.asNameMap()[_store.getString('look.${kind.id}')] ??
+      WidgetLook.art;
+
+  void setWidgetLook(WidgetKind kind, WidgetLook look) =>
+      _save(_store.setString('look.${kind.id}', look.name));
+
+  /// Whether the tour of the app has been seen or skipped.
+  bool get tourSeen => _store.getBool('tourSeen') ?? false;
+
+  set tourSeen(bool value) => _save(_store.setBool('tourSeen', value));
 
   /// When the daily reminder comes, in minutes after midnight; null when off.
   int? get reminderMinutes {

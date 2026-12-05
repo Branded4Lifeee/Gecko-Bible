@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_widgets.py -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/gw_bg_art_sepia">
+
+    <ImageView
+        android:id="@+id/gw_art"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/gw_art_pages"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="18dp"
+        android:paddingTop="10dp"
+        android:paddingRight="18dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_weight="1">
+
+                <TextView
+                    android:id="@+id/gw_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/spectral_semibold"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/gw_sepia_text"
+                    android:textSize="28sp"
+                    android:text="Gecko Bible" />
+
+                <TextView
+                    android:id="@+id/gw_detail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/spectral_regular"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/gw_sepia_muted"
+                    android:textSize="14sp"
+                    android:text="@string/gw_open_first" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/gw_number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/spectral_regular"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/gw_sepia_accent"
+                android:textSize="50sp"
+                android:includeFontPadding="false"
+                android:layout_marginStart="12dp" />
+        </LinearLayout>
+
+        <ProgressBar
+            style="?android:attr/progressBarStyleHorizontal"
+            android:id="@+id/gw_bar"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:max="100"
+            android:maxHeight="4dp"
+            android:minHeight="4dp"
+            android:progress="0"
+            android:progressDrawable="@drawable/gw_bar_sepia"
+            android:layout_marginTop="6dp" />
+    </LinearLayout>
+</FrameLayout>

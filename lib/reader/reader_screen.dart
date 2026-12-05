@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +13,7 @@ import '../settings.dart';
 import '../study/chapter_map.dart';
 import '../study/living_panel.dart';
 import '../study/name_screen.dart';
+import '../tour/tour_target.dart';
 import '../ui/backdrop.dart';
 import 'book_picker.dart';
 import 'display_sheet.dart';
@@ -89,6 +92,13 @@ class ReaderScreenState extends State<ReaderScreen> {
     unfolded ?? passage.verse ?? verses.first.number.clamp(1, 999),
   );
 
+  /// The first numbered verse, which the tour uses as its example.
+  int get _example => max(0, verses.indexWhere((v) => v.label != '0'));
+
+  /// Opens or closes the study material of the example verse, for the tour.
+  void showExample(bool open) =>
+      setState(() => unfolded = open ? verses[_example].number : null);
+
   @override
   void initState() {
     super.initState();
@@ -147,9 +157,12 @@ class ReaderScreenState extends State<ReaderScreen> {
             : const SizedBox.shrink(),
       ),
       appBar: AppBar(
-        title: TextButton(
-          onPressed: _pickPassage,
-          child: Text(title, overflow: TextOverflow.ellipsis),
+        title: TourTarget(
+          id: 'book',
+          child: TextButton(
+            onPressed: _pickPassage,
+            child: Text(title, overflow: TextOverflow.ellipsis),
+          ),
         ),
         actions: [
           IconButton(
@@ -162,16 +175,19 @@ class ReaderScreenState extends State<ReaderScreen> {
               ),
             ),
           ),
-          IconButton(
-            tooltip: 'Display settings',
-            icon: const Icon(Icons.text_fields),
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              showDragHandle: true,
-              builder: (_) => DisplaySheet(settings: settings),
+          TourTarget(
+            id: 'display',
+            child: IconButton(
+              tooltip: 'Display settings',
+              icon: const Icon(Icons.text_fields),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                showDragHandle: true,
+                builder: (_) => DisplaySheet(settings: settings),
+              ),
             ),
           ),
-          _menu(),
+          TourTarget(id: 'more', child: _menu()),
         ],
       ),
       body: Column(
@@ -186,24 +202,27 @@ class ReaderScreenState extends State<ReaderScreen> {
             ),
           Expanded(
             key: pageKey,
-            child: NotificationListener<ScrollNotification>(
-              onNotification: (_) {
-                _look();
-                return false;
-              },
-              child: GestureDetector(
-                onHorizontalDragEnd: (details) {
-                  final speed = details.primaryVelocity ?? 0;
-                  if (speed.abs() < 300) return;
-                  final next = widget.repository.adjacent(
-                    passage,
-                    speed < 0 ? 1 : -1,
-                  );
-                  if (next != null) open(next);
+            child: TourTarget(
+              id: 'page',
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (_) {
+                  _look();
+                  return false;
                 },
-                child: ListenableBuilder(
-                  listenable: Listenable.merge([widget.userData, voice]),
-                  builder: (context, _) => _page(context),
+                child: GestureDetector(
+                  onHorizontalDragEnd: (details) {
+                    final speed = details.primaryVelocity ?? 0;
+                    if (speed.abs() < 300) return;
+                    final next = widget.repository.adjacent(
+                      passage,
+                      speed < 0 ? 1 : -1,
+                    );
+                    if (next != null) open(next);
+                  },
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([widget.userData, voice]),
+                    builder: (context, _) => _page(context),
+                  ),
                 ),
               ),
             ),
@@ -245,35 +264,38 @@ class ReaderScreenState extends State<ReaderScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (index, verse) in verses.indexed)
-                    VerseTile(
-                      key: verseKeys[index],
-                      verse: verse,
-                      textSize: settings.textSize,
-                      showOriginal: settings.showOriginal,
-                      highlighted: voice.current == null
-                          ? verse.number == passage.verse
-                          : identical(verses[voice.current!], verse),
-                      mark: marks[verse.number] ?? const Mark(),
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        setState(
-                          () => unfolded = unfolded == verse.number
-                              ? null
-                              : verse.number,
-                        );
-                      },
-                      panel: unfolded == verse.number
-                          ? LivingPanel(
-                              repository: widget.repository,
-                              passage: Passage(
-                                passage.book,
-                                passage.chapter,
-                                verse.number,
-                              ),
-                              userData: widget.userData,
-                              onGo: open,
-                            )
-                          : null,
+                    _marked(
+                      index,
+                      VerseTile(
+                        key: verseKeys[index],
+                        verse: verse,
+                        textSize: settings.textSize,
+                        showOriginal: settings.showOriginal,
+                        highlighted: voice.current == null
+                            ? verse.number == passage.verse
+                            : identical(verses[voice.current!], verse),
+                        mark: marks[verse.number] ?? const Mark(),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(
+                            () => unfolded = unfolded == verse.number
+                                ? null
+                                : verse.number,
+                          );
+                        },
+                        panel: unfolded == verse.number
+                            ? LivingPanel(
+                                repository: widget.repository,
+                                passage: Passage(
+                                  passage.book,
+                                  passage.chapter,
+                                  verse.number,
+                                ),
+                                userData: widget.userData,
+                                onGo: open,
+                              )
+                            : null,
+                      ),
                     ),
                 ],
               ),
@@ -284,6 +306,10 @@ class ReaderScreenState extends State<ReaderScreen> {
       ),
     );
   }
+
+  /// Names the example verse so that the tour can point at it.
+  Widget _marked(int index, Widget tile) =>
+      index == _example ? TourTarget(id: 'verse', child: tile) : tile;
 
   /// The chapter number, set large over a field of moving light.
   Widget _heading(BuildContext context) {

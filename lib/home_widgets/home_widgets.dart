@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
+import '../data/reading_plan.dart';
 import '../plans_screen.dart';
 import '../settings.dart';
 import 'daily_verses.dart';
+import 'widget_look.dart';
 
 /// What a tap on a home screen widget asks the app to show.
 enum WidgetOpen { passage, resume, today }
@@ -67,6 +69,32 @@ String standAlone(String text) {
   return kept.startsWith(RegExp('[a-z]')) ? '…$kept' : kept;
 }
 
+/// A verse split for a decorated first letter. [initial] is empty where the
+/// verse does not open with a capital, as when it starts mid-sentence.
+({String initial, String rest}) illuminate(String text) {
+  var at = 0;
+  while (at < text.length && '“‘"\''.contains(text[at])) {
+    at++;
+  }
+  if (at >= text.length ||
+      !RegExp(r'\p{Lu}', unicode: true).hasMatch(text[at])) {
+    return (initial: '', rest: text);
+  }
+  return (initial: text[at], rest: text.substring(at + 1).trimLeft());
+}
+
+/// The Hebrew, Aramaic or Greek of verses [start] to [end], where it is held.
+String _original(
+  BibleRepository repository,
+  Passage chapter,
+  int start,
+  int end,
+) => [
+  for (final verse in repository.chapter(chapter))
+    if (verse.label != '0' && verse.number >= start && verse.number <= end)
+      ?verse.original,
+].join(' ').trim();
+
 /// The verses of the day, in the order the days take them.
 List<Map<String, Object>> verseCards(BibleRepository repository) {
   final cards = <Map<String, Object>>[];
@@ -81,9 +109,14 @@ List<Map<String, Object>> verseCards(BibleRepository repository) {
         repository.verseText(Passage(first.book, first.chapter, verse)),
     ].join(' ').trim();
     if (text.isEmpty) continue;
+    final shown = standAlone(text);
+    final (:initial, :rest) = illuminate(shown);
     cards.add({
       'ref': reference.replaceAll('-', '–'),
-      'text': standAlone(text),
+      'text': shown,
+      'initial': initial,
+      'rest': rest,
+      'original': _original(repository, first, start, end),
       'book': first.book,
       'chapter': first.chapter,
       'verse': start,
@@ -110,38 +143,80 @@ Map<String, Object> _resumeCard(BibleRepository repository, Settings settings) {
     'title': book.name,
     'number': '${passage.chapter}',
     'detail': 'Chapter ${passage.chapter} of ${book.chapters}',
+    'short': '${book.name} ${passage.chapter}',
+    'of': book.chapters == 1 ? '1 chapter' : 'of ${book.chapters} chapters',
     'text': opening?.english ?? '',
+    // The first few words, large.
+    'original':
+        opening?.original?.split(RegExp(r'\s+')).take(3).join(' ') ?? '',
     'percent': passage.chapter * 100 ~/ book.chapters,
   };
 }
 
+/// How many unread days are handed over, so that a widget can move on by
+/// itself as days are ticked there.
+const _daysAhead = 30;
+
+/// The week holding [day], one letter for each day: read (d), this one (t),
+/// still to come (o) or past the end of the plan (x).
+String _week(int day, int days, Set<int> read) => [
+  for (var i = day - day % 7; i < day - day % 7 + 7; i++)
+    if (i >= days)
+      'x'
+    else if (i == day)
+      't'
+    // Days before this one are all ticked by the time the widget shows it.
+    else if (i < day || read.contains(i))
+      'd'
+    else
+      'o',
+].join();
+
 Map<String, Object>? _planCard(BibleRepository repository, Settings settings) {
   final plan = settings.currentPlan;
   if (plan == null) return null;
-  final next = settings.nextDay(plan);
-  final percent = settings.daysRead(plan.key).length * 100 ~/ plan.days;
-  if (next == plan.days) {
-    return {
-      'title': plan.title,
-      'detail': 'Every day is ticked',
-      'readings': 'Finished',
-      'percent': percent,
-    };
-  }
-  final chapters = plan.schedule(
-    repository.books,
-    repository.chapterLengths,
-  )[next];
+  final read = {
+    for (final day in settings.daysRead(plan.key))
+      if (day >= 0 && day < plan.days) day,
+  };
+  final schedule = plan.schedule(repository.books, repository.chapterLengths);
+  final unread = [
+    for (var day = settings.nextDay(plan); day < plan.days; day++)
+      if (!read.contains(day)) day,
+  ];
+  return {
+    'key': plan.key,
+    'title': plan.title,
+    'done': read.length,
+    'total': plan.days,
+    'upcoming': [
+      for (final day in unread.take(_daysAhead))
+        _dayCard(repository, plan, day, schedule[day], read),
+    ],
+  };
+}
+
+Map<String, Object> _dayCard(
+  BibleRepository repository,
+  ReadingPlan plan,
+  int day,
+  List<Passage> chapters,
+  Set<int> read,
+) {
   final runs = planRuns(repository, chapters);
   // A plan shorter than its books can leave a day with nothing on it.
   final first = runs.firstOrNull?.$2;
+  final minutes = planMinutes(repository, chapters);
   return {
-    'title': plan.title,
+    'day': day,
     'detail':
-        'Day ${next + 1} of ${plan.days}  ·  '
-        '${planMinutes(repository, chapters)} min',
-    'readings': runs.map((run) => run.$1).join('  ·  '),
-    'percent': percent,
+        'Day ${day + 1} of ${plan.days}'
+        '${minutes == 0 ? '' : ', about $minutes '
+                  '${minutes == 1 ? 'minute' : 'minutes'}'}',
+    'readings': runs.isEmpty
+        ? 'Nothing new today'
+        : runs.map((run) => run.$1).join(', '),
+    'seals': _week(day, plan.days, read),
     if (first != null) 'book': first.book,
     if (first != null) 'chapter': first.chapter,
   };
@@ -163,6 +238,10 @@ class HomeWidgets {
 
   Map<String, Object?> content() => {
     'theme': settings.appearance.name,
+    'looks': {
+      for (final kind in WidgetKind.values)
+        kind.id: settings.widgetLook(kind).name,
+    },
     'verses': _verses,
     'resume': _resumeCard(repository, settings),
     'plan': _planCard(repository, settings),
@@ -178,6 +257,37 @@ class HomeWidgets {
     } catch (_) {
       // Widgets are an extra; the app carries on without them.
       _sent = null;
+    }
+  }
+
+  /// Records the days ticked on the plan widget since the last time.
+  Future<void> collectTicks() async {
+    try {
+      final ticks = await channel.invokeMethod<List<Object?>>('ticks');
+      for (final tick in ticks ?? const <Object?>[]) {
+        if (tick is! Map) continue;
+        final plan = ReadingPlan.all
+            .where((plan) => plan.key == tick['plan'])
+            .firstOrNull;
+        final day = tick['day'];
+        if (plan == null || day is! int || day < 0 || day >= plan.days) {
+          continue;
+        }
+        if (settings.activePlan == null) settings.activePlan = plan.key;
+        settings.setDayRead(plan.key, day, true);
+      }
+    } catch (_) {
+      // As above.
+    }
+  }
+
+  /// Asks Android to add a widget to the home screen; false where the home
+  /// screen cannot be asked.
+  Future<bool> pin(WidgetKind kind) async {
+    try {
+      return await channel.invokeMethod<bool>('pin', kind.id) ?? false;
+    } catch (_) {
+      return false;
     }
   }
 

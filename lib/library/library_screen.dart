@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/bible_repository.dart';
 import '../data/sections.dart';
 import '../reader/book_picker.dart';
+import '../tour/tour_target.dart';
 import '../ui/backdrop.dart';
 import 'timeline_screen.dart';
 
@@ -77,20 +78,23 @@ class _LibraryScreenState extends State<LibraryScreen> {
               },
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final each in <Canon?>[null, ...Canon.values])
-                  ChoiceChip(
-                    label: Text(each?.title ?? 'All'),
-                    selected: each == canon,
-                    showCheckmark: false,
-                    onSelected: (_) {
-                      HapticFeedback.selectionClick();
-                      setState(() => canon = each);
-                    },
-                  ),
-              ],
+            TourTarget(
+              id: 'canons',
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  for (final each in <Canon?>[null, ...Canon.values])
+                    ChoiceChip(
+                      label: Text(each?.title ?? 'All'),
+                      selected: each == canon,
+                      showCheckmark: false,
+                      onSelected: (_) {
+                        HapticFeedback.selectionClick();
+                        setState(() => canon = each);
+                      },
+                    ),
+                ],
+              ),
             ),
             for (final section in sections) ...[
               Padding(

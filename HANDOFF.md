@@ -1,9 +1,15 @@
 # Gecko Bible handoff
 
-Version 0.15.0.
+Version 0.16.0.
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.16.0
+- A first-launch tour over the real app, which can be replayed from Today
+- Widgets redrawn in three looks, chosen per widget in the app, with buttons to share, show another verse and tick a day
+- Share a verse, backup to a file (marks and plan progress) and an optional daily reminder
+- Smaller download: x86_64 is no longer packaged
 
 ## New in 0.15.0
 - Three Android home screen widgets: Verse of the day, Continue reading and Today's reading
@@ -13,10 +19,26 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 ## Home screen widgets
 - The widgets never open the database. The app hands them their words (lib/home_widgets/home_widgets.dart) when it opens, when settings or plan progress change and when it is left; Android keeps that copy.
 - Before the app has been opened once they say "Open Gecko Bible to fill this in".
-- The verse of the day comes from the list in lib/home_widgets/daily_verses.dart (the 66 books only), picked by the date on the phone. It changes shortly after midnight, or the next time the phone wakes. Quotation marks left open by a neighboring verse are dropped, and a mid-sentence start is marked with "…".
-- "Today's reading" is the first day of the current plan not yet ticked, the same as on the Today screen.
-- Layouts, colors and fonts under android_res/ (names starting `gw_`, and font/) are written by `python3 tool/make_widgets.py`. Change the script, not the files. A test fails if the colors differ from lib/theme.dart.
+- Three widgets (Verse of the day, Continue reading, Today's reading), each in three looks (Icon artwork, Manuscript page, Original words) and the four app themes. The look is chosen per widget kind under Today, More, Home screen widgets; every widget of one kind shares it.
+- "Add to home screen" asks the phone's launcher (Android 8 or later). Where it cannot be asked the screen says how to add one by hand.
+- The verse of the day comes from the list in lib/home_widgets/daily_verses.dart (the 66 books only), picked by the date on the phone. It changes shortly after midnight, or the next time the phone wakes. "Another verse" steps on for the rest of that day. Quotation marks left open by a neighboring verse are dropped, and a mid-sentence start is marked with "…".
+- The plan widget gets the next 30 unread days. A day ticked on the widget is kept by Android and recorded by the app the next time it is opened; the backup and the Today screen show it from then.
+- Layouts, shapes, colors and fonts under android_res/ (names starting `gw_`, and font/) and android_kotlin/WidgetLayouts.kt are written by `python3 tool/make_widgets.py`. Change the script, not the files. A test fails if the colors differ from lib/theme.dart.
+- The pictures are cut from the app icon by `tool/make_widget_art.py` (Pillow, numpy). The previews in the app (assets/widget_looks/) are drawn by `tool/render_widget_looks.py` (Playwright, Pillow), which imitates the Android filling code; run it after changing a layout.
 - The filling and tapping is android_kotlin/Widgets.kt and MainActivity.kt. The build adds the three receivers to the manifest with `make_widgets.py manifest`.
+- On Android 11 and older the corners of the artwork may show square.
+
+## The tour
+- Code in lib/tour/: the steps and their wording (tour_steps.dart), the dimmed layer and card (tour_overlay.dart) and `TourTarget`, which names a part of a screen so a step can light it up.
+- It starts on the first launch of this version, for people who updated too, until it is finished or skipped. "How to use the app" on Today replays it.
+- Where a step says to tap or swipe, doing so moves on; Next always works.
+- It closes itself if the Guide shows urgent help, so nothing covers the call button, and if a widget tap opens something else (then it is offered again next time).
+- A new feature needs a `TourTarget` and a step. test/tour_test.dart walks the whole tour and fails if a target stops being reachable by tapping.
+
+## Reminder, sharing and backup
+- The daily reminder is off until turned on under Plans. Android asks for the notification permission then. It is not exact to the minute, and is set again after a restart or an update.
+- Sharing, saving and opening files go through android_kotlin/DeviceChannel.kt; the app asks for no storage permission.
+- A backup holds highlights, bookmarks, notes and ticked plan days. Restoring adds to what is there.
 
 ## New in 0.14.0
 - Published downloads on the GitHub Releases page (how to publish: README.md)
@@ -24,7 +46,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Download and install inside the app
 
 ## Updates and going online
-- The app holds the Android internet and install-packages permissions only for updates (lib/update/, android_kotlin/). Everything else works with no connection.
+- The app holds the Android internet and install-packages permissions only for updates (lib/update/, android_kotlin/). Everything else works with no connection. The notification and start-after-restart permissions are only for the reminder.
 - It asks for `releases/latest/download/update.json` after opening or returning, at most once a day after a successful answer. No connection, no release or a bad answer does nothing.
 - The message opens by itself once per version and only on Today; after that a card stays on Today until the version is installed or skipped. About has "Check for updates" and a switch to turn the automatic check off.
 - Nothing is downloaded until the reader taps. The APK goes to the app's cache, its size and SHA-256 are compared with update.json, then it is handed to Android's installer, which asks the reader to confirm (and, the first time, to allow installs from Gecko Bible). A browser download is offered if that fails.
@@ -72,8 +94,9 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Cross-references, and links from editors' footnotes; Bible verses show which writings point to them
 - People and places for each verse, with every verse that mentions them
 - Nine reading plans balanced by length, with minutes per day and progress
-- Highlights, bookmarks and notes, with backup and restore through the clipboard
-- Read aloud (phone's voice), copy a verse, system, light, sepia and dark themes, text size
+- Highlights, bookmarks and notes, with backup and restore through a file or copied text
+- Read aloud (phone's voice), copy or share a verse, system, light, sepia and dark themes, text size
+- Optional daily reminder, home screen widgets and a tour of the app
 
 ### Study material for the Apocrypha, 1 Enoch and Jubilees
 | Books | Notes | Headings | Links to other passages |
@@ -102,7 +125,7 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | 13 Commentary | Mostly done | 66 books only |
 | 14 Dictionary | Started | No topics |
 | 15 Maps and timeline | Mostly done | Check on a phone; map artwork is plain coastlines, rivers and lakes |
-| 16 Personal study | Mostly done | Reminders, system share sheet, backup to a file, full-text index |
+| 16 Personal study | Mostly done | Full-text index |
 | 17-19 | Not started | Read aloud uses the phone's voice, not the planned recordings |
 | 20 Release | Started | Privacy policy, app bundle, store listing, testers |
 
@@ -110,7 +133,8 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | Path | Contents |
 |---|---|
 | lib/main.dart, lib/app.dart | Startup and themes |
-| lib/shell.dart | The five tabs |
+| lib/shell.dart | The five tabs, and running the tour |
+| lib/tour/ | The first-launch tour |
 | lib/today/ | Today screen |
 | lib/search_screen.dart | The one search |
 | lib/marks_screen.dart | Saved marks |
@@ -124,10 +148,12 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/theme.dart, lib/ui/, shaders/ | Colors, shared panels, glass bar, light shader |
 | lib/ui/helplines.dart, urgent_help.dart | Crisis lines (sources in docs/HELPLINES.md) |
 | lib/update/ | Update check, download, update message and changelog |
-| lib/home_widgets/ | What the home screen widgets show, and the daily verse list |
-| android_kotlin/ | Replaces the generated activity in builds: installer and home screen widgets |
+| lib/home_widgets/ | What the home screen widgets show, the daily verse list and the screen that picks a look |
+| lib/device/, lib/data/backup.dart | Sharing, files and the reminder; what a backup holds |
+| assets/widget_looks/ | Pictures of the widget looks |
+| android_kotlin/ | Replaces the generated activity in builds: installer, home screen widgets, sharing, files and reminder |
 | android_res/ | App icon, opening screen and widget resources, copied into the build |
-| tool/make_widgets.py | Writes the widget resources |
+| tool/make_widgets.py, make_widget_art.py, render_widget_looks.py | Write the widget resources, pictures and previews |
 | CHANGELOG.md | What changed in each version; bundled in the app and published with releases |
 | tool/release_info.py | Builds update.json and release notes |
 | lib/data/bible_repository.dart | All text database access and models |
@@ -154,6 +180,8 @@ Flutter 3.50.1.
     python3 tool/build_study.py <sources-dir>
     python3 tool/build_map.py <natural-earth-dir>
     python3 tool/make_widgets.py
+    python3 tool/make_widget_art.py
+    python3 tool/render_widget_looks.py
 
 The second folder for build_writings.py holds `eng-web/`, `enoch/` and `jub/`. After rebuilding any bundled database, raise `BibleRepository.contentVersion`. Raise the version in `pubspec.yaml` and `appVersion` and `appBuild` in lib/app_info_screen.dart together, and add the version to CHANGELOG.md.
 
@@ -169,7 +197,7 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 - New books and their study data go in `writings.db.gz` (under 2 MB), so the 28 MB `bible.db.gz` does not need to change for them.
 
 ## Before sharing widely
-- Install on a phone and try it. The widgets (0.15.0) and the in-app update have not been tried on one. With 0.14.0 installed, publishing 0.15.0 shows the update message.
+- Install on a phone and try it. With an earlier published version installed, publishing 0.16.0 shows the update message.
 - Choose a license (or decide to keep the code closed). The public repository has none.
 - Published versions are signed with the current key (docs/SIGNING.md). Changing it later means everyone uninstalls once.
 - Have someone knowledgeable read the book dates, introductions, section explanations and feeling verses.
@@ -179,7 +207,8 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 
 ### Not tried on a phone
 - Today screen, search, chapter map, call button, update check and download, read aloud, map and GitHub link. Check shader, blur and motion for speed and battery.
-- Home screen widgets: built and checked by tests on the files only. Check how they fit at different sizes, the midnight change and that taps land in the right place. Some phone makers' launchers limit widget refreshing.
+- Home screen widgets in all three looks: checked by tests and by drawings made from the layout files, not on a phone. Check how they fit at different sizes, the midnight change, the share, another-verse and tick buttons, adding from inside the app and that taps land in the right place. Some phone makers' launchers limit widget refreshing.
+- The tour, reminder, share sheet and backup files: the screens are tested, the Android side only by building it.
 
 ### Study data
 - Names in the books outside the 66 are matched by spelling and can be wrong; the app says so. On the chapter map such places carry a "?".
@@ -215,7 +244,7 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 - Detection of danger words is simple and can miss things.
 
 ### App
-- Highlights and notes stay on the device and are lost if the app is uninstalled; copy a backup first. Reading-plan progress is not in the backup.
+- Highlights, notes and plan progress stay on the device and are lost if the app is uninstalled; save a backup first.
 - Search shows the best 200 verse matches. Reading time assumes about 1,000 characters a minute.
 - Reading plans were redivided in 0.9.0, so days ticked earlier may cover different chapters.
 - Rebuilding the large database adds about 28 MB to Git history.

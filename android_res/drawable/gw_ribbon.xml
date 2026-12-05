@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_widgets.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="96dp"
+    android:viewportWidth="44"
+    android:viewportHeight="96">
+    <path
+        android:pathData="M0,0H44V96L22,77L0,96Z"
+        android:fillColor="#FF8E2218" />
+    <path
+        android:pathData="M5,0V84M39,0V84"
+        android:strokeColor="#FFE9C06A"
+        android:strokeWidth="1"
+        android:strokeLineCap="round" />
+</vector>

@@ -5,6 +5,8 @@ import '../compare/parallels_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/reading_plan.dart';
 import '../data/user_data.dart';
+import '../home_widgets/home_widgets.dart';
+import '../home_widgets/looks_screen.dart';
 import '../library/timeline_screen.dart';
 import '../marks_screen.dart';
 import '../plans_screen.dart';
@@ -13,6 +15,7 @@ import '../settings.dart';
 import '../study/dictionary_screen.dart';
 import '../study/mark_bar.dart';
 import '../theme.dart';
+import '../tour/tour_target.dart';
 import '../ui/backdrop.dart';
 import '../ui/panels.dart';
 import '../update/update_views.dart';
@@ -29,6 +32,8 @@ class TodayScreen extends StatelessWidget {
     required this.onGo,
     required this.onResume,
     this.updates,
+    this.homeWidgets,
+    this.onTour,
     this.now,
   });
 
@@ -43,6 +48,12 @@ class TodayScreen extends StatelessWidget {
   final VoidCallback onResume;
 
   final Updates? updates;
+
+  /// Null where there are no home screen widgets.
+  final HomeWidgets? homeWidgets;
+
+  /// Starts the tour again.
+  final VoidCallback? onTour;
 
   /// Tests fix the time of day.
   final DateTime? now;
@@ -98,66 +109,107 @@ class TodayScreen extends StatelessWidget {
             ?updates,
             ?updates?.installer,
           ]),
-          builder: (context, _) => ListView(
+          // Built whole, so that the tour can scroll to any part of it.
+          builder: (context, _) => SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(
               16,
               20,
               16,
               MediaQuery.paddingOf(context).bottom + 20,
             ),
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${_days[time.weekday - 1]} ${time.day} '
-                              '${_months[time.month - 1]}'
-                          .toUpperCase(),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        letterSpacing: 2.4,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${_days[time.weekday - 1]} ${time.day} '
+                                '${_months[time.month - 1]}'
+                            .toUpperCase(),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          letterSpacing: 2.4,
+                        ),
                       ),
-                    ),
-                    Text(
-                      greeting,
-                      style: const TextStyle(
-                        fontFamily: 'Spectral',
-                        fontSize: 36,
+                      Text(
+                        greeting,
+                        style: const TextStyle(
+                          fontFamily: 'Spectral',
+                          fontSize: 36,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              _search(context),
-              if (updates?.offered case final update?) ...[
                 const SizedBox(height: 12),
-                Panel(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.system_update_outlined),
-                      title: Text('Version ${update.version} is ready'),
-                      subtitle: Text(updateStatus(updates!.installer)),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => showUpdate(context, updates!, update),
-                    ),
-                  ],
-                ),
+                TourTarget(id: 'search', child: _search(context)),
+                if (updates?.offered case final update?) ...[
+                  const SizedBox(height: 12),
+                  Panel(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.system_update_outlined),
+                        title: Text('Version ${update.version} is ready'),
+                        subtitle: Text(updateStatus(updates!.installer)),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => showUpdate(context, updates!, update),
+                      ),
+                    ],
+                  ),
+                ],
+                const SectionLabel('Continue reading'),
+                TourTarget(id: 'continue', child: _continue(context)),
+                const SectionLabel("Today's reading"),
+                TourTarget(id: 'plan', child: _plan(context)),
+                const SectionLabel('Tools'),
+                TourTarget(id: 'tools', child: _tools(context)),
+                ..._extras(context),
+                ..._marks(context),
               ],
-              const SectionLabel('Continue reading'),
-              _continue(context),
-              const SectionLabel("Today's reading"),
-              _plan(context),
-              const SectionLabel('Tools'),
-              _tools(context),
-              ..._marks(context),
-            ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _extras(BuildContext context) {
+    final widgets = homeWidgets;
+    final tour = onTour;
+    if (widgets == null && tour == null) return const [];
+    const chevron = Icon(Icons.chevron_right);
+    return [
+      const SectionLabel('More'),
+      TourTarget(
+        id: 'extras',
+        child: Panel(
+          children: [
+            if (widgets != null)
+              ListTile(
+                leading: const Icon(Icons.widgets_outlined),
+                title: const Text('Home screen widgets'),
+                subtitle: const Text('Choose a look and add one'),
+                trailing: chevron,
+                onTap: () => _open(
+                  context,
+                  WidgetLooksScreen(settings: settings, homeWidgets: widgets),
+                ),
+              ),
+            if (tour != null)
+              ListTile(
+                leading: const Icon(Icons.school_outlined),
+                title: const Text('How to use the app'),
+                subtitle: const Text('Take the tour again'),
+                trailing: chevron,
+                onTap: tour,
+              ),
+          ],
+        ),
+      ),
+    ];
   }
 
   Widget _search(BuildContext context) {
@@ -180,9 +232,13 @@ class TodayScreen extends StatelessWidget {
             children: [
               Icon(Icons.search, color: scheme.primary),
               const SizedBox(width: 12),
-              Text(
-                'Verse, name, word or feeling',
-                style: TextStyle(color: scheme.onSurfaceVariant),
+              Expanded(
+                child: Text(
+                  'Verse, name, word or feeling',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
               ),
             ],
           ),

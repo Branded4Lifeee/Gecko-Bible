@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_widgets.py -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <gradient
+                android:angle="225"
+                android:startColor="@color/gw_dark_start"
+                android:endColor="@color/gw_dark_end" />
+        </shape>
+    </item>
+    <item android:left="9dp" android:top="9dp" android:right="9dp" android:bottom="9dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="15dp" />
+            <stroke android:width="1.5dp" android:color="@color/gw_dark_frame" />
+        </shape>
+    </item>
+    <item android:left="13dp" android:top="13dp" android:right="13dp" android:bottom="13dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp" />
+            <stroke android:width="0.7dp" android:color="@color/gw_dark_frame" />
+        </shape>
+    </item>
+</layer-list>

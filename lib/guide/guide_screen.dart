@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../compare/compare_screen.dart';
 import '../data/bible_repository.dart';
+import '../tour/tour_target.dart';
 import '../ui/backdrop.dart';
 import '../ui/urgent_help.dart';
 import 'guide_content.dart';
@@ -9,10 +10,18 @@ import 'guide_content.dart';
 /// Finds passages for a feeling and offers study paths.
 /// Nothing the reader types here is saved or sent anywhere.
 class GuideScreen extends StatefulWidget {
-  const GuideScreen({super.key, required this.repository, required this.onGo});
+  const GuideScreen({
+    super.key,
+    required this.repository,
+    required this.onGo,
+    this.onUrgent,
+  });
 
   final BibleRepository repository;
   final ValueChanged<Passage> onGo;
+
+  /// Called when urgent help appears, so that nothing is left covering it.
+  final VoidCallback? onUrgent;
 
   @override
   State<GuideScreen> createState() => _GuideScreenState();
@@ -23,14 +32,28 @@ class _GuideScreenState extends State<GuideScreen> {
   var urgent = false;
   var unmatched = false;
 
-  void _describe(String text) => setState(() {
-    chosen = matchFeelings(text);
-    urgent = needsUrgentHelp(text);
-    if (urgent && chosen.isEmpty) {
-      chosen = [feelings.firstWhere((f) => f.name == 'Hopeless')];
-    }
-    unmatched = chosen.isEmpty && text.trim().isNotEmpty;
-  });
+  bool get _showsHelp => urgent || chosen.any((f) => f.name == 'Hopeless');
+
+  void _describe(String text) {
+    setState(() {
+      chosen = matchFeelings(text);
+      urgent = needsUrgentHelp(text);
+      if (urgent && chosen.isEmpty) {
+        chosen = [feelings.firstWhere((f) => f.name == 'Hopeless')];
+      }
+      unmatched = chosen.isEmpty && text.trim().isNotEmpty;
+    });
+    if (_showsHelp) widget.onUrgent?.call();
+  }
+
+  void _choose(Feeling feeling) {
+    setState(() {
+      chosen = [feeling];
+      urgent = false;
+      unmatched = false;
+    });
+    if (_showsHelp) widget.onUrgent?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,35 +78,38 @@ class _GuideScreenState extends State<GuideScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
-                textInputAction: TextInputAction.search,
-                onSubmitted: _describe,
-                decoration: InputDecoration(
-                  hintText: 'I feel anxious about…',
-                  helperText: 'Stays on your phone. Not saved.',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
+              TourTarget(
+                id: 'feelings',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: _describe,
+                      decoration: InputDecoration(
+                        hintText: 'I feel anxious about…',
+                        helperText: 'Stays on your phone. Not saved.',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final feeling in feelings)
+                          ChoiceChip(
+                            label: Text(feeling.name),
+                            selected: chosen.contains(feeling),
+                            onSelected: (_) => _choose(feeling),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final feeling in feelings)
-                    ChoiceChip(
-                      label: Text(feeling.name),
-                      selected: chosen.contains(feeling),
-                      onSelected: (_) => setState(() {
-                        chosen = [feeling];
-                        urgent = false;
-                        unmatched = false;
-                      }),
-                    ),
-                ],
-              ),
-              if (urgent || chosen.any((f) => f.name == 'Hopeless'))
-                const UrgentHelpCard(),
+              if (_showsHelp) const UrgentHelpCard(),
               if (unmatched)
                 const Padding(
                   padding: EdgeInsets.only(top: 16),

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_widgets.py -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/gw_bg_page_light">
+
+    <ImageView
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:src="@drawable/gw_corner_tl_light"
+        android:layout_gravity="top|left"
+        android:layout_margin="5dp"
+        android:importantForAccessibility="no" />
+
+    <ImageView
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:src="@drawable/gw_corner_tr_light"
+        android:layout_gravity="top|right"
+        android:layout_margin="5dp"
+        android:importantForAccessibility="no" />
+
+    <ImageView
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:src="@drawable/gw_corner_bl_light"
+        android:layout_gravity="bottom|left"
+        android:layout_margin="5dp"
+        android:importantForAccessibility="no" />
+
+    <ImageView
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:src="@drawable/gw_corner_br_light"
+        android:layout_gravity="bottom|right"
+        android:layout_margin="5dp"
+        android:importantForAccessibility="no" />
+
+    <ImageView
+        android:layout_width="44dp"
+        android:layout_height="96dp"
+        android:src="@drawable/gw_ribbon"
+        android:layout_gravity="top|right"
+        android:layout_marginRight="30dp"
+        android:scaleType="fitXY"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/gw_number"
+        android:layout_width="44dp"
+        android:layout_height="80dp"
+        android:fontFamily="@font/spectral_semibold"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="#FFF7E3B0"
+        android:textSize="28sp"
+        android:gravity="center"
+        android:layout_gravity="top|right"
+        android:layout_marginRight="30dp" />
+
+    <LinearLayout
+        android:id="@+id/gw_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:paddingLeft="28dp"
+        android:paddingTop="16dp"
+        android:paddingRight="86dp"
+        android:paddingBottom="16dp">
+
+        <TextView
+            android:id="@+id/gw_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/spectral_semibold"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/gw_light_text"
+            android:textSize="28sp"
+            android:text="Gecko Bible" />
+
+        <TextView
+            android:id="@+id/gw_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/spectral_regular"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/gw_light_muted"
+            android:textSize="14sp"
+            android:text="@string/gw_open_first" />
+
+        <TextView
+            android:id="@+id/gw_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/spectral_regular"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/gw_light_rubric"
+            android:textSize="13sp"
+            android:text="@string/gw_continue_reading"
+            android:layout_marginTop="8dp" />
+    </LinearLayout>
+</FrameLayout>

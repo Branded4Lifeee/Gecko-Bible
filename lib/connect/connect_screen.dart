@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
+import '../tour/tour_target.dart';
 import '../ui/backdrop.dart';
 
 /// A verse with its strongest cross-references around it. Choosing one moves
@@ -73,16 +74,18 @@ class _ConnectScreenState extends State<ConnectScreen> {
                     ),
                 ],
               ),
-              if (links.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 32),
-                  child: Text(
-                    'No cross-references for this verse yet. Open a verse in the '
-                    'Old or New Testament, then come back.',
-                  ),
-                )
-              else
-                AspectRatio(aspectRatio: 0.92, child: _map(here, links)),
+              TourTarget(
+                id: 'web',
+                child: links.isEmpty
+                    ? const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 32),
+                        child: Text(
+                          'No cross-references for this verse yet. Open a verse '
+                          'in the Old or New Testament, then come back.',
+                        ),
+                      )
+                    : AspectRatio(aspectRatio: 0.92, child: _map(here, links)),
+              ),
               const SizedBox(height: 8),
               Text(
                 _label(here),

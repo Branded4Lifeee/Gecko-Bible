@@ -7,7 +7,9 @@ Offline reader with 181 books ([list](docs/BOOKS.md)), original-language subtext
 ## Get the Android app
 [Download the latest version](https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk) on an Android phone and open the file. What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
-Home screen widgets (verse of the day, continue reading, today's reading): hold an empty spot on the home screen, choose Widgets, then Gecko Bible.
+A short tour on first launch shows how to use everything; replay it from Today, under More.
+
+Home screen widgets (verse of the day, continue reading, today's reading) come in three looks. Choose one in the app under Today, More, Home screen widgets, or hold an empty spot on the home screen, choose Widgets, then Gecko Bible.
 
 ## Publish a version
 1. Raise the version in `pubspec.yaml`, and `appVersion` and `appBuild` in `lib/app_info_screen.dart`. The build number must always go up.

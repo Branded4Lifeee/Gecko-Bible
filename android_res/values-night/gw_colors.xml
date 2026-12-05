@@ -8,4 +8,14 @@
     <color name="gw_system_muted">#FFB3BCD9</color>
     <color name="gw_system_accent">#FFE2B65C</color>
     <color name="gw_system_track">#FF33447D</color>
+    <color name="gw_system_on">#FF10183A</color>
+    <color name="gw_system_chip">#1FFFFFFF</color>
+    <color name="gw_system_grow">#FF7FBF3F</color>
+    <color name="gw_system_rubric">#FFE2B65C</color>
+    <color name="gw_system_frame">#FFC99A45</color>
+    <color name="gw_system_initial">#FF14204A</color>
+    <color name="gw_system_gold">#FFF0CC7D</color>
+    <color name="gw_system_stonestart">#FF22232E</color>
+    <color name="gw_system_stoneend">#FF10111A</color>
+    <color name="gw_system_glow">#33E9C06A</color>
 </resources>

@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../tour/tour_target.dart';
+
 /// A floating frosted bar with a marker that slides between tabs.
 class GlassNav extends StatelessWidget {
   const GlassNav({super.key, required this.index, required this.onChanged});
@@ -57,34 +59,39 @@ class GlassNav extends StatelessWidget {
                     children: [
                       for (final (i, (icon, label)) in tabs.indexed)
                         Expanded(
-                          child: Semantics(
-                            selected: i == index,
-                            button: true,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(22),
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                onChanged(i);
-                              },
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    icon,
-                                    color: i == index
-                                        ? scheme.primary
-                                        : scheme.onSurfaceVariant,
-                                  ),
-                                  Text(
-                                    label,
-                                    style: TextStyle(
-                                      fontSize: 11,
+                          child: TourTarget(
+                            id: 'nav-${label.toLowerCase()}',
+                            child: Semantics(
+                              selected: i == index,
+                              button: true,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(22),
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  onChanged(i);
+                                },
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      icon,
                                       color: i == index
                                           ? scheme.primary
                                           : scheme.onSurfaceVariant,
                                     ),
-                                  ),
-                                ],
+                                    Text(
+                                      label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: i == index
+                                            ? scheme.primary
+                                            : scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

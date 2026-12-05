@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/bible_repository.dart';
 import '../data/study_repository.dart';
 import '../data/user_data.dart';
+import '../tour/tour_target.dart';
 import 'commentary_view.dart';
 import 'extras.dart';
 import 'grammar.dart';
@@ -88,19 +89,22 @@ class _LivingPanelState extends State<LivingPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 6,
-          children: [
-            for (final each in _Layer.values)
-              ChoiceChip(
-                label: Text(each.title),
-                showCheckmark: false,
-                visualDensity: VisualDensity.compact,
-                labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-                selected: each == layer,
-                onSelected: (_) => setState(() => layer = each),
-              ),
-          ],
+        TourTarget(
+          id: 'layers',
+          child: Wrap(
+            spacing: 6,
+            children: [
+              for (final each in _Layer.values)
+                ChoiceChip(
+                  label: Text(each.title),
+                  showCheckmark: false,
+                  visualDensity: VisualDensity.compact,
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                  selected: each == layer,
+                  onSelected: (_) => setState(() => layer = each),
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: 10),
         ...switch (layer) {
@@ -124,10 +128,13 @@ class _LivingPanelState extends State<LivingPanel> {
           ),
         ),
         const Divider(),
-        MarkBar(
-          userData: widget.userData,
-          passage: widget.passage,
-          quote: _quote(),
+        TourTarget(
+          id: 'marks',
+          child: MarkBar(
+            userData: widget.userData,
+            passage: widget.passage,
+            quote: _quote(),
+          ),
         ),
       ],
     );

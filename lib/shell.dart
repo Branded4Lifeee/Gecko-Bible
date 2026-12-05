@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'connect/connect_screen.dart';
@@ -10,6 +12,9 @@ import 'library/library_screen.dart';
 import 'reader/reader_screen.dart';
 import 'settings.dart';
 import 'today/today_screen.dart';
+import 'tour/tour_overlay.dart';
+import 'tour/tour_steps.dart';
+import 'tour/tour_target.dart';
 import 'ui/glass_nav.dart';
 import 'update/update_views.dart';
 import 'update/updates.dart';
@@ -23,6 +28,7 @@ class Shell extends StatefulWidget {
     required this.userData,
     this.updates,
     this.homeWidgets,
+    this.showTour = false,
   });
 
   final BibleRepository repository;
@@ -30,6 +36,9 @@ class Shell extends StatefulWidget {
   final UserData userData;
   final Updates? updates;
   final HomeWidgets? homeWidgets;
+
+  /// Whether to walk a newcomer through the app.
+  final bool showTour;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -48,15 +57,22 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   /// The verse the Connect tab starts from.
   late Passage focus;
 
+  final _targets = TourRegistry();
+  late final _steps = tourSteps(widgets: widget.homeWidgets != null);
+
+  /// The step of the tour being shown; null when there is no tour.
+  int? _tour;
+
   @override
   void initState() {
     super.initState();
+    if (widget.showTour && !widget.settings.tourSeen) _tour = 0;
     WidgetsBinding.instance.addObserver(this);
     widget.settings.addListener(_syncWidgets);
     // After the first frame, so that opening the app never waits for these.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.homeWidgets?.listen(_openFromWidget);
-      _syncWidgets();
+      _takeFromWidgets();
       _keepReminder();
       _lookForUpdate();
     });
@@ -83,15 +99,70 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _lookForUpdate();
-    // The place in the reader changes quietly, so hand it over on leaving.
-    if (state != AppLifecycleState.detached) _syncWidgets();
+    if (state == AppLifecycleState.resumed) {
+      _lookForUpdate();
+      _takeFromWidgets();
+    } else if (state != AppLifecycleState.detached) {
+      // The place in the reader changes quietly, so hand it over on leaving.
+      _syncWidgets();
+    }
   }
 
   void _syncWidgets() => widget.homeWidgets?.sync();
 
+  /// Records days ticked on a widget, then brings the widgets up to date.
+  Future<void> _takeFromWidgets() async {
+    await widget.homeWidgets?.collectTicks();
+    _syncWidgets();
+  }
+
+  /// Brings the app to where a step of the tour happens.
+  void _enterStep(int index) {
+    final step = _steps[index];
+    reader.currentState!.voice.stop();
+    if (step.tab != tab) _show(step.tab);
+    if (step.verseOpen case final open?) reader.currentState!.showExample(open);
+    setState(() => _tour = index);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(step.target));
+  }
+
+  /// Scrolls the part a step points at to where it can be seen, with room
+  /// beside it for the words.
+  void _scrollTo(String? id) {
+    if (!mounted || id == null) return;
+    final target = _targets[id];
+    final box = target?.findRenderObject();
+    if (target == null || box is! RenderBox || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final end = top + box.size.height;
+    final screen = MediaQuery.sizeOf(context).height;
+    final seen = top >= 80 && end <= screen - 100;
+    if (seen && max(top, screen - end) >= 340) return;
+    Scrollable.ensureVisible(
+      target,
+      alignment: 0.12,
+      duration: const Duration(milliseconds: 250),
+    );
+  }
+
+  /// [seen] is false when something else took over, so it is offered again.
+  void _endTour({bool seen = true}) {
+    if (_tour == null) return;
+    if (seen) widget.settings.tourSeen = true;
+    setState(() => _tour = null);
+  }
+
+  void _back() {
+    if (_tour case final index?) {
+      index == 0 ? _endTour() : _enterStep(index - 1);
+    } else {
+      _show(_today);
+    }
+  }
+
   void _openFromWidget(WidgetTarget target) {
     if (!mounted) return;
+    _endTour(seen: false);
     Navigator.of(context).popUntil((route) => route.isFirst);
     switch (target.open) {
       case WidgetOpen.passage:
@@ -107,8 +178,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final updates = widget.updates;
     if (updates == null) return;
     await updates.checkQuietly();
-    // The message opens only on Today, never over reading or another page.
-    if (!mounted || tab != _today || !ModalRoute.of(context)!.isCurrent) return;
+    // The message opens only on Today, never over reading, the tour or another
+    // page.
+    if (!mounted || tab != _today || _tour != null) return;
+    if (!ModalRoute.of(context)!.isCurrent) return;
     final update = updates.announce();
     if (update != null) await showUpdate(context, updates, update);
   }
@@ -129,52 +202,81 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     // Tabs other than the reader are only built while shown.
     Widget when(int index, Widget Function() screen) =>
         tab == index ? screen() : const SizedBox.shrink();
-    return PopScope(
-      canPop: tab == _today,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _show(_today);
-      },
-      child: Scaffold(
-        extendBody: true,
-        body: IndexedStack(
-          index: tab,
-          children: [
-            when(
-              _today,
-              () => TodayScreen(
-                repository: widget.repository,
-                settings: widget.settings,
-                userData: widget.userData,
-                updates: widget.updates,
-                onGo: _read,
-                onResume: () => _show(_reader),
-              ),
-            ),
-            ReaderScreen(
-              key: reader,
+    final scaffold = Scaffold(
+      extendBody: true,
+      body: IndexedStack(
+        index: tab,
+        children: [
+          when(
+            _today,
+            () => TodayScreen(
               repository: widget.repository,
               settings: widget.settings,
               userData: widget.userData,
+              updates: widget.updates,
+              homeWidgets: widget.homeWidgets,
+              onTour: () => _enterStep(0),
+              onGo: _read,
+              onResume: () => _show(_reader),
             ),
-            when(
-              _library,
-              () => LibraryScreen(repository: widget.repository, onGo: _read),
+          ),
+          ReaderScreen(
+            key: reader,
+            repository: widget.repository,
+            settings: widget.settings,
+            userData: widget.userData,
+          ),
+          when(
+            _library,
+            () => LibraryScreen(repository: widget.repository, onGo: _read),
+          ),
+          when(
+            _connect,
+            () => ConnectScreen(
+              repository: widget.repository,
+              start: focus,
+              onGo: _read,
             ),
-            when(
-              _connect,
-              () => ConnectScreen(
-                repository: widget.repository,
-                start: focus,
-                onGo: _read,
+          ),
+          when(
+            _guide,
+            () => GuideScreen(
+              repository: widget.repository,
+              onGo: _read,
+              onUrgent: _endTour,
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: TourTarget(
+        id: 'navbar',
+        child: GlassNav(index: tab, onChanged: _show),
+      ),
+    );
+    return PopScope(
+      canPop: _tour == null && tab == _today,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: TourScope(
+        registry: _targets,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            scaffold,
+            if (_tour case final index?)
+              TourOverlay(
+                steps: _steps,
+                index: index,
+                registry: _targets,
+                onNext: () => index + 1 < _steps.length
+                    ? _enterStep(index + 1)
+                    : _endTour(),
+                onBack: _back,
+                onEnd: _endTour,
               ),
-            ),
-            when(
-              _guide,
-              () => GuideScreen(repository: widget.repository, onGo: _read),
-            ),
           ],
         ),
-        bottomNavigationBar: GlassNav(index: tab, onChanged: _show),
       ),
     );
   }

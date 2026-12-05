@@ -18,6 +18,7 @@ class GeckoBibleApp extends StatelessWidget {
     this.updates,
     this.homeWidgets,
     this.device,
+    this.showTour = false,
   });
 
   final BibleRepository repository;
@@ -32,6 +33,9 @@ class GeckoBibleApp extends StatelessWidget {
 
   /// Null where sharing, files and reminders are not to be had.
   final Device? device;
+
+  /// Whether to walk a newcomer through the app, once.
+  final bool showTour;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +62,7 @@ class GeckoBibleApp extends StatelessWidget {
             userData: userData,
             updates: updates,
             homeWidgets: homeWidgets,
+            showTour: showTour,
           ),
         ),
       ),

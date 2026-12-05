@@ -4,7 +4,7 @@
     <item android:id="@android:id/background">
         <shape>
             <corners android:radius="2dp" />
-            <solid android:color="@color/gw_dark_track" />
+            <solid android:color="@color/gw_dark_chip" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
