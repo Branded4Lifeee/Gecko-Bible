@@ -262,9 +262,27 @@ class BibleRepository {
       _name(row),
   ];
 
+  /// People and places whose name starts with [text]: an exact name first,
+  /// then the most often mentioned. The number is how many verses name them.
+  List<(Name, int)> namesLike(String text, {int limit = 20}) {
+    final typed = text.trim().replaceAll(RegExp(r'[%\\_]'), '');
+    if (typed.isEmpty) return const [];
+    return [
+      for (final row in _query(
+        'SELECT name.*, (SELECT COUNT(*) FROM mention '
+        'WHERE mention.name = name.id) AS uses FROM name '
+        "WHERE REPLACE(name.name, '_', ' ') LIKE ? "
+        'ORDER BY name.name = ? COLLATE NOCASE DESC, uses DESC LIMIT ?',
+        ['$typed%', typed, limit],
+      ))
+        (_name(row), row['uses'] as int),
+    ];
+  }
+
   Name _name(Row row) => Name(
     row['id'] as int,
-    row['name'] as String,
+    // The source marks namesakes with underscores, as in Beth-horon_Lower.
+    (row['name'] as String).replaceAll('_', ' '),
     row['kind'] as String,
     row['summary'] as String,
     row['latitude'] == null

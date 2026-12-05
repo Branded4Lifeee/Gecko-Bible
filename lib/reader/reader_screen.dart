@@ -118,8 +118,12 @@ class ReaderScreenState extends State<ReaderScreen> {
           IconButton(
             tooltip: 'Search',
             icon: const Icon(Icons.search),
-            onPressed: () =>
-                _openFrom(SearchScreen(repository: widget.repository)),
+            onPressed: () => _openFrom(
+              SearchScreen(
+                repository: widget.repository,
+                userData: widget.userData,
+              ),
+            ),
           ),
           IconButton(
             tooltip: 'Display settings',

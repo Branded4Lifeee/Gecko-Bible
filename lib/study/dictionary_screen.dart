@@ -48,3 +48,35 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
     );
   }
 }
+
+/// One dictionary entry on its own page.
+class DictionaryEntryScreen extends StatelessWidget {
+  const DictionaryEntryScreen({super.key, required this.entry});
+
+  final DictionaryEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(entry.term)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+        children: [
+          Text(
+            "${entry.source}'s dictionary",
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          SelectableText(
+            entry.body,
+            style: const TextStyle(
+              fontFamily: 'Spectral',
+              fontSize: 17,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

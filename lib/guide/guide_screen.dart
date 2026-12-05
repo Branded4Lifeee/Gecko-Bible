@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../compare/compare_screen.dart';
 import '../data/bible_repository.dart';
 import '../ui/backdrop.dart';
+import '../ui/urgent_help.dart';
 import 'guide_content.dart';
 
 /// Finds passages for a feeling and offers study paths.
@@ -82,14 +83,7 @@ class _GuideScreenState extends State<GuideScreen> {
                 ],
               ),
               if (urgent || chosen.any((f) => f.name == 'Hopeless'))
-                Card(
-                  color: theme.colorScheme.secondaryContainer,
-                  margin: const EdgeInsets.only(top: 16),
-                  child: const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text(urgentHelp),
-                  ),
-                ),
+                const UrgentHelpCard(),
               if (unmatched)
                 const Padding(
                   padding: EdgeInsets.only(top: 16),
