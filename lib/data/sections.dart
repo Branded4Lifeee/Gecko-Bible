@@ -55,5 +55,5 @@ const dateNote =
 
 /// Where the links in the ancient writings come from.
 const editorLinkNote =
-    'These links follow the footnotes of older printed translations. They show '
-    'what the editors compared, not proof that one text quotes another.';
+    'These links follow references printed by translators and editors. They '
+    'show what they compared, not proof that one text quotes another.';

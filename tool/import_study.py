@@ -127,51 +127,125 @@ def roman(numeral):
     return sum(-v if v < max(values[i:]) else v for i, v in enumerate(values))
 
 
-def enoch(path):
-    """Return {chapter: [[label, text]]} from the Gutenberg Charles edition."""
+_ENOCH_HEADING = re.compile(
+    r"(?P<refs>[IVXLC0-9\s.,\-–]*)[_=](?P<title>[^_=]{8,})[_=]\.?"
+    r"(?P<tail>\s*\([^)]*\)\.?)?")
+_ENOCH_PART = re.compile(
+    r"(?:(?P<refs>[IVXLC]+\.)\s)?(?P<title>[A-Z][A-Z ,’\-—]{6,})\."
+    r"(?:\s\(?[IVXLC]+[-–][IVXLC]+\.?\)?)?")
+# Chapters 22, 27 and 32 print two witnesses one after the other.
+_ENOCH_COLUMNS = {"E": "Ethiopic version", "G^g": "Greek version"}
+
+
+def _title_case(text):
+    words = text.lower().split()
+    return " ".join(
+        word if index and word in ("a", "an", "and", "of", "the", "to")
+        else "-".join(part.capitalize() for part in word.split("-"))
+        for index, word in enumerate(words))
+
+
+def enoch(path, headings=None, notes=None):
+    """Return {chapter: [[label, text]]} from the Gutenberg Charles edition.
+
+    If given, headings receives {(chapter, position): section heading} and notes
+    receives [(chapter, verse, text)] for the editors' bracketed remarks.
+    """
     text = path.read_text(encoding="utf-8-sig").replace("\r", "")
     text = text[re.search(r"^I\. 1\. The words of the blessing", text, re.M).start():]
     text = text[:text.index("PRINTED IN GREAT BRITAIN")]
+    # Verses printed in lettered parts: "6_a._" and a later "_b._".
+    text = re.sub(r"(\d{1,3})\s*_([a-l])\._", r"\1\2.", text)
+    text = re.sub(r"(?<=\s)_[a-l]\._\s", "", text)
     chapters, current, pending = {}, None, None
+    waiting, titles, remarks = [], {}, []
+    column = continued = None
+    after_greek = False
+
+    def add(label, body):
+        entry = [label, body]
+        current.append(entry)
+        if waiting:
+            titles[id(entry)] = " / ".join(waiting)
+            waiting.clear()
+        for remark in remarks:
+            if notes is not None:
+                number = next(c for c, v in chapters.items() if v is current)
+                notes.append((number, int(label), remark))
+        remarks.clear()
+
     for paragraph in re.split(r"\n\s*\n", text):
         joined = " ".join(paragraph.split())
-        # Section headings are italic, optionally led by chapter numerals.
-        if re.fullmatch(r"([IVXLC]+([-–][IVXLC]+)?\.\s+)*_[^_]+_\.?", joined):
-            # Some chapters are numbered only in their heading.
-            single = re.match(r"([IVXLC]+)\. _", joined)
-            pending = roman(single.group(1)) if single else None
+        if not joined:
             continue
-        if re.fullmatch(r"[IVXLC]+([-–][IVXLC]+)?\.( [A-Z ]+\.?)?", joined):
+        if joined in _ENOCH_COLUMNS:
+            column, after_greek = joined, False
+            waiting.append(_ENOCH_COLUMNS[joined])
+            continue
+        if joined.endswith("—EDD.]"):
+            remarks.append(joined.strip("[]"))
+            continue
+        heading = _ENOCH_HEADING.fullmatch(joined) or _ENOCH_PART.fullmatch(joined)
+        if heading:
+            title = heading["title"].strip(" .")
+            if heading.re is _ENOCH_PART:
+                title = _title_case(title)
+            elif heading["tail"]:
+                title = f"{title} {heading['tail'].strip(' .')}"
+            waiting.append(title)
+            refs = heading["refs"] or ""
+            named = re.search(r"([IVXLC]+)\.\s*\d", refs)
+            every = re.findall(r"([IVXLC]+)\.", refs)
+            if named or every:
+                pending = roman(named[1] if named else every[-1])
+            after_greek = False
             continue
         marker = r"(?m)^\s*\[?([IVXLC]+)\. (?=\[?\d|[A-Z‘“〚⌜])"
         pieces = re.split(marker, paragraph)
-        if pending and len(pieces) == 1 and joined.startswith("1. "):
-            if pending not in chapters:
-                current = chapters[pending] = []
+        # A heading can be the only place that names the chapter.
+        if pending and len(pieces) == 1 and re.match(r"[\[〚⌜†]*\d{1,3}[a-l]?\. ", joined):
+            current = chapters.setdefault(pending, [])
         pending = None
+        if after_greek:
+            waiting.insert(0, "Both versions")
         for index, piece in enumerate(pieces):
             if index % 2:
                 current = chapters.setdefault(roman(piece), [])
                 continue
             if current is None:
                 continue
-            parts = re.split(r"(?<![\w.,])[\[〚⌜(†]*(\d{1,3})[a-d]?\. ", " ".join(piece.split()))
+            parts = re.split(r"(?<![\w.,])[\[〚⌜(†]*(\d{1,3})[a-l]?\. ",
+                             " ".join(piece.split()))
             lead = parts[0].strip()
             if lead:
-                if current:
-                    current[-1][1] += " " + lead
+                if not current:
+                    add("1", lead)
+                elif column:
+                    # Each witness keeps its own text of a verse begun above.
+                    label = current[-1][0]
+                    if column == "G^g" and continued:
+                        label = continued
+                    elif column == "E":
+                        continued = label
+                    add(label, lead)
                 else:
-                    current.append(["1", lead])
+                    current[-1][1] += " " + lead
             for label, body in zip(parts[1::2], parts[2::2]):
                 previous = int(current[-1][0]) if current else 0
                 # A large jump is a number inside the prose, not a verse.
                 if int(label) > previous + 12:
                     current[-1][1] += f" {label}. {body.strip()}"
                 else:
-                    current.append([label, body.strip()])
-    for verses in chapters.values():
-        for verse in verses:
-            verse[1] = re.sub(r"[_=]", "", verse[1]).strip()
+                    add(label, body.strip())
+        after_greek = column == "G^g"
+        if after_greek:
+            continued = None
+        column = None
+    for chapter, verses in chapters.items():
+        for position, verse in enumerate(verses):
+            if headings is not None and id(verse) in titles:
+                headings[(chapter, position)] = titles[id(verse)]
+            verse[1] = " ".join(re.sub(r"[_=]", "", verse[1]).split())
     return chapters
 
 

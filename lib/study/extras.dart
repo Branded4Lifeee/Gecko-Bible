@@ -19,7 +19,7 @@ class FootNotes extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          "Footnotes from the older printed translation, in its editors' words.",
+          "Footnotes printed with this translation, in its editors' words.",
           style: Theme.of(context).textTheme.bodySmall,
         ),
         for (final note in notes)

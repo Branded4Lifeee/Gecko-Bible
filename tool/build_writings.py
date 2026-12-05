@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build assets/writings.db.gz: the New Testament-era books and book introductions.
+"""Build assets/writings.db.gz: the later books and the study data around them.
 
-Usage: python3 tool/build_writings.py SOURCES_DIR
+Usage: python3 tool/build_writings.py SOURCES_DIR MAIN_SOURCES_DIR
 
-This is kept apart from the main database so that adding books does not add
+SOURCES_DIR holds the later books and names; MAIN_SOURCES_DIR is the folder
+tool/build_db.py reads (eng-web, enoch, jub). This is kept apart from the main database so that adding books does not add
 another copy of the large file to the repository. The app merges the two when it
 first runs.
 """
@@ -15,6 +16,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import core_extras
 import import_writings as parse
 from import_names import names
 from build_db import BOOKS
@@ -43,34 +45,48 @@ CREATE TABLE mention(book INTEGER, chapter INTEGER, verse INTEGER, name INTEGER)
 CORE_CODES = [code for code, *_ in BOOKS] + ["1EN", "JUB"]
 
 
-def core_verses():
-    """Every (book id, chapter, verse) in the main database."""
+def core_database(sql):
+    """Rows of a query on the main database."""
     with tempfile.TemporaryDirectory() as scratch:
         path = Path(scratch) / "bible.db"
         path.write_bytes(gzip.decompress((ASSETS / "bible.db.gz").read_bytes()))
         db = sqlite3.connect(path)
-        found = {(book, chapter, int(label)) for book, chapter, label in
-                 db.execute("SELECT book, chapter, label FROM verse")
-                 if label.isdigit()}
+        rows = db.execute(sql).fetchall()
         db.close()
-        return found
+        return rows
+
+
+def core_verses():
+    """Every (book id, chapter, verse) in the main database."""
+    return {(book, chapter, int(label)) for book, chapter, label in
+            core_database("SELECT book, chapter, label FROM verse")
+            if label.isdigit()}
 
 
 def ordinary_words():
     """Words the main Bible text uses in lower case."""
-    with tempfile.TemporaryDirectory() as scratch:
-        path = Path(scratch) / "bible.db"
-        path.write_bytes(gzip.decompress((ASSETS / "bible.db.gz").read_bytes()))
-        db = sqlite3.connect(path)
-        words = set()
-        for (text,) in db.execute("SELECT english FROM verse WHERE book <= 81"):
-            words.update(re.findall(r"(?<![A-Za-z])[a-z]+", text))
-        db.close()
-        return words
+    words = set()
+    for (text,) in core_database("SELECT english FROM verse WHERE book <= 81"):
+        words.update(re.findall(r"(?<![A-Za-z])[a-z]+", text))
+    return words
 
 
-def match_names(db, first_book):
-    """Match people and places in the later books by spelling alone.
+# Books (by id) where a spelling mostly means somebody or somewhere other than
+# the best known Bible entry. Found by reading the matches.
+NOT_THE_SAME = {
+    "Absalom": (47, 48), "Annas": (49,), "Beor": (83,), "Berea": (47,),
+    "Carmel": (41,), "Deborah": (40, 83), "Demetrius": (47, 48),
+    "Eleazar": (47, 48, 49, 52, 54), "Ephron": (47, 48), "Gideon": (41,),
+    "Jason": (47, 48, 54), "Jesus": (44, 49), "Jonathan": (47, 48, 49),
+    "Joram": (49,), "Joseph": (41, 47, 48), "Kidron": (47,),
+    "Lysias": (47, 48), "Merari": (41,), "Nathanael": (41, 49),
+    "Sarah": (40,), "Saul": (83,), "Simeon": (47,), "Titus": (48,),
+    "Zacchaeus": (48,),
+}
+
+
+def match_names(db, verses):
+    """Match people and places in other books by spelling alone.
 
     Only names that are not ordinary words, and where one entry clearly
     accounts for most Bible mentions of that spelling, are used.
@@ -88,19 +104,62 @@ def match_names(db, first_book):
                 and total >= 3 and total >= 0.8 * sum(n for n, _ in entries)):
             chosen[name] = best
     rows = set()
-    for book, chapter, label, text in db.execute(
-            "SELECT book, chapter, label, english FROM verse WHERE book >= ?",
-            (first_book,)):
-        if label.isdigit():
+    for book, chapter, label, text in verses:
+        number = re.match(r"\d+", label)
+        if number:
             for word in re.findall(r"(?<![A-Za-z])[A-Z][a-z]+", text):
-                if word in chosen:
-                    rows.add((book, chapter, int(label), chosen[word]))
+                if word in chosen and book not in NOT_THE_SAME.get(word, ()):
+                    rows.add((book, chapter, int(number.group()), chosen[word]))
     db.executemany("INSERT INTO guess VALUES(?,?,?,?)", sorted(rows))
     return len(rows)
 
 
+def add_links(db, links, known):
+    """Store links whose target verse exists. Returns how many did not."""
+    best, skipped = {}, 0
+    for *key, end, loose in links:
+        _, _, _, to, to_chapter, to_verse = key
+        if (to, to_chapter, to_verse) not in known:
+            skipped += 1
+            continue
+        if end is not None and end <= to_verse:
+            end = None
+        if tuple(key[:3]) == tuple(key[3:]):
+            continue
+        key = tuple(key)
+        if key not in best or loose < best[key][1]:
+            best[key] = (end, loose)
+    db.executemany("INSERT INTO link VALUES(?,?,?,?,?,?,?,?)",
+                   [(*key, *value) for key, value in sorted(best.items())])
+    return skipped
+
+
+def add_core_extras(db, sources, known):
+    """Footnotes and links for the books already in the main database.
+
+    1 Enoch and Jubilees are also stored again, with their printed headings;
+    the app replaces the main database's copy with this one. Returns how many
+    links pointed nowhere.
+    """
+    ids = {code: book for book, code in enumerate(CORE_CODES, 1)}
+    books = core_database("SELECT id, name FROM book")
+    codes = {ids[code]: code for code, _, section, _ in BOOKS
+             if section == "Apocrypha"}
+    lengths = {(code, chapter): length for code in ("GEN", "EXO")
+               for chapter, length in core_database(
+                   "SELECT chapter, MAX(CAST(label AS INTEGER)) FROM verse "
+                   f"WHERE book = {ids[code]} GROUP BY chapter")}
+    notes, links = core_extras.apocrypha(sources, books, codes)
+    enoch, enoch_notes, enoch_links = core_extras.enoch(sources, ids)
+    jubilees, jubilees_links = core_extras.jubilees(sources, ids, lengths)
+    db.executemany("INSERT INTO note VALUES(?,?,?,?)", notes + enoch_notes)
+    db.executemany("INSERT INTO verse VALUES(?,?,?,?,?,?,NULL,NULL)",
+                   enoch + jubilees)
+    return add_links(db, links + enoch_links + jubilees_links, known)
+
+
 def main():
-    sources = Path(sys.argv[1])
+    sources, main_sources = Path(sys.argv[1]), Path(sys.argv[2])
     target = ASSETS / "writings.db.gz"
     known, skipped = core_verses(), 0
     with tempfile.TemporaryDirectory() as scratch:
@@ -136,7 +195,7 @@ def main():
                     "INSERT INTO verse VALUES(?,?,?,?,?,?,NULL,NULL)",
                     [(book_id, number, order, label, heading, text)
                      for order, (label, text, heading) in enumerate(verses)])
-            links = {}
+            links = []
             for chapter, label, body in notes:
                 if not label.isdigit() or chapter not in numbers:
                     continue
@@ -144,20 +203,12 @@ def main():
                 db.execute("INSERT INTO note VALUES(?,?,?,?)", (*here, body))
                 opening = references(body)
                 for to, to_chapter, to_verse, end in opening + mentioned(body):
-                    found = (CORE_CODES.index(to) + 1, to_chapter, to_verse)
-                    if found not in known:
-                        skipped += 1
-                        continue
-                    if end is not None and end <= to_verse:
-                        end = None
                     loose = int((to, to_chapter, to_verse, end) not in opening
                                 and not any(o[:3] == (to, to_chapter, to_verse)
                                             for o in opening))
-                    key = (*here, *found)
-                    if key not in links or loose < links[key][1]:
-                        links[key] = (end, loose)
-            db.executemany("INSERT INTO link VALUES(?,?,?,?,?,?,?,?)",
-                           [(*key, *value) for key, value in sorted(links.items())])
+                    links.append((*here, CORE_CODES.index(to) + 1, to_chapter,
+                                  to_verse, end, loose))
+            skipped += add_links(db, links, known)
             words = sum(len(v[1].split()) for c in chapters.values() for v in c)
             print(f"{name}: {len(chapters)} ch, "
                   f"{sum(map(len, chapters.values()))} v, {words} words")
@@ -167,7 +218,11 @@ def main():
                        (name_id, name, kind, summary, *(position or (None, None))))
             db.executemany("INSERT INTO mention VALUES(?,?,?,?)",
                            [(*ref, name_id) for ref in sorted(refs)])
-        guessed = match_names(db, len(CORE_CODES) + 1)
+        skipped += add_core_extras(db, main_sources, known)
+        guessed = match_names(db, core_database(
+            "SELECT book, chapter, label, english FROM verse "
+            "WHERE book BETWEEN 40 AND 54") + db.execute(
+            "SELECT book, chapter, label, english FROM verse").fetchall())
         print("matched names:", guessed,
               "in books:", db.execute("SELECT COUNT(DISTINCT book) FROM guess").fetchone()[0])
         print("notes:", db.execute("SELECT COUNT(*) FROM note").fetchone()[0],

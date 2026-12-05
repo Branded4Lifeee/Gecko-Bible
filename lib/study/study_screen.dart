@@ -214,8 +214,11 @@ class _StudyScreenState extends State<StudyScreen> {
             ]),
             if (links.isNotEmpty)
               section('Linked passages', [
-                // Books 82 on are the writings outside the main collections.
-                if (passage.book >= 82)
+                // The main collections use a general cross reference list.
+                if (!const [
+                  'Old Testament',
+                  'New Testament',
+                ].contains(book.section))
                   Text(editorLinkNote, style: theme.textTheme.bodySmall),
                 for (final link in links)
                   ListTile(

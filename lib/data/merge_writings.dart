@@ -11,6 +11,10 @@ void mergeWritings(String biblePath, String writingsPath, String studyPath) {
     db.execute('ATTACH DATABASE ? AS study', [studyPath]);
     db.execute('BEGIN');
     db.execute('INSERT INTO book SELECT * FROM extra.book');
+    // The smaller database carries newer copies of a few of the main books.
+    db.execute(
+      'DELETE FROM verse WHERE book IN (SELECT DISTINCT book FROM extra.verse)',
+    );
     db.execute('INSERT INTO verse SELECT * FROM extra.verse');
     db.execute('CREATE TABLE book_info AS SELECT * FROM extra.book_info');
     for (final table in ['name', 'mention', 'link', 'note', 'guess']) {
