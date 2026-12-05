@@ -288,18 +288,9 @@ class TodayScreen extends StatelessWidget {
     );
   }
 
-  /// The plan last worked on, or else any with a day ticked.
-  ReadingPlan? get _active =>
-      ReadingPlan.all
-          .where((plan) => plan.key == settings.activePlan)
-          .firstOrNull ??
-      ReadingPlan.all
-          .where((plan) => settings.daysRead(plan.key).isNotEmpty)
-          .firstOrNull;
-
   Widget _plan(BuildContext context) {
     final theme = Theme.of(context);
-    final plan = _active;
+    final plan = settings.currentPlan;
     final plans = TextButton(
       onPressed: () => _open(
         context,
@@ -340,10 +331,7 @@ class TodayScreen extends StatelessWidget {
     }
 
     final read = settings.daysRead(plan.key);
-    var next = 0;
-    while (next < plan.days && read.contains(next)) {
-      next++;
-    }
+    final next = settings.nextDay(plan);
     if (next == plan.days) {
       return card([
         Text(plan.title, style: theme.textTheme.titleMedium),

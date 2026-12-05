@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_widgets.py -->
+<resources>
+    <string name="gw_no_plan">No reading plan yet</string>
+    <string name="gw_no_plan_detail">Tap to choose one</string>
+    <string name="gw_open_first">Open Gecko Bible to fill this in</string>
+    <string name="gw_sample_verse">Your word is a lamp to my feet and a light to my path.</string>
+    <string name="gw_sample_opening">Now there was a man of the Pharisees named Nicodemus, a leader of the Jews.</string>
+    <string name="gw_verse_name">Verse of the day</string>
+    <string name="gw_verse_description">A new verse each day</string>
+    <string name="gw_verse_label">VERSE OF THE DAY</string>
+    <string name="gw_continue_name">Continue reading</string>
+    <string name="gw_continue_description">Return to where you left off</string>
+    <string name="gw_continue_label">CONTINUE READING</string>
+    <string name="gw_plan_name">Today\'s reading</string>
+    <string name="gw_plan_description">The next day of your reading plan</string>
+    <string name="gw_plan_label">TODAY\'S READING</string>
+</resources>

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -14,13 +15,68 @@ import kotlin.concurrent.thread
 
 /**
  * Replaces the generated activity in builds (see .github/workflows/build.yml).
- * Adds one thing: handing a downloaded update to Android's installer, which
- * asks the reader to confirm. Android refuses it unless it is signed with the
- * same key as this app.
+ * Adds two things: handing a downloaded update to Android's installer, which
+ * asks the reader to confirm (Android refuses it unless it is signed with the
+ * same key as this app), and passing words and taps between the app and its
+ * home screen widgets (Widgets.kt).
  */
 class MainActivity : FlutterActivity() {
+    private var widgets: MethodChannel? = null
+
+    /** Whether the Dart side is up and has asked how it was started. */
+    private var listening = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // A tap on a widget counts once, not again when Android rebuilds the app.
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY
+        if (savedInstanceState != null || fromHistory != 0) intent.removeExtra(Widgets.EXTRA_OPEN)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (listening) {
+            takeTarget(intent)?.let { widgets?.invokeMethod("open", it) }
+        } else {
+            // Still starting: keep it until the app asks.
+            setIntent(intent)
+        }
+    }
+
+    /** Where a widget asked to go, read only once. */
+    private fun takeTarget(intent: Intent): Map<String, Any>? {
+        val open = intent.getStringExtra(Widgets.EXTRA_OPEN) ?: return null
+        intent.removeExtra(Widgets.EXTRA_OPEN)
+        return mapOf(
+            "open" to open,
+            "book" to intent.getIntExtra(Widgets.EXTRA_BOOK, 0),
+            "chapter" to intent.getIntExtra(Widgets.EXTRA_CHAPTER, 0),
+            "verse" to intent.getIntExtra(Widgets.EXTRA_VERSE, 0),
+        )
+    }
+
+    private fun connectWidgets(flutterEngine: FlutterEngine) {
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gecko/widgets")
+        widgets = channel
+        channel.setMethodCallHandler { call, result ->
+            val content = call.arguments as? String
+            when {
+                call.method == "update" && content != null -> {
+                    Widgets.save(applicationContext, content)
+                    result.success(null)
+                }
+                call.method == "launch" -> {
+                    listening = true
+                    result.success(takeTarget(intent))
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        connectWidgets(flutterEngine)
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gecko/update")
         InstallReceiver.onFailure = { status -> channel.invokeMethod("failed", status) }
         channel.setMethodCallHandler { call, result ->

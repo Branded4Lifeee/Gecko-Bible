@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 (2026-12-04)
+- Home screen widgets: Verse of the day, Continue reading and Today's reading, in the colors of your chosen look
+- To add one, hold an empty spot on your home screen, choose Widgets, then Gecko Bible
+- Tap a widget to open that place in the app
+- Typing "Song of Songs" or "Song of Solomon" now finds the book
+
 ## 0.14.0 (2026-12-04)
 - First published download
 - Optional updates: when there is internet, the app checks GitHub for a newer version, shows what changed, and can download and install it inside the app. Everything else works offline, and the check can be turned off

@@ -234,6 +234,8 @@ class BibleRepository {
     'jas': 'james',
     'php': 'philippians',
     'phm': 'philemon',
+    'songofsongs': 'song',
+    'songofsolomon': 'song',
   };
 
   /// Reads a typed reference such as "John 3:16" or "1 cor 13".

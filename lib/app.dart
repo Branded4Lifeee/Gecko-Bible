@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'data/bible_repository.dart';
 import 'data/user_data.dart';
+import 'home_widgets/home_widgets.dart';
 import 'settings.dart';
 import 'shell.dart';
 import 'theme.dart';
@@ -14,6 +15,7 @@ class GeckoBibleApp extends StatelessWidget {
     required this.settings,
     required this.userData,
     this.updates,
+    this.homeWidgets,
   });
 
   final BibleRepository repository;
@@ -22,6 +24,9 @@ class GeckoBibleApp extends StatelessWidget {
 
   /// Null where the app should never look for updates, as in most tests.
   final Updates? updates;
+
+  /// Null where there are no home screen widgets to keep up to date.
+  final HomeWidgets? homeWidgets;
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +42,7 @@ class GeckoBibleApp extends StatelessWidget {
         },
         theme: appTheme(
           Brightness.light,
-          paper: settings.appearance == Appearance.sepia
-              ? const Color(0xFFF4ECD8)
-              : null,
+          paper: settings.appearance == Appearance.sepia ? sepiaPaper : null,
         ),
         darkTheme: appTheme(Brightness.dark),
         home: Shell(
@@ -47,6 +50,7 @@ class GeckoBibleApp extends StatelessWidget {
           settings: settings,
           userData: userData,
           updates: updates,
+          homeWidgets: homeWidgets,
         ),
       ),
     );

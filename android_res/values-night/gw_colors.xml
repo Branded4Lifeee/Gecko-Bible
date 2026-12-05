@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_widgets.py -->
+<resources>
+    <color name="gw_system_start">#FF1E2D60</color>
+    <color name="gw_system_end">#FF15214A</color>
+    <color name="gw_system_edge">#59E2B65C</color>
+    <color name="gw_system_text">#FFF4F0E4</color>
+    <color name="gw_system_muted">#FFB3BCD9</color>
+    <color name="gw_system_accent">#FFE2B65C</color>
+    <color name="gw_system_track">#FF33447D</color>
+</resources>

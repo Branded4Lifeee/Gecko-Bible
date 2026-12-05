@@ -4,6 +4,7 @@ import 'connect/connect_screen.dart';
 import 'data/bible_repository.dart';
 import 'data/user_data.dart';
 import 'guide/guide_screen.dart';
+import 'home_widgets/home_widgets.dart';
 import 'library/library_screen.dart';
 import 'reader/reader_screen.dart';
 import 'settings.dart';
@@ -20,12 +21,14 @@ class Shell extends StatefulWidget {
     required this.settings,
     required this.userData,
     this.updates,
+    this.homeWidgets,
   });
 
   final BibleRepository repository;
   final Settings settings;
   final UserData userData;
   final Updates? updates;
+  final HomeWidgets? homeWidgets;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -48,12 +51,18 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // After the first frame, so that opening the app never waits for this.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _lookForUpdate());
+    widget.settings.addListener(_syncWidgets);
+    // After the first frame, so that opening the app never waits for these.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.homeWidgets?.listen(_openFromWidget);
+      _syncWidgets();
+      _lookForUpdate();
+    });
   }
 
   @override
   void dispose() {
+    widget.settings.removeListener(_syncWidgets);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -61,6 +70,23 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _lookForUpdate();
+    // The place in the reader changes quietly, so hand it over on leaving.
+    if (state != AppLifecycleState.detached) _syncWidgets();
+  }
+
+  void _syncWidgets() => widget.homeWidgets?.sync();
+
+  void _openFromWidget(WidgetTarget target) {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    switch (target.open) {
+      case WidgetOpen.passage:
+        _read(target.passage!);
+      case WidgetOpen.resume:
+        _show(_reader);
+      case WidgetOpen.today:
+        _show(_today);
+    }
   }
 
   Future<void> _lookForUpdate() async {

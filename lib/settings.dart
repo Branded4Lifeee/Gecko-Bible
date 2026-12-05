@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/bible_repository.dart';
+import 'data/reading_plan.dart';
 
 enum Appearance { system, light, sepia, dark }
 
@@ -46,6 +47,23 @@ class Settings extends ChangeNotifier {
   set activePlan(String? key) {
     if (key == null || key == activePlan) return;
     _save(_store.setString('activePlan', key));
+  }
+
+  /// The plan last worked on, or else any with a day ticked.
+  ReadingPlan? get currentPlan =>
+      ReadingPlan.all.where((plan) => plan.key == activePlan).firstOrNull ??
+      ReadingPlan.all
+          .where((plan) => daysRead(plan.key).isNotEmpty)
+          .firstOrNull;
+
+  /// The first day not yet ticked; equal to [ReadingPlan.days] when finished.
+  int nextDay(ReadingPlan plan) {
+    final read = daysRead(plan.key);
+    var next = 0;
+    while (next < plan.days && read.contains(next)) {
+      next++;
+    }
+    return next;
   }
 
   Passage get lastPassage =>

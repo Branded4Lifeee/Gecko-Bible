@@ -1,9 +1,22 @@
 # Gecko Bible handoff
 
-Version 0.14.0.
+Version 0.15.0.
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.15.0
+- Three Android home screen widgets: Verse of the day, Continue reading and Today's reading
+- They use the colors of the look chosen in the app (dark, light, sepia or system)
+- A tap opens that place in the app
+
+## Home screen widgets
+- The widgets never open the database. The app hands them their words (lib/home_widgets/home_widgets.dart) when it opens, when settings or plan progress change and when it is left; Android keeps that copy.
+- Before the app has been opened once they say "Open Gecko Bible to fill this in".
+- The verse of the day comes from the list in lib/home_widgets/daily_verses.dart (the 66 books only), picked by the date on the phone. It changes shortly after midnight, or the next time the phone wakes. Quotation marks left open by a neighboring verse are dropped, and a mid-sentence start is marked with "…".
+- "Today's reading" is the first day of the current plan not yet ticked, the same as on the Today screen.
+- Layouts, colors and fonts under android_res/ (names starting `gw_`, and font/) are written by `python3 tool/make_widgets.py`. Change the script, not the files. A test fails if the colors differ from lib/theme.dart.
+- The filling and tapping is android_kotlin/Widgets.kt and MainActivity.kt. The build adds the three receivers to the manifest with `make_widgets.py manifest`.
 
 ## New in 0.14.0
 - Published downloads on the GitHub Releases page (how to publish: README.md)
@@ -111,7 +124,10 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/theme.dart, lib/ui/, shaders/ | Colors, shared panels, glass bar, light shader |
 | lib/ui/helplines.dart, urgent_help.dart | Crisis lines (sources in docs/HELPLINES.md) |
 | lib/update/ | Update check, download, update message and changelog |
-| android_kotlin/ | Replaces the generated activity in builds to run the installer |
+| lib/home_widgets/ | What the home screen widgets show, and the daily verse list |
+| android_kotlin/ | Replaces the generated activity in builds: installer and home screen widgets |
+| android_res/ | App icon, opening screen and widget resources, copied into the build |
+| tool/make_widgets.py | Writes the widget resources |
 | CHANGELOG.md | What changed in each version; bundled in the app and published with releases |
 | tool/release_info.py | Builds update.json and release notes |
 | lib/data/bible_repository.dart | All text database access and models |
@@ -137,6 +153,7 @@ Flutter 3.50.1.
     python3 tool/build_writings.py <writings-sources-dir> <sources-dir>
     python3 tool/build_study.py <sources-dir>
     python3 tool/build_map.py <natural-earth-dir>
+    python3 tool/make_widgets.py
 
 The second folder for build_writings.py holds `eng-web/`, `enoch/` and `jub/`. After rebuilding any bundled database, raise `BibleRepository.contentVersion`. Raise the version in `pubspec.yaml` and `appVersion` and `appBuild` in lib/app_info_screen.dart together, and add the version to CHANGELOG.md.
 
@@ -152,7 +169,7 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 - New books and their study data go in `writings.db.gz` (under 2 MB), so the 28 MB `bible.db.gz` does not need to change for them.
 
 ## Before sharing widely
-- Install on a phone and try it; 0.13.0 and 0.14.0 have not been tried on one. The update message can be seen on a phone only once a later version is published.
+- Install on a phone and try it. The widgets (0.15.0) and the in-app update have not been tried on one. With 0.14.0 installed, publishing 0.15.0 shows the update message.
 - Choose a license (or decide to keep the code closed). The public repository has none.
 - Published versions are signed with the current key (docs/SIGNING.md). Changing it later means everyone uninstalls once.
 - Have someone knowledgeable read the book dates, introductions, section explanations and feeling verses.
@@ -162,6 +179,7 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 
 ### Not tried on a phone
 - Today screen, search, chapter map, call button, update check and download, read aloud, map and GitHub link. Check shader, blur and motion for speed and battery.
+- Home screen widgets: built and checked by tests on the files only. Check how they fit at different sizes, the midnight change and that taps land in the right place. Some phone makers' launchers limit widget refreshing.
 
 ### Study data
 - Names in the books outside the 66 are matched by spelling and can be wrong; the app says so. On the chapter map such places carry a "?".
@@ -189,6 +207,7 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 ### Wording and facts that need the owner's review
 - Book dates were compared with general reference pages, not reviewed by a scholar; 22 were not checked (docs/DATES.md). Genesis to Numbers now show later dates and Proverbs shows no year.
 - Book introductions, canon lists, section explanations, the verses for each feeling and the study-path wording were written for this app. Canons differ within traditions (for example 2 Esdras and 4 Maccabees).
+- The verses for the verse of the day were chosen for this app.
 - The side-by-side list was chosen for the app; only the opening verses are checked to exist.
 
 ### Safety

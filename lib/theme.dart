@@ -11,6 +11,9 @@ abstract final class Lapis {
   static const mist = Color(0xFFB3BCD9);
 }
 
+/// The page colour of the sepia look.
+const sepiaPaper = Color(0xFFF4ECD8);
+
 ThemeData appTheme(Brightness brightness, {Color? paper}) {
   var scheme = ColorScheme.fromSeed(
     seedColor: const Color(0xFF2B4A9B),

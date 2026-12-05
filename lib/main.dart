@@ -9,6 +9,7 @@ import 'app.dart';
 import 'app_info_screen.dart';
 import 'data/bible_repository.dart';
 import 'data/user_data.dart';
+import 'home_widgets/home_widgets.dart';
 import 'settings.dart';
 import 'update/update_install.dart';
 import 'update/updates.dart';
@@ -27,6 +28,9 @@ Future<void> main() async {
         repository: repository,
         settings: settings,
         userData: userData,
+        homeWidgets: Platform.isAndroid
+            ? HomeWidgets(repository, settings)
+            : null,
         // Published builds are for Android only.
         updates: Platform.isAndroid
             ? Updates(
