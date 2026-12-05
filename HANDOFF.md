@@ -57,7 +57,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - A backup holds highlights, bookmarks, notes and ticked plan days. Restoring adds to what is there.
 
 ## New in 0.14.0
-- Published downloads on the GitHub Releases page (how to publish: README.md)
+- Published downloads on the GitHub Releases page (how to publish: README.md, under "For whoever looks after the project")
 - An optional message when a newer version is published, with the full changelog (CHANGELOG.md, also in the app under About)
 - Download and install inside the app
 
@@ -80,6 +80,14 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - A map above the text that lights the places named in the verses on screen
 - Crisis line chosen by the phone's country, with other countries listed
 - Book dates compared with reference pages: 32 changed (docs/DATES.md)
+
+## Website and README
+- The site is `docs/index.html` with `docs/site/` (style.css, app.js, data.js, fonts, pictures, sound). It loads nothing from other sites. GitHub Pages serves it once switched on: Settings, Pages, "Deploy from a branch", `main`, `/docs`. Address: https://ghostkrampus.github.io/Gecko-Bible/
+- `python3 tool/make_site_data.py <voice-samples folder>` rewrites data.js from the app's databases (shelf, words, cross-reference arcs, map, guide verses, Psalm 23 timings). The folder is the sample download of the Voices workflow, which also gave docs/site/audio/ (MP3).
+- `python3 tool/make_readme_art.py` redraws the README's banner, buttons and captioned screens. Needs fontTools and Pillow.
+- The app-*.webp and widget pictures in docs/site/img are screenshots taken by hand; replace them when screens change.
+- "Why I made this" (site and README) was written for the owner from his words and is his to edit.
+- Numbers written by hand that need updating if the data changes: book counts by shelf and canon (README), 181 and 216,000 (site and README).
 
 ## Working now
 
@@ -185,7 +193,8 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | tool/core_extras.py | Notes, headings and links for the Apocrypha, 1 Enoch and Jubilees |
 | tool/import_study.py | Study data and the 1 Enoch and Jubilees text |
 | tool/build_study.py, tool/build_map.py | Build assets/study.db.gz and assets/map.json.gz |
-| docs/ | Plan, books, dates, crisis lines, signing, source versions |
+| docs/ | Plan, books, dates, crisis lines, signing, source versions, and the website (index.html, site/) |
+| tool/make_site_data.py, tool/make_readme_art.py | Write the website's data and the README's pictures |
 | test/ | tests, most against the real database |
 
 ## Commands

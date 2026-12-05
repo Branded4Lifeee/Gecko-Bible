@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gecko Bible: a free study Bible</title>
+<meta name="description" content="A free, offline study Bible for Android with 181 books, the Hebrew and Greek underneath, notes, maps and voices that read to you.">
+<meta name="theme-color" content="#0b1330">
+<meta property="og:title" content="Gecko Bible: a free study Bible">
+<meta property="og:description" content="No one should have to pay to learn about God.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ghostkrampus.github.io/Gecko-Bible/">
+<meta property="og:image" content="https://ghostkrampus.github.io/Gecko-Bible/site/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="site/img/icon.png">
+<link rel="apple-touch-icon" href="site/img/icon.png">
+<link rel="preload" href="site/fonts/Spectral-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="site/img/hero.webp" as="image">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="site/img/icon.png" alt="" width="32" height="32"><span>Gecko Bible</span></a>
+  <nav aria-label="On this page">
+    <a href="#listen">Listen</a>
+    <a href="#books">Books</a>
+    <a href="#words">Words</a>
+    <a href="#inside">Screens</a>
+  </nav>
+  <a class="btn small" href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk">Download</a>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="hero-art">
+    <div class="halo" aria-hidden="true"></div>
+    <img src="site/img/hero.webp" width="900" height="900" alt="A scorched leather Bible with a glowing cross on the cover and a green shoot growing from it">
+  </div>
+  <div class="hero-words">
+    <h1 data-rise>No one should have to pay to learn about God.</h1>
+    <p class="lede">Gecko Bible is a free study Bible for Android. 181 books, the Hebrew and Greek underneath, notes, dictionaries, maps and voices that read to you.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk">Download for Android</a>
+      <button class="btn quiet" type="button" id="hear">Hear it read</button>
+    </div>
+    <ul class="promises">
+      <li>No price</li>
+      <li>No ads</li>
+      <li>No account</li>
+      <li>Works offline</li>
+    </ul>
+  </div>
+</section>
+
+<section class="listen" id="listen" aria-labelledby="listen-h">
+  <h2 id="listen-h">It reads to you, and each letter lights as it is said</h2>
+  <p class="intro">Press play to hear Psalm 23. The lighting uses the same letter-by-letter timing the app does.</p>
+  <div class="reader">
+    <div class="lyrics" id="lyrics" aria-label="Psalm 23"></div>
+    <div class="transport">
+      <button type="button" class="play" id="play" aria-label="Play Psalm 23"><span></span></button>
+      <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+      <p class="who">Psalm 23, read by Hannah, a computer voice</p>
+    </div>
+  </div>
+  <div class="voices">
+    <div>
+      <h3>Three people</h3>
+      <p>Recordings of Barry Hays, Bob Souer and Jordan Gilbert reading the Old and New Testament.</p>
+    </div>
+    <div>
+      <h3>Three computer voices</h3>
+      <p>They read every book, including the ones nobody has recorded. Tap to hear each one.</p>
+      <div class="samples">
+        <button type="button" data-sample="hannah">Hannah</button>
+        <button type="button" data-sample="bella">Bella</button>
+        <button type="button" data-sample="emma">Emma</button>
+      </div>
+      <p class="note">When you pick one of the men for a book he never recorded, a fourth computer voice, <button type="button" class="link" data-sample="michael">Michael</button>, reads it.</p>
+    </div>
+    <div>
+      <h3>Your phone</h3>
+      <p>Your phone’s own voice reads everything with nothing to download.</p>
+    </div>
+  </div>
+</section>
+
+<section class="why" aria-labelledby="why-h">
+  <h2 id="why-h">Why I made this</h2>
+  <div class="letter" id="letter">
+    <p class="first">I got tired of having to pay to learn more about God.</p>
+    <p>Every time I wanted to go deeper, there seemed to be another price in the way.</p>
+    <p>Yet so much of what helps you understand the Bible already belongs to everyone: free translations, the Hebrew and Greek texts, dictionaries and commentaries written long ago, and old books most people have never been shown.</p>
+    <p>So I put them together in one place and I am giving it away. No price, no ads, no account. Just you and the words.</p>
+    <p class="sign">GhostKrampus</p>
+  </div>
+</section>
+
+<section class="books" id="books" aria-labelledby="books-h">
+  <h2 id="books-h">181 books, and who counts them as Scripture</h2>
+  <p class="intro">Including the ones most Bibles leave out. Some are Scripture to Catholic, Orthodox or Ethiopian churches; others were never part of any of these Bibles. The app tells you which is which. Some old books survive in more than one version, and those are listed separately. Choose a tradition, then tap any spine.</p>
+  <div class="chips" id="canons" role="group" aria-label="Tradition"></div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div>
+    <div class="shelf" id="shelf"></div>
+    <div class="legend" id="legend"></div>
+    <article class="bookcard" id="bookcard" aria-live="polite"></article>
+  </div>
+</section>
+
+<section class="words" id="words" aria-labelledby="words-h">
+  <h2 id="words-h">Tap a word and see what is underneath</h2>
+  <p class="intro">Hebrew, Aramaic and Greek sit under each line of the Old and New Testament. Switch them off whenever you like.</p>
+  <div class="chips" role="group" aria-label="Language">
+    <button type="button" data-lang="hebrew" aria-pressed="true">Hebrew</button>
+    <button type="button" data-lang="greek" aria-pressed="false">Greek</button>
+  </div>
+  <figure class="verse">
+    <blockquote id="english"></blockquote>
+    <figcaption id="reference"></figcaption>
+  </figure>
+  <div class="tokens" id="tokens"></div>
+  <div class="entry" id="entry" aria-live="polite"></div>
+</section>
+
+<section class="web" aria-labelledby="web-h">
+  <h2 id="web-h">Everything is connected</h2>
+  <p class="intro">The app holds more than 216,000 links between verses. These arcs are 1,500 of the strongest, from Genesis on the left to Revelation on the right. Touch the line to follow one book.</p>
+  <div class="arcbox">
+    <canvas id="arcs" role="img" aria-label="Arcs joining chapters of the Bible that refer to one another"></canvas>
+    <p class="arclabel" id="arclabel" aria-live="polite">Genesis to Revelation</p>
+  </div>
+</section>
+
+<section class="journey" aria-labelledby="map-h">
+  <h2 id="map-h">See where it happened</h2>
+  <p class="intro">A map sits above the chapter and lights the places in the verses on your screen. Here is the first journey in Acts 13.</p>
+  <div class="mapbox">
+    <svg id="map" role="img" aria-label="Map of the eastern Mediterranean with the stops of Paul’s first journey"></svg>
+  </div>
+  <figure class="stop" aria-live="polite">
+    <figcaption><strong id="stop-name"></strong> <span id="stop-ref"></span></figcaption>
+    <blockquote id="stop-text"></blockquote>
+  </figure>
+</section>
+
+<section class="guide" aria-labelledby="guide-h">
+  <h2 id="guide-h">When you don’t know where to look</h2>
+  <p class="intro">Say how you are feeling and the Guide brings verses to you. What you type stays on your phone and is never saved. If it sounds like you are in danger, it shows a crisis line first.</p>
+  <div class="chips" id="feelings" role="group" aria-label="Feeling"></div>
+  <figure class="answer" aria-live="polite">
+    <blockquote id="answer"></blockquote>
+    <figcaption id="answer-ref"></figcaption>
+  </figure>
+</section>
+
+<section class="inside" id="inside" aria-labelledby="inside-h">
+  <h2 id="inside-h">Inside the app</h2>
+  <p class="intro">Real screens. Swipe along.</p>
+  <div class="rail" id="rail" tabindex="0" aria-label="Screens from the app">
+    <figure><img src="site/img/app-today.webp" alt="The Today screen" width="660" height="1428" loading="lazy"><figcaption><strong>Today</strong> Where you left off, today’s reading and your tools.</figcaption></figure>
+    <figure><img src="site/img/app-hebrew.webp" alt="Genesis 1 with Hebrew under each verse" width="660" height="1428" loading="lazy"><figcaption><strong>Read</strong> English with the original underneath, or on its own.</figcaption></figure>
+    <figure><img src="site/img/app-verse.webp" alt="A verse opened to show each Hebrew word" width="660" height="1428" loading="lazy"><figcaption><strong>Open a verse</strong> Words, links, people, commentary and your marks.</figcaption></figure>
+    <figure><img src="site/img/app-listen.webp" alt="Psalm 23 lighting up as it is read" width="660" height="1428" loading="lazy"><figcaption><strong>Listen</strong> Follow along letter by letter, with a sleep timer if you want one.</figcaption></figure>
+    <figure><img src="site/img/app-map.webp" alt="A map above Acts 13" width="660" height="1428" loading="lazy"><figcaption><strong>Chapter map</strong> The places on the page, lit as you scroll.</figcaption></figure>
+    <figure><img src="site/img/app-library.webp" alt="The library of 181 books" width="660" height="1428" loading="lazy"><figcaption><strong>Library</strong> Every shelf explained in plain words.</figcaption></figure>
+    <figure><img src="site/img/app-connect.webp" alt="Genesis 1:1 joined to related verses" width="660" height="1428" loading="lazy"><figcaption><strong>Connect</strong> Travel from one verse to the next one it touches.</figcaption></figure>
+    <figure><img src="site/img/app-feeling.webp" alt="Verses for feeling anxious" width="660" height="1428" loading="lazy"><figcaption><strong>Guide</strong> Verses for how you feel, and study paths.</figcaption></figure>
+    <figure><img src="site/img/app-search.webp" alt="Searching for shepherd" width="660" height="1428" loading="lazy"><figcaption><strong>One search</strong> Verses, books, people, places, dictionaries and your notes.</figcaption></figure>
+    <figure><img src="site/img/app-timeline.webp" alt="A timeline of when the books were written" width="660" height="1428" loading="lazy"><figcaption><strong>Timeline</strong> About when each book was written.</figcaption></figure>
+    <figure><img src="site/img/app-sidebyside.webp" alt="Stories told in more than one Gospel" width="660" height="1428" loading="lazy"><figcaption><strong>Side by side</strong> One story, more than one telling.</figcaption></figure>
+    <figure><img src="site/img/app-plans.webp" alt="Reading plans with progress" width="660" height="1428" loading="lazy"><figcaption><strong>Reading plans</strong> No dates, so there is nothing to fall behind.</figcaption></figure>
+  </div>
+  <div class="turns">
+    <button type="button" id="before" aria-label="Previous screen"></button>
+    <button type="button" id="after" aria-label="Next screen"></button>
+  </div>
+</section>
+
+<section class="more" aria-labelledby="more-h">
+  <h2 id="more-h">And the rest</h2>
+  <ul class="features">
+    <li><strong>Study notes</strong> Matthew Henry’s Concise Commentary and Jamieson, Fausset and Brown for the Old and New Testament.</li>
+    <li><strong>Dictionaries</strong> Easton’s and Smith’s, a tap away from the words in a verse.</li>
+    <li><strong>Notes for the extra books</strong> Translators’ footnotes, names and links for many of them.</li>
+    <li><strong>Your marks</strong> Highlights, bookmarks and notes, with a backup you can restore.</li>
+    <li><strong>Nine reading plans</strong> From John in 21 days to the Old and New Testament in a year.</li>
+    <li><strong>Your way of reading</strong> Dark, light and sepia, with text from small to very large.</li>
+    <li><strong>A short tour</strong> Shows you around the first time you open it.</li>
+    <li><strong>Updates</strong> The app can tell you about a new version and install it.</li>
+  </ul>
+  <h3>On your home screen</h3>
+  <p class="intro">Verse of the day, continue reading and today’s reading, each in three looks. An optional daily reminder stays off until you turn it on.</p>
+  <div class="widgets">
+    <img src="site/img/verse_art.webp" alt="Verse of the day widget with the book artwork" loading="lazy">
+    <img src="site/img/continue_page.webp" alt="Continue reading widget styled like a manuscript page" loading="lazy">
+    <img src="site/img/plan_words.webp" alt="Today’s reading widget with original-language words" loading="lazy">
+  </div>
+</section>
+
+<section class="price" aria-labelledby="price-h">
+  <p class="zero" id="zero" aria-hidden="true">$0</p>
+  <h2 id="price-h"><span>No price.</span> <span>No ads.</span> <span>No account.</span></h2>
+  <p>Everything you read is on your phone. The app itself goes online only to look for a new version, which you can turn off, and to fetch a voice when you ask to hear it. There is no account, and your notes are never sent to me.</p>
+</section>
+
+<section class="get" id="download" aria-labelledby="get-h">
+  <h2 id="get-h">Put it on your Android phone</h2>
+  <ol>
+    <li>Tap <strong>Download Gecko Bible</strong> on your phone.</li>
+    <li>Open the file when it finishes.</li>
+    <li>If Android asks, allow installs from your browser.</li>
+    <li>Open Gecko Bible. A short tour shows you around.</li>
+  </ol>
+  <div class="actions">
+    <a class="btn" href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk">Download Gecko Bible</a>
+    <a class="btn quiet" href="https://github.com/GhostKrampus/Gecko-Bible/releases">All versions</a>
+  </div>
+  <p class="note">Android only for now. It is not on the Google Play store.</p>
+</section>
+
+</main>
+
+<footer>
+  <p>Made by GhostKrampus. <a href="https://github.com/GhostKrampus/Gecko-Bible">See the source on GitHub</a>.</p>
+  <details>
+    <summary>Where the texts and data come from</summary>
+    <ul>
+      <li>Berean Standard Bible, public domain.</li>
+      <li>World English Bible Apocrypha, public domain. “World English Bible” is a trademark of eBible.org.</li>
+      <li>Hebrew: Westminster Leningrad Codex, with Open Scriptures work under CC BY 4.0.</li>
+      <li>SBL Greek New Testament, © 2010 Society of Biblical Literature and Logos Bible Software, CC BY 4.0.</li>
+      <li>Word meanings and proper names: STEPBible, www.STEPBible.org, CC BY 4.0.</li>
+      <li>Cross-references: OpenBible.info, CC BY.</li>
+      <li>Map shapes: Natural Earth, public domain.</li>
+      <li>Computer voices: Kokoro-82M, Apache License 2.0.</li>
+      <li>Fonts: Spectral and Noto Serif Hebrew, SIL Open Font License.</li>
+    </ul>
+    <p>The full list is in the app under About, then Sources and credits.</p>
+  </details>
+</footer>
+
+<noscript><p class="noscript">Turn on JavaScript to try the interactive parts of this page.</p></noscript>
+<script src="site/data.js"></script>
+<script src="site/app.js"></script>
+</body>
+</html>
