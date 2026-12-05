@@ -1,7 +1,7 @@
 name: gecko_bible
 description: English study Bible with original-language subtext.
 publish_to: none
-version: 0.11.0+12
+version: 0.12.0+13
 
 environment:
   sdk: ^3.8.0
@@ -28,6 +28,7 @@ flutter:
     - assets/bible.db.gz
     - assets/writings.db.gz
     - assets/map.json.gz
+    - assets/study.db.gz
     - assets/fonts/Spectral-OFL.txt
     - assets/fonts/NotoSerifHebrew-OFL.txt
   fonts:

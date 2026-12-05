@@ -8,7 +8,6 @@ import html
 import json
 import re
 
-from editor_refs import references
 from import_study import roman
 
 RULE = re.compile(r"^\s*_{10,}\s*$")
@@ -37,6 +36,7 @@ class _Chapters(dict):
     def __init__(self, *args):
         super().__init__(*args)
         self.links = []
+        self.notes = []  # (chapter, label, text of the footnote)
 
 
 def _number_notes(segments):
@@ -52,7 +52,7 @@ def _number_notes(segments):
             for part in re.split(r"(?m)^\s*(?=\[\d+\] )", "\n".join(segment)):
                 match = re.match(r"\[(\d+)\] (.*)", part, re.S)
                 if match and waiting.get(match[1]):
-                    notes[waiting[match[1]].pop(0)] = references(match[2])
+                    notes[waiting[match[1]].pop(0)] = " ".join(match[2].split())
             continue
         lines = []
         for line in segment:
@@ -123,8 +123,9 @@ def ccel(path, first, last):
         book.add(text)
         label = book.chapters[book.chapter][-1][0]
         for marker in re.findall(r"\[(\d{7})\]", "\n".join(block)):
-            book.chapters.links += [(book.chapter, label, reference)
-                                    for reference in notes.get(int(marker), [])]
+            body = notes.get(int(marker))
+            if body:
+                book.chapters.notes.append((book.chapter, label, body))
     return book.chapters
 
 
@@ -217,10 +218,25 @@ def hone(path, first, last):
     return book.chapters
 
 
-def _wiki_lines(path):
+# Footnote bodies of the Wikisource page being parsed, keyed by marker.
+WIKI_NOTES = {}
+MARKER = re.compile("[\ue000-\uf8ff]")
+
+
+def _wiki_lines(path, notes=True):
     """Text lines of a saved Wikisource page, without footnotes or page furniture."""
     page = json.loads(path.read_text(encoding="utf-8"))["text"]
     page = re.sub(r"(?s)<!--.*?-->|<(style|script|table).*?</\1>", "", page)
+    page = page.replace("&#95;", "_")
+    for number, body in re.findall(
+            r'(?s)<li id="cite_note-[^"]*?(\d+)">.*?'
+            r'<span class="reference-text">(.*?)</li>', page):
+        body = html.unescape(re.sub(r"(?s)<style.*?</style>|<[^>]+>", "", body))
+        WIKI_NOTES[chr(0xE000 + int(number))] = " ".join(body.split())
+    page = re.sub(r'(?s)<ol class="references".*?</ol>', "", page)
+    page = re.sub(
+        r'(?s)<sup[^>]*cite_ref-[^"]*?(\d+)"[^>]*reference.*?</sup>',
+        lambda match: chr(0xE000 + int(match[1])) if notes else "", page)
     page = re.sub(r"(?s)<sup[^>]*reference.*?</sup>", "", page)
     page = re.sub(r"</(p|h\d|li|div|dd)>|<br[^>]*>", "\n", page)
     page = html.unescape(re.sub(r"<[^>]+>", "", page)).replace("​", "")
@@ -260,7 +276,7 @@ def wiki_numbered(path, first):
 
 def wiki_sections(path, first):
     """Numbered sections kept in one chapter, so gaps in the numbering survive."""
-    lines = _wiki_lines(path)
+    lines = _wiki_lines(path, notes=False)
     book = _Book()
     for line in lines[_starting(lines, first):]:
         number = re.match(r"(\d+)\. ", line)
@@ -332,7 +348,7 @@ def wiki_verses(path):
 def wiki_poem(path):
     """Verse with a line number every fifth line; grouped in fives under it."""
     lines = _wiki_lines(path)
-    headings = [i for i, line in enumerate(lines) if re.fullmatch(r"BOOK [IVXL]+\.", line)]
+    headings = [i for i, line in enumerate(lines) if re.fullmatch(r"BOOK [IVXL]+\.", MARKER.sub("", line))]
     book, label, group = _Book(), "1", []
     for line in lines[headings[-1] + 1:]:
         number = re.match(r"(\d+) ", line)

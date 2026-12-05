@@ -133,7 +133,7 @@ class BibleRepository {
       study = StudyRepository(_db);
 
   /// Bump when either bundled database changes so devices unpack the new copy.
-  static const contentVersion = 8;
+  static const contentVersion = 9;
 
   final Database _db;
   final List<Book> books;
@@ -147,8 +147,11 @@ class BibleRepository {
       final writings = File('${file.path}.writings');
       await _unpack('assets/bible.db.gz', partial);
       await _unpack('assets/writings.db.gz', writings);
-      mergeWritings(partial.path, writings.path);
+      final study = File('${file.path}.study');
+      await _unpack('assets/study.db.gz', study);
+      mergeWritings(partial.path, writings.path, study.path);
       await writings.delete();
+      await study.delete();
       await partial.rename(file.path);
       // Copies unpacked by earlier versions are no longer read.
       for (final old in directory.listSync().whereType<File>()) {
@@ -245,15 +248,37 @@ class BibleRepository {
       'WHERE book = ? AND chapter = ? AND verse = ? ORDER BY name.name',
       [passage.book, passage.chapter, passage.verse],
     ))
-      Name(
-        row['id'] as int,
-        row['name'] as String,
-        row['kind'] as String,
-        row['summary'] as String,
-        row['latitude'] == null
-            ? null
-            : Place(row['latitude'] as double, row['longitude'] as double),
-      ),
+      _name(row),
+  ];
+
+  /// Names in the later books that match a Bible name by spelling only, so
+  /// they may belong to someone else.
+  List<Name> matchedNames(Passage passage) => [
+    for (final row in _query(
+      'SELECT name.* FROM guess JOIN name ON name.id = guess.name '
+      'WHERE book = ? AND chapter = ? AND verse = ? ORDER BY name.name',
+      [passage.book, passage.chapter, passage.verse],
+    ))
+      _name(row),
+  ];
+
+  Name _name(Row row) => Name(
+    row['id'] as int,
+    row['name'] as String,
+    row['kind'] as String,
+    row['summary'] as String,
+    row['latitude'] == null
+        ? null
+        : Place(row['latitude'] as double, row['longitude'] as double),
+  );
+
+  /// The translators' and editors' footnotes on one verse.
+  List<String> notes(Passage passage) => [
+    for (final row in _query(
+      'SELECT body FROM note WHERE book = ? AND chapter = ? AND verse = ?',
+      [passage.book, passage.chapter, passage.verse],
+    ))
+      row['body'] as String,
   ];
 
   /// Every verse that mentions a name, in reading order.
@@ -373,12 +398,12 @@ class BibleRepository {
       _crossReference(row),
     // Ancient writings have only the references their editors printed.
     for (final row in _query(
-      'SELECT to_book, to_chapter, to_verse, to_end, english '
+      'SELECT to_book, to_chapter, to_verse, to_end, english, loose '
       'FROM link JOIN verse ON verse.book = to_book '
       'AND verse.chapter = to_chapter '
       'AND verse.label = CAST(to_verse AS TEXT) '
       'WHERE link.book = ? AND link.chapter = ? AND link.verse = ? '
-      'ORDER BY to_book, to_chapter, to_verse LIMIT ?',
+      'ORDER BY loose, to_book, to_chapter, to_verse LIMIT ?',
       [passage.book, passage.chapter, passage.verse, limit],
     ))
       _crossReference(row),
@@ -410,7 +435,8 @@ class BibleRepository {
     return CrossReference(
       target,
       '${book(target.book).name} ${target.chapter}:${target.verse}'
-      '${end == null ? '' : '–$end'}',
+      '${end == null ? '' : '–$end'}'
+      '${row['loose'] == 1 ? '  ·  mentioned in a note' : ''}',
       row['english'] as String,
     );
   }

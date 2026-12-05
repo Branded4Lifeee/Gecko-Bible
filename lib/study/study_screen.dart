@@ -6,6 +6,7 @@ import '../data/sections.dart';
 import '../data/user_data.dart';
 import '../reader/book_picker.dart';
 import 'commentary_view.dart';
+import 'extras.dart';
 import 'grammar.dart';
 import 'mark_bar.dart';
 import 'name_screen.dart';
@@ -75,6 +76,9 @@ class _StudyScreenState extends State<StudyScreen> {
     final links = repository.crossReferences(passage, limit: 12);
     final names = repository.names(passage);
     final citedBy = repository.citedBy(passage);
+    final matched = repository.matchedNames(passage);
+    final notes = repository.notes(passage);
+    final fuller = repository.study.fuller(passage);
     final comment = repository.study.commentary(passage);
     final original = verse.original;
     // The Old Testament and Apocrypha words are Hebrew or Aramaic.
@@ -203,6 +207,11 @@ class _StudyScreenState extends State<StudyScreen> {
                     ),
                   ),
               ]),
+            if (notes.isNotEmpty)
+              section("Translators' notes", [FootNotes(notes: notes)]),
+            section('Dictionary', [
+              LookUp(repository: repository, text: verse.english),
+            ]),
             if (links.isNotEmpty)
               section('Linked passages', [
                 // Books 82 on are the writings outside the main collections.
@@ -254,20 +263,39 @@ class _StudyScreenState extends State<StudyScreen> {
                     ),
                   ),
               ]),
-            if (comment != null)
-              section('Commentary', [
-                CommentaryView(
-                  repository: repository,
-                  body: comment,
-                  onGo: (target) => Navigator.of(context).pop(target),
-                ),
+            if (matched.isNotEmpty)
+              section('Names in this verse', [
+                Text(matchedNote, style: theme.textTheme.bodySmall),
+                for (final name in matched)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('${name.name}  ·  ${name.kind}'),
+                    subtitle: Text(name.summary),
+                    onTap: () => _visit(
+                      context,
+                      NameScreen(repository: repository, name: name),
+                    ),
+                  ),
               ]),
-            if (words.isEmpty && links.isEmpty && comment == null)
+            if (comment != null || fuller != null)
+              section('Commentary', [
+                if (comment != null)
+                  CommentaryView(
+                    repository: repository,
+                    body: comment,
+                    onGo: (target) => Navigator.of(context).pop(target),
+                  ),
+                if (fuller != null) FullerCommentary(body: fuller),
+              ]),
+            if (words.isEmpty &&
+                links.isEmpty &&
+                comment == null &&
+                notes.isEmpty)
               const Padding(
                 padding: EdgeInsets.only(top: 16),
                 child: Text(
-                  'No original-language words, linked passages or commentary '
-                  'are available for this verse yet.',
+                  'No original-language words, linked passages, notes or '
+                  'commentary are available for this verse yet.',
                 ),
               ),
           ],

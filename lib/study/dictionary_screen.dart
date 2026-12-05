@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/study_repository.dart';
 
-/// Searchable Easton's Bible Dictionary.
+/// Searchable Easton's and Smith's Bible dictionaries.
 class DictionaryScreen extends StatefulWidget {
   const DictionaryScreen({super.key, required this.study});
 
@@ -32,10 +32,11 @@ class _DictionaryScreenState extends State<DictionaryScreen> {
           Expanded(
             child: ListView(
               children: [
-                for (final entry in entries)
+                for (final (index, entry) in entries.indexed)
                   ExpansionTile(
-                    key: ValueKey(entry.term),
+                    key: ValueKey((index, entry.term, entry.source)),
                     title: Text(entry.term),
+                    subtitle: Text(entry.source),
                     childrenPadding: const EdgeInsets.all(16),
                     children: [Text(entry.body)],
                   ),

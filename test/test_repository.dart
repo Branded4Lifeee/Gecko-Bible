@@ -10,6 +10,6 @@ BibleRepository openTestRepository() {
   File unpack(String name) => File('${directory.path}/$name')
     ..writeAsBytesSync(gzip.decode(File('assets/$name.gz').readAsBytesSync()));
   final file = unpack('bible.db');
-  mergeWritings(file.path, unpack('writings.db').path);
+  mergeWritings(file.path, unpack('writings.db').path, unpack('study.db').path);
   return BibleRepository(sqlite3.open(file.path, mode: OpenMode.readOnly));
 }

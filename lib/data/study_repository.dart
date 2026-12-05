@@ -34,7 +34,10 @@ class LexiconEntry {
 }
 
 class DictionaryEntry {
-  const DictionaryEntry(this.term, this.body);
+  const DictionaryEntry(this.term, this.body, this.source);
+
+  /// 'Easton' or 'Smith'.
+  final String source;
 
   final String term;
   final String body;
@@ -97,12 +100,88 @@ class StudyRepository {
     return rows.isEmpty ? null : rows.first['body'] as String;
   }
 
+  /// The Jamieson-Fausset-Brown comment covering a verse.
+  String? fuller(Passage passage) {
+    final rows = _db.select(
+      'SELECT body FROM jfb WHERE book = ? AND chapter = ? AND verse <= ? '
+      'ORDER BY verse DESC LIMIT 1',
+      [passage.book, passage.chapter, passage.verse],
+    );
+    return rows.isEmpty ? null : rows.first['body'] as String;
+  }
+
+  static const _entries =
+      "SELECT term, body, 'Easton' AS source FROM dictionary "
+      "UNION ALL SELECT term, body, 'Smith' AS source FROM smith";
+
   List<DictionaryEntry> dictionary(String prefix, {int limit = 50}) => [
     for (final row in _db.select(
-      'SELECT term, body FROM dictionary WHERE term LIKE ? '
-      'ORDER BY term COLLATE NOCASE LIMIT ?',
+      'SELECT * FROM ($_entries) WHERE term LIKE ? '
+      'ORDER BY term COLLATE NOCASE, source LIMIT ?',
       ['${prefix.trim()}%', limit],
     ))
-      DictionaryEntry(row['term'] as String, row['body'] as String),
+      _entry(row),
   ];
+
+  /// Entries for exactly this word, from either dictionary.
+  List<DictionaryEntry> define(String word) => [
+    for (final row in _db.select(
+      'SELECT term, body, ? AS source FROM dictionary '
+      'WHERE term = ? COLLATE NOCASE UNION ALL '
+      'SELECT term, body, ? FROM smith WHERE term = ? COLLATE NOCASE',
+      ['Easton', word, 'Smith', word],
+    ))
+      _entry(row),
+  ];
+
+  DictionaryEntry _entry(Row row) => DictionaryEntry(
+    row['term'] as String,
+    row['body'] as String,
+    row['source'] as String,
+  );
+
+  static const _common = {
+    'the',
+    'and',
+    'for',
+    'but',
+    'not',
+    'you',
+    'all',
+    'was',
+    'his',
+    'her',
+    'him',
+    'she',
+    'they',
+    'them',
+    'that',
+    'this',
+    'with',
+    'from',
+    'have',
+    'who',
+    'are',
+    'one',
+    'when',
+    'then',
+    'will',
+    'shall',
+    'say',
+    'said',
+  };
+
+  /// Words of [text] that have a dictionary entry, in order.
+  List<String> definable(String text) {
+    final found = <String, String>{};
+    for (final match in RegExp(r'[A-Za-z]+').allMatches(text)) {
+      final word = match[0]!;
+      final key = word.toLowerCase();
+      if (key.length < 3 || _common.contains(key) || found.containsKey(key)) {
+        continue;
+      }
+      if (define(key).isNotEmpty) found[key] = word;
+    }
+    return found.values.toList();
+  }
 }

@@ -19,8 +19,10 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Commentary shown in parts (book introduction, chapter outline, verse heading, short paragraphs, tappable references): lib/study/commentary.dart splits the stored text at display time, wording unchanged
 - Plain-English grammar for tagged words (lib/study/grammar.dart; unknown codes are left out, Aramaic verb stems not named); Study view steps between verses
 - Search ranks phrase and whole-word matches, matches word starts, filters by part and accepts "quoted phrases"; the feelings finder ranks matches and understands "not ..."
-- Links for 33 of the ancient writings (480), from the Ante-Nicene Fathers footnotes (tool/editor_refs.py); Bible verses show which writings point to them
+- Links from editors' footnotes (tool/editor_refs.py); Bible verses show which writings point to them
 - About page (maker, source link), timeline of books, side-by-side parallels, offline maps of places (Natural Earth, TIPNR) and read aloud (phone's voice)
+- Extra books: translators' footnotes (about 2,000), 650 editor links, names matched by spelling, English dictionary lookup
+- Jamieson-Fausset-Brown commentary and Smith's dictionary (assets/study.db.gz, tool/build_study.py)
 - Word entries with every verse that uses the word
 - 1 Enoch and Jubilees (English)
 - 98 more ancient writings (English), 181 books in all: see docs/BOOKS.md
@@ -79,7 +81,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 | tool/build_db.py | Builds assets/bible.db.gz |
 | docs/PLAN.md | 20-phase plan and source registry |
 | docs/SOURCES.lock.md | Exact source versions |
-| test/ | 45 tests against the real database |
+| test/ | 48 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -103,6 +105,7 @@ Android builds run in GitHub Actions as release APKs; set up the permanent key w
 - New books go in `writings.db.gz` (under 1 MB), so the 28 MB `bible.db.gz` no longer needs to change for them. Rebuild the large one only when its own data changes.
 
 ## Known issues
+- Names in the extra books are matched by spelling and can be wrong; the app says so. Footnotes were not proofread, some are only page references, and footnotes of the Apostolic Fathers, Enoch, Jubilees and Pick's Acts of John are not included. The extra books still have no original-language words.
 - Read aloud, the map and the GitHub link have not been tried on a phone. The parallels list was chosen for the app; only the opening verses are checked to exist.
 - Shader, blur and motion have not been tried on a phone; check speed and battery.
 - Outside the Testaments only books taken from the Ante-Nicene Fathers have links; Apostolic Fathers (Lightfoot text), Enoch, Jubilees, Apocrypha and others have none. Footnotes are only used when they open with a reference; Psalm numbering was not checked entry by entry. Book dates are unverified estimates; people, places and events have no dates. Section explanations were written for this app and need review.

@@ -25,7 +25,7 @@ CODES = dict(entry.strip().rsplit(" ", 1)
 
 _REFERENCE = re.compile(
     r"(?:(?P<book>(?:[1-3] )?[A-Z][a-z]+)\.? )?"
-    r"(?P<chapter>[ivxlc]+)\. (?P<verse>\d+)(?:\s?[-–]\s?(?P<end>\d+))?"
+    r"(?P<chapter>[ivxlc]+)[.,] (?P<verse>\d+)(?:\s?[-–]\s?(?P<end>\d+))?"
     r"(?P<more>(?:, \d+(?![\d.]| [A-Z]))*)")
 _BETWEEN = re.compile(r"[;,]?\s*(?:and\s+)?(?:(?:comp|cf|also)\.?\s+)?")
 
@@ -45,4 +45,16 @@ def references(note):
         found += [(book, chapter, int(verse), None)
                   for verse in re.findall(r"\d+", match["more"])]
         position = _BETWEEN.match(text, match.end()).end()
+    return found
+
+
+def mentioned(note):
+    """References named anywhere in a note, where the book is spelled out."""
+    found = []
+    for match in _REFERENCE.finditer(" ".join(note.split())):
+        book = CODES.get(match["book"]) if match["book"] else None
+        if book:
+            end = int(match["end"]) if match["end"] else None
+            found.append((book, roman(match["chapter"].upper()),
+                          int(match["verse"]), end))
     return found

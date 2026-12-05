@@ -24,7 +24,15 @@ class AboutScreen extends StatelessWidget {
     ),
     (
       'Links in the ancient writings',
-      'Taken from scripture references in the footnotes of the Ante-Nicene Fathers (public domain), text from ccel.org.',
+      'Scripture references in the footnotes of the Ante-Nicene Fathers (text from ccel.org) and of M. R. James and M. S. Terry (text from Wikisource). Public domain.',
+    ),
+    (
+      "Translators' notes",
+      'Footnotes of the Ante-Nicene Fathers, M. R. James (1924) and M. S. Terry (1899), public domain. Bracketed remarks are the editors\'.',
+    ),
+    (
+      'Second commentary and dictionary',
+      "Jamieson, Fausset and Brown (1871) and Smith's Bible Dictionary, public domain, modules from CrossWire.",
     ),
     (
       'Maps',

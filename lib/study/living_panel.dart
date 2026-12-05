@@ -5,6 +5,7 @@ import '../data/bible_repository.dart';
 import '../data/study_repository.dart';
 import '../data/user_data.dart';
 import 'commentary_view.dart';
+import 'extras.dart';
 import 'grammar.dart';
 import 'mark_bar.dart';
 import 'name_screen.dart';
@@ -153,7 +154,17 @@ class _LivingPanelState extends State<LivingPanel> {
 
   List<Widget> _words(BuildContext context) {
     final words = repository.study.words(widget.passage);
-    if (words.isEmpty) return _none;
+    // Without tagged originals, offer the English words to the dictionaries.
+    if (words.isEmpty) {
+      return [
+        const Text('Look up a word'),
+        const SizedBox(height: 6),
+        LookUp(
+          repository: repository,
+          text: repository.verseText(widget.passage),
+        ),
+      ];
+    }
     final chosen = word;
     return [
       if (chosen != null)
@@ -241,9 +252,11 @@ class _LivingPanelState extends State<LivingPanel> {
 
   List<Widget> _people() {
     final names = repository.names(widget.passage);
-    if (names.isEmpty) return _none;
+    final matched = repository.matchedNames(widget.passage);
+    if (names.isEmpty && matched.isEmpty) return _none;
     return [
-      for (final name in names)
+      if (matched.isNotEmpty) const Text(matchedNote),
+      for (final name in [...names, ...matched])
         ListTile(
           title: Text('${name.name}  ·  ${name.kind}'),
           subtitle: Text(name.summary),
@@ -253,10 +266,19 @@ class _LivingPanelState extends State<LivingPanel> {
   }
 
   List<Widget> _commentary() {
+    final notes = repository.notes(widget.passage);
     final comment = repository.study.commentary(widget.passage);
-    if (comment == null) return _none;
+    final fuller = repository.study.fuller(widget.passage);
+    if (notes.isEmpty && comment == null && fuller == null) return _none;
     return [
-      CommentaryView(repository: repository, body: comment, onGo: widget.onGo),
+      if (notes.isNotEmpty) FootNotes(notes: notes),
+      if (comment != null)
+        CommentaryView(
+          repository: repository,
+          body: comment,
+          onGo: widget.onGo,
+        ),
+      if (fuller != null) FullerCommentary(body: fuller),
     ];
   }
 }
