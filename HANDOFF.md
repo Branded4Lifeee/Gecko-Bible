@@ -18,7 +18,7 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Only addresses under this project's releases are accepted, and Android refuses an APK signed with a different key.
 - Google Play does not allow apps to update themselves. A Play build would need this removed.
 - Versions before 0.14.0 cannot notice updates; install 0.14.0 or later once by hand.
-- The `release` job in .github/workflows/build.yml runs for tags starting with `v` and fails without the signing key, or if the tag, pubspec.yaml and CHANGELOG.md do not agree (tool/release_info.py).
+- The `release` job in .github/workflows/build.yml runs when the Build workflow is started by hand with "publish" ticked, or for tags starting with `v`. It fails without the signing key, if the version was already published, or if pubspec.yaml and CHANGELOG.md do not agree (tool/release_info.py).
 - Nothing is shown while the app is closed (no phone notification).
 
 ## New in 0.13.0

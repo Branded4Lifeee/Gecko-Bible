@@ -10,8 +10,9 @@ Offline reader with 181 books ([list](docs/BOOKS.md)), original-language subtext
 ## Publish a version
 1. Raise the version in `pubspec.yaml`, and `appVersion` and `appBuild` in `lib/app_info_screen.dart`. The build number must always go up.
 2. Add that version at the top of `CHANGELOG.md`. This is the text people see before updating.
-3. Commit, push, then push a tag with the same number: `git tag v0.14.0 && git push origin v0.14.0`.
+3. Push to `main` and wait for the Build to pass.
+4. On GitHub open Actions, Build, "Run workflow", tick "Publish this version for everyone" and run it. (Pushing a tag such as `v0.14.0` does the same.)
 
-The Build workflow signs the APK and publishes the release. Installed apps notice it within a day of being opened with internet, and can download and install it themselves.
+The workflow signs the APK and publishes the release. Installed apps notice it within a day of being opened with internet, and can download and install it themselves.
 
 See the 20-phase plan: [docs/PLAN.md](docs/PLAN.md).
