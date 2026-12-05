@@ -15,13 +15,15 @@ import kotlin.concurrent.thread
 
 /**
  * Replaces the generated activity in builds (see .github/workflows/build.yml).
- * Adds two things: handing a downloaded update to Android's installer, which
+ * Adds three things: handing a downloaded update to Android's installer, which
  * asks the reader to confirm (Android refuses it unless it is signed with the
- * same key as this app), and passing words and taps between the app and its
- * home screen widgets (Widgets.kt).
+ * same key as this app); passing words and taps between the app and its home
+ * screen widgets (Widgets.kt); and sharing, files and the daily reminder
+ * (DeviceChannel.kt).
  */
 class MainActivity : FlutterActivity() {
     private var widgets: MethodChannel? = null
+    private val device = DeviceChannel(this)
 
     /** Whether the Dart side is up and has asked how it was started. */
     private var listening = false
@@ -74,9 +76,27 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!device.onActivityResult(requestCode, resultCode, data)) {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (!device.onPermission(requestCode, grantResults)) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         connectWidgets(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gecko/device")
+            .setMethodCallHandler(device)
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gecko/update")
         InstallReceiver.onFailure = { status -> channel.invokeMethod("failed", status) }
         channel.setMethodCallHandler { call, result ->

@@ -394,7 +394,11 @@ class TodayScreen extends StatelessWidget {
       (
         Icons.bookmark_border,
         'Notes',
-        () => MarksScreen(repository: repository, userData: userData),
+        () => MarksScreen(
+          repository: repository,
+          userData: userData,
+          settings: settings,
+        ),
       ),
       (
         Icons.calendar_month_outlined,
@@ -467,7 +471,11 @@ class TodayScreen extends StatelessWidget {
         trailing: TextButton(
           onPressed: () => _open(
             context,
-            MarksScreen(repository: repository, userData: userData),
+            MarksScreen(
+              repository: repository,
+              userData: userData,
+              settings: settings,
+            ),
           ),
           child: const Text('All'),
         ),

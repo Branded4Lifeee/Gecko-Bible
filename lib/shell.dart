@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'connect/connect_screen.dart';
 import 'data/bible_repository.dart';
 import 'data/user_data.dart';
+import 'device/device.dart';
 import 'guide/guide_screen.dart';
 import 'home_widgets/home_widgets.dart';
 import 'library/library_screen.dart';
@@ -56,8 +57,21 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.homeWidgets?.listen(_openFromWidget);
       _syncWidgets();
+      _keepReminder();
       _lookForUpdate();
     });
+  }
+
+  /// Sets the saved reminder again, in case the phone has dropped it.
+  Future<void> _keepReminder() async {
+    if (!mounted) return;
+    try {
+      await DeviceScope.of(
+        context,
+      )?.setReminder(widget.settings.reminderMinutes);
+    } catch (_) {
+      // The app works without it.
+    }
   }
 
   @override

@@ -343,7 +343,11 @@ class ReaderScreenState extends State<ReaderScreen> {
   Widget _menu() {
     final screens = <String, VoidCallback>{
       'Bookmarks and notes': () => _openFrom(
-        MarksScreen(repository: widget.repository, userData: widget.userData),
+        MarksScreen(
+          repository: widget.repository,
+          userData: widget.userData,
+          settings: widget.settings,
+        ),
       ),
       'Compare': () => _openFrom(
         CompareScreen(

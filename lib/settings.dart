@@ -41,6 +41,25 @@ class Settings extends ChangeNotifier {
     _save(_store.setStringList('plan.$plan', [for (final day in days) '$day']));
   }
 
+  void addDaysRead(String plan, Iterable<int> days) {
+    final all = daysRead(plan)..addAll(days);
+    _save(_store.setStringList('plan.$plan', [for (final day in all) '$day']));
+  }
+
+  /// When the daily reminder comes, in minutes after midnight; null when off.
+  int? get reminderMinutes {
+    final minutes = _store.getInt('reminder');
+    return minutes != null && minutes >= 0 && minutes < 24 * 60
+        ? minutes
+        : null;
+  }
+
+  set reminderMinutes(int? minutes) => _save(
+    minutes == null
+        ? _store.remove('reminder')
+        : _store.setInt('reminder', minutes),
+  );
+
   /// The reading plan last worked on, or null.
   String? get activePlan => _store.getString('activePlan');
 

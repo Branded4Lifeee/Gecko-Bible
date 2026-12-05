@@ -9,6 +9,7 @@ import 'app.dart';
 import 'app_info_screen.dart';
 import 'data/bible_repository.dart';
 import 'data/user_data.dart';
+import 'device/device.dart';
 import 'home_widgets/home_widgets.dart';
 import 'settings.dart';
 import 'update/update_install.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
         repository: repository,
         settings: settings,
         userData: userData,
+        device: Platform.isAndroid ? const Device() : null,
         homeWidgets: Platform.isAndroid
             ? HomeWidgets(repository, settings)
             : null,

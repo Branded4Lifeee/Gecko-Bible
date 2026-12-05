@@ -276,7 +276,12 @@ void main() {
           expect(defined(match[1]!), contains(match[2]), reason: path);
         }
       }
-      final kotlin = File('android_kotlin/Widgets.kt').readAsStringSync();
+      final kotlin = [
+        for (final file in Directory(
+          'android_kotlin',
+        ).listSync().whereType<File>())
+          file.readAsStringSync(),
+      ].join();
       final layoutXml = [
         for (final path in files.keys)
           if (path.startsWith('layout/')) xml(path),

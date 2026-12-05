@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// What only the phone itself can do: share, keep files and remind.
+/// Talks to android_kotlin/DeviceChannel.kt.
+class Device {
+  const Device();
+
+  static const channel = MethodChannel('gecko/device');
+
+  /// Opens the phone's list of apps to send [text] to.
+  Future<void> share(String text) =>
+      channel.invokeMethod<void>('share', {'text': text});
+
+  /// Asks where to keep a new file and writes it. False if the reader backed
+  /// out.
+  Future<bool> saveFile(String name, String text) async =>
+      await channel.invokeMethod<bool>('save', {'name': name, 'text': text}) ??
+      false;
+
+  /// Asks for a file and returns its text, or null if the reader backed out.
+  Future<String?> openFile() => channel.invokeMethod<String>('open');
+
+  /// Asks to show notifications. False if the phone will not.
+  Future<bool> allowNotifications() async =>
+      await channel.invokeMethod<bool>('allowNotifications') ?? false;
+
+  Future<void> openNotificationSettings() =>
+      channel.invokeMethod<void>('notificationSettings');
+
+  /// A reminder every day, [minutes] after midnight; null turns it off.
+  Future<void> setReminder(int? minutes) =>
+      channel.invokeMethod<void>('reminder', {'minutes': minutes});
+}
+
+/// Hands the [Device] to every screen; none where there is no phone to ask.
+class DeviceScope extends InheritedWidget {
+  const DeviceScope({super.key, required this.device, required super.child});
+
+  final Device? device;
+
+  static Device? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DeviceScope>()?.device;
+
+  @override
+  bool updateShouldNotify(DeviceScope oldWidget) => device != oldWidget.device;
+}

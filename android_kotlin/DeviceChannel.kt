@@ -1,0 +1,170 @@
+package io.github.ghostkrampus.gecko_bible
+
+import android.Manifest
+import android.app.Activity
+import android.app.NotificationManager
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import kotlin.concurrent.thread
+
+/** Sharing, files and the daily reminder, for lib/device/device.dart. */
+class DeviceChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
+    // The one request waiting on another screen, and the text it is to save.
+    private var waiting: MethodChannel.Result? = null
+    private var toWrite: String? = null
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "share" -> {
+                val send = Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, call.argument<String>("text"))
+                activity.startActivity(Intent.createChooser(send, null))
+                result.success(null)
+            }
+            "save" -> {
+                val create = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json")
+                    .putExtra(Intent.EXTRA_TITLE, call.argument<String>("name"))
+                if (ask(create, SAVE, result)) toWrite = call.argument<String>("text")
+            }
+            "open" -> {
+                // Apps disagree about what kind of file a backup is, so offer all.
+                val pick = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*")
+                ask(pick, OPEN, result)
+            }
+            "allowNotifications" -> allowNotifications(result)
+            "notificationSettings" -> {
+                openNotificationSettings()
+                result.success(null)
+            }
+            "reminder" -> {
+                val minutes: Int? = call.argument<Int>("minutes")
+                Reminder.set(activity.applicationContext, minutes)
+                result.success(null)
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun ask(intent: Intent, code: Int, result: MethodChannel.Result): Boolean {
+        if (waiting != null) {
+            result.error("busy", "Another request is open", null)
+            return false
+        }
+        waiting = result
+        return try {
+            activity.startActivityForResult(intent, code)
+            true
+        } catch (error: ActivityNotFoundException) {
+            waiting = null
+            result.error("none", "No app on this phone can do that", null)
+            false
+        }
+    }
+
+    /** Returns false if the result is someone else's. */
+    fun onActivityResult(code: Int, resultCode: Int, data: Intent?): Boolean {
+        if (code != SAVE && code != OPEN) return false
+        val result = waiting ?: return true
+        val text = toWrite
+        waiting = null
+        toWrite = null
+        val uri = if (resultCode == Activity.RESULT_OK) data?.data else null
+        if (uri == null) {
+            result.success(if (code == SAVE) false else null)
+            return true
+        }
+        // A file kept online can be slow; stay off the main thread.
+        thread {
+            try {
+                val answer: Any = if (code == SAVE) write(uri, text ?: "") else read(uri)
+                activity.runOnUiThread { result.success(answer) }
+            } catch (error: Exception) {
+                activity.runOnUiThread { result.error("file", error.message, null) }
+            }
+        }
+        return true
+    }
+
+    private fun write(uri: Uri, text: String): Boolean {
+        val stream = activity.contentResolver.openOutputStream(uri, "wt")
+            ?: throw IOException("Could not open the file")
+        stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+        return true
+    }
+
+    private fun read(uri: Uri): String {
+        val stream = activity.contentResolver.openInputStream(uri)
+            ?: throw IOException("Could not open the file")
+        val bytes = ByteArrayOutputStream()
+        stream.use {
+            val chunk = ByteArray(64 * 1024)
+            while (true) {
+                val count = it.read(chunk)
+                if (count < 0) break
+                bytes.write(chunk, 0, count)
+                if (bytes.size() > LARGEST) throw IOException("Too large to be a backup")
+            }
+        }
+        return bytes.toString("UTF-8")
+    }
+
+    private fun allowNotifications(result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            if (waiting != null) {
+                result.error("busy", "Another request is open", null)
+                return
+            }
+            waiting = result
+            activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFY)
+        } else {
+            val manager = activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            result.success(manager.areNotificationsEnabled())
+        }
+    }
+
+    /** Returns false if the answer is someone else's. */
+    fun onPermission(code: Int, grants: IntArray): Boolean {
+        if (code != NOTIFY) return false
+        val result = waiting ?: return true
+        waiting = null
+        result.success(grants.isNotEmpty() && grants[0] == PackageManager.PERMISSION_GRANTED)
+        return true
+    }
+
+    private fun openNotificationSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+        } else {
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:${activity.packageName}"),
+            )
+        }
+        activity.startActivity(intent)
+    }
+
+    private companion object {
+        const val SAVE = 4101
+        const val OPEN = 4102
+        const val NOTIFY = 4103
+        const val LARGEST = 5 * 1024 * 1024
+    }
+}

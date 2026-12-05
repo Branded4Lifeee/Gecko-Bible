@@ -40,6 +40,13 @@ jobs:
       - run: grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'REQUEST_INSTALL_PACKAGES' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'InstallReceiver' android/app/src/main/AndroidManifest.xml
+      # The optional daily reminder: showing it, and setting it again after a
+      # restart.
+      - run: sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+      - run: sed -i 's#</application>#    <receiver android:name=".ReminderReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter></receiver>\n    </application>#' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'android.permission.POST_NOTIFICATIONS' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'android.permission.RECEIVE_BOOT_COMPLETED' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'ReminderReceiver' android/app/src/main/AndroidManifest.xml
       - run: |
           activity=android/app/src/main/kotlin/io/github/ghostkrampus/gecko_bible
           test -f "$activity/MainActivity.kt"
@@ -48,6 +55,8 @@ jobs:
       - run: cp -r android_res/. android/app/src/main/res/
       - run: python3 tool/make_widgets.py manifest android/app/src/main/AndroidManifest.xml
       - run: grep -c 'android.appwidget.provider' android/app/src/main/AndroidManifest.xml | grep -qx 3
+      # Phones are ARM. Leaving out the x86 copy makes the download much smaller.
+      - run: printf '\nandroid {\n    packaging {\n        jniLibs {\n            excludes += "lib/x86_64/**"\n        }\n    }\n}\n' >> android/app/build.gradle.kts
       - run: flutter pub get
       - uses: actions/upload-artifact@v7
         with:
@@ -55,7 +64,11 @@ jobs:
           path: pubspec.lock
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
-      - run: flutter build apk --release
+      - run: flutter build apk --release --target-platform android-arm,android-arm64
+      - run: |
+          kinds=$(unzip -Z1 build/app/outputs/flutter-apk/app-release.apk 'lib/*' | cut -d/ -f2 | sort -u | tr '\n' ' ')
+          echo "$kinds"
+          test "$kinds" = "arm64-v8a armeabi-v7a "
       # Re-sign with the owner's key when its secrets exist (docs/SIGNING.md).
       # Without them the APK keeps a throwaway key.
       - name: Sign with the permanent key

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
+import '../device/device.dart';
 
 /// Highlight colours, translucent so text stays readable in every theme.
 const highlightColors = [
@@ -18,15 +20,18 @@ class MarkBar extends StatelessWidget {
     super.key,
     required this.userData,
     required this.passage,
-    required this.onCopy,
+    required this.quote,
   });
 
   final UserData userData;
   final Passage passage;
-  final VoidCallback onCopy;
+
+  /// The verse with its reference, as copied or shared.
+  final String quote;
 
   @override
   Widget build(BuildContext context) {
+    final device = DeviceScope.of(context);
     return ListenableBuilder(
       listenable: userData,
       builder: (context, _) {
@@ -81,8 +86,14 @@ class MarkBar extends StatelessWidget {
               IconButton(
                 tooltip: 'Copy verse',
                 icon: const Icon(Icons.copy),
-                onPressed: onCopy,
+                onPressed: () => Clipboard.setData(ClipboardData(text: quote)),
               ),
+              if (device != null)
+                IconButton(
+                  tooltip: 'Share verse',
+                  icon: const Icon(Icons.share),
+                  onPressed: () => device.share(quote),
+                ),
             ],
           ),
         );

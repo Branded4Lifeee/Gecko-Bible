@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
 import '../data/sections.dart';
@@ -151,9 +150,7 @@ class _StudyScreenState extends State<StudyScreen> {
             MarkBar(
               userData: userData,
               passage: passage,
-              onCopy: () => Clipboard.setData(
-                ClipboardData(text: '${verse.english}\n— $reference'),
-              ),
+              quote: '${verse.english}\n— $reference',
             ),
             ListenableBuilder(
               listenable: userData,

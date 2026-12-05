@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
 import '../data/study_repository.dart';
@@ -57,16 +56,11 @@ class _LivingPanelState extends State<LivingPanel> {
     if (picked != null && mounted) widget.onGo(picked);
   }
 
-  void _copy() {
+  String _quote() {
     final passage = widget.passage;
-    Clipboard.setData(
-      ClipboardData(
-        text:
-            '${repository.verseText(passage)}\n— '
-            '${repository.book(passage.book).name} '
-            '${passage.chapter}:${passage.verse}',
-      ),
-    );
+    return '${repository.verseText(passage)}\n— '
+        '${repository.book(passage.book).name} '
+        '${passage.chapter}:${passage.verse}';
   }
 
   @override
@@ -133,7 +127,7 @@ class _LivingPanelState extends State<LivingPanel> {
         MarkBar(
           userData: widget.userData,
           passage: widget.passage,
-          onCopy: _copy,
+          quote: _quote(),
         ),
       ],
     );

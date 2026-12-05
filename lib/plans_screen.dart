@@ -1,9 +1,11 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'data/bible_repository.dart';
 import 'data/reading_plan.dart';
+import 'device/device.dart';
 import 'settings.dart';
 import 'ui/panels.dart';
 
@@ -84,6 +86,8 @@ class PlansScreen extends StatelessWidget {
                 ),
               ),
             ),
+            if (DeviceScope.of(context) case final device?)
+              _Reminder(device: device, settings: settings),
             for (final plan in ReadingPlan.all)
               _card(context, plan, usual[plan.key]!),
           ],
@@ -173,6 +177,80 @@ class PlansScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The optional daily reminder, off until the reader turns it on.
+class _Reminder extends StatelessWidget {
+  const _Reminder({required this.device, required this.settings});
+
+  /// Offered when first turned on.
+  static const _morning = 8 * 60;
+
+  final Device device;
+  final Settings settings;
+
+  Future<void> _set(ScaffoldMessengerState messenger, int? minutes) async {
+    try {
+      if (minutes != null && !await device.allowNotifications()) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: const Text('Notifications are off for Gecko Bible.'),
+            action: SnackBarAction(
+              label: 'Settings',
+              onPressed: device.openNotificationSettings,
+            ),
+          ),
+        );
+        return;
+      }
+      await device.setReminder(minutes);
+      settings.reminderMinutes = minutes;
+    } on PlatformException {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('The phone could not set the reminder.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final minutes = settings.reminderMinutes;
+    final time = minutes == null
+        ? null
+        : TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Panel(
+        children: [
+          SwitchListTile(
+            title: const Text('Daily reminder'),
+            subtitle: Text(
+              time == null
+                  ? 'A notification with the day\'s reading'
+                  : 'Every day around ${time.format(context)}',
+            ),
+            value: time != null,
+            onChanged: (on) =>
+                _set(ScaffoldMessenger.of(context), on ? _morning : null),
+          ),
+          if (time != null)
+            ListTile(
+              leading: const Icon(Icons.schedule),
+              title: const Text('Change the time'),
+              onTap: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final picked = await showTimePicker(
+                  context: context,
+                  initialTime: time,
+                );
+                if (picked == null) return;
+                await _set(messenger, picked.hour * 60 + picked.minute);
+              },
+            ),
+        ],
       ),
     );
   }

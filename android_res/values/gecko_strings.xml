@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words the daily reminder shows (android_kotlin/Reminder.kt). -->
+<resources>
+    <string name="reminder_name">Daily reminder</string>
+    <string name="reminder_reading">Today\'s reading: %1$s</string>
+    <string name="reminder_verse">Verse of the day: %1$s</string>
+    <string name="reminder_open">Open Gecko Bible to read.</string>
+</resources>

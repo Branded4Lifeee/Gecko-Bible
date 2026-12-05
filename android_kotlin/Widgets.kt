@@ -68,10 +68,15 @@ object Widgets {
         refresh(context)
     }
 
+    /** What the app last handed over, or null before it ever has. */
+    fun content(context: Context): JSONObject? {
+        val stored = context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(KEY, null)
+        return stored?.let { runCatching { JSONObject(it) }.getOrNull() }
+    }
+
     fun refresh(context: Context) {
         val manager = AppWidgetManager.getInstance(context) ?: return
-        val stored = context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(KEY, null)
-        val content = stored?.let { runCatching { JSONObject(it) }.getOrNull() }
+        val content = content(context)
         for (kind in Kind.values()) {
             val ids = manager.getAppWidgetIds(ComponentName(context, kind.provider))
             for (id in ids) {
@@ -151,7 +156,8 @@ object Widgets {
                 }
             }
         }
-        views.setOnClickPendingIntent(android.R.id.background, tap(context, kind, open, target))
+        // One request code per widget, so that their targets stay separate.
+        views.setOnClickPendingIntent(android.R.id.background, appIntent(context, kind.ordinal, open, target))
         return views
     }
 
@@ -177,7 +183,8 @@ object Widgets {
         }
     }
 
-    private fun tap(context: Context, kind: Kind, open: String, target: JSONObject?): PendingIntent {
+    /** A tap that starts the app, or returns to it, at [target]. */
+    fun appIntent(context: Context, code: Int, open: String, target: JSONObject?): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
             .setFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -190,17 +197,16 @@ object Widgets {
             intent.putExtra(EXTRA_CHAPTER, target.optInt("chapter"))
             intent.putExtra(EXTRA_VERSE, target.optInt("verse"))
         }
-        // One request code per widget, so that their targets stay separate.
         return PendingIntent.getActivity(
             context,
-            kind.ordinal,
+            code,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
 
     /** Days since 1970 by the phone's own clock. */
-    private fun today(): Long {
+    fun today(): Long {
         val now = System.currentTimeMillis()
         return (now + TimeZone.getDefault().getOffset(now)) / 86_400_000L
     }
