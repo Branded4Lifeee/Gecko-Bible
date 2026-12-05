@@ -28,7 +28,7 @@ class AboutScreen extends StatelessWidget {
     ),
     (
       "Translators' notes",
-      'Footnotes of the Ante-Nicene Fathers, M. R. James (1924) and M. S. Terry (1899), public domain. Bracketed remarks are the editors\'.',
+      'Footnotes of the Ante-Nicene Fathers, M. R. James (1924), M. S. Terry (1899) and the World English Bible Apocrypha, public domain. Bracketed remarks are the editors\'.',
     ),
     (
       'Second commentary and dictionary',
@@ -38,18 +38,21 @@ class AboutScreen extends StatelessWidget {
       'Maps',
       'Coastlines, rivers and lakes from Natural Earth, public domain. Place locations from STEPBible TIPNR, CC BY 4.0.',
     ),
-    ('Fonts', 'Spectral and Noto Serif Hebrew, SIL Open Font License 1.1.'),
+    (
+      'Fonts',
+      'Spectral, Noto Serif Hebrew and a few bracket marks from Cardo, SIL Open Font License 1.1.',
+    ),
     (
       'People and places',
       'STEPBible proper names data (TIPNR), www.STEPBible.org, CC BY 4.0. Short descriptions only, with markup removed.',
     ),
     (
       '1 Enoch',
-      'Translated by R. H. Charles (1917), Project Gutenberg eBook 77935. Public domain in the US. Brackets and daggers are the translator\'s marks for textual questions. Headings omitted.',
+      'Translated by R. H. Charles (1917), Project Gutenberg eBook 77935. Public domain in the US. Brackets and daggers are the translator\'s marks for textual questions. Section headings and editors\' remarks are from the same edition.',
     ),
     (
       'Jubilees',
-      'Translated by R. H. Charles (1913), text from ccel.org, scanned and edited by Joshua Williams.',
+      'Translated by R. H. Charles (1913), text from ccel.org, scanned and edited by Joshua Williams. Headings and Bible references come from the chapter outlines printed with it.',
     ),
     (
       'Apostolic Fathers',

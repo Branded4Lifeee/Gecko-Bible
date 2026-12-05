@@ -1,87 +1,111 @@
 # Gecko Bible handoff
 
+Version 0.13.0.
+
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
 
+## New in 0.13.0
+- Study material for the Apocrypha, 1 Enoch and Jubilees (table below), and cleaner 1 Enoch verses
+- One search for references, books, people and places, feelings, stories told twice, the reader's notes, the dictionary and verses
+- A Today screen, which the app now opens on
+- Redesigned timeline, side-by-side list and reading plans
+- A map above the text that lights the places named in the verses on screen
+- Crisis line chosen by the phone's country, with other countries listed
+- Book dates compared with reference pages: 32 changed (docs/DATES.md)
+
 ## Working now
+
+### Texts
 - 39 Old Testament and 27 New Testament books (Berean Standard Bible)
-- 15 Apocrypha sections (World English Bible), English only
-- Hebrew/Aramaic and Greek subtext
-- Book and chapter picker, previous/next, last position remembered
-- Living page: tap a verse and Words, Links, People, Commentary and marks unfold under it
-- Guide: verses for a typed or chosen feeling (nothing saved), urgent-help notice, two study paths
-- Lapis and gold look (default; colors in lib/theme.dart), shader backdrop, frosted tab bar, Spectral and Noto Serif Hebrew fonts
-- Compare: two passages together (menu, or the Enoch study path)
-- App icon (owner-supplied art in tool/icon/source.png) and opening screen; rebuild with tool/make_icons.py
-- Four tabs: Read (swipe between chapters), Library (canon switch), Connect (animated cross-reference map), Guide
-- Study view (from an unfolded verse): text, original, book date and canon, words, links, people and places, commentary and marks on one page
-- Approximate writing date on every book (tool/book_dates.py, docs/DATES.md, needs review) and a plain explanation of each section (lib/data/sections.dart)
-- Commentary shown in parts (book introduction, chapter outline, verse heading, short paragraphs, tappable references): lib/study/commentary.dart splits the stored text at display time, wording unchanged
-- Plain-English grammar for tagged words (lib/study/grammar.dart; unknown codes are left out, Aramaic verb stems not named); Study view steps between verses
-- Search ranks phrase and whole-word matches, matches word starts, filters by part and accepts "quoted phrases"; the feelings finder ranks matches and understands "not ..."
-- Links from editors' footnotes (tool/editor_refs.py); Bible verses show which writings point to them
-- About page (maker, source link), timeline of books, side-by-side parallels, offline maps of places (Natural Earth, TIPNR) and read aloud (phone's voice)
-- Extra books: translators' footnotes (about 2,000), 650 editor links, names matched by spelling, English dictionary lookup
-- Jamieson-Fausset-Brown commentary and Smith's dictionary (assets/study.db.gz, tool/build_study.py)
-- Word entries with every verse that uses the word
-- 1 Enoch and Jubilees (English)
+- 15 Apocrypha sections (World English Bible), 1 Enoch and Jubilees, English only
 - 98 more ancient writings (English), 181 books in all: see docs/BOOKS.md
-- Introduction for every book and a filter by tradition (Jewish, Protestant, Catholic, Orthodox, Ethiopian, outside these)
-- Highlights, bookmarks and notes (tap a verse), with a list of them all
-- Word search across all books (English)
-- Searchable Bible dictionary
-- People and places for each verse (People), with every verse that mentions them
-- Type a reference (John 3:16) in search to jump there
-- Nine reading plans balanced by length, with minutes per day, progress and "Up next"
-- Copy a verse; back up and restore marks through the clipboard
-- System, light, sepia and dark themes; text size
-- Sources and credits screen
+- Hebrew, Aramaic and Greek subtext for the 66 books
+- Introduction for every book, a filter by tradition and a plain explanation of each section (lib/data/sections.dart)
+
+### Screens
+- Five tabs: Today, Read, Library, Connect, Guide. Back from another tab returns to Today
+- Today: search, continue reading, the active plan's day, tools and recent marks
+- Read: swipe between chapters, book and chapter picker, last position remembered
+- Tap a verse and Words, Links, People, Commentary and marks unfold under it
+- Study view: text, original, book date and canon, words, links, people and places, commentary and marks on one page
+- Chapter map: tap "N places" under the chapter heading
+- Library with a canon switch, timeline of books, side-by-side accounts, compare two passages
+- Connect: animated cross-reference map
+- Guide: verses for a typed or chosen feeling (nothing saved), urgent help with a call button, two study paths
+- About page (maker, source link) and sources and credits
+
+### Study
+- Plain-English grammar for tagged words (lib/study/grammar.dart; unknown codes are left out, Aramaic verb stems not named)
+- Word entries with every verse that uses the word
+- Matthew Henry's Concise Commentary, shown in parts, and Jamieson, Fausset and Brown (66 books)
+- Easton's and Smith's dictionaries
+- Cross-references, and links from editors' footnotes; Bible verses show which writings point to them
+- People and places for each verse, with every verse that mentions them
+- Nine reading plans balanced by length, with minutes per day and progress
+- Highlights, bookmarks and notes, with backup and restore through the clipboard
+- Read aloud (phone's voice), copy a verse, system, light, sepia and dark themes, text size
+
+### Study material for the Apocrypha, 1 Enoch and Jubilees
+| Books | Notes | Headings | Links to other passages |
+|---|---|---|---|
+| Apocrypha (15) | 724 translators' footnotes in 14 books; 4 Maccabees has none | none added | 148, in 11 books |
+| 1 Enoch | 5 editors' remarks and introduction statements | 113 from the edition | 4 |
+| Jubilees | none | 212, from the chapter outlines | 238, from the chapter outlines |
+
+All of them also have names matched by spelling and English dictionary lookup. None has commentary or original-language words.
 
 ## Phase status (see docs/PLAN.md)
 | Phase | State | Left to do |
 |---|---|---|
 | 1 Foundation | Mostly done | Install check on a real phone; code license undecided |
 | 2 App shell | Mostly done | Choose Greek font |
-| 3 English database | Mostly done | Footnotes and poetry layout are dropped |
+| 3 English database | Mostly done | Footnotes and poetry layout of the 66 books are dropped |
 | 4 Hebrew/Aramaic | Mostly done | Check marks on a phone |
 | 5 Greek | Mostly done | Bundle Greek font; 3 unplaced verses |
 | 6 Navigation | Mostly done | Review verse alignment |
-| 7 Word study | Mostly done | Show grammar codes in plain English; full BDB |
+| 7 Word study | Mostly done | Full BDB |
 | 8 Library and credits | Mostly done | Longer introductions; check canon lists |
 | 9 Apocrypha | Mostly done | Greek subtext on hold (license) |
 | 10 Pseudepigrapha | Started | Enoch, Jubilees, Testament of Abraham; others listed in docs/BOOKS.md |
 | 11 Christian writings | Mostly done | Gaps in docs/BOOKS.md; proofread |
 | 12 Cross-references | Done | |
-| 13 Commentary | Mostly done | Concise edition only |
-| 14 Dictionary | Started | No topics; places not mapped |
+| 13 Commentary | Mostly done | 66 books only |
+| 14 Dictionary | Started | No topics |
+| 15 Maps and timeline | Mostly done | Check on a phone; map artwork is plain coastlines, rivers and lakes |
 | 16 Personal study | Mostly done | Reminders, system share sheet, backup to a file, full-text index |
-| 15, 17-20 | Not started | |
+| 17-19 | Not started | Read aloud uses the phone's voice, not the planned recordings |
+| 20 Release | Started | Privacy policy, app bundle, store listing, testers |
 
 ## Layout
 | Path | Contents |
 |---|---|
 | lib/main.dart, lib/app.dart | Startup and themes |
-| lib/data/bible_repository.dart | All database access and models |
-| lib/data/user_data.dart | Highlights, bookmarks and notes (user.db, never replaced by updates) |
-| lib/data/merge_writings.dart | Merges the two bundled databases on first run |
-| lib/search_screen.dart, lib/marks_screen.dart | Search and saved marks |
-| tool/build_writings.py, writings.py, import_writings.py, book_info.py, book_dates.py, editor_refs.py | Build assets/writings.db.gz |
-| docs/BOOKS.md | Books included and missing |
-| lib/reader/ | Reader, verse, picker and display sheet |
-| lib/study/ | Living panel, word, name and dictionary screens |
-| lib/shell.dart, lib/ui/, shaders/ | Tabs, glass bar, light shader |
-| lib/connect/, lib/library/ | Connection map and library |
+| lib/shell.dart | The five tabs |
+| lib/today/ | Today screen |
+| lib/search_screen.dart | The one search |
+| lib/marks_screen.dart | Saved marks |
+| lib/reader/ | Reader, verse, picker, display sheet, read aloud |
+| lib/study/ | Living panel, Study view, word, name and dictionary screens, commentary |
+| lib/study/chapter_map.dart, bible_map.dart | Map over the text and full map |
+| lib/compare/, lib/connect/, lib/library/ | Compare and side by side, connection map, library and timeline |
 | lib/guide/ | Guide screen; feelings, verses and study paths in guide_content.dart |
-| lib/data/study_repository.dart | Word, commentary and dictionary access |
-| tool/import_study.py | Study data and extra book importers |
-| lib/settings.dart | Saved preferences and reading-plan progress |
 | lib/plans_screen.dart, lib/data/reading_plan.dart | Reading plans |
-| tool/import_names.py | People and places |
+| lib/settings.dart | Saved preferences and reading-plan progress |
+| lib/theme.dart, lib/ui/, shaders/ | Colors, shared panels, glass bar, light shader |
+| lib/ui/helplines.dart, urgent_help.dart | Crisis lines (sources in docs/HELPLINES.md) |
+| lib/data/bible_repository.dart | All text database access and models |
+| lib/data/study_repository.dart | Word, commentary and dictionary access |
+| lib/data/user_data.dart | Highlights, bookmarks and notes (user.db, never replaced by updates) |
+| lib/data/merge_writings.dart | Merges the bundled databases on first run |
 | lib/about_screen.dart | License credits (keep up to date) |
 | tool/build_db.py | Builds assets/bible.db.gz |
-| docs/PLAN.md | 20-phase plan and source registry |
-| docs/SOURCES.lock.md | Exact source versions |
-| test/ | 48 tests against the real database |
+| tool/build_writings.py, writings.py, import_writings.py, book_info.py, book_dates.py, editor_refs.py, import_names.py | Build assets/writings.db.gz |
+| tool/core_extras.py | Notes, headings and links for the Apocrypha, 1 Enoch and Jubilees |
+| tool/import_study.py | Study data and the 1 Enoch and Jubilees text |
+| tool/build_study.py, tool/build_map.py | Build assets/study.db.gz and assets/map.json.gz |
+| docs/ | Plan, books, dates, crisis lines, signing, source versions |
+| test/ | 64 tests against the real database |
 
 ## Commands
 Flutter 3.50.1.
@@ -90,52 +114,79 @@ Flutter 3.50.1.
     flutter analyze --no-fatal-infos
     flutter test
     python3 tool/build_db.py <sources-dir>
-    python3 tool/build_writings.py <sources-dir>
+    python3 tool/build_writings.py <writings-sources-dir> <sources-dir>
+    python3 tool/build_study.py <sources-dir>
+    python3 tool/build_map.py <natural-earth-dir>
 
-After rebuilding either database, raise `BibleRepository.contentVersion`.
+The second folder for build_writings.py holds `eng-web/`, `enoch/` and `jub/`. After rebuilding any bundled database, raise `BibleRepository.contentVersion`. Raise the version in `pubspec.yaml` and `appVersion` in lib/app_info_screen.dart together.
 
-Android builds run in GitHub Actions as release APKs; set up the permanent key with docs/SIGNING.md. The `android/` folder is generated there and not committed. Download `gecko-bible-apk` from a Build run.
+Android builds run in GitHub Actions as release APKs, signed with the key in the repository secrets (docs/SIGNING.md). The `android/` folder is generated there and not committed. Download `gecko-bible-apk` from a Build run.
 
 ## Where this differs from the plan
 - Uses `sqlite3` directly, not Drift.
 - Uses Flutter's own state and navigation, not Riverpod or go_router.
-- Commentary is Matthew Henry's Concise edition.
+- Maps are drawn by the app, not with flutter_map.
+- Commentary is Matthew Henry's Concise edition, plus Jamieson, Fausset and Brown.
 - Verse mapping comes from OSHB `VerseMap.xml`, not STEPBible TVTMS.
 - The built databases are committed, so builds need no source downloads.
-- New books go in `writings.db.gz` (under 1 MB), so the 28 MB `bible.db.gz` no longer needs to change for them. Rebuild the large one only when its own data changes.
+- New books and their study data go in `writings.db.gz` (under 2 MB), so the 28 MB `bible.db.gz` does not need to change for them.
+
+## Before sharing widely
+- Install on a phone and try it; nothing in 0.13.0 has been tried on one.
+- Choose a license (or decide to keep the code closed). The public repository has none.
+- Decide whether to keep the current signing key (docs/SIGNING.md). Changing it means everyone uninstalls once.
+- Have someone knowledgeable read the book dates, introductions, section explanations and feeling verses.
+- Test-call or re-check the crisis numbers.
 
 ## Known issues
-- Names in the extra books are matched by spelling and can be wrong; the app says so. Footnotes were not proofread, some are only page references, and footnotes of the Apostolic Fathers, Enoch, Jubilees and Pick's Acts of John are not included. The extra books still have no original-language words.
-- Read aloud, the map and the GitHub link have not been tried on a phone. The parallels list was chosen for the app; only the opening verses are checked to exist.
-- Shader, blur and motion have not been tried on a phone; check speed and battery.
-- Outside the Testaments only books taken from the Ante-Nicene Fathers have links; Apostolic Fathers (Lightfoot text), Enoch, Jubilees, Apocrypha and others have none. Footnotes are only used when they open with a reference; Psalm numbering was not checked entry by entry. Book dates are unverified estimates; people, places and events have no dates. Section explanations were written for this app and need review.
-- The verse choices for each feeling and the study-path wording were written for this app and need the owner's review. The urgent-help number (988) is US-specific, and the detection of danger words is simple and can miss things.
-- Design mock-ups (Gecko Bible Redesign) include Explorer and Command center ideas that are not built. English words cannot be tapped (no alignment data).
+
+### Not tried on a phone
+- Today screen, search, chapter map, call button, read aloud, map and GitHub link. Check shader, blur and motion for speed and battery.
+
+### Study data
+- Names in the books outside the 66 are matched by spelling and can be wrong; the app says so. On the chapter map such places carry a "?".
+- The chapter map shows only places with a known location.
+- Footnotes were not proofread and some are only page references. Footnotes of the Apostolic Fathers and Pick's Acts of John are not included.
+- 11 of the 15 Apocrypha sections, 1 Enoch, Jubilees and 43 of the 98 later writings have links; the others have none. Psalm numbering in links was not checked entry by entry.
+- Jubilees: references come from the outlines in a typed copy. Obvious typing slips are corrected (tool/core_extras.py), including one chapter 6 reference; one unclear reference in chapter 41 is left out.
+- Name matches that are known to be different people are excluded by hand (`NOT_THE_SAME` in tool/build_writings.py); others may remain.
+- People and places in the 66 books follow STEPBible's ESV-based verse numbers; only spot-checked. The summaries are STEPBible's.
+- English words cannot be tapped for the original word (no alignment data). A few Hebrew or Greek words have no number or dictionary entry.
+- Grammar descriptions and commentary splitting are rule-based and only spot-checked.
+
+### Texts
+- 1 Enoch keeps Charles's own arrangement, so a few verse numbers repeat or come out of order (for example in chapters 5, 39 and 91). Not proofread against print.
+- Jubilees: chapter 1 shows an opening paragraph plus 28 numbered verses, and chapters 1 and 11 have one verse fewer than their outlines count. Check against print.
 - Greek verses with no English verse number are not shown: Romans 16:24, 3 John 1:15, Revelation 12:18.
 - Some Apocrypha verse numbers have no text (for example Sirach 1:5).
 - Where Hebrew counts a psalm title as a verse, the Hebrew title appears under English verse 1.
 - Verse alignment has only been spot-checked.
-- 1 Enoch: a few verse numbers are merged into neighbors (5:6-7, 39:6-7, 91:14); other chapters have not been proofread against print.
-- Jubilees: chapter 1 shows an opening paragraph plus 28 numbered verses; check numbering against print.
-- A few Hebrew or Greek words have no number or dictionary entry.
-- Rebuilding the large database still adds about 28 MB to Git history.
-- In the new books, paragraph numbers stand in for verse numbers where the source has none. Many are one long chapter with long paragraphs.
+- In the later writings, paragraph numbers stand in for verse numbers where the source has none. Many are one long chapter with long paragraphs.
+- The later writings were checked at their first and last lines and by automated checks, not proofread throughout. Section headings are detected by rule and some may be misplaced.
 - 2 Enoch has not been compared with Morfill's 1896 edition. The Platt text of Psalms of Solomon names no translator.
 - The sources in docs/EXPANSION_SOURCES.md marked † are unverified and are not used in the app.
-- The new books were checked at their first and last lines and by automated checks, not proofread throughout. Section headings are detected by rule and some may be misplaced.
-- Book introductions and canon lists are short summaries written for this app and need review. Canons differ within traditions (for example 2 Esdras and 4 Maccabees).
-- Search shows the best 200 matches. Reading time assumes about 1,000 characters a minute.
+
+### Wording and facts that need the owner's review
+- Book dates were compared with general reference pages, not reviewed by a scholar; 22 were not checked (docs/DATES.md). Genesis to Numbers now show later dates and Proverbs shows no year.
+- Book introductions, canon lists, section explanations, the verses for each feeling and the study-path wording were written for this app. Canons differ within traditions (for example 2 Esdras and 4 Maccabees).
+- The side-by-side list was chosen for the app; only the opening verses are checked to exist.
+
+### Safety
+- Crisis lines cover nine countries (docs/HELPLINES.md), picked from the phone's country setting. Others are pointed to findahelpline.com and local emergency services. None of the numbers has been test-called.
+- Detection of danger words is simple and can miss things.
+
+### App
+- Highlights and notes stay on the device and are lost if the app is uninstalled; copy a backup first. Reading-plan progress is not in the backup.
+- Search shows the best 200 verse matches. Reading time assumes about 1,000 characters a minute.
 - Reading plans were redivided in 0.9.0, so days ticked earlier may cover different chapters.
-- Grammar descriptions and commentary splitting are rule-based and only spot-checked.
-- Highlights and notes stay on the device and are lost if the app is uninstalled, which builds without the permanent key require for updates; copy a backup first. Reading-plan progress is not in the backup.
-- People and places follow STEPBible's ESV-based verse numbers; only spot-checked. The summaries are STEPBible's.
+- Rebuilding the large database adds about 28 MB to Git history.
 - Flutter reports that `package:flutter/material.dart` is being retired in favor of `material_ui`; migrate before upgrading Flutter.
-- Until the signing secrets are added (docs/SIGNING.md), each build has a temporary key: uninstall the old app first.
 
 ## Repository rules
 - Commits are authored as `GhostKrampus` only.
 - Do not add non-commercial or GPL data without a decision from the owner.
 
 ## Open decisions
-- Open or closed source.
-- Nag Hammadi texts: link out or seek permission. 4 Baruch: accept a non-commercial licence or leave out.
+- Open or closed source, and which license.
+- Signing key: keep or replace before release.
+- Nag Hammadi texts: link out or seek permission. 4 Baruch: accept a non-commercial license or leave out.

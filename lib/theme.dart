@@ -34,6 +34,8 @@ ThemeData appTheme(Brightness brightness, {Color? paper}) {
     );
   }
   return ThemeData(
+    // Editors' brackets in some old texts that the other fonts lack.
+    fontFamilyFallback: const ['GeckoMarks'],
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
     appBarTheme: AppBarTheme(
