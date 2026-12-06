@@ -86,4 +86,33 @@ void main() {
       lessThan(sizes[sizes.length ~/ 2] * 1.5),
     );
   });
+
+  test('the M’Cheyne plan reads the Bible through in a year', () {
+    final plan = ReadingPlan.all.firstWhere((plan) => plan.key == 'mccheyne');
+    final days = plan.schedule(repository.books);
+    expect(plan.days, 365);
+    expect(days, hasLength(365));
+    expect(days.every((day) => day.length >= 4), isTrue);
+    // Day one is the first chapter of Genesis, Matthew, Ezra and Acts.
+    expect(
+      [for (final p in days.first) (p.book, p.chapter)],
+      [(1, 1), (55, 1), (15, 1), (59, 1)],
+    );
+    // Genesis 9 and 10 are read together on the ninth day.
+    expect(days[8].where((p) => p.book == 1).map((p) => p.chapter), [9, 10]);
+    // The table has 2 Corinthians 1 where 5 belongs, on the sixty-fifth day.
+    expect(days[64].where((p) => p.book == 62).map((p) => p.chapter), [5]);
+    final read = {
+      for (final day in days)
+        for (final p in day) (p.book, p.chapter): 0,
+    }.keys.toSet();
+    // Every chapter of the 66 books is in it, and nothing else.
+    for (final book in repository.books.where((b) => b.id < 40 || b.id > 54)) {
+      if (book.id > 81) continue;
+      for (var chapter = 1; chapter <= book.chapters; chapter++) {
+        expect(read, contains((book.id, chapter)), reason: book.name);
+      }
+    }
+    expect(read.length, 1189);
+  });
 }

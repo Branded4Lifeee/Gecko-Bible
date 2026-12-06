@@ -8,6 +8,7 @@ import 'layout.dart';
 import 'merge_writings.dart';
 import 'region.dart';
 import 'study_repository.dart';
+import 'topics.dart';
 
 class Book {
   const Book({
@@ -162,9 +163,14 @@ enum Translation {
 }
 
 class BibleRepository {
-  BibleRepository(this._db, [this._translations, this._layout])
-    : books = _loadBooks(_db),
-      study = StudyRepository(_db);
+  BibleRepository(
+    this._db, [
+    this._translations,
+    this._layout,
+    Database? topics,
+  ]) : books = _loadBooks(_db),
+       study = StudyRepository(_db),
+       topics = TopicRepository(topics);
 
   /// The older translations; null where they were not unpacked.
   final Database? _translations;
@@ -175,6 +181,9 @@ class BibleRepository {
   /// Bump when layout.db.gz changes.
   static const layoutVersion = 1;
 
+  /// Bump when topics.db.gz changes.
+  static const topicsVersion = 1;
+
   /// Bump when translations.db.gz changes.
   static const translationsVersion = 1;
 
@@ -184,6 +193,9 @@ class BibleRepository {
   final Database _db;
   final List<Book> books;
   final StudyRepository study;
+
+  /// Nave's topics; empty where the database was not unpacked.
+  final TopicRepository topics;
 
   static Future<BibleRepository> openBundled() async {
     final directory = await getApplicationSupportDirectory();
@@ -222,10 +234,17 @@ class BibleRepository {
       await _unpack('assets/layout.db.gz', partial);
       await partial.rename(setting.path);
     }
+    final subjects = File('${directory.path}/topics-$topicsVersion.db');
+    if (!subjects.existsSync()) {
+      final partial = File('${subjects.path}.partial');
+      await _unpack('assets/topics.db.gz', partial);
+      await partial.rename(subjects.path);
+    }
     return BibleRepository(
       sqlite3.open(file.path, mode: OpenMode.readOnly),
       sqlite3.open(other.path, mode: OpenMode.readOnly),
       sqlite3.open(setting.path, mode: OpenMode.readOnly),
+      sqlite3.open(subjects.path, mode: OpenMode.readOnly),
     );
   }
 

@@ -131,6 +131,14 @@ class AboutScreen extends StatelessWidget {
       "Matthew Henry's Concise Commentary and Easton's Bible Dictionary (1897), public domain, modules from CrossWire.",
     ),
     (
+      'Topics',
+      "Nave's Topical Bible (1896), public domain, module from CrossWire. A few references that did not match the text were repaired or left out.",
+    ),
+    (
+      'Reading guides',
+      "M'Cheyne's calendar of Bible readings (1842) and Samuel Bagster's Daily Light on the Daily Path, both public domain. The calendar table is David Haslam's; the Daily Light text is from the Christian Classics Ethereal Library.",
+    ),
+    (
       'Cross-references',
       'OpenBible.info, CC BY. Entries with fewer than 3 votes removed.',
     ),

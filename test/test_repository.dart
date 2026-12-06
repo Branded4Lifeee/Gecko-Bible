@@ -20,8 +20,12 @@ BibleRepository openTestRepository() {
     unpack('layout.db').path,
     mode: OpenMode.readOnly,
   );
+  final topics = sqlite3.open(
+    unpack('topics.db').path,
+    mode: OpenMode.readOnly,
+  );
   // The open file stays readable, and nothing is left behind: each copy is
   // large. Windows will not delete a file in use.
   if (!Platform.isWindows) directory.deleteSync(recursive: true);
-  return BibleRepository(database, translations, layout);
+  return BibleRepository(database, translations, layout, topics);
 }

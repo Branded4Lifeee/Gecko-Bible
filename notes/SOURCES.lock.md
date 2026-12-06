@@ -103,3 +103,18 @@ Downloaded 2026-12-05 with the owner's go-ahead. `tool/build_pictures.py` reads 
 Open Bible Stories: the words are CC BY-SA 4.0 and the pictures, © Sweet Publishing, CC BY-SA 3.0. "unfoldingWord® Open Bible Stories" is a trademark, so anything that carries the name must keep the words unchanged; ours are copied exactly and the pictures are only made smaller. The Doré engravings are public domain; their contrast is stretched.
 
 The story words are checked file by file, because the zip around them is made afresh on each download. The release is made once, by the publish run, and is not remade: delete it to make it again.
+
+## Topics and reading guides (content added in 0.19.2)
+
+Downloaded in `dl/` on 2026-12-05. Read by tool/build_topics.py, tool/build_mccheyne.py and tool/build_daily.py.
+
+| Folder | From | Version |
+|---|---|---|
+| nave/ | CrossWire, the Nave module (zLD, TEI), public domain: https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Nave.zip | sha256 52d9b7cde04c2abb5187ae804bcb97d93c7344a1358539f50ebc178ac0c945f0 |
+| mccheyne/ | David F. Haslam's table of M'Cheyne's calendar, January 2000 (mccheyne.pdf); read with pdftotext | sha256 d4b13dfc46c5fc6f76a6fc598cd294ca61030951ef88e6ee36fc04b1cca7335b |
+| daily-light/ | Christian Classics Ethereal Library's copy of Daily Light on the Daily Path (dlvol1.htm and dlvol2.htm, in the Windows-1252 character set) | dlvol1.htm sha256 a6ff35d590d316c8e879e6b5a196b4d9a704c5db94c186b4a5bca43b95a23ef3; dlvol2.htm sha256 d3fc95a4e572a9d50d88eef590bf2bc957466c836d914071841330bd249d0977 |
+
+Slips in the sources, and what the tools do about them:
+- Nave: 49 references where the link finder took a digit of the next book ("Micah 2" then "Ch 34:20" for 2 Chronicles 34:20) are put back together; "2Co" read as Colossians is turned back to 2 Corinthians; five passages that name verses the text does not have (Exodus 3:29, Mark 18:42-43, 1 Chronicles 22:27 and 30) are left out. 708 of the 4,368 "See" links name topics Nave does not have; they are shown as plain words.
+- M'Cheyne: the table has "2 Corinthians 1" on 6 March where 5 belongs, and spells Philippians "Phillipians". Both are mended. Where it gives part of a chapter, the whole chapter is kept.
+- Daily Light: the header of 9 September (morning) says evening; the readings are taken in order, so it is put right. Words the book broke across a line with a hyphen are joined where the King James Version has the joined word (194 of them). "Co1." is read as "Col.", and "l:13" as "1:13".

@@ -1,12 +1,27 @@
 # Gecko Bible handoff
 
-Version 0.19.1, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it).
+Version 0.19.2, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it).
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
 
+## New in 0.19.2
+- Topics (Nave's Topical Bible), M'Cheyne's reading plan and Daily Light (below)
+
 ## New in 0.19.1
 - Poetry in lines and footnotes in the reader (below)
+
+## Topics
+- `python3 tool/build_topics.py <sources-dir>` (the folder holds `nave/Nave.zip`) writes assets/topics.db.gz (1.3 MB). It reads the SWORD zLD module the way tool/import_study.py does, puts the 49 swallowed digits back (`mended`), turns "Col" with a chapter above 4 back to 2 Corinthians, and checks every passage against the chapters and verses of assets/bible.db.gz (five that do not exist are left out and printed).
+- Tables: `topic(id, term)`, `part(topic, ord, depth, text, see, refs)` where `refs` is a line like "7.12.13-12.15 19.2.12" (book, chapter, verse, then "-" and chapter.verse), and `ref(book, c1, v1, c2, v2, topic)` to find the topics that name a verse. A verse of 0 is a whole chapter.
+- lib/data/topics.dart: `TopicRepository` (reached as `repository.topics`): `all`, `search`, `named`, `parts`, `about(passage)`. Empty where the database is missing. Unpacked once to `topics-1.db` (bump `BibleRepository.topicsVersion`).
+- UI: the Topics band in Study (lib/study/topics_screen.dart: `TopicsScreen`, `TopicScreen`, `openTopic`) and the Topics tab under a verse in `LivingPanel` (shown only where some subject names the verse). A tapped passage pops a `Passage` up to the reader like the other study pages.
+- 708 "See" links in Nave name topics it does not have; they show as plain words.
+
+## Reading guides
+- M'Cheyne: `python3 tool/build_mccheyne.py <mccheyne.pdf>` (needs pdftotext) writes lib/data/mccheyne_days.dart, one line a day of four readings. `ReadingPlan.listed` carries a plan set out day by day (`listing`); `schedule()` returns it as it is. The plan is `mccheyne` in `ReadingPlan.all`. Parts of chapters are kept whole, so Luke 1 is read on two days.
+- Daily Light: `python3 tool/build_daily.py <sources-dir>` (the folder holds `daily-light/dlvol1.htm` and `dlvol2.htm`) writes assets/daily_light.json.gz (300 KB). 732 readings (29 February has its own). Each quotation is matched to its reference where the count agrees and every quotation shares at least half its longer words with the chapter it names (656 readings); the other 76 list their places together at the foot.
+- lib/data/daily_light.dart (`DailyLight.load()`, `of(date, evening:)`) and lib/today/daily_light_screen.dart (`DailyLightScreen`, `eveningAt`, from 4 pm). A row on Today opens it. It is not shown in the United Kingdom (`repository.inUk`) because its verses are the King James Version, which is held back there.
 
 ## Footnotes and poetry layout
 - `python3 tool/build_layout.py <sources-dir>` (the folder tool/build_db.py reads) writes assets/layout.db.gz. It re-parses the BSB USFM exactly as build_db.py does, so every verse's text is rebuilt and compared with assets/bible.db.gz first; a verse that does not match is left out and printed. Run it after any change to the English text or to tool/build_db.py's parsing.

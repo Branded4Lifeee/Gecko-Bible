@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.2 (2026-12-06)
+- Topics: 5,322 subjects from Nave's Topical Bible, from Aaron to Zuzims, each with the passages that speak of it. Find them under Topics in Study, or tap Topics under any verse to see the subjects that name it
+- A new reading plan, M'Cheyne's Bible in a year: four chapters a day, the Old Testament once and the New Testament and Psalms twice
+- Daily Light: a morning and an evening reading for every day of the year, made of Bible verses set one after another. Tap the reference after a verse to read it where it stands. It is on Today, and is not offered in the United Kingdom for now because its verses are the King James Version
+
 ## 0.19.1 (2026-12-06)
 - Poetry is now set as poetry: the Psalms, Proverbs, Job, the prophets and the songs elsewhere keep their lines and indents, with "Selah" at the right. Genealogies and lists keep their lines too
 - A small gap opens where a paragraph or stanza begins

@@ -25,7 +25,7 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 ## The new look (0.19.0 and later)
 - [ ] Walk the five tabs. Is anything cramped, cut off or hard to reach with large text?
 - [ ] Today: Read and Listen buttons; do the rows below make sense?
-- [ ] Study: open each of the eight bands. Maps: search a place
+- [ ] Study: open each of the nine bands. Maps: search a place
 - [ ] Mine: open each row
 
 ## Poetry and footnotes (0.19.1 and later)
@@ -34,6 +34,13 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Reading display sheet: turn off "Footnote marks". Do the letters go?
 - [ ] Is a chapter that mixes prose and poetry (Genesis 1, Exodus 15) readable?
 - [ ] Listen to a psalm: does the highlight still follow the words?
+
+## Topics and reading guides (0.19.2 and later)
+- [ ] Study, Topics: search "faith", "shepherd", "Abdon". Does a topic's page list passages you can tap, and does tapping one open the reader there?
+- [ ] Tap Topics under John 3:16 and Psalm 23:1. Are the subjects sensible?
+- [ ] Plans: start M'Cheyne's. Are four chapters shown for day one (Genesis 1, Matthew 1, Ezra 1, Acts 1)? Tick a day
+- [ ] Today, Daily Light: morning before 4 pm and evening after. Step to other days; tap a reference after a verse. Is the type easy to read?
+- [ ] Daily Light is not offered where the phone seems to be in the United Kingdom
 
 ## Story books and art (0.19.0 and later)
 - [ ] Library: open a story book and a story. Do the pictures arrive, and how long do they take?

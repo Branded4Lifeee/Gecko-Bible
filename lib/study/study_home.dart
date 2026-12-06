@@ -13,6 +13,7 @@ import '../ui/gallery.dart';
 import 'dictionary_screen.dart';
 import 'maps_screen.dart';
 import 'paths_screen.dart';
+import 'topics_screen.dart';
 
 /// The ways of studying, each behind a strip of its own picture.
 class StudyHome extends StatelessWidget {
@@ -90,6 +91,13 @@ class StudyHome extends StatelessWidget {
         'People, places and words',
         61,
         (_) => DictionaryScreen(study: repository.study),
+      ),
+      (
+        'topics',
+        'Topics',
+        'Every verse on a subject',
+        36,
+        (_) => TopicsScreen(repository: repository),
       ),
       (
         'maps',

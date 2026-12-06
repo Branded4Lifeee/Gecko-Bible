@@ -19,6 +19,7 @@ import '../stories/picture_store.dart';
 import '../study/paths_content.dart';
 import '../study/paths_screen.dart';
 import '../tour/tour_target.dart';
+import 'daily_light_screen.dart';
 import '../ui/gallery.dart';
 import '../update/update_views.dart';
 import '../update/updates.dart';
@@ -406,6 +407,19 @@ class TodayScreen extends StatelessWidget {
           ),
         );
       }
+    }
+
+    // Its verses are the King James Version, which is held back in the UK.
+    if (!repository.inUk) {
+      rows.add(
+        GalleryRow(
+          title: 'Daily Light',
+          under: eveningAt(time)
+              ? 'An evening reading made of verses'
+              : 'A morning reading made of verses',
+          onTap: () => _open(context, DailyLightScreen(now: now)),
+        ),
+      );
     }
 
     Widget plans() => PlansScreen(

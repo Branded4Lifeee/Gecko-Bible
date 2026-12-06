@@ -79,6 +79,8 @@ void main() {
       final days = plan.schedule(repository.books, repository.chapterLengths);
       expect(days.length, plan.days);
       expect(days.every((day) => day.isNotEmpty), isTrue, reason: plan.key);
+      // A plan set out by hand is checked on its own.
+      if (plan.listing != null) continue;
       // Every chapter of the plan's books appears exactly once.
       final planned = [
         for (final day in days)

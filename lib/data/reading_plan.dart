@@ -1,4 +1,5 @@
 import 'bible_repository.dart';
+import 'mccheyne_days.dart';
 
 /// Whole chapters spread over a number of days so that each day is about the
 /// same amount of reading, not just the same number of chapters.
@@ -9,11 +10,18 @@ class ReadingPlan {
     this.tracks,
     this.days, {
     this.chapters,
-  });
+  }) : listing = null;
 
   /// A plan the reader made, reading [chapters] in order.
   const ReadingPlan.own(this.key, this.title, this.chapters, this.days)
-    : tracks = const [];
+    : tracks = const [],
+      listing = null;
+
+  /// A plan with its readings set out day by day, one line a day such as
+  /// "1.9,10 55.3": the book, then the chapters, for each reading.
+  const ReadingPlan.listed(this.key, this.title, this.listing, this.days)
+    : tracks = const [],
+      chapters = null;
 
   /// Used to save progress; never change it.
   final String key;
@@ -26,6 +34,9 @@ class ReadingPlan {
 
   /// For a plan the reader made, what to read, in order; otherwise null.
   final List<Passage>? chapters;
+
+  /// For a plan set out day by day, what to read each day; otherwise null.
+  final List<String>? listing;
 
   bool get isOwn => chapters != null;
 
@@ -47,6 +58,12 @@ class ReadingPlan {
       [(1, 39)],
       [(55, 81)],
     ], 365),
+    ReadingPlan.listed(
+      'mccheyne',
+      'M’Cheyne: the Bible in a year, four chapters a day',
+      mcCheyneDays,
+      365,
+    ),
     ReadingPlan('torah', 'The five books of Moses in 60 days', [
       [(1, 5)],
     ], 60),
@@ -67,6 +84,20 @@ class ReadingPlan {
     List<Book> library, [
     Map<(int, int), int> lengths = const {},
   ]) {
+    final set = listing;
+    if (set != null) {
+      return [
+        for (final day in set)
+          [
+            for (final reading in day.split(' '))
+              for (final chapter in reading.split('.').last.split(','))
+                Passage(
+                  int.parse(reading.split('.').first),
+                  int.parse(chapter),
+                ),
+          ],
+      ];
+    }
     final result = List.generate(days, (_) => <Passage>[]);
     final lists = [
       ?this.chapters,

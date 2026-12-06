@@ -13,6 +13,7 @@ import 'mark_bar.dart';
 import 'name_screen.dart';
 import 'pronounce.dart';
 import 'study_screen.dart';
+import 'topics_screen.dart';
 import 'word_screen.dart';
 
 /// Study material that unfolds under a verse, without leaving the page.
@@ -41,6 +42,7 @@ enum _Layer {
   links('Links'),
   people('People'),
   commentary('Commentary'),
+  topics('Topics'),
   art('Art');
 
   const _Layer(this.title);
@@ -51,6 +53,21 @@ enum _Layer {
 class _LivingPanelState extends State<LivingPanel> {
   var layer = _Layer.words;
   Word? word;
+
+  /// The subjects that speak of this verse, found once for each verse.
+  late var topics = repository.topics.about(widget.passage);
+
+  @override
+  void didUpdateWidget(LivingPanel old) {
+    super.didUpdateWidget(old);
+    final here = widget.passage;
+    if (old.passage.book != here.book ||
+        old.passage.chapter != here.chapter ||
+        old.passage.verse != here.verse) {
+      topics = repository.topics.about(here);
+      if (layer == _Layer.topics && topics.isEmpty) layer = _Layer.words;
+    }
+  }
 
   BibleRepository get repository => widget.repository;
 
@@ -98,7 +115,8 @@ class _LivingPanelState extends State<LivingPanel> {
             spacing: 6,
             children: [
               for (final each in _Layer.values)
-                if (each != _Layer.art || art.isNotEmpty)
+                if ((each != _Layer.art || art.isNotEmpty) &&
+                    (each != _Layer.topics || topics.isNotEmpty))
                   ChoiceChip(
                     label: Text(each.title),
                     showCheckmark: false,
@@ -116,6 +134,7 @@ class _LivingPanelState extends State<LivingPanel> {
           _Layer.links => _links(),
           _Layer.people => _people(),
           _Layer.commentary => _commentary(),
+          _Layer.topics => _topics(),
           _Layer.art => [
             for (final placed in art)
               ArtBlock(
@@ -279,6 +298,35 @@ class _LivingPanelState extends State<LivingPanel> {
         ),
     ];
   }
+
+  List<Widget> _topics() => [
+    const Padding(
+      padding: EdgeInsets.fromLTRB(4, 0, 4, 6),
+      child: Text('Subjects that speak of this verse'),
+    ),
+    Wrap(
+      spacing: 6,
+      children: [
+        for (final topic in topics.take(40))
+          ActionChip(
+            visualDensity: VisualDensity.compact,
+            label: Text(topic.term),
+            onPressed: () async {
+              final picked = await openTopic(context, repository, topic);
+              if (picked != null && mounted) widget.onGo(picked);
+            },
+          ),
+      ],
+    ),
+    if (topics.length > 40)
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+        child: Text(
+          '${topics.length - 40} more under Topics in Study.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+  ];
 
   List<Widget> _commentary() {
     final notes = repository.notes(widget.passage);
