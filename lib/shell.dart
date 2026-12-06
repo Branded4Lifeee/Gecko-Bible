@@ -19,6 +19,8 @@ import 'radio/radio_player.dart';
 import 'radio/radio_screen.dart';
 import 'reader/reader_screen.dart';
 import 'settings.dart';
+import 'stories/picture_store.dart';
+import 'stories/stories_screen.dart';
 import 'today/today_screen.dart';
 import 'tour/tour_overlay.dart';
 import 'tour/tour_steps.dart';
@@ -45,6 +47,7 @@ class Shell extends StatefulWidget {
     this.speech,
     this.voiceStore,
     this.audio,
+    this.pictureStore,
     this.radioDirectory,
     this.webPage,
     this.showTour = false,
@@ -62,6 +65,9 @@ class Shell extends StatefulWidget {
   /// Null where no voices can be downloaded and played.
   final VoiceStore? voiceStore;
   final AudioOut? audio;
+
+  /// Null where no pictures can be downloaded.
+  final PictureStore? pictureStore;
 
   /// Radio Browser, unless a test stands in for it.
   final RadioDirectory? radioDirectory;
@@ -86,11 +92,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   final reader = GlobalKey<ReaderScreenState>();
   var tab = _today;
 
+  late final speech = widget.speech ?? PhoneSpeech();
+
   /// Reading aloud carries on wherever the reader goes in the app.
   late final player = ReadingPlayer(
     repository: widget.repository,
     settings: widget.settings,
-    speech: widget.speech ?? PhoneSpeech(),
+    speech: speech,
     store: widget.voiceStore,
     audio: widget.audio,
   )..onFinished = _finished;
@@ -141,6 +149,18 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       context,
     ).push<void>(MaterialPageRoute(builder: (_) => _radioScreen(radio)));
   }
+
+  Widget _storiesScreen() => StoriesScreen(
+    repository: widget.repository,
+    store: widget.pictureStore,
+    speech: speech,
+    voice: player.phoneVoice,
+    beforeSpeaking: () {
+      player.stop();
+      radio?.stop();
+      klove.close();
+    },
+  );
 
   Widget _radioScreen(RadioPlayer radio) => RadioScreen(
     radio: radio,
@@ -395,6 +415,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               onGo: _read,
               onResume: () => _show(_reader),
               onListen: _listenList,
+              storiesScreen: _storiesScreen,
               radioScreen: switch (radio) {
                 final radio? => () => _radioScreen(radio),
                 null => null,

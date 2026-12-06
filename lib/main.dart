@@ -13,6 +13,7 @@ import 'data/user_data.dart';
 import 'device/device.dart';
 import 'home_widgets/home_widgets.dart';
 import 'settings.dart';
+import 'stories/picture_store.dart';
 import 'update/update_install.dart';
 import 'update/updates.dart';
 import 'voice/audio.dart';
@@ -41,6 +42,9 @@ Future<void> main() async {
             ? VoiceStore(folder: getApplicationSupportDirectory)
             : null,
         audio: Platform.isAndroid ? AndroidAudio() : null,
+        pictureStore: Platform.isAndroid
+            ? PictureStore(folder: getApplicationSupportDirectory)
+            : null,
         homeWidgets: Platform.isAndroid
             ? HomeWidgets(repository, settings)
             : null,

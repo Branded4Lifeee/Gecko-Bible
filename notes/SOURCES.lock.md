@@ -89,3 +89,17 @@ Not held, also by the owner's decision, though worth knowing:
 
 - TAB1, TAB2, AXANT and ZOSIM were translated by W. A. Craigie, who died 2 September 1957 ([Britannica](https://www.britannica.com/biography/William-Alexander-Craigie)), so they are in United Kingdom copyright until 31 December 2027 ([GOV.UK](https://www.gov.uk/government/publications/copyright-notice-duration-of-copyright-term/copyright-notice-duration-of-copyright-term)).
 - APPET, VPAUL, APVIR and APSED were translated by Andrew Rutherfurd, whose date of death has not been found.
+
+## Picture stories (the "pictures-1" release)
+
+Downloaded 2026-12-05 with the owner's go-ahead. `tool/build_pictures.py` reads them.
+
+| File | From | sha256 |
+|---|---|---|
+| en_obs.zip | https://git.door43.org/unfoldingWord/en_obs/archive/6775f1f203c3ff0e27569ecca69540ab92b4496f.zip | the 50 story files in order: 196765c9ed7ad6963fe2dfe4b1bf4519d3797ba40c687e923dc204feb856ebd5 |
+| obs-images-2160px.zip | https://cdn.door43.org/obs/jpg/obs-images-2160px.zip | 5fcc601917d2ca2a2c3065dad49d50171be073178afc9352fdb0c368c24771b4 |
+| pg8710-h.zip | https://www.gutenberg.org/cache/epub/8710/pg8710-h.zip | 8579a8bffbdfde36e662cacbad86e5cbb5eae0eb3d73b1acb1425e31c4b9d444 |
+
+Open Bible Stories: the words are CC BY-SA 4.0 and the pictures, © Sweet Publishing, CC BY-SA 3.0. "unfoldingWord® Open Bible Stories" is a trademark, so anything that carries the name must keep the words unchanged; ours are copied exactly and the pictures are only made smaller. The Doré engravings are public domain; their contrast is stretched.
+
+The story words are checked file by file, because the zip around them is made afresh on each download. The release is made once, by the publish run, and is not remade: delete it to make it again.

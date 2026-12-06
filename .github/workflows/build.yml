@@ -131,3 +131,45 @@ jobs:
           gh release create "$tag" out/gecko-bible.apk out/update.json --target "$GITHUB_SHA" --latest --title "Gecko Bible $version" --notes-file out/notes.md
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # The picture stories' downloads, made once: later publishes find the
+  # "pictures-1" release and leave it be. tool/build_pictures.py says what goes
+  # in; notes/SOURCES.lock.md says where it comes from.
+  pictures:
+    if: startsWith(github.ref, 'refs/tags/v') || (inputs.publish && github.ref == 'refs/heads/main')
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: made
+        run: |
+          assets=$(gh release view pictures-1 --json assets --jq '.assets | length' 2>/dev/null || echo 0)
+          echo "assets=$assets" >> "$GITHUB_OUTPUT"
+      - name: Fetch the sources
+        if: steps.made.outputs.assets != '4'
+        run: |
+          mkdir -p "$RUNNER_TEMP/sources"
+          cd "$RUNNER_TEMP/sources"
+          get() { curl -fsSL --retry 5 --retry-all-errors -o "$1" "$2"; }
+          get en_obs.zip https://git.door43.org/unfoldingWord/en_obs/archive/6775f1f203c3ff0e27569ecca69540ab92b4496f.zip
+          get obs-images.zip https://cdn.door43.org/obs/jpg/obs-images-2160px.zip
+          get engravings.zip https://www.gutenberg.org/cache/epub/8710/pg8710-h.zip
+          echo "5fcc601917d2ca2a2c3065dad49d50171be073178afc9352fdb0c368c24771b4  obs-images.zip" | sha256sum -c -
+          echo "8579a8bffbdfde36e662cacbad86e5cbb5eae0eb3d73b1acb1425e31c4b9d444  engravings.zip" | sha256sum -c -
+      - name: Make and publish the pictures
+        if: steps.made.outputs.assets != '4'
+        run: |
+          python3 -m pip install --quiet --user --break-system-packages pillow==13.0.0
+          python3 tool/build_pictures.py --text "$RUNNER_TEMP/sources/en_obs.zip" \
+            --pictures "$RUNNER_TEMP/sources/obs-images.zip" \
+            --engravings "$RUNNER_TEMP/sources/engravings.zip" --out out
+          # A release left half made by an earlier run is replaced.
+          gh release delete pictures-1 --yes --cleanup-tag 2>/dev/null || true
+          gh release create pictures-1 out/kids.json out/kids.pack out/engravings.json out/engravings.pack \
+            --target "$GITHUB_SHA" --prerelease --latest=false --title "Picture stories" \
+            --notes "Pictures the app downloads when a story is opened. unfoldingWord® Open Bible Stories (openbiblestories.org), CC BY-SA 4.0; pictures © Sweet Publishing, CC BY-SA 3.0, made smaller. Engravings by Gustave Doré, public domain, from Project Gutenberg, contrast adjusted."

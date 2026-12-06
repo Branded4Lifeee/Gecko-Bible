@@ -105,7 +105,8 @@ class ReadingPlayer extends ChangeNotifier {
   /// Whether the spoken letters can be followed.
   bool get followsLetters => !recorded || timings != null;
 
-  PhoneVoice? get _phoneVoice {
+  /// The phone voice that was chosen, if one was.
+  PhoneVoice? get phoneVoice {
     final parts = settings.phoneVoice?.split('|');
     return parts?.length == 2 ? PhoneVoice(parts![0], parts[1]) : null;
   }
@@ -260,7 +261,7 @@ class ReadingPlayer extends ChangeNotifier {
         await speech.speak(
           text,
           speed: speed,
-          voice: _phoneVoice,
+          voice: phoneVoice,
           onWord: (start, end) {
             if (run != _run) return;
             _word = (start, end);

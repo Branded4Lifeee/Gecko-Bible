@@ -6,6 +6,7 @@ import 'device/device.dart';
 import 'home_widgets/home_widgets.dart';
 import 'settings.dart';
 import 'shell.dart';
+import 'stories/picture_store.dart';
 import 'theme.dart';
 import 'update/updates.dart';
 import 'voice/audio.dart';
@@ -24,6 +25,7 @@ class GeckoBibleApp extends StatelessWidget {
     this.speech,
     this.voiceStore,
     this.audio,
+    this.pictureStore,
     this.showTour = false,
   });
 
@@ -46,6 +48,9 @@ class GeckoBibleApp extends StatelessWidget {
   /// Null where no voices can be downloaded and played, as in most tests.
   final VoiceStore? voiceStore;
   final AudioOut? audio;
+
+  /// Null where no pictures can be downloaded.
+  final PictureStore? pictureStore;
 
   /// Whether to walk a newcomer through the app, once.
   final bool showTour;
@@ -78,6 +83,7 @@ class GeckoBibleApp extends StatelessWidget {
             speech: speech,
             voiceStore: voiceStore,
             audio: audio,
+            pictureStore: pictureStore,
             showTour: showTour,
           ),
         ),

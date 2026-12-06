@@ -47,6 +47,14 @@ class AboutScreen extends StatelessWidget {
       'Coastlines, rivers and lakes from Natural Earth, public domain. Place locations from STEPBible TIPNR, CC BY 4.0.',
     ),
     (
+      'Picture stories',
+      'unfoldingWord® Open Bible Stories, openbiblestories.org, licensed CC BY-SA 4.0; the words are unchanged. Pictures © Sweet Publishing, sweetpublishing.com, CC BY-SA 3.0; made smaller for phones.',
+    ),
+    (
+      'Engravings',
+      "Gustave Doré (1832-1883), from The Doré Gallery of Bible Illustrations, Project Gutenberg eBook 8710. Public domain. Contrast adjusted; titles and references are this app's.",
+    ),
+    (
       'Recorded voices',
       'Barry Hays, Bob Souer and Jordan Gilbert reading the Berean Standard Bible. Public domain. openbible.com/audio',
     ),

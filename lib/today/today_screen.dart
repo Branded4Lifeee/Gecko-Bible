@@ -39,6 +39,7 @@ class TodayScreen extends StatelessWidget {
     required this.onResume,
     this.onListen,
     this.radioScreen,
+    this.storiesScreen,
     this.updates,
     this.homeWidgets,
     this.onTour,
@@ -60,6 +61,9 @@ class TodayScreen extends StatelessWidget {
 
   /// The radio's page; null where it can't be played.
   final Widget Function()? radioScreen;
+
+  /// The picture stories' page.
+  final Widget Function()? storiesScreen;
 
   final Updates? updates;
 
@@ -184,6 +188,10 @@ class TodayScreen extends StatelessWidget {
                 const SectionLabel("Today's reading"),
                 TourTarget(id: 'plan', child: _plans(context)),
                 ..._study(context, time),
+                if (storiesScreen != null) ...[
+                  const SectionLabel('Picture stories'),
+                  _stories(context),
+                ],
                 const SectionLabel('Tools'),
                 TourTarget(id: 'tools', child: _tools(context)),
                 ..._extras(context),
@@ -621,6 +629,51 @@ class TodayScreen extends StatelessWidget {
         ),
       ),
     ]);
+  }
+
+  /// A way into the picture stories that shows what is inside.
+  Widget _stories(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+    );
+    return Material(
+      color: scheme.surfaceContainerLow,
+      clipBehavior: Clip.antiAlias,
+      shape: shape,
+      child: InkWell(
+        onTap: () => _open(context, storiesScreen!()),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 104,
+              child: Row(
+                spacing: 2,
+                children: [
+                  for (final picture in ['kids-01', 'art-052', 'kids-23'])
+                    Expanded(
+                      child: Image.asset(
+                        'assets/stories/$picture.webp',
+                        height: 104,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const ListTile(
+              title: Text('For children and grown-ups'),
+              subtitle: Text('Fifty simple stories and a hundred engravings'),
+              trailing: Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _tools(BuildContext context) {

@@ -95,7 +95,7 @@ class VoiceIndex {
 /// listener asks to hear it.
 class VoiceStore extends ChangeNotifier {
   VoiceStore({required this.folder, Fetch? fetch, DateTime Function()? now})
-    : _fetch = fetch ?? _get,
+    : _fetch = fetch ?? download,
       _now = now ?? DateTime.now;
 
   /// Where the readings are kept; they stay until removed.
@@ -275,7 +275,8 @@ class VoiceStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  static Future<Uint8List?> _get(
+  /// Fetches over a secure connection; also used for picture packs.
+  static Future<Uint8List?> download(
     Uri address, {
     int? from,
     int? length,
