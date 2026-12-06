@@ -43,6 +43,12 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Read some chapters, then look at the shelf: is there a gold line up the spine of that book?
 - [ ] With a screen reader on, can you move from book to book and open one?
 - [ ] Tap the list button to go back to the plain list. Is it the same as before?
+- [ ] On a cover, tap "Open the book" (or the cover itself): does it turn, open and bring up a page? Try Genesis (Hebrew), John (Greek) and Tobit (English only)
+- [ ] Does the gold writing light up smoothly, a letter at a time, and the English follow? Is it easy to read? Tap the page to skip to the end
+- [ ] Swipe to the next page and back, and past the end of a chapter. Does "Read from here" open the reader at the right verse?
+- [ ] Back or the cross: does the book close, and the next back put it on its shelf?
+- [ ] Turn on the phone's remove animations setting: is the book simply there, with the page showing complete?
+- [ ] Does anything stutter on the pages, on this phone?
 
 ## Topics and reading guides (0.19.2 and later)
 - [ ] Study, Topics: search "faith", "shepherd", "Abdon". Does a topic's page list passages you can tap, and does tapping one open the reader there?

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0 (2026-12-06)
+- Open the book: on a book's cover in the shelf Library, tap the cover or "Open the book" and it opens to its first page. The Hebrew or Greek lights up in gold, a letter at a time, and then the English arrives word by word in a blue-white glow. Books with no original text, such as the Apocrypha, show the English alone
+- Swipe to turn the page, through every chapter of the book. A page holds as many verses as fit. Tap the page to skip to the end of the lighting
+- "Read from here" takes you to the reader at the verse the page begins with
+- With "remove animations" on, the book opens at once and the page shows complete
+
 ## 0.20.0 (2026-12-06)
 - A new way to see the Library: every book standing on a shelf, in the leather and gold of its section, with a thicker spine for a longer book. Choose it with the shelf button beside Search. The plain list is still there, and is still what you see first
 - Touch a book and it comes off the shelf, turns to show its cover, and lights the story below it: when it was written, what it holds, which traditions include it, and a button for each chapter. Drag the book sideways to turn it. Read Genesis, or any chapter, straight from there

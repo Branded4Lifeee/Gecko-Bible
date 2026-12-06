@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/library/library_screen.dart';
+import 'package:gecko_bible/library/shelves/open_book.dart';
+import 'package:gecko_bible/library/shelves/page.dart';
 import 'package:gecko_bible/library/shelves/shelf_room.dart';
 import 'package:gecko_bible/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -88,6 +90,97 @@ void main() {
       final ruth = repository.book(8);
       expect(thickness(psalms), greaterThan(thickness(ruth)));
       expect(thickness(ruth), 23);
+    });
+  });
+
+  group('the pages of a book', () {
+    List<BookPage> pages(int book, int chapter, {double height = 752}) {
+      return pagesOf(
+        repository.book(book),
+        chapter,
+        repository.chapter(Passage(book, chapter)),
+        height: height,
+      );
+    }
+
+    test('hold every verse once and in order', () {
+      for (final (book, chapter) in [
+        (1, 1),
+        (19, 119),
+        (4, 7),
+        (17, 8),
+        (58, 1),
+      ]) {
+        final all = repository.chapter(Passage(book, chapter));
+        final laid = [for (final page in pages(book, chapter)) ...page.verses];
+        expect([for (final v in laid) v.ord], [for (final v in all) v.ord]);
+      }
+    });
+
+    test('put more verses on a taller page', () {
+      // The lettering in a test is not the phone's, so only compare.
+      final tall = pages(1, 1, height: 3000);
+      final short = pages(1, 1, height: 900);
+      final verses = repository.chapter(const Passage(1, 1)).length;
+      expect(tall.length, lessThan(verses));
+      expect(short.length, greaterThanOrEqualTo(tall.length));
+      expect(tall.first.verses.length, greaterThan(1));
+    });
+
+    test('shrink one verse that is too long rather than cut it off', () {
+      final esther = pages(17, 8, height: 300);
+      expect(esther.any((page) => page.scale < 1), isTrue);
+      expect(esther.every((page) => page.scale >= .5), isTrue);
+    });
+
+    test('say which verses a page holds', () {
+      final first = pages(1, 1).first;
+      expect(
+        first.title,
+        first.verses.length == 1
+            ? 'Genesis 1:1'
+            : 'Genesis 1:1\u2013${first.verses.last.label}',
+      );
+      expect(first.passage.book, 1);
+      expect(first.passage.chapter, 1);
+      expect(first.passage.verse, 1);
+      final single = pages(19, 119, height: 200).first;
+      expect(single.title, 'Psalms 119:${single.verses.first.label}');
+    });
+
+    test('light the original only where the book has one', () {
+      final genesis = pages(1, 1).first;
+      expect(genesis.original, isNotNull);
+      expect(genesis.rtl, isTrue);
+      final john = pages(58, 1).first;
+      expect(john.original, isNotNull);
+      expect(john.rtl, isFalse);
+      expect(john.language, OriginalLanguage.greek);
+      final tobit = pages(40, 1).first;
+      expect(tobit.original, isNull);
+      expect(tobit.goldTime, Duration.zero);
+      expect(genesis.goldTime, greaterThan(tobit.goldTime));
+      expect(genesis.blueTime.inMilliseconds, greaterThanOrEqualTo(1800));
+    });
+
+    test('open the book to its first chapter and go on into the next', () {
+      final book = PageBook(repository, repository.book(31), height: 752);
+      // Obadiah has one chapter.
+      expect(book.has(0), isTrue);
+      var count = 0;
+      while (book.has(count)) {
+        count++;
+      }
+      expect(count, greaterThan(0));
+      expect(book.last(count - 1), isTrue);
+      expect(book.last(0), count == 1);
+      final psalms = PageBook(repository, repository.book(19), height: 752);
+      var chapter = 1;
+      var i = 0;
+      while (chapter < 3) {
+        chapter = psalms[i++].chapter;
+      }
+      expect(psalms[i - 1].chapter, 3);
     });
   });
 
@@ -225,6 +318,114 @@ void main() {
       expect(find.text('Read Exodus'), findsOneWidget);
     });
 
+    testWidgets('opens the book to a page and reads from there', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final (_, went, _) = await open(tester);
+      await touch(tester, 2);
+      expect(find.text('Open the book'), findsOneWidget);
+      await tester.tap(find.text('Open the book'));
+      await tester.pumpAndSettle();
+      expect(find.text('Read from here'), findsOneWidget);
+      expect(find.byType(OpenBook), findsOneWidget);
+      final first = pagesOf(
+        repository.book(2),
+        1,
+        repository.chapter(const Passage(2, 1)),
+        height: 600,
+      ).first;
+      expect(find.bySemanticsLabel(RegExp('^Exodus 1:1')), findsOneWidget);
+      expect(first.verses.first.label, '1');
+      await tester.tap(find.text('Read from here'));
+      await tester.pumpAndSettle();
+      expect(went.map((p) => (p.book, p.chapter, p.verse)), [(2, 1, 1)]);
+      handle.dispose();
+    });
+
+    testWidgets('turns the pages with a swipe', (tester) async {
+      final handle = tester.ensureSemantics();
+      final (_, went, _) = await open(tester);
+      await touch(tester, 2);
+      await tester.tap(find.text('Open the book'));
+      await tester.pumpAndSettle();
+      Finder page(int verse) =>
+          find.bySemanticsLabel(RegExp('^Exodus 1:$verse'));
+      expect(page(1), findsOneWidget);
+      await tester.fling(find.byType(PageView), const Offset(-400, 0), 2000);
+      await tester.pumpAndSettle();
+      expect(page(1), findsNothing);
+      await tester.tap(find.text('Read from here'));
+      await tester.pumpAndSettle();
+      expect(went.single.book, 2);
+      expect(went.single.verse, greaterThan(1));
+      handle.dispose();
+    });
+
+    testWidgets('tapping the page skips to the end of the lighting', (
+      tester,
+    ) async {
+      await open(tester);
+      await touch(tester, 2);
+      await tester.tap(find.text('Open the book'));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 2500));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byType(PageView));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pumpAndSettle();
+      expect(find.text('Read from here'), findsOneWidget);
+    });
+
+    testWidgets('the back button closes the book, then puts it away', (
+      tester,
+    ) async {
+      final (_, went, _) = await open(tester);
+      await touch(tester, 2);
+      await tester.tap(find.text('Open the book'));
+      await tester.pumpAndSettle();
+      expect(find.text('Read from here'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Read from here'), findsNothing);
+      expect(find.text('Open the book'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Open the book'), findsNothing);
+      expect(went, isEmpty);
+    });
+
+    testWidgets('opens a book with no original, in English alone', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await open(tester);
+      // Any book without an original will do; Tobit stands on the Apocrypha
+      // shelf, so find its row.
+      final all = arrange(repository.books, 390).whereType<ShelfRow>().toList();
+      final row = all.firstWhere(
+        (r) => r.shelf.books.any((b) => b.book.id == 40),
+      );
+      final each = row.shelf.books.firstWhere((b) => b.book.id == 40);
+      final target = find.byKey(ValueKey('shelf ${row.shelf.label}'));
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      while (target.evaluate().isEmpty) {
+        position.jumpTo(position.pixels + 400);
+        await tester.pump();
+      }
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getTopLeft(target) + each.spine.center);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open the book'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(RegExp('^Tobit 1:1')), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('has the book there at once when animations are off', (
       tester,
     ) async {
@@ -237,6 +438,13 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text('Read Exodus'), findsOneWidget);
+      await tester.tap(find.text('Open the book'));
+      await tester.pump();
+      expect(find.text('Read from here'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close the book'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Read from here'), findsNothing);
       await tester.tap(find.byTooltip('Put it back'));
       await tester.pump();
       await tester.pump();

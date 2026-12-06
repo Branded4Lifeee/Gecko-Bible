@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import '../../data/bible_repository.dart';
 import '../../data/user_data.dart';
 import '../book_details.dart';
+import 'open_book.dart';
+import 'page.dart';
 import 'scene.dart';
 import 'shelf_room.dart';
 
@@ -18,6 +20,7 @@ Future<Passage?> takeDown(
   BuildContext context, {
   required Shelved shelved,
   required Rect from,
+  required BibleRepository repository,
   required UserData userData,
 }) {
   return Navigator.of(context).push<Passage>(
@@ -25,8 +28,12 @@ Future<Passage?> takeDown(
       opaque: false,
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,
-      pageBuilder: (_, _, _) =>
-          BookCoverScreen(shelved: shelved, from: from, userData: userData),
+      pageBuilder: (_, _, _) => BookCoverScreen(
+        shelved: shelved,
+        from: from,
+        repository: repository,
+        userData: userData,
+      ),
     ),
   );
 }
@@ -47,6 +54,7 @@ class BookCoverScreen extends StatefulWidget {
     super.key,
     required this.shelved,
     required this.from,
+    required this.repository,
     required this.userData,
   });
 
@@ -54,19 +62,42 @@ class BookCoverScreen extends StatefulWidget {
 
   /// Where the spine stood on the screen.
   final Rect from;
+  final BibleRepository repository;
   final UserData userData;
 
   @override
   State<BookCoverScreen> createState() => _BookCoverScreenState();
 }
 
+/// Where the book is: on its cover, opening, or open to its pages.
+enum _Stage { cover, opening, reading }
+
 class _BookCoverScreenState extends State<BookCoverScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _move = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1100),
   );
   bool _started = false;
+
+  /// The cover swinging open and the first page coming up to fill the screen.
+  late final AnimationController _opening =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 2400),
+      )..addStatusListener((status) {
+        if (!mounted) return;
+        if (status == AnimationStatus.completed) {
+          setState(() => _stage = _Stage.reading);
+        } else if (status == AnimationStatus.dismissed) {
+          setState(() => _stage = _Stage.cover);
+        }
+      });
+  _Stage _stage = _Stage.cover;
+  PageBook? _pages;
+
+  /// The page when it fills the screen.
+  Rect? _filled;
 
   /// How far a finger has turned the book from where it rests.
   double _turn = 0;
@@ -90,12 +121,52 @@ class _BookCoverScreenState extends State<BookCoverScreen>
   @override
   void dispose() {
     _move.dispose();
+    _opening.dispose();
     super.dispose();
   }
 
-  /// Puts the book back where it stood, and then closes.
+  /// Opens the cover, and the book with it, to the first page.
+  void _open() {
+    if (_stage != _Stage.cover || _move.value < 1 || _leaving) return;
+    final size = MediaQuery.sizeOf(context);
+    final safe = MediaQuery.paddingOf(context);
+    final filled = Rect.fromLTRB(
+      14,
+      safe.top + 56,
+      size.width - 14,
+      size.height - safe.bottom - 76,
+    );
+    final pages = PageBook(
+      widget.repository,
+      _book,
+      height: filled.height / (filled.width / pageWidth),
+    );
+    // A book with nothing in it has no page to open to.
+    if (!pages.has(0)) return;
+    _filled = filled;
+    _pages = pages;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _opening.value = 1;
+      setState(() => _stage = _Stage.reading);
+    } else {
+      setState(() => _stage = _Stage.opening);
+      _opening.forward();
+    }
+  }
+
+  /// Closes the book if it is open; otherwise puts it back where it stood and
+  /// leaves.
   Future<void> _close() async {
     if (_leaving) return;
+    if (_stage != _Stage.cover) {
+      if (_stage == _Stage.reading) setState(() => _stage = _Stage.opening);
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _opening.value = 0;
+      } else {
+        await _opening.reverse();
+      }
+      return;
+    }
     _leaving = true;
     if (!MediaQuery.disableAnimationsOf(context)) await _move.reverse();
     if (mounted) Navigator.of(context).pop();
@@ -140,21 +211,25 @@ class _BookCoverScreenState extends State<BookCoverScreen>
                 animation: _move,
                 builder: (context, _) => ColoredBox(
                   color: deep.withValues(
-                    alpha: .97 * _ease(_span(_move.value, 0, .35)),
+                    alpha: _ease(_span(_move.value, 0, .35)),
                   ),
                 ),
               ),
               Positioned.fill(
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
-                  onHorizontalDragUpdate: (drag) => setState(() {
-                    _turn = (_turn + drag.delta.dx * .012).clamp(-.9, 1.2);
-                  }),
+                  onTap: _open,
+                  onHorizontalDragUpdate: (drag) {
+                    if (_stage != _Stage.cover) return;
+                    setState(() {
+                      _turn = (_turn + drag.delta.dx * .012).clamp(-.9, 1.2);
+                    });
+                  },
                   child: Semantics(
                     label: '${_book.name}, closed',
                     image: true,
                     child: AnimatedBuilder(
-                      animation: _move,
+                      animation: Listenable.merge([_move, _opening]),
                       builder: (context, _) => CustomPaint(
                         painter: _FlyingBook(
                           spec: spec,
@@ -163,6 +238,9 @@ class _BookCoverScreenState extends State<BookCoverScreen>
                           rest: rest,
                           turn: _turn,
                           t: _move.value,
+                          opening: _opening.value,
+                          first: _stage == _Stage.cover ? null : _pages?[0],
+                          filled: _filled,
                         ),
                       ),
                     ),
@@ -175,10 +253,15 @@ class _BookCoverScreenState extends State<BookCoverScreen>
                 top: top + 352,
                 bottom: 0,
                 child: AnimatedBuilder(
-                  animation: _move,
-                  builder: (context, child) => Opacity(
-                    opacity: _ease(_span(_move.value, .72, 1)),
-                    child: child,
+                  animation: Listenable.merge([_move, _opening]),
+                  builder: (context, child) => IgnorePointer(
+                    ignoring: _stage != _Stage.cover,
+                    child: Opacity(
+                      opacity:
+                          _ease(_span(_move.value, .72, 1)) *
+                          (1 - _ease(_span(_opening.value, 0, .15))),
+                      child: child,
+                    ),
                   ),
                   child: SingleChildScrollView(
                     child: Column(
@@ -186,13 +269,21 @@ class _BookCoverScreenState extends State<BookCoverScreen>
                       children: [
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: FilledButton.icon(
-                              icon: const Icon(Icons.menu_book),
-                              label: Text('Read ${_book.name}'),
-                              onPressed: () => _read(1),
-                            ),
+                          child: Wrap(
+                            spacing: 10,
+                            runSpacing: 8,
+                            children: [
+                              FilledButton.icon(
+                                icon: const Icon(Icons.auto_stories),
+                                label: const Text('Open the book'),
+                                onPressed: _open,
+                              ),
+                              OutlinedButton.icon(
+                                icon: const Icon(Icons.menu_book),
+                                label: Text('Read ${_book.name}'),
+                                onPressed: () => _read(1),
+                              ),
+                            ],
                           ),
                         ),
                         BookDetails(
@@ -215,6 +306,17 @@ class _BookCoverScreenState extends State<BookCoverScreen>
                   onPressed: _close,
                 ),
               ),
+              if (_stage == _Stage.reading && _pages != null)
+                Positioned.fill(
+                  child: OpenBook(
+                    pages: _pages!,
+                    top: _filled!.top,
+                    bottom: MediaQuery.sizeOf(context).height - _filled!.bottom,
+                    still: MediaQuery.disableAnimationsOf(context),
+                    onClose: _close,
+                    onRead: (passage) => Navigator.of(context).pop(passage),
+                  ),
+                ),
             ],
           ),
         ),
@@ -232,6 +334,9 @@ class _FlyingBook extends CustomPainter {
     required this.rest,
     required this.turn,
     required this.t,
+    required this.opening,
+    required this.first,
+    required this.filled,
   });
 
   final Spec spec;
@@ -239,7 +344,15 @@ class _FlyingBook extends CustomPainter {
   final Offset centre;
   final double rest;
   final double turn;
+
+  /// How far the book has come from its shelf, 0 to 1, and how far it has
+  /// opened since.
   final double t;
+  final double opening;
+
+  /// The page the book opens to, and where it comes to rest on the screen.
+  final BookPage? first;
+  final Rect? filled;
 
   @override
   void paint(Canvas c, Size size) {
@@ -257,16 +370,41 @@ class _FlyingBook extends CustomPainter {
           ]),
       );
     }
+    // Opening: the book turns to face us, the cover swings, and the page
+    // comes up to fill the screen.
+    final front = _ease(_span(opening, 0, .15));
+    final swing = _ease(_span(opening, .12, .52));
+    final zoom = _ease(_span(opening, .5, .98));
     final pose = Pose(
       ui.lerpDouble(from.center.dx, centre.dx, fly)!,
       ui.lerpDouble(from.center.dy, centre.dy, fly)!,
       ui.lerpDouble(-spec.w / 2 + out * (spec.w + 10), 0, fly)!,
-      yaw: ui.lerpDouble(1.5707963, restingYaw + turn, fly)!,
+      yaw: ui.lerpDouble(
+        ui.lerpDouble(1.5707963, restingYaw + turn, fly)!,
+        0,
+        front,
+      )!,
       scale: ui.lerpDouble(1, rest, fly)!,
     );
-    drawBook(c, stage, spec, pose);
+    if (zoom < 1) drawBook(c, stage, spec, pose, open: swing);
+    final page = first, fill = filled;
+    if (zoom > 0 && page != null && fill != null) {
+      final start = Rect.fromPoints(
+        stage.project(pose.at(-spec.w / 2, -spec.h / 2 + 4, spec.t / 2 - 2)),
+        stage.project(pose.at(spec.w / 2 - 4, spec.h / 2 - 4, spec.t / 2 - 2)),
+      );
+      c.drawRect(
+        Offset.zero & size,
+        Paint()..color = Color.fromRGBO(2, 3, 10, zoom),
+      );
+      paintPage(c, Rect.lerp(start, fill, zoom)!, page);
+    }
   }
 
   @override
-  bool shouldRepaint(_FlyingBook old) => old.t != t || old.turn != turn;
+  bool shouldRepaint(_FlyingBook old) =>
+      old.t != t ||
+      old.turn != turn ||
+      old.opening != opening ||
+      old.first != first;
 }

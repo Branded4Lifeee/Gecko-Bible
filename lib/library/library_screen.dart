@@ -262,6 +262,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       context,
       shelved: shelved,
       from: from,
+      repository: widget.repository,
       userData: widget.userData,
     );
     if (!mounted) return;
