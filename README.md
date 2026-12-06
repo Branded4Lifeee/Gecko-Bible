@@ -8,7 +8,7 @@
   <a href="https://ghostkrampus.github.io/Gecko-Bible/"><img src="docs/site/img/button-website.svg" height="48" alt="Visit the website"></a>
 </p>
 
-<p align="center"><strong>181 books. Hebrew, Aramaic and Greek underneath. Study notes, dictionaries, maps and voices.<br>No price, no ads, no account. Works offline.</strong></p>
+<p align="center"><strong>181 books. Hebrew, Aramaic and Greek underneath. Study notes, dictionaries, maps, story books, Doré engravings and voices.<br>No price, no ads, no account. Works offline.</strong></p>
 
 <p align="center">
   <a href="#why-i-made-this">Why</a> &nbsp;&nbsp;
@@ -41,14 +41,19 @@ If you know someone who has wanted to learn more and hit a price, send them here
 
 <p align="center">
   <img src="docs/site/img/screen-today.webp" width="170" alt="Today: pick up where you left off">
-  <img src="docs/site/img/screen-hebrew.webp" width="170" alt="Read: the original underneath">
+  <img src="docs/site/img/screen-read.webp" width="170" alt="Read: an engraving beside the verses it pictures, with the Hebrew underneath">
   <img src="docs/site/img/screen-verse.webp" width="170" alt="Open a verse: words, links and notes">
   <img src="docs/site/img/screen-listen.webp" width="170" alt="Listen: letters light as they are said">
   <br>
   <img src="docs/site/img/screen-map.webp" width="170" alt="Map: the places on the page">
-  <img src="docs/site/img/screen-library.webp" width="170" alt="Library: every shelf explained">
+  <img src="docs/site/img/screen-library.webp" width="170" alt="Library: story books and every book">
+  <img src="docs/site/img/screen-storybooks.webp" width="170" alt="A story book: its stories, each with a picture">
+  <img src="docs/site/img/screen-story.webp" width="170" alt="A story, one picture and a few words at a time">
+  <br>
+  <img src="docs/site/img/screen-art.webp" width="170" alt="An engraving by Gustave Doré, full screen">
+  <img src="docs/site/img/screen-study.webp" width="170" alt="Study: every way of digging deeper">
   <img src="docs/site/img/screen-connect.webp" width="170" alt="Connect: follow one verse to the next">
-  <img src="docs/site/img/screen-feeling.webp" width="170" alt="Guide: verses for how you feel">
+  <img src="docs/site/img/screen-feeling.webp" width="170" alt="How are you? Verses for what you are going through">
   <br>
   <img src="docs/site/img/screen-search.webp" width="170" alt="One search: everything at once">
   <img src="docs/site/img/screen-timeline.webp" width="170" alt="Timeline: about when each was written">
@@ -57,9 +62,11 @@ If you know someone who has wanted to learn more and hit a price, send them here
   <br>
   <img src="docs/site/img/screen-paths.webp" width="170" alt="Study paths: short readings in order">
   <img src="docs/site/img/screen-step.webp" width="170" alt="Each step: read, think, look closer">
-  <img src="docs/site/img/screen-learn.webp" width="170" alt="By heart: verses that stay with you">
   <img src="docs/site/img/screen-shelf.webp" width="170" alt="Bookshelf: see what you have read">
+  <img src="docs/site/img/screen-offline.webp" width="170" alt="Offline downloads: pictures and voices kept on your phone">
 </p>
+
+Five tabs along the bottom: **Today**, **Read**, **Study**, **Library** and **Mine**.
 
 ## What you get
 
@@ -67,6 +74,7 @@ If you know someone who has wanted to learn more and hit a price, send them here
 - English with **Hebrew, Aramaic or Greek underneath** each verse of the Old and New Testament, which you can switch off
 - Dark, light and sepia looks, text from small to very large, and swiping between chapters
 - A **map above the chapter** that lights the places in the verses on your screen
+- **Gustave Doré's engravings beside the verses they picture.** Tap one to see it whole
 - The King James or American Standard under each verse if you want a second English. The King James is not offered in the United Kingdom for now
 - Pronunciations written so you can read them aloud
 - A short tour the first time you open it
@@ -80,6 +88,7 @@ If you know someone who has wanted to learn more and hit a price, send them here
 - Matthew Henry's Concise Commentary, and Jamieson, Fausset and Brown
 - Easton's and Smith's Bible dictionaries
 - A timeline, stories told side by side, and a plain introduction to every book
+- **Maps** of more than 900 places, each listing the verses that name it
 - Translators' notes, names and links for many of the extra books
 
 ### Listen
@@ -90,6 +99,11 @@ If you know someone who has wanted to learn more and hit a price, send them here
 - Your phone's own voice, with nothing to download
 - Playback with the screen off, lock screen controls, speed, a sleep timer and offline downloads
 - **Christian radio** while you study, from worship and gospel to rock, rap and hymns. It needs the internet and is not offered in the United Kingdom for now
+
+### Story books
+- **Seven story books with 50 Bible stories, a picture and a few words at a time**, from creation to the spread of the good news. Open them from the Library
+- Have a story **read to you**, or jump from any page to the verses it tells
+- The pictures download once and then work offline, from **Offline downloads** under Mine
 
 ### Find your way
 - **The Guide:** say how you are feeling and get verses for it. What you type is never saved, and if it sounds like you are in danger, a crisis line comes first
@@ -103,12 +117,17 @@ If you know someone who has wanted to learn more and hit a price, send them here
 ### Keep what matters
 - Highlights, bookmarks and notes in folders, with a backup you can save and restore
 - Share any verse as words or as a picture
-- Three home screen widgets (verse of the day, continue reading, today's reading), each in three looks
+- Three home screen widgets (verse of the day, continue reading, today's reading), each in four looks: book art, a manuscript page, original-language words or a Doré engraving
+- **Offline downloads:** one page for the pictures and voices you want on your phone, with what each one takes up
 
 <p align="center">
   <img src="docs/site/img/verse_art.webp" width="32%" alt="Verse of the day widget">
   <img src="docs/site/img/continue_page.webp" width="32%" alt="Continue reading widget">
   <img src="docs/site/img/plan_words.webp" width="32%" alt="Today's reading widget">
+  <br>
+  <img src="docs/site/img/verse_engraving.webp" width="32%" alt="Verse of the day widget with a Doré engraving">
+  <img src="docs/site/img/continue_engraving.webp" width="32%" alt="Continue reading widget with a Doré engraving">
+  <img src="docs/site/img/plan_engraving.webp" width="32%" alt="Today's reading widget with a Doré engraving">
 </p>
 
 ## The books
@@ -140,7 +159,7 @@ The rest are old writings that are not in any of these five Bibles. They are her
 
 ## Install
 
-For Android 7.0 or newer. About 80 MB. Not on the Google Play store.
+For Android 7.0 or newer. About 85 MB. Not on the Google Play store.
 
 1. On your phone, tap [**Download Gecko Bible**](https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk).
 2. Open the file when it finishes.
@@ -160,13 +179,13 @@ Yes. There is no price, no ads, no account and nothing to unlock.
 <details>
 <summary><strong>Does it work without internet?</strong></summary>
 <br>
-Yes. Reading, the study tools, maps, your notes and your phone's own voice all work offline. The other voices download a chapter the first time you play it, or a whole book ahead of time. Radio always needs the internet.
+Yes. Reading, the study tools, maps, your notes and your phone's own voice all work offline. The story book pictures and the full-size engravings download once, from Offline downloads, and then work offline too. The other voices download a chapter the first time you play it, or a whole book ahead of time. Radio always needs the internet.
 </details>
 
 <details>
 <summary><strong>What about my privacy?</strong></summary>
 <br>
-There are no ads and there is no account, and your notes are never sent to me. The app goes online only to look for a new version, which you can turn off, to fetch a voice you ask to hear, to play radio and to open links you tap. The <a href="https://ghostkrampus.github.io/Gecko-Bible/privacy.html">privacy page</a> says what each of those can see.
+There are no ads and there is no account, and your notes are never sent to me. The app goes online only to look for a new version, which you can turn off, to fetch a voice or pictures you ask for, to play radio and to open links you tap. The <a href="https://ghostkrampus.github.io/Gecko-Bible/privacy.html">privacy page</a> says what each of those can see.
 </details>
 
 <details>
@@ -201,6 +220,8 @@ No. Gecko Bible is for Android.
 - Word meanings and proper names: [STEPBible](https://www.STEPBible.org), CC BY 4.0
 - Cross-references: [OpenBible.info](https://www.openbible.info), CC BY
 - Map shapes: Natural Earth (public domain)
+- Story books: [unfoldingWord® Open Bible Stories](https://www.openbiblestories.org), CC BY-SA 4.0, with the words unchanged. Pictures © [Sweet Publishing](https://sweetpublishing.com), CC BY-SA 3.0, made smaller for phones
+- Engravings: Gustave Doré (1832–1883), from The Doré Gallery of Bible Illustrations, Project Gutenberg eBook 8710 (public domain)
 - Computer voices: Kokoro-82M (Apache License 2.0)
 - King James Version (public domain except in the United Kingdom, where the rights are the Crown's) and American Standard Version of 1901 (public domain)
 - Radio station list: [Radio Browser](https://www.radio-browser.info); stations play from their broadcasters

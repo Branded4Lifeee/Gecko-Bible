@@ -84,6 +84,7 @@ h3 { font-size: 1.3rem; margin: 0 0 6px; color: var(--gold); }
 .intro { color: var(--mist); max-width: 60ch; margin: 0 0 28px; }
 .note { color: var(--mist); font-size: .95rem; }
 .words, .journey, .guide, .paths { max-width: 820px; }
+.pictures { max-width: 980px; }
 .paths .features { margin-bottom: 0; }
 @media (min-width: 760px) { h2 { max-width: 26ch; } }
 
@@ -282,6 +283,8 @@ h1 .word { display: inline-block; opacity: 0; transform: translateY(.5em); filte
 @media (min-width: 720px) { .features { grid-template-columns: 1fr 1fr; } }
 .widgets { display: grid; gap: 18px; justify-items: center; }
 .widgets img { width: min(100%, 340px); height: auto; }
+.widgets + .widgets { margin-top: 18px; }
+.widgets.shots img { width: min(100%, 260px); border-radius: 26px; border: 5px solid #05091c; box-shadow: 0 22px 50px rgba(0, 0, 0, .5), 0 0 0 1px rgba(226, 182, 92, .3); }
 @media (min-width: 820px) { .widgets { grid-template-columns: repeat(3, 1fr); align-items: center; } }
 
 /* ---------- price and download ---------- */

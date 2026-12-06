@@ -183,21 +183,25 @@ def button(text, filled):
 
 SCREENS = (
     ("today", "Today", "Pick up where you left off"),
-    ("hebrew", "Read", "The original underneath"),
+    ("read", "Read", "Art beside the verses"),
     ("verse", "Open a verse", "Words, links and notes"),
     ("listen", "Listen", "Letters light as they are said"),
     ("map", "Map", "The places on the page"),
-    ("library", "Library", "Every shelf explained"),
+    ("library", "Library", "Story books and every book"),
+    ("storybooks", "Story books", "Seven books of stories"),
+    ("story", "A story", "A picture and a few words"),
+    ("art", "Engravings", "Doré, beside the verses"),
+    ("study", "Study", "Every way of digging deeper"),
     ("connect", "Connect", "Follow one verse to the next"),
-    ("feeling", "Guide", "Verses for how you feel"),
+    ("feeling", "How are you?", "Verses for what you feel"),
     ("search", "One search", "Everything at once"),
     ("timeline", "Timeline", "About when each was written"),
     ("sidebyside", "Side by side", "One story, several tellings"),
     ("plans", "Plans", "Nothing to fall behind on"),
     ("paths", "Study paths", "Short readings in order"),
     ("step", "Each step", "Read, think, look closer"),
-    ("learn", "By heart", "Verses that stay with you"),
     ("shelf", "Bookshelf", "See what you have read"),
+    ("offline", "Downloads", "Pictures and voices, offline"),
 )
 
 

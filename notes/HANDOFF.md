@@ -100,7 +100,8 @@ Books can be heard in the app as each part finishes. Until a book has been made 
 - Everything in `docs/` is public on the website, so project notes live in `notes/`.
 - `python3 tool/make_site_data.py <voice-samples folder>` rewrites data.js from the app's databases (shelf, words, cross-reference arcs, map, guide verses, Psalm 23 timings). The folder is the sample download of the Voices workflow, which also gave docs/site/audio/ (MP3).
 - `python3 tool/make_site_art.py` redraws the website's fonts and icons and the README's banner, buttons and captioned screens. Needs fontTools and Pillow.
-- The app-*.webp and widget pictures in docs/site/img are screenshots taken by hand; replace them when screens change.
+- The app-*.webp pictures in docs/site/img (660 px wide) are screenshots of the real app, and screen-*.webp are the captioned cards the README uses, made from them by tool/make_site_art.py (edit its SCREENS list to add one). To retake the screenshots, write a throwaway widget test that opens GeckoBibleApp over the real databases (test_repository.dart), a PictureStore whose fetch reads the pictures-1 packs from disk, and takes goldens at 780x1688 with a 2x pixel ratio, then shrink them to webp and delete the test and its shots. The widget previews in docs/site/img (verse_*, continue_*, plan_*) are copies of assets/widget_looks.
+- Written by hand and refreshed for 0.19.0: the five-tab look, story books, engravings, Offline downloads and the Doré widget look, and the picture credits (Open Bible Stories and Sweet Publishing, CC BY-SA; Doré, public domain) in the sources list of both.
 - "Why I made this" (site and README) was written for the owner from his words and is his to edit.
 - Written by hand, so update if they change: book counts by shelf and canon (README), 181 and 216,000, the minimum Android version and the download size (site and README), and the questions (site and README).
 
