@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+
+import '../compare/parallels_screen.dart';
+import '../connect/connect_screen.dart';
+import '../data/bible_repository.dart';
+import '../data/user_data.dart';
+import '../guide/guide_screen.dart';
+import '../library/timeline_screen.dart';
+import '../memory/memory_screen.dart';
+import '../settings.dart';
+import '../tour/tour_target.dart';
+import '../ui/gallery.dart';
+import 'dictionary_screen.dart';
+import 'maps_screen.dart';
+import 'paths_screen.dart';
+
+/// The ways of studying, each behind a strip of its own picture.
+class StudyHome extends StatelessWidget {
+  const StudyHome({
+    super.key,
+    required this.repository,
+    required this.settings,
+    required this.userData,
+    required this.onGo,
+    required this.verse,
+    this.onUrgent,
+  });
+
+  final BibleRepository repository;
+  final Settings settings;
+  final UserData userData;
+  final ValueChanged<Passage> onGo;
+
+  /// The verse the reader is on, where Connections starts.
+  final Passage Function() verse;
+
+  /// Called when urgent help appears, so that nothing is left covering it.
+  final VoidCallback? onUrgent;
+
+  /// Opens a page that may return a passage to read.
+  Future<void> _open(BuildContext context, WidgetBuilder page) async {
+    final picked = await Navigator.of(
+      context,
+    ).push<Passage>(MaterialPageRoute(builder: page));
+    if (picked != null && context.mounted) onGo(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bands = <(String, String, String, int, WidgetBuilder)>[
+      (
+        'side',
+        'Side by side',
+        'One story as different books tell it',
+        63,
+        (_) => ParallelsScreen(repository: repository),
+      ),
+      (
+        'paths',
+        'Study paths',
+        'Guided studies, a step at a time',
+        92,
+        (_) => PathsScreen(
+          repository: repository,
+          userData: userData,
+          settings: settings,
+        ),
+      ),
+      (
+        'memory',
+        'Learn by heart',
+        'Keep verses in your memory',
+        46,
+        (_) => MemoryScreen(repository: repository, userData: userData),
+      ),
+      (
+        'connections',
+        'Connections',
+        'Follow how one verse leads to another',
+        58,
+        (page) => ConnectScreen(
+          repository: repository,
+          start: verse(),
+          onGo: (passage) => Navigator.of(page).pop(passage),
+        ),
+      ),
+      (
+        'dictionary',
+        'Dictionary',
+        'People, places and words',
+        61,
+        (_) => DictionaryScreen(study: repository.study),
+      ),
+      (
+        'maps',
+        'Maps',
+        'Where it happened',
+        59,
+        (_) => MapsScreen(repository: repository),
+      ),
+      (
+        'timeline',
+        'Timeline',
+        'When the books were written',
+        6,
+        (_) => TimelineScreen(repository: repository),
+      ),
+      (
+        'feelings',
+        'How are you?',
+        'Verses for what you are going through',
+        64,
+        (page) => GuideScreen(
+          repository: repository,
+          userData: userData,
+          settings: settings,
+          onGo: (passage) => Navigator.of(page).pop(passage),
+          onUrgent: onUrgent,
+        ),
+      ),
+    ];
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const TabHeader(title: 'Study'),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (id, title, under, art, page) in bands)
+                TourTarget(
+                  id: 'study-$id',
+                  child: ArtBand(
+                    art: heroArt(art),
+                    title: title,
+                    under: under,
+                    onTap: () => _open(context, page),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

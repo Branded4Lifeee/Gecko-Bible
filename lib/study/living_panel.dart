@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../art/art_block.dart';
+import '../art/art_places.dart';
 import '../data/bible_repository.dart';
 import '../data/study_repository.dart';
 import '../data/user_data.dart';
@@ -38,7 +40,8 @@ enum _Layer {
   words('Words'),
   links('Links'),
   people('People'),
-  commentary('Commentary');
+  commentary('Commentary'),
+  art('Art');
 
   const _Layer(this.title);
 
@@ -74,10 +77,7 @@ class _LivingPanelState extends State<LivingPanel> {
       margin: const EdgeInsets.fromLTRB(0, 6, 0, 14),
       child: Material(
         color: scheme.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
+        borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: _contents(context),
@@ -87,6 +87,8 @@ class _LivingPanelState extends State<LivingPanel> {
   }
 
   Widget _contents(BuildContext context) {
+    // Art is offered only where there is some of this verse.
+    final art = artAt(repository, widget.passage);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -96,14 +98,15 @@ class _LivingPanelState extends State<LivingPanel> {
             spacing: 6,
             children: [
               for (final each in _Layer.values)
-                ChoiceChip(
-                  label: Text(each.title),
-                  showCheckmark: false,
-                  visualDensity: VisualDensity.compact,
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-                  selected: each == layer,
-                  onSelected: (_) => setState(() => layer = each),
-                ),
+                if (each != _Layer.art || art.isNotEmpty)
+                  ChoiceChip(
+                    label: Text(each.title),
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+                    selected: each == layer,
+                    onSelected: (_) => setState(() => layer = each),
+                  ),
             ],
           ),
         ),
@@ -113,6 +116,14 @@ class _LivingPanelState extends State<LivingPanel> {
           _Layer.links => _links(),
           _Layer.people => _people(),
           _Layer.commentary => _commentary(),
+          _Layer.art => [
+            for (final placed in art)
+              ArtBlock(
+                repository: repository,
+                art: placed.art,
+                onGo: widget.onGo,
+              ),
+          ],
         },
         Align(
           alignment: Alignment.centerRight,

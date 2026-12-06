@@ -52,6 +52,12 @@ class DisplaySheet extends StatelessWidget {
             ],
           ),
           SwitchListTile(
+            title: const Text('Art beside the text'),
+            subtitle: const Text('Engravings next to what they picture'),
+            value: settings.showArt,
+            onChanged: (value) => settings.showArt = value,
+          ),
+          SwitchListTile(
             title: const Text('Mark chapters read'),
             subtitle: const Text('When you reach the end of one'),
             value: settings.autoRead,

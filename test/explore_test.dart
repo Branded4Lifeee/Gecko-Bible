@@ -85,7 +85,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: ParallelsScreen(repository: repository)),
     );
-    await tester.tap(find.text('Luke').first);
+    await tester.tap(find.textContaining(RegExp(r'^Luke 3:')).first);
     await tester.pumpAndSettle();
     expect(find.text('Matthew 3'), findsOneWidget);
     expect(find.text('Luke 3'), findsOneWidget);

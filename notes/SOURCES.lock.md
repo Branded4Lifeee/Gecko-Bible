@@ -90,7 +90,7 @@ Not held, also by the owner's decision, though worth knowing:
 - TAB1, TAB2, AXANT and ZOSIM were translated by W. A. Craigie, who died 2 September 1957 ([Britannica](https://www.britannica.com/biography/William-Alexander-Craigie)), so they are in United Kingdom copyright until 31 December 2027 ([GOV.UK](https://www.gov.uk/government/publications/copyright-notice-duration-of-copyright-term/copyright-notice-duration-of-copyright-term)).
 - APPET, VPAUL, APVIR and APSED were translated by Andrew Rutherfurd, whose date of death has not been found.
 
-## Picture stories (the "pictures-1" release)
+## Story books and art (the "pictures-1" release)
 
 Downloaded 2026-12-05 with the owner's go-ahead. `tool/build_pictures.py` reads them.
 

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ui/gallery.dart';
+
 import 'data/backup_actions.dart';
 import 'data/bible_repository.dart';
 import 'data/user_data.dart';
@@ -54,47 +56,43 @@ class _MarksScreenState extends State<MarksScreen> {
             when step >= 0 && step < path.steps.length)
           (path, step, answer),
     ];
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Bookmarks and notes'),
-        actions: [
-          PopupMenuButton<BackupWay>(
-            tooltip: 'Back up and restore',
-            icon: const Icon(Icons.settings_backup_restore),
-            onSelected: (how) => runBackup(
-              ScaffoldMessenger.of(context),
-              how,
-              widget.userData,
-              widget.settings,
-              device,
-            ),
-            itemBuilder: (_) => [
-              for (final how in BackupWay.values)
-                if (device != null || !how.needsDevice)
-                  PopupMenuItem(value: how, child: Text(how.title)),
-            ],
+    return GalleryScaffold(
+      title: 'Notes and highlights',
+      art: heroArt(44),
+      actions: [
+        PopupMenuButton<BackupWay>(
+          tooltip: 'Back up and restore',
+          icon: const Icon(Icons.settings_backup_restore),
+          onSelected: (how) => runBackup(
+            ScaffoldMessenger.of(context),
+            how,
+            widget.userData,
+            widget.settings,
+            device,
           ),
-        ],
-      ),
+          itemBuilder: (_) => [
+            for (final how in BackupWay.values)
+              if (device != null || !how.needsDevice)
+                PopupMenuItem(value: how, child: Text(how.title)),
+          ],
+        ),
+      ],
       body: marks.isEmpty && answers.isEmpty
           ? const Center(child: Text('Tap a verse to mark it.'))
-          : Column(
+          : ListView(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom + 24,
+              ),
               children: [
                 if (folders.isNotEmpty) _folders(folders),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      for (final each in marks) _tile(each),
-                      if (answers.isNotEmpty) ...[
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: SectionLabel('Study answers'),
-                        ),
-                        for (final each in answers) _answer(each),
-                      ],
-                    ],
+                for (final each in marks) _tile(each),
+                if (answers.isNotEmpty) ...[
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    child: SectionLabel('Study answers'),
                   ),
-                ),
+                  for (final each in answers) _answer(each),
+                ],
               ],
             ),
     );

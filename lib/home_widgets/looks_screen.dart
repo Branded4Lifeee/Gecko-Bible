@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../settings.dart';
-import '../ui/panels.dart';
 import 'home_widgets.dart';
 import 'widget_look.dart';
+import '../ui/gallery.dart';
 
 const _howToAdd =
     'You can also press and hold an empty spot on your home screen, choose '
@@ -41,7 +41,7 @@ class _WidgetLooksScreenState extends State<WidgetLooksScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return BackdropScaffold(
+    return GalleryScaffold(
       title: 'Home screen widgets',
       body: ListenableBuilder(
         listenable: widget.settings,

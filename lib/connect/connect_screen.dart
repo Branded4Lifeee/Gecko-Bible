@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
-import '../tour/tour_target.dart';
-import '../ui/backdrop.dart';
+import '../ui/gallery.dart';
 
 /// A verse with its strongest cross-references around it. Choosing one moves
 /// there, leaving a trail to walk back along.
@@ -43,77 +42,63 @@ class _ConnectScreenState extends State<ConnectScreen> {
     final theme = Theme.of(context);
     final here = trail.last;
     final links = widget.repository.crossReferences(here, limit: _count);
-    return Backdrop(
-      child: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            16,
-            20,
-            MediaQuery.paddingOf(context).bottom + 20,
+    return GalleryScaffold(
+      title: 'Connections',
+      art: heroArt(58),
+      actions: [
+        if (trail.length > 1)
+          TextButton.icon(
+            icon: const Icon(Icons.undo),
+            label: Text(_label(trail[trail.length - 2])),
+            onPressed: () => setState(trail.removeLast),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
+      ],
+      body: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          MediaQuery.paddingOf(context).bottom + 20,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            links.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
                     child: Text(
-                      'Connect',
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontFamily: 'Spectral',
-                      ),
+                      'No cross-references for this verse yet. Open a verse '
+                      'in the Old or New Testament, then come back.',
                     ),
-                  ),
-                  if (trail.length > 1)
-                    TextButton.icon(
-                      icon: const Icon(Icons.undo),
-                      label: Text(_label(trail[trail.length - 2])),
-                      onPressed: () => setState(trail.removeLast),
-                    ),
-                ],
+                  )
+                : AspectRatio(aspectRatio: 0.92, child: _map(here, links)),
+            const SizedBox(height: 8),
+            Text(
+              _label(here),
+              style: TextStyle(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
               ),
-              TourTarget(
-                id: 'web',
-                child: links.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 32),
-                        child: Text(
-                          'No cross-references for this verse yet. Open a verse '
-                          'in the Old or New Testament, then come back.',
-                        ),
-                      )
-                    : AspectRatio(aspectRatio: 0.92, child: _map(here, links)),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _label(here),
-                style: TextStyle(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w600,
+            ),
+            const SizedBox(height: 6),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: Text(
+                widget.repository.verseText(here),
+                key: ValueKey(_label(here)),
+                style: const TextStyle(
+                  fontFamily: 'Spectral',
+                  fontSize: 20,
+                  height: 1.5,
                 ),
               ),
-              const SizedBox(height: 6),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                child: Text(
-                  widget.repository.verseText(here),
-                  key: ValueKey(_label(here)),
-                  style: const TextStyle(
-                    fontFamily: 'Spectral',
-                    fontSize: 20,
-                    height: 1.5,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => widget.onGo(here),
-                child: const Text('Read in context'),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => widget.onGo(here),
+              child: const Text('Read in context'),
+            ),
+          ],
         ),
       ),
     );

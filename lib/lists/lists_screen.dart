@@ -6,6 +6,7 @@ import '../device/device.dart';
 import '../settings.dart';
 import '../ui/panels.dart';
 import '../plans/plan_builder.dart';
+import '../ui/gallery.dart';
 
 /// What an entry of a list is called.
 String itemName(BibleRepository repository, ListItem item) {
@@ -204,8 +205,9 @@ class ListsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return BackdropScaffold(
+    return GalleryScaffold(
       title: 'Reading lists',
+      art: heroArt(38),
       body: ListenableBuilder(
         listenable: userData,
         builder: (context, _) {
@@ -291,7 +293,8 @@ class ListScreen extends StatelessWidget {
         // Just deleted, and on the way out.
         if (about == null) return const SizedBox.shrink();
         final items = userData.items(list);
-        return BackdropScaffold(
+        return GalleryScaffold(
+          plain: true,
           title: about.name,
           actions: [_menu(context, about.name, items)],
           body: items.isEmpty ? _empty(context) : _items(context, items),
@@ -405,20 +408,20 @@ class ListScreen extends StatelessWidget {
               final words = item.verse == 0
                   ? (item.chapter == 0 ? 'The whole book' : null)
                   : repository.verseText(item.start);
-              return Padding(
+              return DecoratedBox(
                 key: ValueKey('${item.book}.${item.chapter}.${item.verse}'),
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Material(
-                  color: scheme.surfaceContainerLow,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: scheme.outlineVariant.withValues(alpha: 0.6),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: scheme.outlineVariant,
+                      width: 0.8,
                     ),
                   ),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
                   child: ListTile(
-                    contentPadding: const EdgeInsets.only(left: 16, right: 4),
+                    contentPadding: const EdgeInsets.only(left: 4),
                     title: Text(
                       itemName(repository, item),
                       style: const TextStyle(fontFamily: 'Spectral'),

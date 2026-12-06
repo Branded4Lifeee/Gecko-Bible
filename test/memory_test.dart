@@ -163,16 +163,15 @@ void main() {
         ),
       ),
     );
-    expect(find.text('STUDY'), findsNothing);
-    expect(find.text('Paths'), findsOneWidget);
-    expect(find.text('Learn'), findsOneWidget);
+    // Nothing to practice or carry on with yet.
+    expect(find.textContaining('to practice'), findsNothing);
+    expect(find.text('Continue your study'), findsNothing);
 
     data.learn(verse, now: today);
     settings.activePath = 'david';
     await tester.pumpAndSettle();
-    expect(find.text('STUDY'), findsOneWidget);
     expect(find.text('1 verse to practice'), findsOneWidget);
-    expect(find.text('David  ·  step 1 of 6'), findsOneWidget);
+    expect(find.text('David: step 1 of 6'), findsOneWidget);
     await press(tester, find.text('Continue your study'));
     expect(find.text('Step 1 of 6'), findsOneWidget);
     await press(tester, find.text('Open in reader'));
@@ -184,7 +183,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('Continue your study'), findsNothing);
-    await tester.ensureVisible(find.text('About'));
+    await tester.ensureVisible(find.text('Read a little each day'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });

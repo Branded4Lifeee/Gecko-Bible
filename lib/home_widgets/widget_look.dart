@@ -14,7 +14,8 @@ enum WidgetKind {
 enum WidgetLook {
   art('Icon artwork'),
   page('Manuscript page'),
-  words('Original words');
+  words('Original words'),
+  engraving('Doré engraving');
 
   const WidgetLook(this.title);
 

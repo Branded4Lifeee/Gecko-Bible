@@ -16,6 +16,10 @@ internal fun widgetLayout(kind: String, look: String, theme: String): Int =
         "verse_words_light" -> R.layout.gw_verse_words_light
         "verse_words_sepia" -> R.layout.gw_verse_words_sepia
         "verse_words_system" -> R.layout.gw_verse_words_system
+        "verse_engraving_dark" -> R.layout.gw_verse_engraving_dark
+        "verse_engraving_light" -> R.layout.gw_verse_engraving_light
+        "verse_engraving_sepia" -> R.layout.gw_verse_engraving_sepia
+        "verse_engraving_system" -> R.layout.gw_verse_engraving_system
         "continue_art_dark" -> R.layout.gw_continue_art_dark
         "continue_art_light" -> R.layout.gw_continue_art_light
         "continue_art_sepia" -> R.layout.gw_continue_art_sepia
@@ -28,6 +32,10 @@ internal fun widgetLayout(kind: String, look: String, theme: String): Int =
         "continue_words_light" -> R.layout.gw_continue_words_light
         "continue_words_sepia" -> R.layout.gw_continue_words_sepia
         "continue_words_system" -> R.layout.gw_continue_words_system
+        "continue_engraving_dark" -> R.layout.gw_continue_engraving_dark
+        "continue_engraving_light" -> R.layout.gw_continue_engraving_light
+        "continue_engraving_sepia" -> R.layout.gw_continue_engraving_sepia
+        "continue_engraving_system" -> R.layout.gw_continue_engraving_system
         "plan_art_dark" -> R.layout.gw_plan_art_dark
         "plan_art_light" -> R.layout.gw_plan_art_light
         "plan_art_sepia" -> R.layout.gw_plan_art_sepia
@@ -40,6 +48,10 @@ internal fun widgetLayout(kind: String, look: String, theme: String): Int =
         "plan_words_light" -> R.layout.gw_plan_words_light
         "plan_words_sepia" -> R.layout.gw_plan_words_sepia
         "plan_words_system" -> R.layout.gw_plan_words_system
+        "plan_engraving_dark" -> R.layout.gw_plan_engraving_dark
+        "plan_engraving_light" -> R.layout.gw_plan_engraving_light
+        "plan_engraving_sepia" -> R.layout.gw_plan_engraving_sepia
+        "plan_engraving_system" -> R.layout.gw_plan_engraving_system
         else -> when (kind) {
             "continue" -> R.layout.gw_continue_art_dark
             "plan" -> R.layout.gw_plan_art_dark

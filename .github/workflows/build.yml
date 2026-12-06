@@ -132,7 +132,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-  # The picture stories' downloads, made once: later publishes find the
+  # The story books' and the art's downloads, made once: later publishes find the
   # "pictures-1" release and leave it be. tool/build_pictures.py says what goes
   # in; notes/SOURCES.lock.md says where it comes from.
   pictures:
@@ -170,6 +170,6 @@ jobs:
             --engravings "$RUNNER_TEMP/sources/engravings.zip" --out out
           # A release left half made by an earlier run is replaced.
           gh release delete pictures-1 --yes --cleanup-tag 2>/dev/null || true
-          gh release create pictures-1 out/kids.json out/kids.pack out/engravings.json out/engravings.pack \
-            --target "$GITHUB_SHA" --prerelease --latest=false --title "Picture stories" \
-            --notes "Pictures the app downloads when a story is opened. unfoldingWord® Open Bible Stories (openbiblestories.org), CC BY-SA 4.0; pictures © Sweet Publishing, CC BY-SA 3.0, made smaller. Engravings by Gustave Doré, public domain, from Project Gutenberg, contrast adjusted."
+          gh release create pictures-1 out/stories.json out/stories.pack out/art.json out/art.pack \
+            --target "$GITHUB_SHA" --prerelease --latest=false --title "Story book pictures and art" \
+            --notes "Pictures the app downloads from Offline downloads. unfoldingWord® Open Bible Stories (openbiblestories.org), CC BY-SA 4.0; pictures © Sweet Publishing, CC BY-SA 3.0, made smaller. Art by Gustave Doré, public domain, from Project Gutenberg, contrast adjusted."

@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
 
-/// One of the 50 picture stories: a picture for each piece of text.
+/// One of the 50 stories: a picture for each piece of text.
 class Story {
   const Story(this.id, this.title, this.from, this.frames);
 
@@ -17,52 +17,55 @@ class Story {
   final String from;
   final List<String> frames;
 
-  String get thumbnail => 'assets/stories/kids-$id.webp';
+  String get thumbnail => 'assets/stories/story-$id.webp';
 }
 
-/// One of Gustave Doré's engravings and the passage it pictures.
-class Engraving {
-  const Engraving(this.id, this.title, this.passage);
+/// A volume of stories, from [first] to [last], counting from 1.
+class StoryBook {
+  const StoryBook(this.number, this.title, this.first, this.last);
 
-  final String id;
+  /// 1 to 7, which also names its cover.
+  final int number;
   final String title;
+  final int first;
+  final int last;
 
-  /// Such as "Genesis 6:9-22".
-  final String passage;
+  int get length => last - first + 1;
 
-  String get thumbnail => 'assets/stories/art-$id.webp';
+  String get cover => 'assets/stories/book-$number.webp';
+
+  List<Story> of(List<Story> stories) => stories.sublist(first - 1, last);
 }
 
-/// What ships inside the app: the words and the small pictures. The full
-/// pictures are downloaded as they are wanted.
+const storyBooks = [
+  StoryBook(1, 'In the Beginning', 1, 8),
+  StoryBook(2, 'Out of Egypt', 9, 15),
+  StoryBook(3, 'Kings and Prophets', 16, 20),
+  StoryBook(4, 'Jesus Comes', 21, 26),
+  StoryBook(5, 'Jesus Teaches and Heals', 27, 37),
+  StoryBook(6, 'The Cross and the Empty Tomb', 38, 42),
+  StoryBook(7, 'The Good News Spreads', 43, 50),
+];
+
+/// The words of the stories, which ship inside the app with a small picture
+/// for each. The full pictures are downloaded as they are wanted.
 class Stories {
-  const Stories(this.children, this.engravings);
+  const Stories(this.all);
 
   factory Stories.read(String text) {
     final data = jsonDecode(text) as Map;
-    return Stories(
-      [
-        for (final each in data['kids'] as List)
-          Story(
-            (each as Map)['id'] as String,
-            each['title'] as String,
-            each['from'] as String,
-            (each['frames'] as List).cast<String>(),
-          ),
-      ],
-      [
-        for (final each in data['engravings'] as List)
-          Engraving(
-            (each as Map)['id'] as String,
-            each['title'] as String,
-            each['passage'] as String,
-          ),
-      ],
-    );
+    return Stories([
+      for (final each in data['stories'] as List)
+        Story(
+          (each as Map)['id'] as String,
+          each['title'] as String,
+          each['from'] as String,
+          (each['frames'] as List).cast<String>(),
+        ),
+    ]);
   }
 
-  final List<Story> children;
-  final List<Engraving> engravings;
+  final List<Story> all;
 
   static Stories? _loaded;
 

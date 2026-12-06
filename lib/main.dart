@@ -42,8 +42,9 @@ Future<void> main() async {
             ? VoiceStore(folder: getApplicationSupportDirectory)
             : null,
         audio: Platform.isAndroid ? AndroidAudio() : null,
+        // What is already downloaded is learned as the app opens.
         pictureStore: Platform.isAndroid
-            ? PictureStore(folder: getApplicationSupportDirectory)
+            ? (PictureStore(folder: getApplicationSupportDirectory)..scan())
             : null,
         homeWidgets: Platform.isAndroid
             ? HomeWidgets(repository, settings)

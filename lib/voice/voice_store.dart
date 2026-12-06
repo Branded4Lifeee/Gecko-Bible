@@ -275,6 +275,33 @@ class VoiceStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// How many chapters of each book [voice] has on this phone, and their size
+  /// in bytes, by the book's code.
+  Future<Map<String, ({int chapters, int bytes})>> books(Voice voice) async {
+    final directory = await _of(voice);
+    final found = <String, ({int chapters, int bytes})>{};
+    if (!await directory.exists()) return found;
+    await for (final book in directory.list()) {
+      if (book is! Directory) continue;
+      var chapters = 0, bytes = 0;
+      await for (final entry in book.list()) {
+        if (entry is! File || entry.path.endsWith('.part')) continue;
+        bytes += await entry.length();
+        if (!entry.path.endsWith('.times')) chapters++;
+      }
+      if (bytes == 0) continue;
+      final code = book.uri.pathSegments.lastWhere((part) => part.isNotEmpty);
+      found[code] = (chapters: chapters, bytes: bytes);
+    }
+    return found;
+  }
+
+  Future<void> removeBook(Voice voice, String code) async {
+    final directory = Directory('${(await _of(voice)).path}/$code');
+    if (await directory.exists()) await directory.delete(recursive: true);
+    notifyListeners();
+  }
+
   /// Fetches over a secure connection; also used for picture packs.
   static Future<Uint8List?> download(
     Uri address, {

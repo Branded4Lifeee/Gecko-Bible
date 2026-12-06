@@ -18,6 +18,13 @@
     <color name="gw_dark_stonestart">#FF22232E</color>
     <color name="gw_dark_stoneend">#FF10111A</color>
     <color name="gw_dark_glow">#33E9C06A</color>
+    <color name="gw_dark_eng_page">#FF090E22</color>
+    <color name="gw_dark_eng_rule">#FF28325A</color>
+    <color name="gw_dark_eng_text">#FFF4F0E4</color>
+    <color name="gw_dark_eng_muted">#FFA7B1D3</color>
+    <color name="gw_dark_eng_accent">#FFE2B65C</color>
+    <color name="gw_dark_eng_on">#FF090E22</color>
+    <color name="gw_dark_eng_glass">#CC111936</color>
     <color name="gw_light_start">#FFDDE1F9</color>
     <color name="gw_light_end">#FFF4F3FA</color>
     <color name="gw_light_edge">#594B5C92</color>
@@ -35,6 +42,13 @@
     <color name="gw_light_stonestart">#FFFBF7EC</color>
     <color name="gw_light_stoneend">#FFEDE6D3</color>
     <color name="gw_light_glow">#2EC99A45</color>
+    <color name="gw_light_eng_page">#FFFBF9F4</color>
+    <color name="gw_light_eng_rule">#FFDCD7C9</color>
+    <color name="gw_light_eng_text">#FF161B30</color>
+    <color name="gw_light_eng_muted">#FF565D78</color>
+    <color name="gw_light_eng_accent">#FF24398A</color>
+    <color name="gw_light_eng_on">#FFFBF9F4</color>
+    <color name="gw_light_eng_glass">#E6FBF9F4</color>
     <color name="gw_sepia_start">#FFF4ECD8</color>
     <color name="gw_sepia_end">#FFF4ECD8</color>
     <color name="gw_sepia_edge">#594B5C92</color>
@@ -52,6 +66,13 @@
     <color name="gw_sepia_stonestart">#FFF7EFDC</color>
     <color name="gw_sepia_stoneend">#FFE9DCBC</color>
     <color name="gw_sepia_glow">#2EC99A45</color>
+    <color name="gw_sepia_eng_page">#FFF4ECD8</color>
+    <color name="gw_sepia_eng_rule">#FFD6C9A8</color>
+    <color name="gw_sepia_eng_text">#FF161B30</color>
+    <color name="gw_sepia_eng_muted">#FF565D78</color>
+    <color name="gw_sepia_eng_accent">#FF24398A</color>
+    <color name="gw_sepia_eng_on">#FFF4ECD8</color>
+    <color name="gw_sepia_eng_glass">#E6F4ECD8</color>
     <color name="gw_system_start">#FFDDE1F9</color>
     <color name="gw_system_end">#FFF4F3FA</color>
     <color name="gw_system_edge">#594B5C92</color>
@@ -69,4 +90,11 @@
     <color name="gw_system_stonestart">#FFFBF7EC</color>
     <color name="gw_system_stoneend">#FFEDE6D3</color>
     <color name="gw_system_glow">#2EC99A45</color>
+    <color name="gw_system_eng_page">#FFFBF9F4</color>
+    <color name="gw_system_eng_rule">#FFDCD7C9</color>
+    <color name="gw_system_eng_text">#FF161B30</color>
+    <color name="gw_system_eng_muted">#FF565D78</color>
+    <color name="gw_system_eng_accent">#FF24398A</color>
+    <color name="gw_system_eng_on">#FFFBF9F4</color>
+    <color name="gw_system_eng_glass">#E6FBF9F4</color>
 </resources>

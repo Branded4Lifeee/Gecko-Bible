@@ -272,7 +272,11 @@ object Widgets {
         val initial = if (size.width >= 240) verse.optString("initial") else ""
         // The original words lead one look and follow in the others.
         val words = look == "words"
-        val originalShown = original.isNotEmpty() && size.height >= if (words) 140 else 170
+        // A narrow widget has no room for a picture beside the words.
+        val picture = size.width >= 240
+        val originalShown = original.isNotEmpty() && size.height >= (if (words) 140 else 170) &&
+            // A narrow engraving widget gives its room to the verse.
+            (picture || look != "engraving")
 
         if (look == "page") {
             show(views, R.id.gw_initial, initial.isNotEmpty())
@@ -293,6 +297,8 @@ object Widgets {
         val taken = when (look) {
             "words" -> 58 + if (originalShown) originalLines * 28 + 8 else 0
             "page" -> 74 + if (originalShown) 36 else 0
+            // Without the picture the buttons need a strip of their own.
+            "engraving" -> if (!picture) 88 else if (originalShown) 88 else 50
             else -> 66 + if (originalShown) 38 else 0
         }
         val line = if (words) {
@@ -304,8 +310,7 @@ object Widgets {
         views.setInt(R.id.gw_text, "setMaxLines", room.coerceIn(1, 14))
 
         if (look == "art") {
-            // The words start where the picture has faded; a narrow widget has none.
-            val picture = size.width >= 240
+            // The words start where the picture has faded.
             show(views, R.id.gw_art, picture)
             val left = if (picture) {
                 (size.height * 0.64f).toInt().coerceIn(84, size.width * 45 / 100)
@@ -314,11 +319,25 @@ object Widgets {
             }
             views.setViewPadding(R.id.gw_content, px(context, left), px(context, 14), px(context, 14), px(context, 12))
         }
+        if (look == "engraving") besideEngraving(context, views, size, if (picture) 12 else 50)
 
         views.setViewVisibility(R.id.gw_share, View.VISIBLE)
         views.setViewVisibility(R.id.gw_another, View.VISIBLE)
         views.setOnClickPendingIntent(R.id.gw_share, shareIntent(context, "$text\n— $ref"))
         views.setOnClickPendingIntent(R.id.gw_another, broadcast(context, 21, VerseWidget::class.java, ANOTHER))
+    }
+
+    /** Keeps the words of the engraving look clear of its picture's bright side. */
+    private fun besideEngraving(context: Context, views: RemoteViews, size: Size, bottom: Int = 12) {
+        val picture = size.width >= 240
+        show(views, R.id.gw_art, picture)
+        // Wide enough for the buttons that lie on the picture.
+        val right = if (picture) {
+            (size.height * 0.62f).toInt().coerceIn(96, size.width * 42 / 100)
+        } else {
+            18
+        }
+        views.setViewPadding(R.id.gw_content, px(context, 18), px(context, 12), px(context, right), px(context, bottom))
     }
 
     private fun drawResume(context: Context, views: RemoteViews, look: String, resume: JSONObject, size: Size) {
@@ -339,6 +358,15 @@ object Widgets {
             sp(views, R.id.gw_title, if (narrow || short.length > 12) 18f else 22f)
             views.setTextViewText(R.id.gw_detail, resume.optString("of"))
             show(views, R.id.gw_detail, !narrow)
+            return
+        }
+        if (look == "engraving") {
+            val short = resume.optString("short")
+            views.setTextViewText(R.id.gw_title, short)
+            sp(views, R.id.gw_title, if (narrow || short.length > 12) 20f else 28f)
+            views.setTextViewText(R.id.gw_detail, resume.optString("detail"))
+            show(views, R.id.gw_hint, size.height >= 145)
+            besideEngraving(context, views, size)
             return
         }
         val title = resume.optString("title")
@@ -436,6 +464,11 @@ object Widgets {
                     )
                 }
                 show(views, R.id.gw_detail, size.width >= 260 || entry == null)
+            }
+            "engraving" -> {
+                show(views, R.id.gw_detail, !low || plan == null)
+                show(views, R.id.gw_bar, !low)
+                besideEngraving(context, views, size)
             }
             else -> {
                 show(views, R.id.gw_ring_box, plan != null && size.width >= 250)

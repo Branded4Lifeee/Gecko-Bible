@@ -37,6 +37,8 @@ flutter:
     - assets/voice_sizes.json
     - assets/stories.json
     - assets/stories/
+    - assets/art/thumb/
+    - assets/art/hero/
     - assets/fonts/Spectral-OFL.txt
     - assets/fonts/NotoSerifHebrew-OFL.txt
     - assets/fonts/GeckoMarks-OFL.txt

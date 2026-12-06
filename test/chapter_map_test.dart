@@ -9,6 +9,7 @@ import 'package:gecko_bible/ui/backdrop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'nav.dart';
 import 'test_repository.dart';
 
 void main() {
@@ -44,11 +45,10 @@ void main() {
         userData: UserData(sqlite3.openInMemory()),
       ),
     );
-    await tester.tap(find.text('Read'));
-    await tester.pumpAndSettle();
+    await goTo(tester, 'Read');
     expect(find.byType(ChapterMap), findsNothing);
 
-    await tester.tap(find.textContaining('places  ·  map'));
+    await tester.tap(find.textContaining('places on the map'));
     await tester.pumpAndSettle();
     expect(settings.showMap, isTrue);
     // The places in the opening verses are offered under the map.

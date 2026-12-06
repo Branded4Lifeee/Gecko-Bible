@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'art/art_image.dart';
 import 'data/bible_repository.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
@@ -62,6 +63,9 @@ class GeckoBibleApp extends StatelessWidget {
       child: ListenableBuilder(
         listenable: settings,
         builder: (context, _) => MaterialApp(
+          // Above every page, so that art anywhere finds its downloads.
+          builder: (context, child) =>
+              Pictures(store: pictureStore, child: child!),
           debugShowCheckedModeBanner: false,
           title: 'Gecko Bible',
           themeMode: switch (settings.appearance) {

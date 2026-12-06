@@ -4,11 +4,14 @@
     python3 tool/make_widgets.py                  # rewrites android_res/
     python3 tool/make_widgets.py manifest <path>  # adds the receivers (CI)
 
-There are three widgets, each in three looks and four themes:
+There are three widgets, each in four looks and four themes:
 
-    art    the app's icon artwork (pictures from tool/make_widget_art.py)
-    page   an illuminated manuscript page
-    words  the Hebrew or Greek first
+    art        the app's icon artwork, the look a new widget starts with
+    page       an illuminated manuscript page
+    words      the Hebrew or Greek first
+    engraving  a Doré engraving, in the colours of the app's pages
+
+The pictures for "art" and "engraving" come from tool/make_widget_art.py.
 
 The colours mirror lib/theme.dart; test/home_widgets_test.dart fails if they
 drift apart. The Kotlin that fills the layouts is android_kotlin/Widgets.kt.
@@ -52,6 +55,15 @@ DARK = {
     "stonestart": "#FF22232E",
     "stoneend": "#FF10111A",
     "glow": "#33E9C06A",
+    # The engraving look: the app's page, its words and its gold.
+    "eng_page": "#FF090E22",
+    "eng_rule": "#FF28325A",
+    "eng_text": "#FFF4F0E4",
+    "eng_muted": "#FFA7B1D3",
+    "eng_accent": "#FFE2B65C",
+    "eng_on": "#FF090E22",
+    # Round buttons lying on the picture.
+    "eng_glass": "#CC111936",
 }
 LIGHT = {
     "start": "#FFDDE1F9",
@@ -71,19 +83,30 @@ LIGHT = {
     "stonestart": "#FFFBF7EC",
     "stoneend": "#FFEDE6D3",
     "glow": "#2EC99A45",
+    "eng_page": "#FFFBF9F4",
+    "eng_rule": "#FFDCD7C9",
+    "eng_text": "#FF161B30",
+    "eng_muted": "#FF565D78",
+    "eng_accent": "#FF24398A",
+    "eng_on": "#FFFBF9F4",
+    "eng_glass": "#E6FBF9F4",
 }
 SEPIA = {
     **LIGHT,
     "start": "#FFF4ECD8",
     "end": "#FFF4ECD8",
     "chip": "#1F3C230A",
+    "eng_page": "#FFF4ECD8",
+    "eng_rule": "#FFD6C9A8",
+    "eng_on": "#FFF4ECD8",
+    "eng_glass": "#E6F4ECD8",
     "stonestart": "#FFF7EFDC",
     "stoneend": "#FFE9DCBC",
 }
 
 # "system" is light by day and dark by night.
 THEMES = ("dark", "light", "sepia", "system")
-LOOKS = ("art", "page", "words")
+LOOKS = ("art", "page", "words", "engraving")
 
 # kind: (name in the widget list, description, receiver class)
 KINDS = {
@@ -167,15 +190,18 @@ def backgrounds(theme):
             (0, gradient(theme, "stonestart", "stoneend", angle=270)),
             (0, glow),
         ),
+        "engraving": layers(
+            (0, gradient(theme, "eng_page", "eng_page", stroke="eng_rule")),
+        ),
     }
 
 
-def bar(theme, colour):
+def bar(theme, colour, empty="chip"):
     return f"""<layer-list {ANDROID}>
     <item android:id="@android:id/background">
         <shape>
             <corners android:radius="2dp" />
-            <solid android:color="@color/gw_{theme}_chip" />
+            <solid android:color="@color/gw_{theme}_{empty}" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
@@ -661,6 +687,77 @@ class Theme:
             ),
         ]
 
+    # engraving
+
+    def engraved(self, kind):
+        """The picture down the right side, fading out towards the words."""
+        return self.picture(f"gw_engraving_{kind}", "gw_art", h="match_parent",
+                            adjustViewBounds="true", layout_gravity="right",
+                            scaleType="fitEnd")
+
+    def pill(self):
+        """The shape of a gold button in the engraving look."""
+        return {
+            "background": f"@drawable/gw_eng_pill_{self.theme}",
+            "textColor": self.colour("eng_on"),
+        }
+
+    def engraving_words(self, *children, **more):
+        """The column of words, clear of the picture's brighter side."""
+        more.setdefault("paddingRight", "106dp")
+        return column(*children, name="gw_content", h="match_parent",
+                      paddingLeft="18dp", paddingTop="12dp",
+                      paddingBottom="12dp", **more)
+
+    def engraving_verse(self):
+        glass = {"chip": False, "background": f"@drawable/gw_eng_glass_{self.theme}"}
+        return [
+            self.engraved("verse"),
+            self.engraving_words(
+                self.text("gw_ref", 15, "eng_accent", font="semibold"),
+                self.fill("gw_text", 16, "eng_text", lines=5),
+                self.text("gw_original", 12, "eng_muted", font="original", lines=2,
+                          layout_marginTop="4dp"),
+            ),
+            row(
+                self.share(**glass),
+                self.another(**glass),
+                w="wrap_content", layout_gravity="bottom|right",
+                layout_margin="10dp",
+            ),
+        ]
+
+    def engraving_continue(self):
+        resume = dict(self.pill(), paddingLeft="14dp", paddingRight="14dp",
+                      paddingTop="6dp", paddingBottom="6dp",
+                      layout_marginTop="10dp")
+        if not self.preview:
+            resume["visibility"] = "gone"
+        return [
+            self.engraved("continue"),
+            self.engraving_words(
+                self.text("gw_title", 28, "eng_text", font="semibold", lines=2),
+                self.text("gw_detail", 13, "eng_muted", lines=2),
+                self.progress("gw_eng_bar", layout_marginTop="8dp"),
+                self.text("gw_hint", 13, font="semibold", w="wrap_content",
+                          value="@string/gw_continue_reading", **resume),
+                gravity="center_vertical",
+            ),
+        ]
+
+    def engraving_plan(self):
+        return [
+            self.engraved("plan"),
+            self.engraving_words(
+                self.text("gw_title", 13, "eng_muted"),
+                self.text("gw_readings", 26, "eng_text", font="semibold", lines=2),
+                self.text("gw_detail", 12, "eng_muted", lines=2),
+                self.progress("gw_eng_bar"),
+                self.mark(layout_marginTop="8dp", **self.pill()),
+                gravity="center_vertical",
+            ),
+        ]
+
 
 def layout(theme, look, kind, words, preview=False):
     parts = Theme(theme, words, preview)
@@ -809,6 +906,10 @@ def resources():
         write(f"drawable/gw_ring_{theme}.xml", ring(theme))
         write(f"drawable/gw_chip_{theme}.xml", shape(theme, "oval", "chip"))
         write(f"drawable/gw_pill_{theme}.xml", shape(theme, "rectangle", "accent", 16))
+        write(f"drawable/gw_eng_bar_{theme}.xml", bar(theme, "eng_accent", "eng_rule"))
+        write(f"drawable/gw_eng_pill_{theme}.xml",
+              shape(theme, "rectangle", "eng_accent", 16))
+        write(f"drawable/gw_eng_glass_{theme}.xml", shape(theme, "oval", "eng_glass"))
         write(f"drawable/gw_ic_share_{theme}.xml", share_icon(theme))
         write(f"drawable/gw_ic_next_{theme}.xml", next_icon(theme))
         for key, (flip_x, flip_y) in CORNERS.items():

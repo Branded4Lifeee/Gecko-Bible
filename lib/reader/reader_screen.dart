@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../art/art_block.dart';
+import '../art/art_places.dart';
 import '../compare/compare_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/progress.dart';
@@ -17,8 +19,9 @@ import '../study/chapter_map.dart';
 import '../study/living_panel.dart';
 import '../study/name_screen.dart';
 import '../tour/tour_target.dart';
-import '../ui/backdrop.dart';
+import '../ui/gallery.dart';
 import '../voice/player.dart';
+import '../voice/voice_sheet.dart';
 import 'book_picker.dart';
 import 'display_sheet.dart';
 import 'verse_tile.dart';
@@ -212,6 +215,21 @@ class ReaderScreenState extends State<ReaderScreen> {
   Future<void> _openName(Name name) =>
       _openFrom(NameScreen(repository: widget.repository, name: name));
 
+  /// Engravings of this chapter, each by the place in [verses] it goes above.
+  Map<int, List<PlacedArt>> _art() {
+    final found = <int, List<PlacedArt>>{};
+    if (!widget.settings.showArt) return found;
+    for (final each in artIn(
+      widget.repository,
+      passage.book,
+      passage.chapter,
+    )) {
+      final at = verses.indexWhere((v) => v.number >= each.from);
+      if (at >= 0) found.putIfAbsent(at, () => []).add(each);
+    }
+    return found;
+  }
+
   /// Number of the verse whose study panel is unfolded.
   int? unfolded;
 
@@ -277,14 +295,38 @@ class ReaderScreenState extends State<ReaderScreen> {
         '${widget.repository.book(passage.book).name} ${passage.chapter}';
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 8,
         title: TourTarget(
           id: 'book',
           child: TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.onSurface,
+            ),
             onPressed: _pickPassage,
-            child: Text(title, overflow: TextOverflow.ellipsis),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    title,
+                    overflow: TextOverflow.ellipsis,
+                    style: galleryTitle(context, 20),
+                  ),
+                ),
+                const Icon(Icons.arrow_drop_down),
+              ],
+            ),
           ),
         ),
         actions: [
+          TourTarget(
+            id: 'listen',
+            child: IconButton(
+              tooltip: 'Listen',
+              icon: const Icon(Icons.headphones_outlined),
+              onPressed: _sounds,
+            ),
+          ),
           IconButton(
             tooltip: 'Search',
             icon: const Icon(Icons.search),
@@ -377,8 +419,62 @@ class ReaderScreenState extends State<ReaderScreen> {
     widget.onListen(passage, _reading && !here ? null : from);
   }
 
+  /// Everything to do with hearing: this chapter, who reads it and the radio.
+  Future<void> _sounds() async {
+    final radio = widget.onRadio;
+    final chosen = await showModalBottomSheet<VoidCallback>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (sheet) {
+        Widget row(
+          IconData icon,
+          String title,
+          String under,
+          VoidCallback go,
+        ) => ListTile(
+          leading: Icon(icon),
+          title: Text(title),
+          subtitle: Text(under),
+          onTap: () => Navigator.of(sheet).pop(go),
+        );
+        return SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              row(
+                Icons.play_arrow_rounded,
+                'Hear this chapter',
+                unfolded == null
+                    ? 'Read aloud, lit up as it goes'
+                    : 'From verse $unfolded',
+                () => _listen(here: unfolded != null),
+              ),
+              row(
+                Icons.record_voice_over_outlined,
+                'Who reads',
+                'Voices of people, computer voices or the phone',
+                () => showVoiceSheet(context, widget.player),
+              ),
+              if (radio != null)
+                row(
+                  Icons.radio,
+                  'Christian radio',
+                  'Stations to have on while you read',
+                  radio,
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (mounted) chosen?.call();
+  }
+
   Widget _page(BuildContext context) {
     final settings = widget.settings;
+    final art = _art();
     // After the text is laid out, see what is on screen.
     WidgetsBinding.instance.addPostFrameCallback((_) => _look());
     final marks = widget.userData.chapter(passage);
@@ -414,7 +510,15 @@ class ReaderScreenState extends State<ReaderScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final (index, verse) in verses.indexed)
+                  for (final (index, verse) in verses.indexed) ...[
+                    for (final placed in art[index] ?? const <PlacedArt>[])
+                      ArtBlock(
+                        repository: widget.repository,
+                        art: placed.art,
+                        onGo: follow,
+                        // The map takes the room a large picture would.
+                        compact: settings.showMap,
+                      ),
                     _marked(
                       index,
                       VerseTile(
@@ -450,6 +554,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                             : null,
                       ),
                     ),
+                  ],
                 ],
               ),
             ),
@@ -485,73 +590,58 @@ class ReaderScreenState extends State<ReaderScreen> {
   Widget _marked(int index, Widget tile) =>
       index == _example ? TourTarget(id: 'verse', child: tile) : tile;
 
-  /// The chapter number, set large over a field of moving light.
+  /// The head of a chapter: where it belongs, and its number set large.
   Widget _heading(BuildContext context) {
     final theme = Theme.of(context);
     final book = widget.repository.book(passage.book);
-    return Backdrop(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    book.section.toUpperCase(),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      letterSpacing: 2.4,
-                      color: theme.colorScheme.onSurfaceVariant,
+    final quiet = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(book.section, style: theme.textTheme.titleLarge),
+                const SizedBox(height: 2),
+                Text(book.date, style: quiet),
+                if (places.isNotEmpty && !widget.settings.showMap)
+                  TextButton.icon(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    icon: const Icon(Icons.map_outlined, size: 18),
+                    label: Text(
+                      '${places.length} '
+                      '${places.length == 1 ? 'place' : 'places'} on the map',
                     ),
+                    onPressed: () => _showMap(true),
                   ),
-                  const SizedBox(height: 4),
-                  Text(book.date, style: theme.textTheme.bodySmall),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      ActionChip(
-                        avatar: const Icon(Icons.headphones_outlined, size: 16),
-                        label: const Text('Listen'),
-                        onPressed: _listen,
-                      ),
-                      if (places.isNotEmpty && !widget.settings.showMap)
-                        ActionChip(
-                          avatar: const Icon(Icons.map_outlined, size: 16),
-                          label: Text(
-                            '${places.length} '
-                            '${places.length == 1 ? 'place' : 'places'}  ·  map',
-                          ),
-                          onPressed: () => _showMap(true),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                ],
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+          ExcludeSemantics(
+            child: Text(
+              '${passage.chapter}',
+              style: TextStyle(
+                fontFamily: 'Spectral',
+                fontSize: 88,
+                height: 1,
+                color: theme.colorScheme.primary,
               ),
             ),
-            ExcludeSemantics(
-              child: Text(
-                '${passage.chapter}',
-                style: TextStyle(
-                  fontFamily: 'Spectral',
-                  fontSize: 96,
-                  height: 1,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _menu() {
     final screens = <String, VoidCallback>{
-      'Bookmarks and notes': () => _openFrom(
+      'Notes and highlights': () => _openFrom(
         MarksScreen(
           repository: widget.repository,
           userData: widget.userData,
@@ -571,8 +661,6 @@ class ReaderScreenState extends State<ReaderScreen> {
         ListItem(passage.book, passage.chapter),
         '${widget.repository.book(passage.book).name} ${passage.chapter}',
       ),
-      'Listen': () => _listen(here: unfolded != null),
-      'Christian radio': ?widget.onRadio,
     };
     return PopupMenuButton<String>(
       tooltip: 'More',

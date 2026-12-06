@@ -22,6 +22,7 @@ import 'package:gecko_bible/voice/voices.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'nav.dart';
 import 'test_repository.dart';
 
 /// A phone voice that says nothing until told it has finished.
@@ -458,9 +459,15 @@ void main() {
           voiceStore: voices,
         ),
       );
-      await tester.tap(find.text('Read'));
-      await tester.pumpAndSettle();
+      await goTo(tester, 'Read');
       return kept;
+    }
+
+    /// The headphones over the chapter, then "Hear this chapter".
+    Future<void> listen(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Listen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hear this chapter'));
     }
 
     /// While something is being read the screen never stops moving.
@@ -474,7 +481,7 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      await tester.tap(find.widgetWithText(ActionChip, 'Listen'));
+      await listen(tester);
       await settle(tester);
       final verses = repository.chapter(john3());
       expect(find.byType(ListenScreen), findsOneWidget);
@@ -515,7 +522,7 @@ void main() {
       final audio = FakeAudio();
       final releases = FakeReleases();
       final kept = await open(tester, audio: audio, voices: store(releases));
-      await tester.tap(find.widgetWithText(ActionChip, 'Listen'));
+      await listen(tester);
       await tester.pumpAndSettle();
       expect(find.text('Who reads'), findsOneWidget);
       for (final voice in Voice.choices) {
@@ -555,8 +562,7 @@ void main() {
 
     testWidgets('it fits a small phone with large writing', (tester) async {
       await open(tester, size: const Size(320, 640), textScale: 1.3);
-      await tester.ensureVisible(find.widgetWithText(ActionChip, 'Listen'));
-      await tester.tap(find.widgetWithText(ActionChip, 'Listen'));
+      await listen(tester);
       await settle(tester);
       expect(tester.takeException(), isNull);
       for (final tip in ['Previous verse', 'Pause', 'Next verse', 'Speed']) {

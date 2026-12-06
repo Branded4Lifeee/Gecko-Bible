@@ -1,10 +1,17 @@
 # Changelog
 
 ## 0.19.0 (2026-12-05)
-- Picture stories for children: fifty stories from Open Bible Stories, a picture on every page, read aloud by your phone's voice if you like
-- Engravings for grown-ups: a hundred by Gustave Doré, each beside the passage it pictures
-- Story words work offline. Pictures are fetched when you open a story, or all at once, and stay on your phone until you remove them
+- A new look for the whole app, in lapis and gold, with five places along the bottom: Today, Read, Study, Library and Mine
+- Today is calmer: one large button to read or carry on, and a Listen button beside it. Everything else has moved to where you would look for it
+- Study holds every way of going deeper in one place, now with Maps of every place named in the Bible
+- Library has seven story books, fifty stories told in pictures and simple words, which can be read to you by a computer voice
+- A hundred engravings by Gustave Doré now stand beside the verses they picture, in the reader and in study. Tap one to see it whole and zoom in
+- One Offline downloads page, under Mine, for story book pictures, art and voices, with sizes and a way to remove each. Voices can be fetched book by book
+- Radio and the voice choice are now behind the headphones in the reader
+- New home screen widget look, Doré engraving, as a choice beside the three you already have. The others look just as they did
+- Story words work offline. Pictures are fetched from Offline downloads and stay on your phone until you remove them
 - Study path headings no longer run off the screen with very large text, and the voice button on Listen is easier to tap
+- While a radio station played, its bar could fill the whole page. It is now a slim bar at the bottom
 
 ## 0.18.0 (2026-12-05)
 - Study paths: guided readings with something to think about at each step. New to the Bible, the books left out, Abraham, David, Paul, prayer, forgiveness, worry, original-language words, or any book chapter by chapter

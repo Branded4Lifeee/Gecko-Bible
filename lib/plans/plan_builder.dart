@@ -7,6 +7,7 @@ import '../lists/lists_screen.dart';
 import '../plans_screen.dart';
 import '../settings.dart';
 import '../ui/panels.dart';
+import '../ui/gallery.dart';
 
 /// How the length of a new plan is decided.
 enum _Pace {
@@ -123,7 +124,8 @@ class _PlanBuilderScreenState extends State<PlanBuilderScreen> {
       for (final each in widget.userData.lists())
         if (each.count > 0) each,
     ];
-    return BackdropScaffold(
+    return GalleryScaffold(
+      plain: true,
       title: 'Make your own plan',
       body: Column(
         children: [

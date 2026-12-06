@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../art/art_block.dart';
+import '../art/art_places.dart';
 import '../compare/compare_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/study_repository.dart';
@@ -10,6 +12,7 @@ import '../ui/panels.dart';
 import 'name_screen.dart';
 import 'paths_content.dart';
 import 'word_screen.dart';
+import '../ui/gallery.dart';
 
 /// How many steps of a path are done, and the first that isn't. [next] is the
 /// number of steps once all are done.
@@ -79,8 +82,9 @@ class PathsScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => BackdropScaffold(
+  Widget build(BuildContext context) => GalleryScaffold(
     title: 'Study paths',
+    art: heroArt(92),
     body: ListenableBuilder(
       listenable: Listenable.merge([userData, settings]),
       builder: (context, _) {
@@ -188,7 +192,7 @@ class PathScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return BackdropScaffold(
+    return GalleryScaffold(
       title: 'Study path',
       body: ListenableBuilder(
         listenable: userData,
@@ -323,7 +327,7 @@ class _StepScreenState extends State<StepScreen> {
     final path = widget.path;
     final step = path.steps[index];
     final last = index + 1 == path.steps.length;
-    return BackdropScaffold(
+    return GalleryScaffold(
       title: 'Step ${index + 1} of ${path.steps.length}',
       body: SafeArea(
         child: SingleChildScrollView(
@@ -402,6 +406,19 @@ class _StepScreenState extends State<StepScreen> {
               ),
       ),
       _Verses(readingVerses(widget.repository, reading)),
+      if (range != null)
+        for (final placed in artIn(
+          widget.repository,
+          range.passage.book,
+          range.passage.chapter,
+        ))
+          // Art of any verse that is part of this reading.
+          if (placed.from <= range.to && placed.to >= range.from)
+            ArtBlock(
+              repository: widget.repository,
+              art: placed.art,
+              onGo: _open,
+            ),
     ];
   }
 

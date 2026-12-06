@@ -1,0 +1,233 @@
+import 'package:flutter/material.dart';
+
+import '../app_info_screen.dart';
+import '../data/backup_actions.dart';
+import '../data/bible_repository.dart';
+import '../data/user_data.dart';
+import '../device/device.dart';
+import '../home_widgets/home_widgets.dart';
+import '../home_widgets/looks_screen.dart';
+import '../lists/lists_screen.dart';
+import '../marks_screen.dart';
+import '../plans_screen.dart';
+import '../study/mark_bar.dart';
+import '../settings.dart';
+import '../tour/tour_target.dart';
+import '../ui/gallery.dart';
+import '../update/updates.dart';
+
+/// What belongs to the reader: marks, lists, plans, downloads and the app's
+/// own settings.
+class MineScreen extends StatelessWidget {
+  const MineScreen({
+    super.key,
+    required this.repository,
+    required this.settings,
+    required this.userData,
+    required this.onGo,
+    this.onListen,
+    this.downloads,
+    this.homeWidgets,
+    this.onTour,
+    this.updates,
+  });
+
+  final BibleRepository repository;
+  final Settings settings;
+  final UserData userData;
+  final ValueChanged<Passage> onGo;
+
+  /// Reads a list aloud.
+  final void Function(List<Passage> entries)? onListen;
+
+  /// The offline downloads page; null where nothing can be downloaded.
+  final WidgetBuilder? downloads;
+
+  /// Null where there are no home screen widgets.
+  final HomeWidgets? homeWidgets;
+
+  /// Walks through the app again.
+  final VoidCallback? onTour;
+
+  final Updates? updates;
+
+  Future<void> _open(BuildContext context, WidgetBuilder page) async {
+    final picked = await Navigator.of(
+      context,
+    ).push<Passage>(MaterialPageRoute(builder: page));
+    if (picked != null && context.mounted) onGo(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([settings, userData]),
+    builder: (context, _) {
+      final homeWidgets = this.homeWidgets;
+      final marks = userData.recent(3);
+      return SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TabHeader(title: 'Mine', art: heroArt(75)),
+            TourTarget(
+              id: 'mine',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  GalleryRow(
+                    leading: const Icon(Icons.bookmark_border),
+                    title: 'Notes and highlights',
+                    under: 'What you marked and wrote',
+                    onTap: () => _open(
+                      context,
+                      (_) => MarksScreen(
+                        repository: repository,
+                        userData: userData,
+                        settings: settings,
+                      ),
+                    ),
+                  ),
+                  GalleryRow(
+                    leading: const Icon(Icons.playlist_play),
+                    title: 'Reading lists',
+                    under: 'Your own verses and books',
+                    onTap: () => _open(
+                      context,
+                      (_) => ListsScreen(
+                        repository: repository,
+                        userData: userData,
+                        settings: settings,
+                        onListen: onListen,
+                      ),
+                    ),
+                  ),
+                  GalleryRow(
+                    leading: const Icon(Icons.calendar_month_outlined),
+                    title: 'Reading plans',
+                    under: 'Plans, your own plan and a daily reminder',
+                    onTap: () => _open(
+                      context,
+                      (_) => PlansScreen(
+                        repository: repository,
+                        settings: settings,
+                        userData: userData,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (downloads case final page?)
+              TourTarget(
+                id: 'downloads',
+                child: GalleryRow(
+                  leading: const Icon(Icons.download_for_offline_outlined),
+                  title: 'Offline downloads',
+                  under: 'Pictures and voices, kept on your phone',
+                  onTap: () => _open(context, page),
+                ),
+              ),
+            TourTarget(
+              id: 'extras',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (homeWidgets != null)
+                    GalleryRow(
+                      leading: const Icon(Icons.widgets_outlined),
+                      title: 'Home screen widgets',
+                      under: 'Choose a look and add one',
+                      onTap: () => _open(
+                        context,
+                        (_) => WidgetLooksScreen(
+                          settings: settings,
+                          homeWidgets: homeWidgets,
+                        ),
+                      ),
+                    ),
+                  _backUp(context),
+                  if (onTour case final tour?)
+                    GalleryRow(
+                      leading: const Icon(Icons.school_outlined),
+                      title: 'How to use the app',
+                      under: 'Take the tour again',
+                      onTap: tour,
+                    ),
+                  GalleryRow(
+                    leading: const Icon(Icons.info_outline),
+                    title: 'About',
+                    under: 'Version, updates and sources',
+                    onTap: () =>
+                        _open(context, (_) => AppInfoScreen(updates: updates)),
+                  ),
+                ],
+              ),
+            ),
+            if (marks.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+                child: Text(
+                  'Marked lately',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              for (final (passage, mark) in marks)
+                GalleryRow(
+                  leading: Icon(
+                    mark.note.isNotEmpty
+                        ? Icons.sticky_note_2_outlined
+                        : mark.bookmarked
+                        ? Icons.bookmark
+                        : Icons.circle,
+                    color: mark.highlight == null
+                        ? null
+                        : highlightColors[mark.highlight!].withAlpha(255),
+                  ),
+                  title:
+                      '${repository.book(passage.book).name} '
+                      '${passage.chapter}:${passage.verse}',
+                  under: mark.note.isEmpty
+                      ? repository.verseText(passage)
+                      : mark.note,
+                  onTap: () => onGo(passage),
+                ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+
+  Widget _backUp(BuildContext context) {
+    final device = DeviceScope.of(context);
+    return GalleryRow(
+      leading: const Icon(Icons.settings_backup_restore),
+      title: 'Back up and restore',
+      under: 'Keep a copy of your notes, lists and plans',
+      onTap: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        final how = await showModalBottomSheet<BackupWay>(
+          context: context,
+          showDragHandle: true,
+          useSafeArea: true,
+          builder: (sheet) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final how in BackupWay.values)
+                  if (device != null || !how.needsDevice)
+                    ListTile(
+                      title: Text(how.title),
+                      onTap: () => Navigator.of(sheet).pop(how),
+                    ),
+              ],
+            ),
+          ),
+        );
+        if (how == null) return;
+        await runBackup(messenger, how, userData, settings, device);
+      },
+    );
+  }
+}

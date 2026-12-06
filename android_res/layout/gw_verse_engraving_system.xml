@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_widgets.py -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/gw_bg_engraving_system">
+
+    <ImageView
+        android:id="@+id/gw_art"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:src="@drawable/gw_engraving_verse"
+        android:adjustViewBounds="true"
+        android:layout_gravity="right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/gw_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="18dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:paddingRight="106dp">
+
+        <TextView
+            android:id="@+id/gw_ref"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/spectral_semibold"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/gw_system_eng_accent"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/gw_text"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:fontFamily="@font/spectral_regular"
+            android:ellipsize="end"
+            android:maxLines="5"
+            android:textColor="@color/gw_system_eng_text"
+            android:textSize="16sp"
+            android:text="@string/gw_open_first"
+            android:layout_weight="1"
+            android:gravity="center_vertical" />
+
+        <TextView
+            android:id="@+id/gw_original"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/gw_system_eng_muted"
+            android:textSize="12sp"
+            android:layout_marginTop="4dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_gravity="bottom|right"
+        android:layout_margin="10dp">
+
+        <ImageView
+            android:id="@+id/gw_share"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:src="@drawable/gw_ic_share_system"
+            android:contentDescription="@string/gw_share_label"
+            android:importantForAccessibility="yes"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:visibility="invisible"
+            android:background="@drawable/gw_eng_glass_system" />
+
+        <ImageView
+            android:id="@+id/gw_another"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:src="@drawable/gw_ic_next_system"
+            android:contentDescription="@string/gw_another_label"
+            android:importantForAccessibility="yes"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:visibility="invisible"
+            android:background="@drawable/gw_eng_glass_system"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+</FrameLayout>

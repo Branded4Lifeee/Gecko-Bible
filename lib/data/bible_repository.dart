@@ -362,6 +362,19 @@ class BibleRepository {
       ..sort((a, b) => a.name.name.compareTo(b.name.name));
   }
 
+  /// Every place that can be put on a map, the most often named first. The
+  /// number is how many verses name it.
+  List<(Name, int)> places() => [
+    for (final row in _query(
+      'SELECT name.*, COUNT(mention.name) AS uses FROM name '
+      'LEFT JOIN mention ON mention.name = name.id '
+      'WHERE name.latitude IS NOT NULL GROUP BY name.id '
+      'ORDER BY uses DESC, name.name',
+      [],
+    ))
+      (_name(row), row['uses'] as int),
+  ];
+
   /// People and places whose name starts with [text]: an exact name first,
   /// then the most often mentioned. The number is how many verses name them.
   List<(Name, int)> namesLike(String text, {int limit = 20}) {

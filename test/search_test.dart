@@ -38,15 +38,15 @@ void main() {
   ) async {
     await pump(tester);
     await type(tester, 'Bethlehem');
-    expect(find.text('PEOPLE AND PLACES'), findsOneWidget);
-    expect(find.text('DICTIONARY'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^\d+ VERSES$')), findsOneWidget);
+    expect(find.text('People and places'), findsOneWidget);
+    expect(find.text('Dictionary'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^\d+ verses$')), findsOneWidget);
   });
 
   testWidgets('a feeling brings up its passages', (tester) async {
     await pump(tester);
     await type(tester, 'anxious');
-    expect(find.text('IF YOU FEEL ANXIOUS'), findsOneWidget);
+    expect(find.text('If you feel anxious'), findsOneWidget);
     expect(find.text('Philippians 4:6'), findsWidgets);
   });
 
@@ -61,10 +61,10 @@ void main() {
       ..save(const Passage(1, 1, 1), const Mark(note: 'ask about baptism'));
     await pump(tester, userData);
     await type(tester, 'baptism');
-    expect(find.text('TOLD SIDE BY SIDE'), findsOneWidget);
-    expect(find.text('YOUR NOTES'), findsOneWidget);
+    expect(find.text('Told side by side'), findsOneWidget);
+    expect(find.text('Your notes'), findsOneWidget);
     await type(tester, 'Enoch');
     expect(find.widgetWithText(ActionChip, '1 Enoch'), findsOneWidget);
-    expect(find.text('TOLD SIDE BY SIDE'), findsNothing);
+    expect(find.text('Told side by side'), findsNothing);
   });
 }

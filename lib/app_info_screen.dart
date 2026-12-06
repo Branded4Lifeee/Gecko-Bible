@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'about_screen.dart';
+import 'ui/gallery.dart';
 import 'update/update_views.dart';
 import 'update/updates.dart';
 
@@ -21,10 +22,16 @@ class AppInfoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('About')),
+    return GalleryScaffold(
+      title: 'About',
+      art: heroArt(93),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          MediaQuery.paddingOf(context).bottom + 24,
+        ),
         children: [
           Text(
             'Gecko Bible',

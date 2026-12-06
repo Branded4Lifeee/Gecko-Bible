@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""The pictures on the home screen widgets, cut from the app's icon artwork.
+"""The pictures on the home screen widgets.
 
     python3 tool/make_widget_art.py      # rewrites android_res/drawable-nodpi/
 
-Needs Pillow and numpy. The results are committed, so builds do not run this.
+The "art" look is cut from the app's icon artwork; the "engraving" look from
+Doré engravings that ship inside the app (assets/art/hero/). Needs Pillow and
+numpy. The results are committed, so builds do not run this.
 """
 
 from pathlib import Path
@@ -14,6 +16,17 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "android_res/drawable-nodpi"
 SOURCE = ROOT / "tool/icon/source.png"
+ENGRAVINGS = ROOT / "assets/art/hero"
+
+# kind: (engraving, left, top and side of the square taken from it)
+SCENES = {
+    # The Sermon on the Mount, for the verse of the day.
+    "verse": (63, 100, 120, 450),
+    # Solomon among his scrolls, for where you left off.
+    "continue": (36, 20, 270, 600),
+    # The road to Emmaus, for the next day of a plan.
+    "plan": (92, 25, 150, 600),
+}
 
 
 def ramp(length, start, end):
@@ -37,6 +50,19 @@ def cut(source, box, name, *, right=None, left=None, top=None):
         alpha *= ramp(width, *left)[None, :]
     if top:
         alpha *= ramp(height, *top)[:, None]
+    image.putalpha(Image.fromarray((alpha * 255).astype("uint8")))
+    save(image, name)
+
+
+def engraving(number, left, top, side, name):
+    """A square of an engraving that fades out towards the words on its left."""
+    source = Image.open(ENGRAVINGS / f"{number:03d}.webp").convert("RGB")
+    image = source.crop((left, top, left + side, top + side))
+    image = image.resize((440, 440), Image.LANCZOS)
+    # Round on the right only, to sit inside the widget's own corners.
+    mask = rounded(Image.new("RGBA", (500, 440)), 60).getchannel("A")
+    alpha = np.array(mask.crop((60, 0, 500, 440)), float) / 255
+    alpha *= ramp(440, 0.08, 0.74)[None, :]
     image.putalpha(Image.fromarray((alpha * 255).astype("uint8")))
     save(image, name)
 
@@ -88,6 +114,8 @@ def main():
     # Gold leaf behind a first letter, and a seal for a day that is read.
     save(rounded(gold(168, 180), 20), "initial")
     save(rounded(gold(60, 60), 30), "seal_done")
+    for kind, scene in SCENES.items():
+        engraving(*scene, f"engraving_{kind}")
 
 
 if __name__ == "__main__":

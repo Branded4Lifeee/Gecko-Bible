@@ -7,8 +7,17 @@ import 'package:flutter/foundation.dart';
 import '../update/updates.dart';
 import '../voice/voice_store.dart';
 
-/// The two sets of pictures, each published as one pack.
-enum PictureSet { kids, engravings }
+/// The two sets of pictures, each published as one pack: the story books'
+/// pictures, and the engravings that sit beside the scripture.
+enum PictureSet {
+  stories(50),
+  art(100);
+
+  const PictureSet(this.items);
+
+  /// How many stories or engravings the whole set has.
+  final int items;
+}
 
 /// Something to tell the reader, said plainly.
 class PictureProblem implements Exception {
@@ -64,6 +73,27 @@ class PictureStore extends ChangeNotifier {
   final Future<Directory> Function() folder;
   final Fetch _fetch;
   final _indexes = <PictureSet, PictureIndex>{};
+  final _have = <PictureSet, Map<String, List<File>>>{};
+
+  /// The pictures of one story or engraving if they are known to be on the
+  /// phone, without waiting. [scan] learns what is there when the app opens.
+  List<File>? peek(PictureSet set, String key) => _have[set]?[key];
+
+  /// Looks over what is on the phone.
+  Future<void> scan() async {
+    for (final set in PictureSet.values) {
+      final directory = await _of(set);
+      if (!await directory.exists()) continue;
+      await for (final entry in directory.list()) {
+        if (entry is! Directory) continue;
+        await kept(set, entry.uri.pathSegments.lastWhere((p) => p.isNotEmpty));
+      }
+    }
+    notifyListeners();
+  }
+
+  void _know(PictureSet set, String key, List<File> files) =>
+      (_have[set] ??= {})[key] = files;
 
   static const release = 'pictures-1';
 
@@ -93,6 +123,7 @@ class PictureStore extends ChangeNotifier {
     for (final file in files) {
       if (!await file.exists()) return null;
     }
+    _know(set, key, files);
     return files;
   }
 
@@ -152,6 +183,7 @@ class PictureStore extends ChangeNotifier {
         files.add(file);
       }
       await _keep(File('$directory/done'), utf8.encode('${files.length}'));
+      _know(set, key, files);
       notifyListeners();
       return files;
     } on PictureProblem {
@@ -208,6 +240,7 @@ class PictureStore extends ChangeNotifier {
     final directory = await _of(set);
     if (await directory.exists()) await directory.delete(recursive: true);
     _indexes.remove(set);
+    _have.remove(set);
     notifyListeners();
   }
 }

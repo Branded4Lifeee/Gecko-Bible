@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
-import '../ui/panels.dart';
 import 'compare_screen.dart';
 import 'parallels.dart';
+import '../ui/gallery.dart';
 
 /// The same story or saying in different books. Pops with a [Passage].
 class ParallelsScreen extends StatelessWidget {
@@ -30,27 +30,31 @@ class ParallelsScreen extends StatelessWidget {
     for (final story in parallels) {
       groups.putIfAbsent(_group(story.$2), () => []).add(story);
     }
-    return BackdropScaffold(
+    return GalleryScaffold(
       title: 'Side by side',
+      art: heroArt(63),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          0,
-          16,
-          MediaQuery.paddingOf(context).bottom + 24,
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.paddingOf(context).bottom + 24,
         ),
         children: [
-          Text(
-            'One story, more than one telling. Touch an account to put it '
-            'beside the first.',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              'One story, more than one telling. Touch an account to put it '
+              'beside the first.',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           for (final MapEntry(key: name, value: stories) in groups.entries) ...[
-            SectionLabel(name),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+              child: Text(name, style: Theme.of(context).textTheme.titleLarge),
+            ),
             for (final (title, references) in stories)
-              _card(context, title, references),
+              _story(context, title, references),
           ],
         ],
       ),
@@ -70,80 +74,74 @@ class ParallelsScreen extends StatelessWidget {
         ),
       );
 
-  Widget _card(BuildContext context, String title, List<String> references) {
+  /// The stories that have a picture to head them.
+  static const _pictured = {
+    'The birth of Jesus': 57,
+    'The Beatitudes': 63,
+    'Walking on water': 68,
+    'Entry into Jerusalem': 69,
+    'The last supper': 82,
+    'Gethsemane': 84,
+    'The crucifixion': 88,
+    'The empty tomb': 91,
+  };
+
+  Widget _story(BuildContext context, String title, List<String> references) {
     final scheme = Theme.of(context).colorScheme;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+    final art = _pictured[title];
+    final name = Text(
+      title,
+      style: galleryTitle(context, art == null ? 19 : 23),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
       child: Material(
-        color: scheme.surfaceContainerLow,
-        shape: shape,
+        type: MaterialType.transparency,
         child: InkWell(
-          customBorder: shape,
           onTap: () => _open(context, references, 1),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontFamily: 'Spectral', fontSize: 19),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    for (final (index, reference) in references.indexed) ...[
-                      if (index > 0) const SizedBox(width: 6),
-                      Expanded(
-                        child: _account(
-                          context,
-                          reference,
-                          () => _open(context, references, index.clamp(1, 9)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (art != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: Stack(
+                    children: [
+                      SizedBox(
+                        height: 150,
+                        width: double.infinity,
+                        child: Image(
+                          image: heroArt(art),
+                          fit: BoxFit.cover,
+                          alignment: const Alignment(0, -0.4),
+                          excludeFromSemantics: true,
                         ),
                       ),
+                      const Positioned.fill(child: ArtFade(from: 0.3)),
+                      Positioned(left: 0, right: 0, bottom: 4, child: name),
                     ],
-                  ],
-                ),
+                  ),
+                )
+              else ...[
+                const Divider(),
+                const SizedBox(height: 12),
+                name,
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// One telling: the book above, the opening verse below.
-  Widget _account(BuildContext context, String reference, VoidCallback onTap) {
-    final scheme = Theme.of(context).colorScheme;
-    final cut = reference.lastIndexOf(' ');
-    return Material(
-      color: scheme.surface.withValues(alpha: 0.55),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: scheme.primary.withValues(alpha: 0.3)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-          child: Column(
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(reference.substring(0, cut)),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                reference.substring(cut + 1),
-                style: TextStyle(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 4,
+                children: [
+                  for (final (index, reference) in references.indexed)
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        foregroundColor: scheme.primary,
+                      ),
+                      onPressed: () =>
+                          _open(context, references, index.clamp(1, 9)),
+                      child: Text(reference),
+                    ),
+                ],
               ),
             ],
           ),

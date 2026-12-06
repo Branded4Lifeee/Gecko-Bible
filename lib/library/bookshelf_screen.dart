@@ -6,6 +6,7 @@ import '../data/user_data.dart';
 import '../settings.dart';
 import '../theme.dart';
 import '../ui/panels.dart';
+import '../ui/gallery.dart';
 
 /// Every book as a spine on a shelf, filled as far as it has been read. Pops
 /// with a [Passage] to read.
@@ -25,7 +26,7 @@ class BookshelfScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return BackdropScaffold(
+    return GalleryScaffold(
       title: 'Your bookshelf',
       body: ListenableBuilder(
         listenable: Listenable.merge([userData, settings]),

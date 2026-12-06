@@ -1,4 +1,4 @@
-"""Makes the picture stories.
+"""Makes the story book pictures and the art that sits beside the scripture.
 
     python3 tool/build_pictures.py --text en_obs.zip --pictures obs-images-2160px.zip \
         --engravings pg8710-h.zip --out build/pictures [--assets]
@@ -6,7 +6,8 @@
 The sources and their checksums are in notes/SOURCES.lock.md. The packs and
 their lists in --out are what the "pictures-1" release holds, and the app
 downloads from it. --assets also rewrites what ships inside the app: the words
-of the stories and a small picture for each. Needs Pillow.
+of the stories, a small picture for each story and engraving, the story book
+covers and the large pictures at the head of some pages. Needs Pillow.
 
 Story words are copied exactly as published, which is what their license asks
 of anyone who keeps the publisher's name on them.
@@ -37,6 +38,13 @@ COVERS = (
     3, 11, 2, 2, 8, 2, 10, 6, 9, 6,
     8, 11, 12, 3, 9, 7, 2, 14, 17, 16,
 )
+
+# The cover of each story book: a story and which of its pictures, from 1.
+BOOKS = (("01", 3), ("09", 12), ("18", 2), ("23", 5), ("30", 7), ("41", 8), ("43", 3))
+
+# Engravings that ship large inside the app, as they head its pages.
+# lib/art/art_content.dart holds the same numbers.
+HEROES = (6, 15, 31, 36, 38, 44, 46, 52, 57, 58, 59, 61, 63, 64, 68, 69, 75, 78, 82, 84, 88, 91, 92, 93)
 
 # Gustave Doré's engravings, in the order of Project Gutenberg 8710, with the
 # passage each one pictures.
@@ -212,24 +220,34 @@ def main():
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    thumbs = root / "assets/stories"
+    small = root / "assets/stories"
+    thumbs = root / "assets/art/thumb"
+    heroes = root / "assets/art/hero"
     if args.assets:
-        thumbs.mkdir(parents=True, exist_ok=True)
+        for folder in (small, thumbs, heroes):
+            folder.mkdir(parents=True, exist_ok=True)
+            for old in folder.glob("*.webp"):
+                old.unlink()
 
     told = stories(args.text)
-    kids = Pack(out, "kids")
+    pages = Pack(out, "stories")
     with zipfile.ZipFile(args.pictures) as source:
         for story in told:
             parts = []
-            for index, (name, _) in enumerate(story["frames"]):
+            for index, (name, _) in enumerate(story["frames"], 1):
                 picture = Image.open(io.BytesIO(source.read(f"2160px/{name}.jpg"))).convert("RGB")
                 parts.append(webp(fitted(picture, 1080), 70))
-                if index == COVERS[int(story["id"]) - 1] - 1 and args.assets:
-                    (thumbs / f"kids-{story['id']}.webp").write_bytes(webp(fitted(picture, 400), 68))
-            kids.add(story["id"], parts)
-    kids.write()
+                if not args.assets:
+                    continue
+                if index == COVERS[int(story["id"]) - 1]:
+                    (small / f"story-{story['id']}.webp").write_bytes(webp(fitted(picture, 400), 68))
+                if (story["id"], index) in BOOKS:
+                    number = BOOKS.index((story["id"], index)) + 1
+                    (small / f"book-{number}.webp").write_bytes(webp(fitted(picture, 800), 66))
+            pages.add(story["id"], parts)
+    pages.write()
 
-    art = Pack(out, "engravings")
+    art = Pack(out, "art")
     with zipfile.ZipFile(args.engravings) as source:
         for number, _ in enumerate(ENGRAVINGS, 1):
             picture = Image.open(io.BytesIO(source.read(f"images/{number:03d}.jpg"))).convert("L")
@@ -237,23 +255,21 @@ def main():
             picture = ImageOps.autocontrast(picture, cutoff=0.5)
             art.add(f"{number:03d}", [webp(picture, 78)])
             if args.assets:
-                (thumbs / f"art-{number:03d}.webp").write_bytes(webp(fitted(picture, 240), 62))
+                (thumbs / f"{number:03d}.webp").write_bytes(webp(fitted(picture, 240), 62))
+                if number in HEROES:
+                    (heroes / f"{number:03d}.webp").write_bytes(webp(fitted(picture, 720), 46))
     art.write()
 
     if args.assets:
         words = {
-            "kids": [
+            "stories": [
                 {"id": s["id"], "title": s["title"], "from": s["from"], "frames": [w for _, w in s["frames"]]}
                 for s in told
             ],
-            "engravings": [
-                {"id": f"{number:03d}", "title": title, "passage": passage}
-                for number, (title, passage) in enumerate(ENGRAVINGS, 1)
-            ],
         }
         (root / "assets/stories.json").write_text(json.dumps(words, ensure_ascii=False, separators=(",", ":")) + "\n")
-        size = sum(f.stat().st_size for f in thumbs.iterdir())
-        print(f"assets: stories.json {(root / 'assets/stories.json').stat().st_size / 1e3:.0f} KB, small pictures {size / 1e6:.2f} MB")
+        size = sum(f.stat().st_size for folder in (small, thumbs, heroes) for f in folder.iterdir())
+        print(f"assets: stories.json {(root / 'assets/stories.json').stat().st_size / 1e3:.0f} KB, pictures {size / 1e6:.2f} MB")
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "android_res"
 OUT = ROOT / "assets/widget_looks"
 KINDS = ("verse", "continue", "plan")
-LOOKS = ("art", "page", "words")
+LOOKS = ("art", "page", "words", "engraving")
 
 SAMPLE = {
     "ref": "Psalm 119:105",
@@ -278,6 +278,8 @@ def render(node, fills, parent):
                 f'stroke-dasharray="{around * value / 100} {around}" transform="rotate(-90 46 46)"/></svg>')
         else:
             role = "grow" if picture.startswith("gw_grow") else "accent"
+            if picture.startswith("gw_eng_"):
+                chip, role = colour(f"@color/gw_{theme}_eng_rule"), "eng_accent"
             inner = (
                 f'<div style="height:4px;border-radius:2px;background:{chip};overflow:hidden">'
                 f'<div style="height:4px;width:{value}%;background:{colour(f"@color/gw_{theme}_{role}")}"></div></div>')
@@ -317,6 +319,14 @@ def clamp(value, low, high):
     return max(low, min(high, value))
 
 
+def beside_engraving(out, width, height, bottom=12):
+    if width >= 240:
+        right = clamp(int(height * 0.62), 96, width * 42 // 100)
+    else:
+        right, out["gw_art"] = 18, {"gone": True}
+    out["gw_content"] = {"padding": [12, right, bottom, 18]}
+
+
 def fills(look, kind, theme, width, height, sample=SAMPLE):
     """What Widgets.kt would put in each element at this size."""
     out = {}
@@ -324,13 +334,16 @@ def fills(look, kind, theme, width, height, sample=SAMPLE):
         text, original = sample["text"], sample["original"]
         long = len(text) > 140
         words = look == "words"
-        shown = bool(original) and height >= (140 if words else 170)
+        picture = width >= 240
+        shown = bool(original) and height >= (140 if words else 170) and (
+            picture or look != "engraving")
         initial = text[0] if look == "page" and width >= 240 and text[0].isupper() else ""
         big = 15 if words else 16
         original_lines = 2 if height >= 170 else 1
         taken = {
             "words": 58 + (original_lines * 28 + 8 if shown else 0),
             "page": 74 + (36 if shown else 0),
+            "engraving": 88 if shown or not picture else 50,
         }.get(look, 66 + (38 if shown else 0))
         out["gw_text"] = {
             "text": text[1:].lstrip() if initial else text,
@@ -354,6 +367,8 @@ def fills(look, kind, theme, width, height, sample=SAMPLE):
             else:
                 left, out["gw_art"] = 16, {"gone": True}
             out["gw_content"] = {"padding": [14, 14, 12, left]}
+        elif look == "engraving":
+            beside_engraving(out, width, height, 12 if picture else 50)
     elif kind == "continue":
         r = sample["resume"]
         out["gw_bar"] = {"progress": r["percent"]}
@@ -365,6 +380,11 @@ def fills(look, kind, theme, width, height, sample=SAMPLE):
             out["gw_text"] = {"text": r["text"] if room > 0 else "", "lines": clamp(room, 1, 4)}
             out["gw_title"] = {"text": r["short"], "size": 18 if narrow or len(r["short"]) > 12 else 22}
             out["gw_detail"] = {"gone": True} if narrow else {"text": r["of"]}
+        elif look == "engraving":
+            out["gw_title"] = {"text": r["short"], "size": 20 if narrow or len(r["short"]) > 12 else 28}
+            out["gw_detail"] = {"text": r["detail"]}
+            out["gw_hint"] = {"show": True} if height >= 145 else {"gone": True}
+            beside_engraving(out, width, height)
         else:
             out.update({f"gw_{k}": {"text": r[k]} for k in ("title", "detail", "number")})
             out["gw_title"]["size"] = 17 if narrow else 20 if len(r["title"]) > 9 and width < 380 else 28
@@ -397,6 +417,11 @@ def fills(look, kind, theme, width, height, sample=SAMPLE):
             else:
                 right, out["gw_art"] = 16, {"gone": True}
             out["gw_content"] = {"padding": [12, right, 12, 18]}
+        elif look == "engraving":
+            if low:
+                out["gw_detail"] = {"gone": True}
+                out["gw_bar"]["gone"] = True
+            beside_engraving(out, width, height)
         elif look == "page":
             if low:
                 out["gw_seals"] = {"gone": True}

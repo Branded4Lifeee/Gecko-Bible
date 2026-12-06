@@ -22,11 +22,22 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Take or make a call while it plays: does it stop and behave afterwards?
 - [ ] Do the letters light in time with the voice?
 
-## Picture stories (0.19.0 and later)
-- [ ] Open a children's story: do the pictures arrive, and how long do they take?
+## The new look (0.19.0 and later)
+- [ ] Walk the five tabs. Is anything cramped, cut off or hard to reach with large text?
+- [ ] Today: Read and Listen buttons; do the rows below make sense?
+- [ ] Study: open each of the eight bands. Maps: search a place
+- [ ] Mine: open each row
+
+## Story books and art (0.19.0 and later)
+- [ ] Library: open a story book and a story. Do the pictures arrive, and how long do they take?
 - [ ] Tap "Read to me": does it read, light the word and turn the pages?
-- [ ] Open an engraving and zoom in
-- [ ] Try "Download all", then airplane mode
+- [ ] In the reader, find a verse with art beside it (Genesis 1, Matthew 5). Open it and zoom in
+- [ ] Mine, Offline downloads: download story book pictures and art, then airplane mode; remove them
+- [ ] Download a voice book by book
+
+## Home screen widgets (0.19.0 and later)
+- [ ] The widgets already on the home screen look exactly as before
+- [ ] Choose Doré engraving for each widget and add one; try different sizes and the four themes
 
 ## Radio
 - [ ] Play a station, lock the screen, walk from Wi-Fi to mobile data

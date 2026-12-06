@@ -5,14 +5,17 @@ import '../data/bible_repository.dart';
 import '../data/sections.dart';
 import '../data/user_data.dart';
 import '../lists/lists_screen.dart';
+import '../search_screen.dart';
 import '../settings.dart';
 import '../reader/book_picker.dart';
+import '../stories/story_data.dart';
 import '../tour/tour_target.dart';
-import '../ui/backdrop.dart';
+import '../ui/gallery.dart';
 import 'bookshelf_screen.dart';
 import 'timeline_screen.dart';
 
-/// Every book on one shelf. Choosing a tradition lights the books it includes.
+/// The story books, then every book as an index. Choosing a tradition lights
+/// the books it includes.
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({
     super.key,
@@ -20,12 +23,16 @@ class LibraryScreen extends StatefulWidget {
     required this.settings,
     required this.userData,
     required this.onGo,
+    this.storyBook,
   });
 
   final BibleRepository repository;
   final Settings settings;
   final UserData userData;
   final ValueChanged<Passage> onGo;
+
+  /// The page of one story book.
+  final Widget Function(StoryBook book, Stories stories)? storyBook;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -42,24 +49,35 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ? books.length
         : books.where((book) => book.inCanon(canon!)).length;
     final sections = {for (final book in books) book.section};
-    return Backdrop(
-      child: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            16,
-            20,
-            MediaQuery.paddingOf(context).bottom + 20,
-          ),
-          children: [
-            Text(
-              'Library',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontFamily: 'Spectral',
+    const side = EdgeInsets.symmetric(horizontal: 20);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TabHeader(
+            title: 'Library',
+            art: heroArt(36),
+            trailing: IconButton(
+              tooltip: 'Search',
+              iconSize: 28,
+              icon: const Icon(Icons.search),
+              onPressed: () => _open(
+                SearchScreen(
+                  repository: widget.repository,
+                  userData: widget.userData,
+                ),
               ),
             ),
-            TweenAnimationBuilder<int>(
+          ),
+          if (widget.storyBook != null) _storyBooks(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+            child: Text('Every book', style: theme.textTheme.headlineSmall),
+          ),
+          Padding(
+            padding: side,
+            child: TweenAnimationBuilder<int>(
               tween: IntTween(end: lit),
               duration: const Duration(milliseconds: 500),
               builder: (context, count, _) => Text(
@@ -69,33 +87,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 style: TextStyle(color: theme.colorScheme.primary),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(dateNote, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                FilledButton.tonalIcon(
-                  icon: const Icon(Icons.timeline),
-                  label: const Text('See them on a timeline'),
-                  onPressed: () =>
-                      _open(TimelineScreen(repository: widget.repository)),
-                ),
-                FilledButton.tonalIcon(
-                  icon: const Icon(Icons.shelves),
-                  label: const Text('Your bookshelf'),
-                  onPressed: () => _open(
-                    BookshelfScreen(
-                      repository: widget.repository,
-                      settings: widget.settings,
-                      userData: widget.userData,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TourTarget(
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: side,
+            child: TourTarget(
               id: 'canons',
               child: Wrap(
                 spacing: 8,
@@ -113,31 +109,144 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 ],
               ),
             ),
-            for (final section in sections) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 24, bottom: 6),
-                child: Text(section, style: theme.textTheme.titleMedium),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
-                  sectionNotes[section] ?? '',
-                  style: theme.textTheme.bodySmall,
+          ),
+          for (final section in sections) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: theme.colorScheme.outlineVariant,
+                      width: 0.8,
+                    ),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 14),
+                    Text(section, style: theme.textTheme.titleLarge),
+                    Text(
+                      sectionNotes[section] ?? '',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 22,
+                      children: [
+                        for (final book in books.where(
+                          (b) => b.section == section,
+                        ))
+                          _name(book),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final book in books.where((b) => b.section == section))
-                    _tile(book),
-                ],
-              ),
-            ],
+            ),
           ],
-        ),
+          const SizedBox(height: 18),
+          Padding(
+            padding: side,
+            child: Text(dateNote, style: theme.textTheme.bodySmall),
+          ),
+          const SizedBox(height: 10),
+          GalleryRow(
+            leading: const Icon(Icons.timeline),
+            title: 'See them on a timeline',
+            onTap: () => _open(TimelineScreen(repository: widget.repository)),
+          ),
+          GalleryRow(
+            leading: const Icon(Icons.shelves),
+            title: 'Your bookshelf',
+            under: 'How far you have read in each book',
+            onTap: () => _open(
+              BookshelfScreen(
+                repository: widget.repository,
+                settings: widget.settings,
+                userData: widget.userData,
+              ),
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  /// The covers of the story books, side by side.
+  Widget _storyBooks() {
+    final scheme = Theme.of(context).colorScheme;
+    return TourTarget(
+      id: 'story-books',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+            child: Text(
+              'Story books',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 14,
+              children: [
+                for (final book in storyBooks)
+                  SizedBox(
+                    width: 200,
+                    child: InkWell(
+                      onTap: () => _openStoryBook(book),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: Image.asset(
+                              book.cover,
+                              width: 200,
+                              height: 132,
+                              fit: BoxFit.cover,
+                              excludeFromSemantics: true,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            book.title,
+                            style: const TextStyle(
+                              fontFamily: 'Spectral',
+                              fontSize: 17,
+                              height: 1.25,
+                            ),
+                          ),
+                          Text(
+                            '${book.length} stories',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openStoryBook(StoryBook book) async {
+    final stories = await Stories.load();
+    if (mounted) await _open(widget.storyBook!(book, stories));
   }
 
   /// Shows a page that may return a passage to read.
@@ -148,30 +257,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (picked != null && mounted) widget.onGo(picked);
   }
 
-  Widget _tile(Book book) {
+  /// One book in the index.
+  Widget _name(Book book) {
     final scheme = Theme.of(context).colorScheme;
     final included = canon == null || book.inCanon(canon!);
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 350),
-      opacity: included ? 1 : 0.35,
-      child: Material(
-        color: scheme.surfaceContainer.withValues(alpha: 0.85),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(
-            color: canon != null && included
-                ? scheme.primary
-                : scheme.outlineVariant,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => _details(book),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            child: Text(
-              book.name,
-              style: const TextStyle(fontFamily: 'Spectral', fontSize: 15),
+      opacity: included ? 1 : 0.28,
+      child: InkWell(
+        onTap: () => _details(book),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          child: Text(
+            // A book's name stays on one line.
+            book.name.replaceAll(' ', '\u00a0'),
+            style: TextStyle(
+              fontFamily: 'Spectral',
+              fontSize: 17,
+              color: canon != null && included
+                  ? scheme.primary
+                  : scheme.onSurface,
             ),
           ),
         ),
@@ -190,12 +295,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              book.name,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontFamily: 'Spectral'),
-            ),
+            Text(book.name, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 4),
             Text(
               'Written: ${book.date}',

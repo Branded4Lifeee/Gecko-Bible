@@ -16,6 +16,7 @@ import 'package:gecko_bible/ui/backdrop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'nav.dart';
 import 'test_repository.dart';
 
 void main() {
@@ -293,11 +294,7 @@ void main() {
       launch = null;
       native(tester);
       final settings = await open(tester);
-      final entry = find.text('Home screen widgets');
-      await tester.ensureVisible(entry);
-      await tester.pumpAndSettle();
-      await tester.tap(entry);
-      await tester.pumpAndSettle();
+      await openMine(tester, 'Home screen widgets');
 
       await tester.tap(find.text('Plan'));
       await tester.pumpAndSettle();
@@ -313,6 +310,20 @@ void main() {
       expect(settings.widgetLook(WidgetKind.plan), WidgetLook.page);
       expect(settings.widgetLook(WidgetKind.verse), WidgetLook.art);
       expect((sent.last['looks'] as Map)['plan'], 'page');
+
+      // The newest look is one more to choose; none of the others is chosen
+      // for anyone.
+      final engraving = find.text('Doré engraving');
+      await tester.scrollUntilVisible(
+        engraving,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(engraving);
+      await tester.pumpAndSettle();
+      expect((sent.last['looks'] as Map)['plan'], 'engraving');
+      expect((sent.last['looks'] as Map)['verse'], 'art');
     });
   });
 
@@ -349,7 +360,7 @@ void main() {
       ],
     };
 
-    test('the colours are the app\'s own', () {
+    test('the colours of each look stay as they are meant to be', () {
       final night = xml('values-night/gw_colors.xml');
       final day = xml('values/gw_colors.xml');
       Color colour(String from, String name) => Color(
@@ -358,38 +369,68 @@ void main() {
           radix: 16,
         ),
       );
+      // The art, page and words looks keep the colours people already have on
+      // their home screens, whatever the app's pages do.
+      const dark = {
+        'start': 0xFF1E2D60,
+        'end': 0xFF15214A,
+        'text': 0xFFF4F0E4,
+        'muted': 0xFFB3BCD9,
+        'accent': 0xFFE2B65C,
+        'track': 0xFF33447D,
+      };
+      const light = {
+        'start': 0xFFDDE1F9,
+        'end': 0xFFF4F3FA,
+        'text': 0xFF1A1B21,
+        'muted': 0xFF45464F,
+        'accent': 0xFF4B5C92,
+        'track': 0xFFC5C6D0,
+      };
+      final sepia = {...light, 'start': 0xFFF4ECD8, 'end': 0xFFF4ECD8};
+      for (final (from, theme, kept) in [
+        (day, 'dark', dark),
+        (night, 'system', dark),
+        (day, 'light', light),
+        (day, 'system', light),
+        (day, 'sepia', sepia),
+      ]) {
+        for (final MapEntry(key: role, value: value) in kept.entries) {
+          expect(
+            colour(from, 'gw_${theme}_$role'),
+            Color(value),
+            reason: '$theme $role',
+          );
+        }
+      }
+
+      // The engraving look is in the colours of the app's own pages.
       void check(String from, String theme, ColorScheme scheme) {
-        Color of(String role) => colour(from, 'gw_${theme}_$role');
+        Color of(String role) => colour(from, 'gw_${theme}_eng_$role');
+        expect(of('page'), scheme.surface, reason: theme);
         expect(of('text'), scheme.onSurface, reason: theme);
         expect(of('muted'), scheme.onSurfaceVariant, reason: theme);
         expect(of('accent'), scheme.primary, reason: theme);
-        expect(of('track'), scheme.outlineVariant, reason: theme);
-        expect(of('edge').withAlpha(255), scheme.primary, reason: theme);
+        expect(of('rule'), scheme.outlineVariant, reason: theme);
       }
 
-      final light = appTheme(Brightness.light).colorScheme;
-      final dark = appTheme(Brightness.dark).colorScheme;
-      check(day, 'dark', dark);
-      check(day, 'light', light);
-      check(day, 'sepia', light);
-      check(day, 'system', light);
-      check(night, 'system', dark);
-      for (final (from, theme) in [(day, 'dark'), (night, 'system')]) {
-        expect(colour(from, 'gw_${theme}_start'), Lapis.high);
-        expect(colour(from, 'gw_${theme}_end'), Lapis.raised);
-      }
-      for (final theme in ['light', 'system']) {
-        expect(colour(day, 'gw_${theme}_start'), light.secondaryContainer);
-        expect(colour(day, 'gw_${theme}_end'), light.surfaceContainerLow);
-      }
-      expect(colour(day, 'gw_sepia_start'), sepiaPaper);
-      expect(colour(day, 'gw_sepia_end'), sepiaPaper);
+      final paper = appTheme(Brightness.light).colorScheme;
+      final lapis = appTheme(Brightness.dark).colorScheme;
+      check(day, 'dark', lapis);
+      check(night, 'system', lapis);
+      check(day, 'light', paper);
+      check(day, 'system', paper);
+      check(
+        day,
+        'sepia',
+        appTheme(Brightness.light, paper: sepiaPaper).colorScheme,
+      );
     });
 
     test('layouts use only what a widget may hold', () {
       final layouts = files.keys.where((path) => path.startsWith('layout/'));
-      // Three widgets in three looks and four themes, and the three previews.
-      expect(layouts, hasLength(39));
+      // Three widgets in four looks and four themes, and the three previews.
+      expect(layouts, hasLength(51));
       for (final path in layouts) {
         final tags = RegExp(r'<([A-Za-z][\w.]*)').allMatches(xml(path));
         expect(

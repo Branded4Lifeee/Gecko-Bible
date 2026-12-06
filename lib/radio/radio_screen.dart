@@ -8,6 +8,7 @@ import '../ui/panels.dart';
 import 'radio_bar.dart';
 import 'radio_player.dart';
 import 'station.dart';
+import '../ui/gallery.dart';
 
 /// Christian stations to listen to while reading.
 class RadioScreen extends StatefulWidget {
@@ -98,26 +99,21 @@ class _RadioScreenState extends State<RadioScreen> {
           onPressed: loading ? null : _load,
         ),
     ];
-    return BackdropScaffold(
+    return GalleryScaffold(
       title: 'Christian radio',
+      art: heroArt(31),
       actions: actions,
-      body: Column(
-        children: [
-          Expanded(
-            child: blocked
-                ? const _Note(
-                    "Radio isn't offered in the United Kingdom for now. "
-                    'Linking there to stations without a UK license can break '
-                    'copyright law.',
-                  )
-                : ListenableBuilder(
-                    listenable: Listenable.merge([radio, settings]),
-                    builder: (context, _) => _list(context),
-                  ),
-          ),
-          SafeArea(top: false, child: RadioBar(radio: radio)),
-        ],
-      ),
+      bottom: RadioBar(radio: radio),
+      body: blocked
+          ? const _Note(
+              "Radio isn't offered in the United Kingdom for now. "
+              'Linking there to stations without a UK license can break '
+              'copyright law.',
+            )
+          : ListenableBuilder(
+              listenable: Listenable.merge([radio, settings]),
+              builder: (context, _) => _list(context),
+            ),
     );
   }
 

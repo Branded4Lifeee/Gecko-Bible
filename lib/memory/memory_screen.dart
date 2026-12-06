@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../ui/panels.dart';
+import '../ui/gallery.dart';
 
 /// Verses offered to someone who hasn't chosen any yet.
 const starterVerses = [
@@ -68,8 +69,9 @@ class MemoryScreen extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => BackdropScaffold(
+  Widget build(BuildContext context) => GalleryScaffold(
     title: 'Learn by heart',
+    art: heroArt(46),
     body: ListenableBuilder(
       listenable: userData,
       builder: (context, _) {
@@ -285,7 +287,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return BackdropScaffold(
+    return GalleryScaffold(
       title: finished
           ? 'Practice'
           : widget.queue.length == 1

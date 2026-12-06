@@ -8,6 +8,7 @@ import 'package:gecko_bible/ui/backdrop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'nav.dart';
 import 'test_repository.dart';
 
 void main() {
@@ -30,49 +31,37 @@ void main() {
       ),
     );
     if (read) {
-      await tester.tap(find.text('Read'));
-      await tester.pumpAndSettle();
+      await goTo(tester, 'Read');
     }
     return settings;
   }
 
-  /// Scrolls Today until [target] can be tapped, then taps it.
-  Future<void> tapOnToday(WidgetTester tester, Finder target) async {
-    await tester.scrollUntilVisible(
-      target,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await Scrollable.ensureVisible(tester.element(target), alignment: 0.5);
-    await tester.pumpAndSettle();
-    await tester.tap(target);
-    await tester.pumpAndSettle();
-  }
+  /// The large button on Today.
+  final readNow = find.widgetWithText(FilledButton, 'Read');
 
   testWidgets('today leads on to the reader and back', (tester) async {
     await pump(tester, read: false);
-    expect(find.text('Genesis'), findsOneWidget);
-    await tester.tap(find.text('Chapter 1 of 50'));
-    await tester.pumpAndSettle();
+    expect(find.text('Continue in\nGenesis 1'), findsOneWidget);
+    await reach(tester, readNow);
     expect(find.text('Genesis 1'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Continue reading'.toUpperCase()), findsOneWidget);
+    expect(find.text('Continue in\nGenesis 1'), findsOneWidget);
   });
 
   testWidgets('today starts a plan and keeps it moving', (tester) async {
     final settings = await pump(tester, read: false);
-    await tapOnToday(tester, find.text('Start John in 21 days'));
+    await reach(tester, find.text('Start John'));
     expect(settings.activePlan, 'john');
-    await tapOnToday(tester, find.text('Mark day read'));
+    await reach(tester, find.text('Mark day read'));
     expect(settings.daysRead('john'), {0});
     expect(find.textContaining('Day 2 of 21'), findsOneWidget);
-    await tapOnToday(tester, find.byType(ActionChip).first);
+    await reach(tester, readNow);
     expect(find.textContaining(RegExp(r'^John \d+$')), findsOneWidget);
   });
 
-  testWidgets('today lists what was marked lately', (tester) async {
+  testWidgets('Mine lists what was marked lately', (tester) async {
     await pump(tester);
     await tester.tap(find.textContaining('In the beginning God created'));
     await tester.pumpAndSettle();
@@ -80,14 +69,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Bookmark'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Today'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Genesis 1:1'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('MARKED LATELY'), findsOneWidget);
+    await goTo(tester, 'Mine');
+    expect(find.text('Marked lately'), findsOneWidget);
+    expect(find.text('Genesis 1:1'), findsOneWidget);
   });
 
   testWidgets('original text can be switched off and back on', (tester) async {
@@ -132,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Bookmarks and notes'));
+    await tester.tap(find.text('Notes and highlights'));
     await tester.pumpAndSettle();
     expect(find.text('Genesis 1:1'), findsOneWidget);
   });
@@ -161,9 +145,8 @@ void main() {
 
   testWidgets('a reading plan day can be ticked and opened', (tester) async {
     final settings = await pump(tester, read: false);
-    await tapOnToday(tester, find.text('Plans'));
-    await tester.tap(find.text('New Testament in 90 days'));
-    await tester.pumpAndSettle();
+    await openMine(tester, 'Reading plans');
+    await reach(tester, find.text('New Testament in 90 days'));
     await tester.tap(find.text('Mark read'));
     await tester.pumpAndSettle();
     expect(settings.daysRead('nt'), {0});
@@ -214,8 +197,7 @@ void main() {
 
   testWidgets('the guide finds a verse for a typed feeling', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Guide'));
-    await tester.pumpAndSettle();
+    await openStudy(tester, 'How are you?');
     await tester.enterText(find.byType(TextField), "I'm so anxious");
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
@@ -228,8 +210,7 @@ void main() {
 
   testWidgets('the guide offers urgent help first', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Guide'));
-    await tester.pumpAndSettle();
+    await openStudy(tester, 'How are you?');
     await tester.enterText(find.byType(TextField), 'I want to die');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
@@ -242,8 +223,7 @@ void main() {
     tester.platformDispatcher.localeTestValue = const Locale('en', 'AU');
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
     await pump(tester);
-    await tester.tap(find.text('Guide'));
-    await tester.pumpAndSettle();
+    await openStudy(tester, 'How are you?');
     await tester.enterText(find.byType(TextField), 'I want to die');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
@@ -263,8 +243,7 @@ void main() {
     tester.platformDispatcher.localeTestValue = const Locale('en', 'KE');
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
     await pump(tester);
-    await tester.tap(find.text('Guide'));
-    await tester.pumpAndSettle();
+    await openStudy(tester, 'How are you?');
     await tester.enterText(find.byType(TextField), 'I want to die');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
@@ -274,8 +253,7 @@ void main() {
 
   testWidgets('compare shows Jude beside 1 Enoch', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Guide'));
-    await tester.pumpAndSettle();
+    await openStudy(tester, 'How are you?');
     await tester.ensureVisible(find.text("Why isn't Enoch in most Bibles?"));
     await tester.pumpAndSettle();
     await tester.tap(find.text("Why isn't Enoch in most Bibles?"));
@@ -295,8 +273,7 @@ void main() {
 
   testWidgets('connect travels along a link and reads it', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Connect'));
-    await tester.pumpAndSettle();
+    await openStudy(tester, 'Connections');
     final first = repository.crossReferences(const Passage(1, 1, 1)).first;
     await tester.tap(find.text(first.label));
     await tester.pumpAndSettle();
@@ -311,13 +288,10 @@ void main() {
 
   testWidgets('the library counts a canon and opens a book', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Library'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Protestant'));
-    await tester.pumpAndSettle();
+    await goTo(tester, 'Library');
+    await reach(tester, find.text('Protestant'));
     expect(find.text('66 of 181 in the Protestant canon'), findsOneWidget);
-    await tester.tap(find.text('Exodus'));
-    await tester.pumpAndSettle();
+    await reach(tester, find.text('Exodus'));
     await tester.tap(find.text('3'));
     await tester.pumpAndSettle();
     expect(find.text('Exodus 3'), findsOneWidget);

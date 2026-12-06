@@ -41,6 +41,11 @@ class Settings extends ChangeNotifier {
   /// Whether the map of the chapter's places is docked above the text.
   bool get showMap => _store.getBool('showMap') ?? false;
 
+  /// Whether engravings stand beside the scripture they picture.
+  bool get showArt => _store.getBool('showArt') ?? true;
+
+  set showArt(bool value) => _save(_store.setBool('showArt', value));
+
   set showMap(bool value) => _save(_store.setBool('showMap', value));
 
   /// Who reads aloud: a Voice's id.

@@ -33,9 +33,9 @@ LISTEN
 • Recordings of people reading, computer voices, or your phone's own voice
 • Playback with the screen off
 
-PICTURE STORIES
-• Fifty stories in pictures and simple words for children
-• A hundred engravings by Gustave Doré for grown-ups
+STORY BOOKS AND ART
+• Fifty stories in pictures and simple words, in seven story books
+• A hundred engravings by Gustave Doré beside the verses they picture
 
 ALSO
 • The Guide: say how you are feeling and get verses for it. What you type is never saved
@@ -53,4 +53,4 @@ Books and reference
 - Problems: https://github.com/GhostKrampus/Gecko-Bible/issues
 
 ## Screenshots to use
-From docs/site/img, in this order: screen-today, screen-hebrew, screen-verse, screen-listen, screen-map, screen-library, screen-connect, screen-feeling. Add a picture-story screen once 0.19.0 is published. Stores may ask for screenshots taken on a real phone.
+From docs/site/img, in this order: screen-today, screen-hebrew, screen-verse, screen-listen, screen-map, screen-library, screen-connect, screen-feeling. Add a story book screen and an art-beside-scripture screen once 0.19.0 is published. Stores may ask for screenshots taken on a real phone.

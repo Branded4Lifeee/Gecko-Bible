@@ -257,7 +257,7 @@ void main() {
       tester,
       MarksScreen(repository: repository, userData: data, settings: settings),
     );
-    expect(find.text('STUDY ANSWERS'), findsOneWidget);
+    expect(find.text('Study answers'), findsOneWidget);
     expect(find.textContaining('Seen from inside'), findsOneWidget);
     expect(find.textContaining('no longer here'), findsNothing);
     await press(tester, find.text('Chosen from the sheep'));

@@ -11,6 +11,7 @@ import 'library/bookshelf_screen.dart';
 import 'plans/plan_builder.dart';
 import 'settings.dart';
 import 'ui/panels.dart';
+import 'ui/gallery.dart';
 
 /// One label and starting chapter for each unbroken run within a book.
 List<(String, Passage)> planRuns(
@@ -68,8 +69,9 @@ class PlansScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BackdropScaffold(
+    return GalleryScaffold(
       title: 'Reading plans',
+      art: heroArt(15),
       body: ListenableBuilder(
         listenable: settings,
         builder: (context, _) {
@@ -156,27 +158,21 @@ class PlansScreen extends StatelessWidget {
     final scheme = theme.colorScheme;
     final read = settings.daysRead(plan.key).length;
     final active = settings.follows(plan.key);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(
-        color: active
-            ? scheme.primary
-            : scheme.outlineVariant.withValues(alpha: 0.6),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: scheme.outlineVariant, width: 0.8),
+        ),
       ),
-    );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: scheme.surfaceContainerLow,
-        shape: shape,
+        type: MaterialType.transparency,
         child: InkWell(
-          customBorder: shape,
           onTap: () => _go(
             context,
             _PlanScreen(repository: repository, settings: settings, plan: plan),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
             child: Row(
               children: [
                 _Ring(
@@ -195,9 +191,11 @@ class PlansScreen extends StatelessWidget {
                     children: [
                       Text(
                         plan.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Spectral',
-                          fontSize: 17,
+                          fontSize: 19,
+                          // Those being followed are picked out.
+                          color: active ? scheme.primary : null,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -408,7 +406,8 @@ class _PlanScreenState extends State<_PlanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BackdropScaffold(
+    return GalleryScaffold(
+      plain: true,
       title: plan.title,
       actions: [_options()],
       body: ListenableBuilder(

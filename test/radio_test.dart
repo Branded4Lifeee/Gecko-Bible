@@ -17,6 +17,7 @@ import 'package:gecko_bible/ui/backdrop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'nav.dart';
 import 'test_repository.dart';
 import 'voice_test.dart' show FakeAudio, FakeSpeech;
 
@@ -86,6 +87,30 @@ class FakePage implements WebPage {
 
   @override
   Future<void> close() async => closed = true;
+}
+
+/// Opens the radio from the headphones over a chapter.
+Future<void> behindHeadphones(WidgetTester tester) async {
+  await goTo(tester, 'Read');
+  await tester.tap(find.byTooltip('Listen'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Christian radio'));
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls the radio page until a station (or K-LOVE) can be pressed, then
+/// presses it. [up] looks above where the page is now.
+Future<void> pressStation(
+  WidgetTester tester,
+  String name, {
+  bool up = false,
+}) async {
+  await tester.scrollUntilVisible(
+    find.text(name),
+    up ? -100 : 100,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.tap(find.text(name));
 }
 
 void main() {
@@ -200,15 +225,7 @@ void main() {
         },
       ),
     );
-    Future<void> openRadio() async {
-      await tester.scrollUntilVisible(
-        find.text('Radio'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.text('Radio'));
-      await tester.pumpAndSettle();
-    }
+    Future<void> openRadio() => behindHeadphones(tester);
 
     await openRadio();
     expect(find.widgetWithText(ChoiceChip, 'Hymns'), findsOneWidget);
@@ -241,7 +258,7 @@ void main() {
 
     // A station takes over.
     await openRadio();
-    await tester.tap(find.text('Praise'));
+    await pressStation(tester, 'Praise');
     await tester.pump();
     await tester.pump();
     expect(pages.single.closed, isTrue);
@@ -250,7 +267,7 @@ void main() {
 
     // And K-LOVE takes over from a station.
     audio.calls.clear();
-    await tester.tap(find.text('K-LOVE'));
+    await pressStation(tester, 'K-LOVE', up: true);
     await tester.pumpAndSettle();
     expect(audio.calls, ['stop']);
     expect(pages, hasLength(2));
@@ -393,7 +410,7 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Praise'));
+    await pressStation(tester, 'Praise');
     await tester.pump();
     expect(audio.calls.single, 'stream https://example.org/praise');
     audio.radio!('playing');
@@ -403,7 +420,7 @@ void main() {
     await tester.tap(find.byTooltip('Add Praise to favorites'));
     await tester.pumpAndSettle();
     expect(settings.radioFavorites.single.id, 'praise');
-    expect(find.text('FAVORITES'), findsOneWidget);
+    expect(find.text('Favorites'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Lieder'),
@@ -483,7 +500,7 @@ void main() {
     expect(fake.asked, isEmpty);
   });
 
-  testWidgets('radio is on Today, plays on, and gives way to reading', (
+  testWidgets('radio is with listening, plays on, and gives way to reading', (
     tester,
   ) async {
     final settings = await newSettings();
@@ -500,14 +517,8 @@ void main() {
         radioDirectory: FakeDirectory().directory,
       ),
     );
-    await tester.scrollUntilVisible(
-      find.text('Radio'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Radio'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Praise'));
+    await behindHeadphones(tester);
+    await pressStation(tester, 'Praise');
     await tester.pump();
     audio.radio!('playing');
     await tester.pageBack();
@@ -519,13 +530,7 @@ void main() {
     final data = tester.widget<Shell>(find.byType(Shell)).userData;
     final list = data.createList('One');
     data.addItem(list, const ListItem(58, 3, 16));
-    await tester.scrollUntilVisible(
-      find.text('Lists'),
-      -200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Lists'));
-    await tester.pumpAndSettle();
+    await openMine(tester, 'Reading lists');
     await tester.tap(find.text('One'));
     await tester.pumpAndSettle();
     audio.calls.clear();

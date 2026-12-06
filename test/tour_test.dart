@@ -8,8 +8,7 @@ import 'package:gecko_bible/settings.dart';
 import 'package:gecko_bible/study/living_panel.dart';
 import 'package:gecko_bible/tour/tour_steps.dart';
 import 'package:gecko_bible/ui/backdrop.dart';
-import 'package:gecko_bible/ui/glass_nav.dart';
-import 'package:gecko_bible/ui/urgent_help.dart';
+import 'package:gecko_bible/ui/gallery_nav.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -86,16 +85,13 @@ void main() {
     expect(onCard('Search everything'), findsOneWidget);
     // Neither the bar at the foot nor the search box, which is only shown.
     await tester.tap(find.text('Library'), warnIfMissed: false);
-    await tester.tap(
-      find.text('Verse, name, word or feeling'),
-      warnIfMissed: false,
-    );
+    await tester.tap(find.byTooltip('Search'), warnIfMissed: false);
     await noticed(tester);
     expect(onCard('Search everything'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
 
     await press(tester, 'Next');
-    await tester.tap(find.text('Chapter 1 of 50'));
+    await tester.tap(find.text('Read').first);
     await noticed(tester);
     expect(onCard('Go anywhere'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Genesis 1'), findsOneWidget);
@@ -103,8 +99,9 @@ void main() {
 
   testWidgets('doing as asked walks through the whole app', (tester) async {
     final settings = await open(tester, widgets: true);
-    final steps = tourSteps(widgets: true);
-    final tabs = ['Today', 'Read', 'Library', 'Connect', 'Guide'];
+    // Nothing can be downloaded here, so that step is left out.
+    final steps = tourSteps(widgets: true, downloads: false);
+    final tabs = ['Today', 'Read', 'Study', 'Library', 'Mine'];
     await press(tester, 'Start the tour');
     for (var i = 1; i < steps.length - 1; i++) {
       final step = steps[i];
@@ -123,12 +120,12 @@ void main() {
           expect(find.widgetWithText(TextButton, 'Genesis 2'), findsOneWidget);
         case TourAction.tap:
           final target = switch (step.target!) {
-            'continue' => find.text('Chapter 1 of 50'),
+            'continue' => find.widgetWithText(FilledButton, 'Read'),
             'verse' => find.textContaining('Thus the heavens'),
             'layers' => find.widgetWithText(ChoiceChip, 'Links'),
             // The card names the place too, so look only along the bar.
             final nav => find.descendant(
-              of: find.byType(GlassNav),
+              of: find.byType(GalleryNav),
               matching: find.text(
                 tabs.firstWhere((tab) => nav == 'nav-${tab.toLowerCase()}'),
               ),
@@ -155,7 +152,8 @@ void main() {
       size: const Size(320, 640),
       textScale: 1.3,
     );
-    final steps = tourSteps(widgets: true);
+    // Nothing can be downloaded here, so that step is left out.
+    final steps = tourSteps(widgets: true, downloads: false);
     await press(tester, 'Start the tour');
     for (var i = 1; i < steps.length - 1; i++) {
       final step = steps[i];
@@ -190,22 +188,10 @@ void main() {
     expect(settings.tourSeen, isTrue);
   });
 
-  testWidgets('it gets out of the way of urgent help', (tester) async {
-    await open(tester);
-    await press(tester, 'Start the tour');
-    final steps = tourSteps(widgets: false);
-    final guide = steps.indexWhere((step) => step.target == 'feelings');
-    for (var i = 1; i < guide; i++) {
-      await press(tester, 'Next');
-    }
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Hopeless'));
-    await tester.pumpAndSettle();
-    expect(card, findsNothing);
-    expect(find.byType(UrgentHelpCard), findsOneWidget);
-  });
-
-  testWidgets('it can be taken again from Today', (tester) async {
+  testWidgets('it can be taken again from Mine', (tester) async {
     await open(tester, seen: true);
+    await tester.tap(find.text('Mine'));
+    await tester.pumpAndSettle();
     final again = find.text('How to use the app');
     await tester.ensureVisible(again);
     await tester.pumpAndSettle();

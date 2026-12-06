@@ -6,17 +6,32 @@ Version 0.19.0, not yet published (the last published version is 0.18.0).
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
 
 ## New in 0.19.0
-- Picture stories for children and engravings for grown-ups (below)
+- A new look for the whole app ("Gallery"): lapis and gold, five tabs (Today, Read, Study, Library, Mine), a Doré engraving heading each page (below)
+- Story books and art beside the scriptures (below)
+- One Offline downloads page (below)
+- A fourth home screen widget look, Doré engraving, offered beside the three that already existed, which are unchanged
 - Study path headings fit very large text, a larger voice button on Listen, and the date on Today in American order
 
-## Picture stories
-- Code in lib/stories/. A card on Today opens it. Story words, titles and a small picture of each ship in the app (assets/stories.json, assets/stories/).
-- Full pictures live in the release `pictures-1` of this repository: two packs, each with a list of where every item sits and its checksum. The app fetches one story or engraving as a range of a pack and keeps it until "Remove pictures".
+## The look and where things live
+- Tabs (lib/shell.dart, lib/ui/gallery_nav.dart): Today 0, Read 1, Study 2, Library 3, Mine 4. Today holds one large Read button and the few things that matter today.
+- Study (lib/study/study_home.dart): side by side, study paths, learn by heart, connections, dictionary, maps, timeline and "How are you?". Mine (lib/mine/mine_screen.dart): notes, lists, plans, offline downloads, widgets, backup, how to use the app, About.
+- Radio and the voice choice sit behind the headphones in the reader (lib/reader/reader_screen.dart).
+- Pages use `GalleryScaffold` (lib/ui/gallery.dart): an engraving heading by number (`heroArt`), `plain: true` for pages with their own pinned content, `bottom` for a pinned bar. The old glass bar is gone; the shader backdrop is only in Listen and the tour.
+- Tests move between tabs with test/nav.dart (`goTo`, `reach`, `openStudy`, `openMine`).
+
+## Story books and art
+- Story books: lib/stories/. Seven books (`storyBooks`) in the Library hold the fifty stories. Words, titles and a small picture of each ship in the app (assets/stories.json, assets/stories/).
+- Art: lib/art/. A hundred Doré engravings (`engravings`); `placeOf` finds the first verse each one pictures, and the reader, the study panel and study paths show them beside the scripture (`ArtBlock`). Tap one for `ArtScreen`. "Art beside the text" in the reading display sheet turns them off.
+- Small copies (assets/art/thumb/) and wide ones for some (assets/art/hero/) ship in the app. Sharp copies are downloaded.
+- Full pictures live in the release `pictures-1` of this repository: two packs (`stories`, `art`), each with a list of where every item sits and its checksum. The app fetches one story or engraving as a range of a pack and keeps it until it is removed.
 - The publish run makes that release the first time (the `pictures` job in .github/workflows/build.yml). Until then the app says the pictures aren't ready. It downloads about 825 MB of sources on GitHub, which takes a few minutes.
-- `tool/build_pictures.py` makes the packs and what ships in the app. Covers are chosen by hand (`COVERS`), as are the engravings' titles and passages (`ENGRAVINGS`).
+- `tool/build_pictures.py` makes the packs and what ships in the app. Covers are chosen by hand (`COVERS`), as are the engravings' titles and passages (`ENGRAVINGS`) and the wide ones (`HEROES`). A test checks the app and the tool agree.
 - To change a published pack, give the new one a new release name (`pictures-2`) in the app and the workflow; installed versions go on using the old one.
 - The story words must stay exactly as published: the name "unfoldingWord® Open Bible Stories" is a trademark that requires it.
 - Only 2 of the 100 engravings are from the Apocrypha (Bel, and Heliodorus). A fuller set of Doré's plates has more.
+
+## Offline downloads
+- lib/offline/. One page under Mine for story book pictures, art and voices, with sizes. `Downloads` queues one at a time and reports progress; `VoiceDownloadsScreen` fetches a voice book by book.
 
 ## New in 0.18.0
 - Study paths and learning verses by heart (below)
@@ -114,18 +129,19 @@ All voices were started on 2026-12-05. If parts fail, run it again (see "Make th
 ## Home screen widgets
 - The widgets never open the database. The app hands them their words (lib/home_widgets/home_widgets.dart) when it opens, when settings or plan progress change and when it is left; Android keeps that copy.
 - Before the app has been opened once they say "Open Gecko Bible to fill this in".
-- Three widgets (Verse of the day, Continue reading, Today's reading), each in three looks (Icon artwork, Manuscript page, Original words) and the four app themes. The look is chosen per widget kind under Today, More, Home screen widgets; every widget of one kind shares it.
+- Three widgets (Verse of the day, Continue reading, Today's reading), each in four looks (Icon artwork, Manuscript page, Original words, Doré engraving) and the four app themes. The look is chosen per widget kind under Mine, Home screen widgets; every widget of one kind shares it. Icon artwork is what a new widget starts with.
+- **The first three looks are what people already have on their home screens. Keep their colors and layouts as they are**; new looks are added beside them. The engraving look uses the colors of the app's pages and is the only one a test ties to lib/theme.dart.
 - "Add to home screen" asks the phone's launcher (Android 8 or later). Where it cannot be asked the screen says how to add one by hand.
 - The verse of the day comes from the list in lib/home_widgets/daily_verses.dart (the 66 books only), picked by the date on the phone. It changes shortly after midnight, or the next time the phone wakes. "Another verse" steps on for the rest of that day. Quotation marks left open by a neighboring verse are dropped, and a mid-sentence start is marked with "…".
 - The plan widget gets the next 30 unread days. A day ticked on the widget is kept by Android and recorded by the app the next time it is opened; the backup and the Today screen show it from then.
-- Layouts, shapes, colors and fonts under android_res/ (names starting `gw_`, and font/) and android_kotlin/WidgetLayouts.kt are written by `python3 tool/make_widgets.py`. Change the script, not the files. A test fails if the colors differ from lib/theme.dart.
-- The pictures are cut from the app icon by `tool/make_widget_art.py` (Pillow, numpy). The previews in the app (assets/widget_looks/) are drawn by `tool/render_widget_looks.py` (Playwright, Pillow), which imitates the Android filling code; run it after changing a layout.
+- Layouts, shapes, colors and fonts under android_res/ (names starting `gw_`, and font/) and android_kotlin/WidgetLayouts.kt are written by `python3 tool/make_widgets.py`. Change the script, not the files. A test pins the colors of every look.
+- The pictures are cut from the app icon, and from the Doré engravings in assets/art/hero/, by `tool/make_widget_art.py` (Pillow, numpy). The previews in the app (assets/widget_looks/) are drawn by `tool/render_widget_looks.py` (Playwright, Pillow), which imitates the Android filling code; run it after changing a layout.
 - The filling and tapping is android_kotlin/Widgets.kt and MainActivity.kt. The build adds the three receivers to the manifest with `make_widgets.py manifest`.
 - On Android 11 and older the corners of the artwork may show square.
 
 ## The tour
 - Code in lib/tour/: the steps and their wording (tour_steps.dart), the dimmed layer and card (tour_overlay.dart) and `TourTarget`, which names a part of a screen so a step can light it up.
-- It starts on the first launch of this version, for people who updated too, until it is finished or skipped. "How to use the app" on Today replays it.
+- It starts on the first launch of this version, for people who updated too, until it is finished or skipped. "How to use the app" under Mine replays it.
 - Where a step says to tap or swipe, doing so moves on; Next always works.
 - It closes itself if the Guide shows urgent help, so nothing covers the call button, and if a widget tap opens something else (then it is offered again next time).
 - A new feature needs a `TourTarget` and a step. test/tour_test.dart walks the whole tour and fails if a target stops being reachable by tapping.
@@ -170,15 +186,15 @@ All voices were started on 2026-12-05. If parts fail, run it again (see "Make th
 - Introduction for every book, a filter by tradition and a plain explanation of each section (lib/data/sections.dart)
 
 ### Screens
-- Five tabs: Today, Read, Library, Connect, Guide. Back from another tab returns to Today
-- Today: search, continue reading, the day of each followed plan, verses due and the study path under way, tools (lists, radio, notes, plans, paths, learn, side by side, dictionary, timeline), More (widgets, tour, About) and recent marks and places
+- Five tabs: Today, Read, Study, Library, Mine. Back from another tab returns to Today
+- Today: one large Read button (today's plan reading or where you left off) with Listen, search, then only what needs you: an update, the day of each followed plan, verses due, the study path under way, a backup reminder
 - Read: swipe between chapters, book and chapter picker, last position remembered
 - Tap a verse and Words, Links, People, Commentary and marks unfold under it
 - Study view: text, original, book date and canon, words, links, people and places, commentary and marks on one page
-- Chapter map: tap "N places" under the chapter heading
-- Library with a canon switch, timeline of books, side-by-side accounts, compare two passages
-- Connect: animated cross-reference map
-- Guide: verses for a typed or chosen feeling (nothing saved), urgent help with a call button, the two question paths and a way to all study paths
+- Chapter map: tap "N places on the map" under the chapter heading
+- Study: side by side, study paths, learn by heart, connections (animated cross-reference map), dictionary, maps of every place, timeline and "How are you?" (verses for a typed or chosen feeling, nothing saved; urgent help with a call button)
+- Library: story books, every book with a canon switch, a timeline, a bookshelf, compare two passages
+- Mine: notes and highlights, reading lists, plans, offline downloads, home screen widgets, backup, the tour, About
 - About page (maker, source link) and sources and credits
 
 ### Study
@@ -241,7 +257,10 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/study/ | Living panel, Study view, word, name and dictionary screens, commentary |
 | lib/study/chapter_map.dart, bible_map.dart | Map over the text and full map |
 | lib/study/paths_content.dart, paths_screen.dart | Study paths: their text and their screens |
-| lib/stories/, tool/build_pictures.py | Picture stories: screens, downloads and the pack maker |
+| lib/stories/, tool/build_pictures.py | Story books: screens, downloads and the pack maker |
+| lib/art/ | Doré engravings beside the scripture, and the zoomable page |
+| lib/offline/ | The Offline downloads page and its queue |
+| lib/mine/ | Mine tab |
 | lib/memory/ | Learning verses by heart |
 | lib/compare/, lib/connect/, lib/library/ | Compare and side by side, connection map, library and timeline |
 | lib/guide/ | Guide screen; feelings and their verses in guide_content.dart |
@@ -249,7 +268,7 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/radio/ | Christian radio: station list, player, screen, bar and the K-LOVE window |
 | lib/plans_screen.dart, lib/data/reading_plan.dart | Reading plans |
 | lib/settings.dart | Saved preferences and reading-plan progress |
-| lib/theme.dart, lib/ui/, shaders/ | Colors, shared panels, glass bar, light shader |
+| lib/theme.dart, lib/ui/, shaders/ | Colors, shared panels, the gallery page and bar, the light shader (Listen and the tour only) |
 | lib/ui/helplines.dart, urgent_help.dart | Crisis lines (sources in notes/HELPLINES.md) |
 | lib/update/ | Update check, download, update message and changelog |
 | lib/home_widgets/ | What the home screen widgets show, the daily verse list and the screen that picks a look |
@@ -313,7 +332,7 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 ## Known issues
 
 ### Not tried on a phone
-- Picture stories: downloading, read-aloud page turning and zooming have only been tested with stand-ins.
+- Story books, art and Offline downloads: downloading, read-aloud page turning and zooming have only been tested with stand-ins, and the new look has only been seen in screenshots made by the test tool, not on a phone. The widgets are drawn by tool/render_widget_looks.py, not seen on a phone either.
 - Radio: not heard on a phone, and the live station list has not been seen (tests use a stand-in). Check playing with the screen off, calls interrupting, switching between Wi-Fi and mobile data, and which stations come up under each style.
 - K-LOVE: their page has not been tried in the app's web view (tests use a stand-in). Check that it plays, keeps playing after Back, and how long it lasts with the screen off.
 - Today screen, search, chapter map, call button, update check and download, map and GitHub link. Check shader, blur and motion for speed and battery.

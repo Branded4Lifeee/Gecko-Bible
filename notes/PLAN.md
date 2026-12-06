@@ -203,11 +203,11 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 
 ## After the 20 phases
 
-### 0.19: picture stories, footnotes, poetry layout, topics
-- Done: picture stories (`lib/stories/`, `tool/build_pictures.py`). The publish run makes the `pictures-1` release the first time. Add them to the website and README once 0.19.0 is published.
+### 0.19: new look, story books, art, offline downloads, footnotes, poetry layout, topics
+- Done: the Gallery look and five tabs, story books (`lib/stories/`, `tool/build_pictures.py`), art beside the scripture (`lib/art/`), the Offline downloads page (`lib/offline/`), Maps, a Doré engraving widget look. The publish run makes the `pictures-1` release the first time. Add them to the website and README once 0.19.0 is published.
 - To do: footnotes, poetry layout, topics, reading guides.
-- Picture stories for children: unfoldingWord Open Bible Stories (50 stories, 598 pictures). Text CC BY-SA 4.0, shown unmodified so the trademarked title stays; pictures (c) Sweet Publishing, CC BY-SA 3.0, resized for phones. Pictures come as a pack downloaded on request.
-- Picture stories for adults: 100 engravings by Gustave Dore (public domain, Project Gutenberg 8710) beside the passages they show. Kept out of the children's side.
+- Story books: unfoldingWord Open Bible Stories (50 stories, 598 pictures). Text CC BY-SA 4.0, shown unmodified so the trademarked title stays; pictures (c) Sweet Publishing, CC BY-SA 3.0, resized for phones. Pictures come as a pack downloaded on request.
+- Art: 100 engravings by Gustave Dore (public domain, Project Gutenberg 8710), shown in Bible study beside the passages they picture.
 - Footnotes and poetry layout for the 66 books from the BSB source files, stored apart from the verse text so voice timings and search stay right.
 - Topics (Nave) and reading guides as downloads are approved.
 

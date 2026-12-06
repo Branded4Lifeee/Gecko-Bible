@@ -1,17 +1,19 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import 'connect/connect_screen.dart';
 import 'data/bible_repository.dart';
 import 'data/progress.dart';
 import 'data/region.dart';
 import 'app_info_screen.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
-import 'guide/guide_screen.dart';
 import 'home_widgets/home_widgets.dart';
 import 'library/library_screen.dart';
+import 'mine/mine_screen.dart';
+import 'offline/downloads.dart';
+import 'offline/offline_screen.dart';
 import 'radio/directory.dart';
 import 'radio/klove.dart';
 import 'radio/radio_bar.dart';
@@ -21,11 +23,13 @@ import 'reader/reader_screen.dart';
 import 'settings.dart';
 import 'stories/picture_store.dart';
 import 'stories/stories_screen.dart';
+import 'stories/story_data.dart';
+import 'study/study_home.dart';
 import 'today/today_screen.dart';
 import 'tour/tour_overlay.dart';
 import 'tour/tour_steps.dart';
 import 'tour/tour_target.dart';
-import 'ui/glass_nav.dart';
+import 'ui/gallery_nav.dart';
 import 'update/update_views.dart';
 import 'update/updates.dart';
 import 'voice/audio.dart';
@@ -85,9 +89,9 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> with WidgetsBindingObserver {
   static const _today = 0;
   static const _reader = 1;
-  static const _library = 2;
-  static const _connect = 3;
-  static const _guide = 4;
+  static const _study = 2;
+  static const _library = 3;
+  static const _mine = 4;
 
   final reader = GlobalKey<ReaderScreenState>();
   var tab = _today;
@@ -116,6 +120,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     ),
     null => null,
   };
+
+  /// What is being downloaded, which carries on from page to page.
+  late final downloads = Downloads(
+    pictures: widget.pictureStore,
+    voices: widget.voiceStore,
+  );
 
   /// K-LOVE plays in its own page, which is kept while the app is used.
   late final klove = KLove(open: widget.webPage);
@@ -150,16 +160,21 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     ).push<void>(MaterialPageRoute(builder: (_) => _radioScreen(radio)));
   }
 
-  Widget _storiesScreen() => StoriesScreen(
+  /// Ends whatever is playing, so that something else can be heard.
+  void _quiet() {
+    player.stop();
+    radio?.stop();
+    klove.close();
+  }
+
+  Widget _storyBook(StoryBook book, Stories stories) => StoryBookScreen(
     repository: widget.repository,
+    book: book,
+    stories: stories,
     store: widget.pictureStore,
     speech: speech,
     voice: player.phoneVoice,
-    beforeSpeaking: () {
-      player.stop();
-      radio?.stop();
-      klove.close();
-    },
+    beforeSpeaking: _quiet,
   );
 
   Widget _radioScreen(RadioPlayer radio) => RadioScreen(
@@ -181,13 +196,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     );
   }
 
-  /// The verse the Connect tab starts from.
-  late Passage focus;
-
   final _targets = TourRegistry();
   late final _steps = tourSteps(
     widgets: widget.homeWidgets != null,
     radio: radio != null && !widget.repository.inUk,
+    downloads: widget.pictureStore != null || widget.voiceStore != null,
   );
 
   /// The step of the tour being shown; null when there is no tour.
@@ -271,9 +284,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   /// Brings the app to where a step of the tour happens.
   void _enterStep(int index) {
     final step = _steps[index];
-    player.stop();
-    radio?.stop();
-    klove.close();
+    _quiet();
     if (step.tab != tab) _show(step.tab);
     if (step.verseOpen case final open?) reader.currentState!.showExample(open);
     setState(() => _tour = index);
@@ -388,10 +399,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     );
   }
 
-  void _show(int next) => setState(() {
-    if (next == _connect) focus = reader.currentState!.focus;
-    tab = next;
-  });
+  void _show(int next) => setState(() => tab = next);
 
   @override
   Widget build(BuildContext context) {
@@ -399,7 +407,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     Widget when(int index, Widget Function() screen) =>
         tab == index ? screen() : const SizedBox.shrink();
     final scaffold = Scaffold(
-      extendBody: true,
       body: IndexedStack(
         index: tab,
         children: [
@@ -410,16 +417,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               settings: widget.settings,
               userData: widget.userData,
               updates: widget.updates,
-              homeWidgets: widget.homeWidgets,
-              onTour: () => _enterStep(0),
+              pictureStore: widget.pictureStore,
               onGo: _read,
               onResume: () => _show(_reader),
-              onListen: _listenList,
-              storiesScreen: _storiesScreen,
-              radioScreen: switch (radio) {
-                final radio? => () => _radioScreen(radio),
-                null => null,
-              },
+              onHear: (passage) => _listen(passage, 0),
             ),
           ),
           ReaderScreen(
@@ -429,8 +430,21 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             userData: widget.userData,
             player: player,
             onListen: _listen,
-            onRadio: radio == null ? null : _openRadio,
+            onRadio: radio == null || widget.repository.inUk
+                ? null
+                : _openRadio,
             visible: tab == _reader,
+          ),
+          when(
+            _study,
+            () => StudyHome(
+              repository: widget.repository,
+              settings: widget.settings,
+              userData: widget.userData,
+              onGo: _read,
+              verse: () => reader.currentState!.focus,
+              onUrgent: _endTour,
+            ),
           ),
           when(
             _library,
@@ -439,24 +453,27 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               settings: widget.settings,
               userData: widget.userData,
               onGo: _read,
+              storyBook: _storyBook,
             ),
           ),
           when(
-            _connect,
-            () => ConnectScreen(
+            _mine,
+            () => MineScreen(
               repository: widget.repository,
-              start: focus,
-              onGo: _read,
-            ),
-          ),
-          when(
-            _guide,
-            () => GuideScreen(
-              repository: widget.repository,
-              userData: widget.userData,
               settings: widget.settings,
+              userData: widget.userData,
               onGo: _read,
-              onUrgent: _endTour,
+              onListen: _listenList,
+              downloads:
+                  widget.pictureStore == null && widget.voiceStore == null
+                  ? null
+                  : (_) => OfflineScreen(
+                      repository: widget.repository,
+                      downloads: downloads,
+                    ),
+              homeWidgets: widget.homeWidgets,
+              onTour: () => _enterStep(0),
+              updates: widget.updates,
             ),
           ),
         ],
@@ -470,7 +487,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           KLoveBar(klove: klove),
           TourTarget(
             id: 'navbar',
-            child: GlassNav(
+            child: GalleryNav(
               index: tab,
               onChanged: (next) {
                 // Choosing a tab starts afresh from there.
@@ -482,6 +499,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         ],
       ),
     );
+    // The tabs have no bar at the head, so say how the phone's own should be
+    // drawn over them.
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return PopScope(
       canPop: !klove.shown && _tour == null && tab == _today,
       onPopInvokedWithResult: (didPop, _) {
@@ -492,7 +512,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            scaffold,
+            AnnotatedRegion<SystemUiOverlayStyle>(
+              value: dark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
+              child: scaffold,
+            ),
             if (_tour case final index?)
               TourOverlay(
                 steps: _steps,

@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 
 import '../data/bible_repository.dart';
 import '../data/sections.dart';
-import '../ui/panels.dart';
+import '../ui/gallery.dart';
 
 /// Where each period ends, and its name.
 const _periods = [
@@ -122,7 +122,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return BackdropScaffold(
+    return GalleryScaffold(
+      plain: true,
       title: 'Timeline',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

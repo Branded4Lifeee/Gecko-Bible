@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../art/art_block.dart';
+import '../art/art_places.dart';
 import '../data/bible_repository.dart';
 import '../data/sections.dart';
 import '../data/user_data.dart';
@@ -89,23 +91,18 @@ class _StudyScreenState extends State<StudyScreen> {
     // The Old Testament and Apocrypha words are Hebrew or Aramaic.
     final hebrew = passage.book < 55;
 
-    Widget section(String title, List<Widget> children) => Card(
-      margin: const EdgeInsets.only(top: 14),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ...children,
-          ],
-        ),
+    // Sections are parted by a fine line, not boxed.
+    Widget section(String title, List<Widget> children) => Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Divider(),
+          const SizedBox(height: 14),
+          Text(title, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 8),
+          ...children,
+        ],
       ),
     );
 
@@ -121,9 +118,9 @@ class _StudyScreenState extends State<StudyScreen> {
         // Each verse starts at the top.
         key: ValueKey(passage.verse),
         padding: EdgeInsets.fromLTRB(
-          16,
+          20,
           8,
-          16,
+          20,
           MediaQuery.paddingOf(context).bottom + 24,
         ),
         child: Column(
@@ -152,6 +149,12 @@ class _StudyScreenState extends State<StudyScreen> {
                 ),
               ),
             ],
+            for (final placed in artAt(repository, passage))
+              ArtBlock(
+                repository: repository,
+                art: placed.art,
+                onGo: (next) => Navigator.of(context).pop(next),
+              ),
             const SizedBox(height: 8),
             MarkBar(
               userData: userData,

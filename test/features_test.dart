@@ -13,6 +13,7 @@ import 'package:gecko_bible/ui/backdrop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'nav.dart';
 import 'test_repository.dart';
 
 void main() {
@@ -56,8 +57,7 @@ void main() {
 
   testWidgets('Back returns to where a link was followed from', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Read'));
-    await tester.pumpAndSettle();
+    await goTo(tester, 'Read');
     await tester.tap(find.textContaining('In the beginning God created'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Links'));
@@ -80,7 +80,7 @@ void main() {
     expect(find.widgetWithText(ChoiceChip, 'Links'), findsOneWidget);
 
     await back(tester);
-    expect(find.text('Continue reading'.toUpperCase()), findsOneWidget);
+    expect(find.text('Continue in\nGenesis 1'), findsOneWidget);
   });
 
   testWidgets('a chapter read to its end is marked and ticks the plan', (
@@ -89,11 +89,8 @@ void main() {
     final (settings, data) = await pump(tester);
     settings.activePlan = 'john';
     await tester.pumpAndSettle();
-    final chip = find.widgetWithText(ActionChip, 'John 1');
-    await tester.ensureVisible(chip);
-    await tester.pumpAndSettle();
-    await tester.tap(chip);
-    await tester.pumpAndSettle();
+    expect(find.text('Today:\nJohn 1'), findsOneWidget);
+    await reach(tester, find.widgetWithText(FilledButton, 'Read'));
     expect(find.text('John 1'), findsOneWidget);
     expect(data.isRead(58, 1), isFalse);
 
@@ -121,8 +118,7 @@ void main() {
     tester,
   ) async {
     final (_, data) = await pump(tester);
-    await tester.tap(find.text('Read'));
-    await tester.pumpAndSettle();
+    await goTo(tester, 'Read');
     await tester.pump(const Duration(seconds: 2));
     expect(data.isRead(1, 1), isFalse);
     await tester.dragUntilVisible(
@@ -138,16 +134,14 @@ void main() {
 
   testWidgets('another translation shows under each verse', (tester) async {
     await pump(tester, stored: {'beside': 'asv'});
-    await tester.tap(find.text('Read'));
-    await tester.pumpAndSettle();
+    await goTo(tester, 'Read');
     expect(find.textContaining('waste and void'), findsOneWidget);
   });
 
   testWidgets('a note can be kept in a folder', (tester) async {
     final (settings, data) = await pump(tester);
     data.save(const Passage(58, 3, 16), const Mark(note: 'love'));
-    await tester.tap(find.text('Read'));
-    await tester.pumpAndSettle();
+    await goTo(tester, 'Read');
     await tester.tap(find.textContaining('In the beginning God created'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byTooltip('Note'));
@@ -177,6 +171,8 @@ void main() {
     }
     final (settings, _) = await pump(tester, data: data);
     expect(find.text('Keep your notes safe'), findsOneWidget);
+    await tester.ensureVisible(find.text('Not now'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     expect(find.text('Keep your notes safe'), findsNothing);

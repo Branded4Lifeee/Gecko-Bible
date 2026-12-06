@@ -6,6 +6,7 @@ import '../ui/panels.dart';
 import 'changelog.dart';
 import 'update_install.dart';
 import 'updates.dart';
+import '../ui/gallery.dart';
 
 /// The changelog as panels, split into what is new to this phone and the rest.
 List<Widget> changelogSections(
@@ -83,7 +84,7 @@ class _ChangelogScreenState extends State<ChangelogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BackdropScaffold(
+    return GalleryScaffold(
       title: "What's new",
       body: FutureBuilder<String>(
         future: text,

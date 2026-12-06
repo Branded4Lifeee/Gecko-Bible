@@ -5,6 +5,9 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gecko_bible/art/art_content.dart';
+import 'package:gecko_bible/art/art_places.dart';
+import 'package:gecko_bible/art/art_screen.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/stories/picture_store.dart';
 import 'package:gecko_bible/stories/stories_screen.dart';
@@ -40,11 +43,11 @@ class FakePictures {
     expect(address.path, contains('/releases/download/pictures-1/'));
     if (!online) throw const SocketException('offline');
     if (!published) return null;
-    if (name == 'kids.json') {
+    if (name == 'stories.json') {
       return utf8.encode(
         jsonEncode({
           'v': 1,
-          'asset': 'kids.pack',
+          'asset': 'stories.pack',
           'items': {
             '01': {
               'at': 7,
@@ -76,8 +79,8 @@ void main() {
   tearDownAll(() => repository.close());
 
   test('every story has words, a small picture and a place to read on', () {
-    expect(stories.children, hasLength(50));
-    for (final story in stories.children) {
+    expect(stories.all, hasLength(50));
+    for (final story in stories.all) {
       expect(story.frames, isNotEmpty, reason: story.id);
       expect(story.frames.every((words) => words.isNotEmpty), isTrue);
       expect(File(story.thumbnail).existsSync(), isTrue, reason: story.id);
@@ -89,17 +92,52 @@ void main() {
     }
   });
 
-  test('every engraving has a small picture and a passage that exists', () {
-    expect(stories.engravings, hasLength(100));
-    for (final engraving in stories.engravings) {
-      final where = '${engraving.id}: ${engraving.passage}';
-      expect(File(engraving.thumbnail).existsSync(), isTrue, reason: where);
+  test('the story books hold every story once, each with a cover', () {
+    expect([
+      for (final book in storyBooks) ...book.of(stories.all),
+    ], stories.all);
+    for (final book in storyBooks) {
+      expect(File(book.cover).existsSync(), isTrue, reason: book.title);
+    }
+  });
+
+  test('every engraving has its pictures and a passage that exists', () {
+    expect(engravings, hasLength(100));
+    for (final (index, art) in engravings.indexed) {
+      final where = '${art.key}: ${art.passage}';
+      expect(art.number, index + 1);
+      expect(File(art.thumbnail).existsSync(), isTrue, reason: where);
+      if (art.hero case final hero?) {
+        expect(File(hero).existsSync(), isTrue, reason: where);
+      }
+      expect(readingVerses(repository, art.passage), isNotEmpty, reason: where);
+      // It stands beside the first verse it pictures.
+      final place = placeOf(repository, art)!;
       expect(
-        readingVerses(repository, engraving.passage),
-        isNotEmpty,
+        artAt(
+          repository,
+          Passage(place.book, place.chapter, place.from),
+        ).map((each) => each.art),
+        contains(art),
         reason: where,
       );
     }
+  });
+
+  test('the app and the tool that makes its pictures agree', () {
+    final tool = File('tool/build_pictures.py').readAsStringSync();
+    final heroes = RegExp(
+      r'^HEROES = \(([^)]*)\)',
+      multiLine: true,
+    ).firstMatch(tool)![1]!.split(',').map((each) => int.parse(each.trim()));
+    expect(heroes.toSet(), heroNumbers);
+    final list = tool.substring(tool.indexOf('ENGRAVINGS = ('));
+    final entries = RegExp(r'\("([^"]+)", "([^"]+)"\),')
+        .allMatches(list.substring(0, list.indexOf('\n)')))
+        .map((match) => '${match[1]}, ${match[2]}');
+    expect(entries.toList(), [
+      for (final art in engravings) '${art.title}, ${art.passage}',
+    ]);
   });
 
   test('where a story is told from is understood', () {
@@ -130,28 +168,28 @@ void main() {
     );
 
     test('are fetched once and kept', () async {
-      expect(await store.kept(PictureSet.kids, '01'), isNull);
-      final files = await store.item(PictureSet.kids, '01');
+      expect(await store.kept(PictureSet.stories, '01'), isNull);
+      final files = await store.item(PictureSet.stories, '01');
       expect(
         [for (final file in files) file.readAsStringSync()],
         ['first picture', 'second one'],
       );
-      expect(release.asked, ['kids.json', 'kids.pack']);
+      expect(release.asked, ['stories.json', 'stories.pack']);
 
       release.online = false;
-      expect(await store.item(PictureSet.kids, '01'), hasLength(2));
+      expect(await store.item(PictureSet.stories, '01'), hasLength(2));
       expect(release.asked, hasLength(2));
-      expect((await store.onPhone(PictureSet.kids)).items, 1);
+      expect((await store.onPhone(PictureSet.stories)).items, 1);
 
-      await store.remove(PictureSet.kids);
-      expect(await store.kept(PictureSet.kids, '01'), isNull);
-      expect((await store.onPhone(PictureSet.kids)).bytes, 0);
+      await store.remove(PictureSet.stories);
+      expect(await store.kept(PictureSet.stories, '01'), isNull);
+      expect((await store.onPhone(PictureSet.stories)).bytes, 0);
     });
 
     test('downloading the lot says how far along it is', () async {
       final seen = <String>[];
       await store.all(
-        PictureSet.kids,
+        PictureSet.stories,
         onProgress: (done, total) => seen.add('$done of $total'),
       );
       expect(seen, ['1 of 1']);
@@ -160,21 +198,21 @@ void main() {
     test('say plainly what went wrong, and keep nothing bad', () async {
       release.published = false;
       await expectLater(
-        store.item(PictureSet.kids, '01'),
+        store.item(PictureSet.stories, '01'),
         says("aren't ready"),
       );
       release
         ..published = true
         ..online = false;
       await expectLater(
-        store.item(PictureSet.kids, '01'),
+        store.item(PictureSet.stories, '01'),
         says('Check your connection'),
       );
       release
         ..online = true
         ..damaged = true;
-      await expectLater(store.item(PictureSet.kids, '01'), says('damaged'));
-      expect(await store.kept(PictureSet.kids, '01'), isNull);
+      await expectLater(store.item(PictureSet.stories, '01'), says('damaged'));
+      expect(await store.kept(PictureSet.stories, '01'), isNull);
     });
   });
 
@@ -272,23 +310,35 @@ void main() {
       expect(find.text('Read to me'), findsOneWidget);
     });
 
-    testWidgets('both shelves open, and an engraving leads to its passage', (
-      tester,
-    ) async {
-      final closed = await show(
+    testWidgets('a story book lists its stories and opens one', (tester) async {
+      await show(
         tester,
-        StoriesScreen(repository: repository, stories: stories),
+        StoryBookScreen(
+          repository: repository,
+          book: storyBooks[1],
+          stories: stories,
+        ),
       );
-      expect(find.textContaining('1. '), findsWidgets);
-      await press(tester, find.text('Engravings'));
-      expect(find.textContaining('violence or nudity'), findsOneWidget);
+      final ninth = stories.all[8].title;
       await tester.scrollUntilVisible(
-        find.text('The creation of Eve'),
+        find.text(ninth),
         200,
         scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
-      await press(tester, find.text('The creation of Eve'));
+      await press(tester, find.text(ninth));
+      expect(
+        find.text('Page 1 of ${stories.all[8].frames.length}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an engraving leads to the verses it pictures', (tester) async {
+      final closed = await show(
+        tester,
+        ArtScreen(repository: repository, art: engraving(1)),
+      );
+      expect(find.textContaining('Gustave Doré'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Open in the reader'),
         200,
