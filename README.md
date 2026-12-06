@@ -54,6 +54,11 @@ If you know someone who has wanted to learn more and hit a price, send them here
   <img src="docs/site/img/screen-timeline.webp" width="170" alt="Timeline: about when each was written">
   <img src="docs/site/img/screen-sidebyside.webp" width="170" alt="Side by side: one story, several tellings">
   <img src="docs/site/img/screen-plans.webp" width="170" alt="Plans: nothing to fall behind on">
+  <br>
+  <img src="docs/site/img/screen-paths.webp" width="170" alt="Study paths: short readings in order">
+  <img src="docs/site/img/screen-step.webp" width="170" alt="Each step: read, think, look closer">
+  <img src="docs/site/img/screen-learn.webp" width="170" alt="By heart: verses that stay with you">
+  <img src="docs/site/img/screen-shelf.webp" width="170" alt="Bookshelf: see what you have read">
 </p>
 
 ## What you get
@@ -62,9 +67,13 @@ If you know someone who has wanted to learn more and hit a price, send them here
 - English with **Hebrew, Aramaic or Greek underneath** each verse of the Old and New Testament, which you can switch off
 - Dark, light and sepia looks, text from small to very large, and swiping between chapters
 - A **map above the chapter** that lights the places in the verses on your screen
+- The King James or American Standard under each verse if you want a second English. The King James is not offered in the United Kingdom for now
+- Pronunciations written so you can read them aloud
 - A short tour the first time you open it
 
 ### Study
+- **Study paths:** short readings in order with something to think about at each step. New to the Bible, the books left out, Abraham, David, Paul, prayer, forgiveness, worry, or any book a chapter at a time
+- **Learn verses by heart:** fill in the missing words, then say them from memory
 - Tap a verse to open its **words, cross-references, people, places and commentary**
 - The meaning and grammar of each word, with every verse that uses it
 - **More than 216,000 cross-references**, and a moving map of how verses connect
@@ -80,16 +89,20 @@ If you know someone who has wanted to learn more and hit a price, send them here
 - Pick one of the men for a book he never recorded and a fourth computer voice, Michael, reads it
 - Your phone's own voice, with nothing to download
 - Playback with the screen off, lock screen controls, speed, a sleep timer and offline downloads
+- **Christian radio** while you study, from worship and gospel to rock, rap and hymns. It needs the internet and is not offered in the United Kingdom for now
 
 ### Find your way
 - **The Guide:** say how you are feeling and get verses for it. What you type is never saved, and if it sounds like you are in danger, a crisis line comes first
 - One search for references, books, people and places, feelings, your notes, the dictionary and verses
-- Nine reading plans, from John in 21 days to the Old and New Testament in a year
+- Nine reading plans, from John in 21 days to the Old and New Testament in a year, or build your own and follow several at once
+- Reading lists you can put in order, share, hear read straight through or turn into a plan
+- A bookshelf showing how much of every book you have read
+- Return to where you were after following a link, and jump back to recent places
 - An optional daily reminder, off until you turn it on
 
 ### Keep what matters
-- Highlights, bookmarks and notes, with a backup you can save and restore
-- Share any verse
+- Highlights, bookmarks and notes in folders, with a backup you can save and restore
+- Share any verse as words or as a picture
 - Three home screen widgets (verse of the day, continue reading, today's reading), each in three looks
 
 <p align="center">
@@ -127,7 +140,7 @@ The rest are old writings that are not in any of these five Bibles. They are her
 
 ## Install
 
-For Android 7.0 or newer. About 76 MB. Not on the Google Play store.
+For Android 7.0 or newer. About 80 MB. Not on the Google Play store.
 
 1. On your phone, tap [**Download Gecko Bible**](https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk).
 2. Open the file when it finishes.
@@ -147,13 +160,13 @@ Yes. There is no price, no ads, no account and nothing to unlock.
 <details>
 <summary><strong>Does it work without internet?</strong></summary>
 <br>
-Yes. Reading, the study tools, maps, your notes and your phone's own voice all work offline. The other voices download a chapter the first time you play it, or a whole book ahead of time.
+Yes. Reading, the study tools, maps, your notes and your phone's own voice all work offline. The other voices download a chapter the first time you play it, or a whole book ahead of time. Radio always needs the internet.
 </details>
 
 <details>
 <summary><strong>What about my privacy?</strong></summary>
 <br>
-There are no ads and there is no account. The app itself goes online only to look for a new version, which you can turn off, and to fetch a voice when you ask to hear it. Your notes are never sent to me.
+There are no ads and there is no account, and your notes are never sent to me. The app goes online only to look for a new version, which you can turn off, to fetch a voice you ask to hear, to play radio and to open links you tap. The <a href="https://ghostkrampus.github.io/Gecko-Bible/privacy.html">privacy page</a> says what each of those can see.
 </details>
 
 <details>
@@ -189,6 +202,8 @@ No. Gecko Bible is for Android.
 - Cross-references: [OpenBible.info](https://www.openbible.info), CC BY
 - Map shapes: Natural Earth (public domain)
 - Computer voices: Kokoro-82M (Apache License 2.0)
+- King James Version (public domain except in the United Kingdom, where the rights are the Crown's) and American Standard Version of 1901 (public domain)
+- Radio station list: [Radio Browser](https://www.radio-browser.info); stations play from their broadcasters
 
 The complete list is in the app, under About.
 

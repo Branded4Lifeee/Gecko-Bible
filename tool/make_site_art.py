@@ -194,6 +194,10 @@ SCREENS = (
     ("timeline", "Timeline", "About when each was written"),
     ("sidebyside", "Side by side", "One story, several tellings"),
     ("plans", "Plans", "Nothing to fall behind on"),
+    ("paths", "Study paths", "Short readings in order"),
+    ("step", "Each step", "Read, think, look closer"),
+    ("learn", "By heart", "Verses that stay with you"),
+    ("shelf", "Bookshelf", "See what you have read"),
 )
 
 
