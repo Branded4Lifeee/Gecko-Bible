@@ -144,8 +144,8 @@ class TodayScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${_days[time.weekday - 1]} ${time.day} '
-                                '${_months[time.month - 1]}'
+                        '${_days[time.weekday - 1]}, '
+                                '${_months[time.month - 1]} ${time.day}'
                             .toUpperCase(),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,

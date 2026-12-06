@@ -4,6 +4,7 @@
 - Picture stories for children: fifty stories from Open Bible Stories, a picture on every page, read aloud by your phone's voice if you like
 - Engravings for grown-ups: a hundred by Gustave Doré, each beside the passage it pictures
 - Story words work offline. Pictures are fetched when you open a story, or all at once, and stay on your phone until you remove them
+- Study path headings no longer run off the screen with very large text, and the voice button on Listen is easier to tap
 
 ## 0.18.0 (2026-12-05)
 - Study paths: guided readings with something to think about at each step. New to the Bible, the books left out, Abraham, David, Paul, prayer, forgiveness, worry, original-language words, or any book chapter by chapter

@@ -211,9 +211,6 @@ class _ListenScreenState extends State<ListenScreen>
                   overflow: TextOverflow.ellipsis,
                 ),
                 TextButton.icon(
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
                   icon: const Icon(Icons.record_voice_over, size: 16),
                   label: Text(
                     active ? player.reader.name : 'Choose a voice',

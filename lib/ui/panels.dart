@@ -13,10 +13,14 @@ class SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 22, 0, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
+      // With large words, what follows the heading drops to its own line.
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
               text.toUpperCase(),
               style: TextStyle(
                 color: Theme.of(context).colorScheme.primary,
@@ -25,9 +29,9 @@ class SectionLabel extends StatelessWidget {
                 letterSpacing: 2.4,
               ),
             ),
-          ),
-          ?trailing,
-        ],
+            ?trailing,
+          ],
+        ),
       ),
     );
   }

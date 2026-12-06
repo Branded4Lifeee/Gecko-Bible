@@ -267,4 +267,33 @@ void main() {
     final copy = newData()..restore(data.backup());
     expect(copy.steps('david')[0]!.answer, 'Seen from inside');
   });
+
+  testWidgets('a step fits a small phone with very large words', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final settings = await newSettings();
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: StepScreen(
+          repository: repository,
+          userData: newData(),
+          settings: settings,
+          path: studyPaths.first,
+          index: 0,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Anything that ran off the side would fail the test by itself.
+    expect(find.text('Open in reader'), findsWidgets);
+  });
 }

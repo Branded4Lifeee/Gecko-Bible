@@ -1,9 +1,22 @@
 # Gecko Bible handoff
 
-Version 0.18.0, not yet published (the last published version is 0.17.0).
+Version 0.19.0, not yet published (the last published version is 0.18.0).
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.19.0
+- Picture stories for children and engravings for grown-ups (below)
+- Study path headings fit very large text, a larger voice button on Listen, and the date on Today in American order
+
+## Picture stories
+- Code in lib/stories/. A card on Today opens it. Story words, titles and a small picture of each ship in the app (assets/stories.json, assets/stories/).
+- Full pictures live in the release `pictures-1` of this repository: two packs, each with a list of where every item sits and its checksum. The app fetches one story or engraving as a range of a pack and keeps it until "Remove pictures".
+- The publish run makes that release the first time (the `pictures` job in .github/workflows/build.yml). Until then the app says the pictures aren't ready. It downloads about 825 MB of sources on GitHub, which takes a few minutes.
+- `tool/build_pictures.py` makes the packs and what ships in the app. Covers are chosen by hand (`COVERS`), as are the engravings' titles and passages (`ENGRAVINGS`).
+- To change a published pack, give the new one a new release name (`pictures-2`) in the app and the workflow; installed versions go on using the old one.
+- The story words must stay exactly as published: the name "unfoldingWord® Open Bible Stories" is a trademark that requires it.
+- Only 2 of the 100 engravings are from the Apocrypha (Bel, and Heliodorus). A fuller set of Doré's plates has more.
 
 ## New in 0.18.0
 - Study paths and learning verses by heart (below)
@@ -211,7 +224,7 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | 16 Personal study | Mostly done | Full-text index |
 | 17 Audio | Built | Make the voices (Voices workflow); try on a phone |
 | 18-19 | Not started | |
-| 20 Release | Started | Privacy policy, app bundle, store listing, testers |
+| 20 Release | Started | App bundle, testers. Privacy page done; store listing in notes/STORE_LISTING.md, tester checklist in notes/TESTING.md |
 
 ## Layout
 | Path | Contents |
@@ -228,6 +241,7 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | lib/study/ | Living panel, Study view, word, name and dictionary screens, commentary |
 | lib/study/chapter_map.dart, bible_map.dart | Map over the text and full map |
 | lib/study/paths_content.dart, paths_screen.dart | Study paths: their text and their screens |
+| lib/stories/, tool/build_pictures.py | Picture stories: screens, downloads and the pack maker |
 | lib/memory/ | Learning verses by heart |
 | lib/compare/, lib/connect/, lib/library/ | Compare and side by side, connection map, library and timeline |
 | lib/guide/ | Guide screen; feelings and their verses in guide_content.dart |
@@ -274,6 +288,7 @@ Flutter 3.50.1.
     python3 tool/make_widgets.py
     python3 tool/make_widget_art.py
     python3 tool/render_widget_looks.py
+    python3 tool/build_pictures.py --text <zip> --pictures <zip> --engravings <zip> --out build/pictures --assets
 
 The second folder for build_writings.py holds `eng-web/`, `enoch/` and `jub/`. After rebuilding any bundled database, raise `BibleRepository.contentVersion`. Raise the version in `pubspec.yaml` and `appVersion` and `appBuild` in lib/app_info_screen.dart together, and add the version to CHANGELOG.md.
 
@@ -289,7 +304,7 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 - New books and their study data go in `writings.db.gz` (under 2 MB), so the 28 MB `bible.db.gz` does not need to change for them.
 
 ## Before sharing widely
-- Install on a phone and try it. With an earlier published version installed, publishing 0.16.0 shows the update message.
+- Install on a phone and try it (notes/TESTING.md). With an earlier published version installed, a new publish shows the update message.
 - Choose a license (or decide to keep the code closed). The public repository has none.
 - Published versions are signed with the current key (notes/SIGNING.md). Changing it later means everyone uninstalls once.
 - Have someone knowledgeable read the book dates, introductions, section explanations and feeling verses.
@@ -298,6 +313,7 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 ## Known issues
 
 ### Not tried on a phone
+- Picture stories: downloading, read-aloud page turning and zooming have only been tested with stand-ins.
 - Radio: not heard on a phone, and the live station list has not been seen (tests use a stand-in). Check playing with the screen off, calls interrupting, switching between Wi-Fi and mobile data, and which stations come up under each style.
 - K-LOVE: their page has not been tried in the app's web view (tests use a stand-in). Check that it plays, keeps playing after Back, and how long it lasts with the screen off.
 - Today screen, search, chapter map, call button, update check and download, map and GitHub link. Check shader, blur and motion for speed and battery.
