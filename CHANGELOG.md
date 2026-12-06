@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.22.1 (2026-12-06)
+- On a small phone, or with the largest text, the covers row now scrolls so the words and the "Take it down" button below it can be reached, instead of running off the screen. The book now leaves from where its row stands
+
 ## 0.22.0 (2026-12-06)
 - Browse the covers: beside each section's name on the shelves there is a small button that sets its books in a row, face out, to swipe through. Touch a book at the side to bring it forward, or "Take it down" to see its cover and open it. A screen reader can step through the row too
 

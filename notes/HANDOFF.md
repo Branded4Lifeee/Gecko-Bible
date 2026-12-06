@@ -1,9 +1,12 @@
 # Gecko Bible handoff
 
-Version 0.22.0, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1, 0.19.2, 0.20.0 and 0.21.0 are also waiting.
+Version 0.22.1, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1, 0.19.2, 0.20.0 and 0.21.0 are also waiting.
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.22.1
+- The carousel page scrolls (a `CustomScrollView`: the heading and row, then the words in a `SliverFillRemaining`), so a short screen or large text no longer overflows. `_take` asks the row's `RenderBox` (`_row` key) where it is for the fly-from position. test/shelves_small_test.dart runs shelves, cover, open book and carousel at 320x568 with text 1x and 2x.
 
 ## New in 0.22.0
 - Carousel of covers for a shelf section (below)

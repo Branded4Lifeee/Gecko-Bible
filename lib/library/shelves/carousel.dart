@@ -195,6 +195,9 @@ class _ShelfCarouselState extends State<ShelfCarousel>
   /// forward, and not while the row is moving.
   late final ValueNotifier<int> _shown = ValueNotifier(_index);
 
+  /// The row of covers, to find where it stands on the screen.
+  final _row = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -256,7 +259,12 @@ class _ShelfCarouselState extends State<ShelfCarousel>
 
   Future<void> _take(int index) async {
     final width = MediaQuery.sizeOf(context).width;
-    final top = MediaQuery.paddingOf(context).top + 96;
+    // The row can be scrolled, and sit lower under large text, so it is asked
+    // where it is.
+    final box = _row.currentContext?.findRenderObject() as RenderBox?;
+    final top = box != null && box.attached
+        ? box.localToGlobal(Offset.zero).dy
+        : MediaQuery.paddingOf(context).top + 96;
     final spec = _specs[index];
     final passage = await takeDown(
       context,
@@ -280,67 +288,84 @@ class _ShelfCarouselState extends State<ShelfCarousel>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(height: top + 8),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(60, 8, 20, 0),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    widget.section,
-                    style: const TextStyle(
-                      fontFamily: 'Spectral',
-                      fontSize: 30,
-                      height: 1.15,
-                      color: ivory,
-                    ),
-                  ),
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(60, 4, 20, 0),
-                child: Text(
-                  'Swipe to turn through the shelf',
-                  style: TextStyle(fontSize: 14.5, color: mist),
-                ),
-              ),
-              const SizedBox(height: 8),
-              LayoutBuilder(
-                builder: (context, box) => ValueListenableBuilder<int>(
-                  valueListenable: _shown,
-                  builder: (context, index, child) {
-                    final last = _books.length - 1;
-                    return Semantics(
-                      label: 'Covers of ${widget.section}',
-                      value: _books[index].name,
-                      increasedValue: index < last
-                          ? _books[index + 1].name
-                          : null,
-                      decreasedValue: index > 0 ? _books[index - 1].name : null,
-                      onIncrease: index < last ? () => _goTo(index + 1) : null,
-                      onDecrease: index > 0 ? () => _goTo(index - 1) : null,
-                      child: child,
-                    );
-                  },
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onHorizontalDragUpdate: _drag,
-                    onHorizontalDragEnd: _release,
-                    onTapUp: (tap) => _tap(tap.localPosition.dx, box.maxWidth),
-                    child: ExcludeSemantics(
-                      child: RepaintBoundary(
-                        child: CustomPaint(
-                          size: Size(box.maxWidth, carouselHeight),
-                          painter: _RowPainter(_specs, _position),
+          // The page scrolls where the screen is too short for the row and
+          // the words under it, as on a small phone or with large text.
+          CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: top + 8),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(60, 8, 20, 0),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          widget.section,
+                          style: const TextStyle(
+                            fontFamily: 'Spectral',
+                            fontSize: 30,
+                            height: 1.15,
+                            color: ivory,
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(60, 4, 20, 0),
+                      child: Text(
+                        'Swipe to turn through the shelf',
+                        style: TextStyle(fontSize: 14.5, color: mist),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    LayoutBuilder(
+                      key: _row,
+                      builder: (context, box) => ValueListenableBuilder<int>(
+                        valueListenable: _shown,
+                        builder: (context, index, child) {
+                          final last = _books.length - 1;
+                          return Semantics(
+                            label: 'Covers of ${widget.section}',
+                            value: _books[index].name,
+                            increasedValue: index < last
+                                ? _books[index + 1].name
+                                : null,
+                            decreasedValue: index > 0
+                                ? _books[index - 1].name
+                                : null,
+                            onIncrease: index < last
+                                ? () => _goTo(index + 1)
+                                : null,
+                            onDecrease: index > 0
+                                ? () => _goTo(index - 1)
+                                : null,
+                            child: child,
+                          );
+                        },
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onHorizontalDragUpdate: _drag,
+                          onHorizontalDragEnd: _release,
+                          onTapUp: (tap) =>
+                              _tap(tap.localPosition.dx, box.maxWidth),
+                          child: ExcludeSemantics(
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                size: Size(box.maxWidth, carouselHeight),
+                                painter: _RowPainter(_specs, _position),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Expanded(
+              SliverFillRemaining(
+                hasScrollBody: false,
                 child: ValueListenableBuilder<int>(
                   valueListenable: _shown,
                   builder: (context, index, _) => _details(_books[index]),
@@ -355,6 +380,9 @@ class _ShelfCarouselState extends State<ShelfCarousel>
               tooltip: 'Back to the shelves',
               icon: const Icon(Icons.arrow_back),
               color: ivory,
+              style: IconButton.styleFrom(
+                backgroundColor: deep.withValues(alpha: .6),
+              ),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ),
@@ -367,7 +395,7 @@ class _ShelfCarouselState extends State<ShelfCarousel>
     final dots = _books.length;
     final here = _books.indexOf(book);
     final from = (here - 7).clamp(0, (dots - 15).clamp(0, dots));
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
       child: Column(
         children: [

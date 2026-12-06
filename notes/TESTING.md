@@ -51,6 +51,7 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Does anything stutter on the pages, on this phone?
 - [ ] Beside a section name on the shelves, tap the small carousel button. Do the covers swipe smoothly, and does touching a book at the side bring it forward?
 - [ ] Tap "Take it down" in the row, then Open the book. Does Back return to the row?
+- [ ] Turn the text size to the largest in the phone's settings. Do the shelves, the cover, the open book and the covers row all stay readable? On the covers row, can you scroll down to the title, notes and "Take it down" button?
 
 ## Topics and reading guides (0.19.2 and later)
 - [ ] Study, Topics: search "faith", "shepherd", "Abdon". Does a topic's page list passages you can tap, and does tapping one open the reader there?
