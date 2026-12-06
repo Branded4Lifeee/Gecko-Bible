@@ -58,6 +58,12 @@ class DisplaySheet extends StatelessWidget {
             onChanged: (value) => settings.showArt = value,
           ),
           SwitchListTile(
+            title: const Text('Footnote marks'),
+            subtitle: const Text('Tap a small letter to read the note'),
+            value: settings.showNotes,
+            onChanged: (value) => settings.showNotes = value,
+          ),
+          SwitchListTile(
             title: const Text('Mark chapters read'),
             subtitle: const Text('When you reach the end of one'),
             value: settings.autoRead,

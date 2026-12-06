@@ -9,6 +9,7 @@ import '../art/art_block.dart';
 import '../art/art_places.dart';
 import '../compare/compare_screen.dart';
 import '../data/bible_repository.dart';
+import '../data/layout.dart';
 import '../data/progress.dart';
 import '../data/user_data.dart';
 import '../lists/lists_screen.dart';
@@ -60,6 +61,12 @@ class ReaderScreen extends StatefulWidget {
 class ReaderScreenState extends State<ReaderScreen> {
   late Passage passage;
   late List<Verse> verses;
+
+  /// How the verses are set: lines, gaps and footnotes.
+  late ChapterSetting layout;
+
+  /// Verses whose footnotes are unfolded, by `Verse.ord`.
+  final notesOpen = <int>{};
   late List<GlobalKey> verseKeys;
   late List<ChapterPlace> places;
   final pageKey = GlobalKey();
@@ -257,6 +264,8 @@ class ReaderScreenState extends State<ReaderScreen> {
     passage = next;
     unfolded = null;
     verses = widget.repository.chapter(next);
+    layout = widget.repository.setting(next);
+    notesOpen.clear();
     verseKeys = [for (final _ in verses) GlobalKey()];
     places = widget.repository.placesIn(next);
     inView.value = const {};
@@ -478,6 +487,10 @@ class ReaderScreenState extends State<ReaderScreen> {
     // After the text is laid out, see what is on screen.
     WidgetsBinding.instance.addPostFrameCallback((_) => _look());
     final marks = widget.userData.chapter(passage);
+    final numberChars = verses.fold(
+      2,
+      (most, verse) => verse.label.length > most ? verse.label.length : most,
+    );
     final beside = widget.repository.translations.contains(settings.beside)
         ? settings.beside
         : null;
@@ -532,6 +545,16 @@ class ReaderScreenState extends State<ReaderScreen> {
                         mark: marks[verse.number] ?? const Mark(),
                         beside: other[verse.number],
                         besideName: beside?.short ?? '',
+                        setting: layout.of(verse.ord),
+                        inLines: layout.inLines,
+                        numberChars: numberChars,
+                        showNotes: settings.showNotes,
+                        notesOpen: notesOpen.contains(verse.ord),
+                        onNotes: () => setState(
+                          () => notesOpen.contains(verse.ord)
+                              ? notesOpen.remove(verse.ord)
+                              : notesOpen.add(verse.ord),
+                        ),
                         onTap: () {
                           HapticFeedback.selectionClick();
                           setState(

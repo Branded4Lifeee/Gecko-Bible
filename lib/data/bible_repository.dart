@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'layout.dart';
 import 'merge_writings.dart';
 import 'region.dart';
 import 'study_repository.dart';
@@ -161,12 +162,18 @@ enum Translation {
 }
 
 class BibleRepository {
-  BibleRepository(this._db, [this._translations])
+  BibleRepository(this._db, [this._translations, this._layout])
     : books = _loadBooks(_db),
       study = StudyRepository(_db);
 
   /// The older translations; null where they were not unpacked.
   final Database? _translations;
+
+  /// Lines, paragraph gaps and footnotes; null where it was not unpacked.
+  final Database? _layout;
+
+  /// Bump when layout.db.gz changes.
+  static const layoutVersion = 1;
 
   /// Bump when translations.db.gz changes.
   static const translationsVersion = 1;
@@ -209,9 +216,16 @@ class BibleRepository {
       await _unpack('assets/translations.db.gz', partial);
       await partial.rename(other.path);
     }
+    final setting = File('${directory.path}/layout-$layoutVersion.db');
+    if (!setting.existsSync()) {
+      final partial = File('${setting.path}.partial');
+      await _unpack('assets/layout.db.gz', partial);
+      await partial.rename(setting.path);
+    }
     return BibleRepository(
       sqlite3.open(file.path, mode: OpenMode.readOnly),
       sqlite3.open(other.path, mode: OpenMode.readOnly),
+      sqlite3.open(setting.path, mode: OpenMode.readOnly),
     );
   }
 
@@ -237,6 +251,47 @@ class BibleRepository {
               const <Row>[])
         row['number'] as int: row['text'] as String,
   };
+
+  /// How the verses of a chapter are set: lines, gaps and footnotes. Empty
+  /// where the chapter is plain text or the layout is not to be had.
+  ChapterSetting setting(Passage passage) {
+    final layout = _layout;
+    if (layout == null) return ChapterSetting.none;
+    final starts = <int, List<(int, int)>>{};
+    final gaps = <int>{};
+    for (final row in layout.select(
+      'SELECT ord, gap, lines FROM layout WHERE book = ? AND chapter = ?',
+      [passage.book, passage.chapter],
+    )) {
+      final order = row['ord'] as int;
+      if (row['gap'] == 1) gaps.add(order);
+      final lines = row['lines'] as String;
+      if (lines.isNotEmpty) {
+        starts[order] = [
+          for (final piece in lines.split(','))
+            (int.parse(piece.split(':')[0]), int.parse(piece.split(':')[1])),
+        ];
+      }
+    }
+    final notes = <int, List<Footnote>>{};
+    for (final row in layout.select(
+      'SELECT ord, at, text FROM note WHERE book = ? AND chapter = ? '
+      'ORDER BY ord, n',
+      [passage.book, passage.chapter],
+    )) {
+      (notes[row['ord'] as int] ??= []).add(
+        Footnote(row['at'] as int, row['text'] as String),
+      );
+    }
+    return ChapterSetting({
+      for (final order in {...gaps, ...starts.keys, ...notes.keys})
+        order: VerseSetting(
+          gap: gaps.contains(order),
+          starts: starts[order] ?? const [],
+          notes: notes[order] ?? const [],
+        ),
+    });
+  }
 
   static Future<void> _unpack(String asset, File target) async {
     final packed = await rootBundle.load(asset);
@@ -622,5 +677,6 @@ class BibleRepository {
   void close() {
     _db.close();
     _translations?.close();
+    _layout?.close();
   }
 }

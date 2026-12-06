@@ -28,6 +28,13 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Study: open each of the eight bands. Maps: search a place
 - [ ] Mine: open each row
 
+## Poetry and footnotes (0.19.1 and later)
+- [ ] Psalms 3, 23 and 119, Proverbs 1, Job 3: are the lines and indents easy to follow with small and very large text? Does "Selah" sit at the right?
+- [ ] Genesis 1:3 and Psalms 3:2: tap the small gold letter. Does the note open under the verse, and close when tapped again?
+- [ ] Reading display sheet: turn off "Footnote marks". Do the letters go?
+- [ ] Is a chapter that mixes prose and poetry (Genesis 1, Exodus 15) readable?
+- [ ] Listen to a psalm: does the highlight still follow the words?
+
 ## Story books and art (0.19.0 and later)
 - [ ] Library: open a story book and a story. Do the pictures arrive, and how long do they take?
 - [ ] Tap "Read to me": does it read, light the word and turn the pages?

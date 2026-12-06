@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.1 (2026-12-06)
+- Poetry is now set as poetry: the Psalms, Proverbs, Job, the prophets and the songs elsewhere keep their lines and indents, with "Selah" at the right. Genealogies and lists keep their lines too
+- A small gap opens where a paragraph or stanza begins
+- Footnotes from the Berean Standard Bible appear as small gold letters after the word they belong to, 4,846 in all. Tap a letter to read the note, and tap it again to close it
+- "Footnote marks" in the reading display sheet turns the letters off
+- The verse text, search and voice timings are unchanged. The layout is kept in a file of its own
+
 ## 0.19.0 (2026-12-05)
 - A new look for the whole app, in lapis and gold, with five places along the bottom: Today, Read, Study, Library and Mine
 - Today is calmer: one large button to read or carry on, and a Listen button beside it. Everything else has moved to where you would look for it

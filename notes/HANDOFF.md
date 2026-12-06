@@ -1,9 +1,23 @@
 # Gecko Bible handoff
 
-Version 0.19.0, not yet published (the last published version is 0.18.0).
+Version 0.19.1, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it).
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.19.1
+- Poetry in lines and footnotes in the reader (below)
+
+## Footnotes and poetry layout
+- `python3 tool/build_layout.py <sources-dir>` (the folder tool/build_db.py reads) writes assets/layout.db.gz. It re-parses the BSB USFM exactly as build_db.py does, so every verse's text is rebuilt and compared with assets/bible.db.gz first; a verse that does not match is left out and printed. Run it after any change to the English text or to tool/build_db.py's parsing.
+- Two tables, keyed by (book, chapter, ord): `layout` (gap before, and the line starts and levels as offsets in the verse's text, counted in UTF-16 code units) and `note` (offset and text). The words are not copied, so search, voice timings and every other reader of the text are untouched.
+- Levels: 1 to 4 indent steps (`\q1` to `\q4`, `\li1` to `\li4`), 0 a line that runs from the margin, 7 a line set at the right (`\qr`, "Selah"), 8 centered.
+- Covers the 66 BSB books (4,846 footnotes) and the poetry of the Apocrypha from the WEB files, without notes; the Apocrypha's translators' notes are the older ones in study.db.
+- lib/data/layout.dart has the types; `BibleRepository.setting(passage)` reads a chapter and returns a `ChapterSetting`. The database is unpacked once to `layout-1.db` (bump `BibleRepository.layoutVersion` when the asset changes) and is optional: without it the reader shows plain text.
+- lib/reader/verse_tile.dart draws verses. A chapter is "in lines" when any verse has more than one line or an indented one; then a verse with lines gets its number in a margin and each line at its indent. Everything else is running text with the number in front. Footnote marks are `WidgetSpan`s whose `Semantics` label is "Footnote a"; tapping opens the notes under the verse. The reader keeps which are open in `notesOpen`.
+- No hanging indent: a wrapped line goes back to its own line's indent. Flutter has no text indent, so a true hang needs measuring the first line.
+- "Footnote marks" in the reading display sheet is `Settings.showNotes`.
+- The BSB source says "A Psalms of David" in the title of Psalm 3; the text is the publisher's.
 
 ## New in 0.19.0
 - A new look for the whole app ("Gallery"): lapis and gold, five tabs (Today, Read, Study, Library, Mine), a Doré engraving heading each page (below)
@@ -225,7 +239,7 @@ All of them also have names matched by spelling and English dictionary lookup. N
 |---|---|---|
 | 1 Foundation | Mostly done | Install check on a real phone; code license undecided |
 | 2 App shell | Mostly done | Choose Greek font |
-| 3 English database | Mostly done | Footnotes and poetry layout of the 66 books are dropped |
+| 3 English database | Done | Footnotes and poetry layout are in layout.db.gz |
 | 4 Hebrew/Aramaic | Mostly done | Check marks on a phone |
 | 5 Greek | Mostly done | Bundle Greek font; 3 unplaced verses |
 | 6 Navigation | Mostly done | Review verse alignment |

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
+import '../data/layout.dart';
 import '../data/user_data.dart';
 import '../study/mark_bar.dart';
 
@@ -16,6 +17,12 @@ class VerseTile extends StatelessWidget {
     this.panel,
     this.beside,
     this.besideName = '',
+    this.setting = VerseSetting.plain,
+    this.inLines = false,
+    this.numberChars = 2,
+    this.showNotes = true,
+    this.notesOpen = false,
+    this.onNotes,
   });
 
   final Verse verse;
@@ -32,6 +39,22 @@ class VerseTile extends StatelessWidget {
   final String? beside;
   final String besideName;
 
+  /// Lines, a gap above and footnotes, if the verse has any.
+  final VerseSetting setting;
+
+  /// Whether the chapter is poetry or a list, so verses are set in lines.
+  final bool inLines;
+
+  /// The widest verse number in the chapter, so lines of poetry line up.
+  final int numberChars;
+
+  /// Whether footnote marks show in the text.
+  final bool showNotes;
+
+  /// Whether the notes are unfolded under the verse.
+  final bool notesOpen;
+  final VoidCallback? onNotes;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -41,6 +64,8 @@ class VerseTile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (setting.gap && verse.heading == null)
+          SizedBox(height: textSize * 0.55),
         if (verse.heading case final heading?)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -62,23 +87,16 @@ class VerseTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text.rich(
-                  TextSpan(
-                    text: isTitle
-                        ? verse.english
-                        : '${verse.label}  ${verse.english}',
-                    children: [
-                      if (mark.bookmarked) _icon(Icons.bookmark),
-                      if (mark.note.isNotEmpty) _icon(Icons.note),
-                    ],
+                _words(theme, isTitle),
+                if (showNotes && setting.notes.isNotEmpty)
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: notesOpen
+                        ? _notes(theme)
+                        : const SizedBox(width: double.infinity),
                   ),
-                  style: TextStyle(
-                    fontFamily: 'Spectral',
-                    fontSize: textSize,
-                    height: 1.55,
-                    fontStyle: isTitle ? FontStyle.italic : null,
-                  ),
-                ),
                 if (beside case final other?)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
@@ -129,6 +147,195 @@ class VerseTile extends StatelessWidget {
       ],
     );
   }
+
+  /// The English: running text with the number in front, or lines of poetry
+  /// with the number in a margin of its own.
+  Widget _words(ThemeData theme, bool isTitle) {
+    final style = TextStyle(
+      fontFamily: 'Spectral',
+      fontSize: textSize,
+      height: 1.55,
+      fontStyle: isTitle ? FontStyle.italic : null,
+    );
+    final text = verse.english;
+    final icons = [
+      if (mark.bookmarked) _icon(Icons.bookmark),
+      if (mark.note.isNotEmpty) _icon(Icons.note),
+    ];
+    final lines = inLines && !isTitle
+        ? setting.lines(text)
+        : const <VerseLine>[];
+    if (lines.isEmpty) {
+      return Text.rich(
+        TextSpan(
+          children: [
+            if (!isTitle) TextSpan(text: '${verse.label}  '),
+            ..._spans(theme, 0, text.length, text.length),
+            ...icons,
+          ],
+        ),
+        style: style,
+      );
+    }
+    final margin = textSize * 0.62 * numberChars.clamp(2, 6) + 6;
+    final step = textSize * 1.15;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, line) in lines.indexed)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              SizedBox(
+                width: margin,
+                child: i == 0
+                    ? Text(
+                        verse.label,
+                        style: TextStyle(
+                          fontFamily: 'Spectral',
+                          fontSize: textSize * 0.72,
+                          height: 1.55 / 0.72,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                    : null,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(left: line.indent * step),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        ..._spans(
+                          theme,
+                          line.from,
+                          line.to,
+                          i + 1 < lines.length
+                              ? setting.starts[i + 1].$1
+                              : text.length,
+                        ),
+                        if (i == lines.length - 1) ...icons,
+                      ],
+                    ),
+                    style: line.atRight || line.centered
+                        ? style.copyWith(
+                            fontStyle: FontStyle.italic,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          )
+                        : style,
+                    textAlign: line.atRight
+                        ? TextAlign.right
+                        : line.centered
+                        ? TextAlign.center
+                        : TextAlign.start,
+                  ),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  /// The words from [from] to [to], with a mark after each word that has a
+  /// footnote. Notes up to [limit] belong to this stretch.
+  List<InlineSpan> _spans(ThemeData theme, int from, int to, int limit) {
+    final text = verse.english;
+    final spans = <InlineSpan>[];
+    var at = from;
+    if (showNotes) {
+      for (final (n, note) in setting.notes.indexed) {
+        if (note.at > limit ||
+            (note.at <= from && !(note.at == 0 && from == 0))) {
+          continue;
+        }
+        final cut = note.at.clamp(from, to);
+        if (cut > at) spans.add(TextSpan(text: text.substring(at, cut)));
+        at = cut;
+        spans.add(_mark(theme, n));
+      }
+    }
+    if (at < to) spans.add(TextSpan(text: text.substring(at, to)));
+    return spans;
+  }
+
+  /// A small raised letter that opens the notes.
+  InlineSpan _mark(ThemeData theme, int n) => WidgetSpan(
+    alignment: PlaceholderAlignment.middle,
+    child: Semantics(
+      button: true,
+      label: 'Footnote ${VerseSetting.letter(n)}',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onNotes,
+        child: SizedBox(
+          width: 14,
+          height: 30,
+          child: Align(
+            alignment: const Alignment(-0.5, -0.55),
+            child: Text(
+              VerseSetting.letter(n),
+              style: TextStyle(
+                fontFamily: 'Spectral',
+                fontSize: textSize * 0.62,
+                fontWeight: FontWeight.w600,
+                height: 1,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  /// The footnotes, each under its letter.
+  Widget _notes(ThemeData theme) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onNotes,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 2),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(
+              color: theme.colorScheme.primary.withValues(alpha: 0.6),
+              width: 2,
+            ),
+          ),
+        ),
+        padding: const EdgeInsets.only(left: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (n, note) in setting.notes.indexed)
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '${VerseSetting.letter(n)}  ',
+                      style: TextStyle(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    TextSpan(text: note.text),
+                  ],
+                ),
+                style: TextStyle(
+                  fontFamily: 'Spectral',
+                  fontSize: textSize * 0.78,
+                  height: 1.45,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   InlineSpan _icon(IconData icon) => WidgetSpan(
     alignment: PlaceholderAlignment.middle,

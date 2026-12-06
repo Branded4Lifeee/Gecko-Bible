@@ -46,6 +46,11 @@ class Settings extends ChangeNotifier {
 
   set showArt(bool value) => _save(_store.setBool('showArt', value));
 
+  /// Whether small marks in the text open the translators' footnotes.
+  bool get showNotes => _store.getBool('showNotes') ?? true;
+
+  set showNotes(bool value) => _save(_store.setBool('showNotes', value));
+
   set showMap(bool value) => _save(_store.setBool('showMap', value));
 
   /// Who reads aloud: a Voice's id.

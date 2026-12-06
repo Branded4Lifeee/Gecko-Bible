@@ -53,4 +53,4 @@ Books and reference
 - Problems: https://github.com/GhostKrampus/Gecko-Bible/issues
 
 ## Screenshots to use
-From docs/site/img, in this order: screen-today, screen-hebrew, screen-verse, screen-listen, screen-map, screen-library, screen-connect, screen-feeling. Add a story book screen and an art-beside-scripture screen once 0.19.0 is published. Stores may ask for screenshots taken on a real phone.
+From docs/site/img, in this order: screen-today, screen-read, screen-verse, screen-listen, screen-map, screen-library, screen-storybooks, screen-art. Stores may ask for screenshots taken on a real phone.
