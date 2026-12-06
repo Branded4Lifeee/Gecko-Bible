@@ -1,0 +1,1017 @@
+// Kept as the starting point for the 0.20 immersive library. To run it, copy
+// this to test/mockup_test.dart beside a helper that provides setUpShots()
+// (loads the app fonts and opens the test repository as `repository`), then
+// `flutter test test/mockup_test.dart` (VIDEO=1 writes frames for a clip).
+// Mockup for the 0.20 immersive library: shelf, pull a book down, open it,
+// original text lights gold, then the English in a blue-white glow.
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gecko_bible/data/bible_repository.dart';
+
+import 'zz_shot_head.dart';
+
+final out = Platform.environment['OUT'] ?? 'build/mockup';
+const sw = 390.0, sh = 844.0;
+const gold = Color(0xffe2b65c);
+const ivory = Color(0xfff4f0e4);
+const mist = Color(0xffb3bcd9);
+const deep = Color(0xff070c20);
+
+// ---------- projection ----------
+
+class P3 {
+  const P3(this.x, this.y, this.z);
+  final double x, y, z;
+}
+
+const vp = Offset(sw / 2, 470);
+const camera = 1900.0;
+
+Offset project(P3 p) {
+  final s = camera / (camera - p.z);
+  return vp + Offset(p.x - vp.dx, p.y - vp.dy) * s;
+}
+
+/// Maps a [w] by [h] rectangle onto four points on the screen.
+Float64List onto(double w, double h, List<Offset> q) {
+  final dx1 = q[1].dx - q[2].dx,
+      dx2 = q[3].dx - q[2].dx,
+      dx3 = q[0].dx - q[1].dx + q[2].dx - q[3].dx;
+  final dy1 = q[1].dy - q[2].dy,
+      dy2 = q[3].dy - q[2].dy,
+      dy3 = q[0].dy - q[1].dy + q[2].dy - q[3].dy;
+  var g = 0.0, k = 0.0;
+  if (dx3.abs() > 1e-9 || dy3.abs() > 1e-9) {
+    final det = dx1 * dy2 - dx2 * dy1;
+    g = (dx3 * dy2 - dx2 * dy3) / det;
+    k = (dx1 * dy3 - dx3 * dy1) / det;
+  }
+  final a = q[1].dx - q[0].dx + g * q[1].dx, b = q[3].dx - q[0].dx + k * q[3].dx;
+  final d = q[1].dy - q[0].dy + g * q[1].dy, e = q[3].dy - q[0].dy + k * q[3].dy;
+  return Float64List.fromList([
+    a / w, d / w, 0, g / w, //
+    b / h, e / h, 0, k / h,
+    0, 0, 1, 0,
+    q[0].dx, q[0].dy, 0, 1,
+  ]);
+}
+
+void face(
+  Canvas c,
+  List<P3> corners,
+  Size size,
+  void Function(Canvas, Size) paint, {
+  double shading = 1,
+}) {
+  final q = [for (final p in corners) project(p)];
+  var area = 0.0;
+  for (var i = 0; i < 4; i++) {
+    final a = q[i], b = q[(i + 1) % 4];
+    area += a.dx * b.dy - b.dx * a.dy;
+  }
+  if (area <= 1) return;
+  final u = P3(
+    corners[1].x - corners[0].x,
+    corners[1].y - corners[0].y,
+    corners[1].z - corners[0].z,
+  );
+  final v = P3(
+    corners[3].x - corners[0].x,
+    corners[3].y - corners[0].y,
+    corners[3].z - corners[0].z,
+  );
+  var nx = u.y * v.z - u.z * v.y,
+      ny = u.z * v.x - u.x * v.z,
+      nz = u.x * v.y - u.y * v.x;
+  final len = math.sqrt(nx * nx + ny * ny + nz * nz);
+  nx /= len;
+  ny /= len;
+  nz /= len;
+  const lx = -.28, ly = -.55, lz = .79;
+  final lambert = math.max(0.0, nx * lx + ny * ly + nz * lz);
+  final dark = ((1 - (.42 + .75 * lambert)).clamp(0.0, .62)) * shading;
+  c.save();
+  c.transform(onto(size.width, size.height, q));
+  paint(c, size);
+  c.drawRect(
+    Offset.zero & size,
+    Paint()..color = Colors.black.withValues(alpha: dark),
+  );
+  c.restore();
+}
+
+// ---------- books ----------
+
+class Spec {
+  Spec(this.book, this.color, this.w, this.h, this.t);
+  final Book book;
+  final Color color;
+  final double w, h, t;
+}
+
+class Pose {
+  const Pose(
+    this.x,
+    this.y,
+    this.z, {
+    this.yaw = 0,
+    this.pitch = 0,
+    this.scale = 1,
+  });
+  final double x, y, z, yaw, pitch, scale;
+
+  P3 at(double mx, double my, double mz) {
+    final cy = math.cos(yaw), sy = math.sin(yaw);
+    final rx = mx * cy + mz * sy, rz = -mx * sy + mz * cy;
+    final cp = math.cos(pitch), sp = math.sin(pitch);
+    final ry = my * cp - rz * sp, rz2 = my * sp + rz * cp;
+    return P3(x + rx * scale, y + ry * scale, z + rz2 * scale);
+  }
+}
+
+Color shade(Color c, double by) => Color.lerp(
+  c,
+  by > 0 ? Colors.white : Colors.black,
+  by.abs(),
+)!;
+
+Color leather(Book b) => switch (b.section) {
+  'Old Testament' =>
+    const [
+      Color(0xff5c1f26),
+      Color(0xff4d1b2c),
+      Color(0xff642a1d),
+    ][b.id % 3],
+  'Apocrypha' =>
+    const [
+      Color(0xff164536),
+      Color(0xff1b3d44),
+      Color(0xff2b4523),
+    ][b.id % 3],
+  _ =>
+    const [
+      Color(0xff1c2f6e),
+      Color(0xff232a61),
+      Color(0xff16406a),
+    ][b.id % 3],
+};
+
+Paint gilt(Rect r) => Paint()
+  ..shader = ui.Gradient.linear(
+    r.topLeft,
+    r.bottomRight,
+    const [
+      Color(0xffa67c2c),
+      Color(0xfff8dc92),
+      Color(0xffc99a41),
+      Color(0xffffe9ad),
+      Color(0xff9a7127),
+    ],
+    const [0, .3, .5, .72, 1],
+  )
+  ..isAntiAlias = true;
+
+void grain(Canvas c, Size s, int seed, [double density = .09]) {
+  final r = math.Random(seed * 977);
+  final n = (s.width * s.height * density).round().clamp(60, 2600);
+  for (final (color, count) in [
+    (const Color(0x24ffffff), n ~/ 2),
+    (const Color(0x45000000), n ~/ 2),
+  ]) {
+    final points = Float32List(count * 2);
+    for (var i = 0; i < count; i++) {
+      points[i * 2] = r.nextDouble() * s.width;
+      points[i * 2 + 1] = r.nextDouble() * s.height;
+    }
+    c.drawRawPoints(
+      ui.PointMode.points,
+      points,
+      Paint()
+        ..color = color
+        ..strokeWidth = 1.1
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+}
+
+TextPainter words(
+  String text, {
+  required double size,
+  Color color = ivory,
+  Paint? paint,
+  String family = 'Spectral',
+  FontWeight weight = FontWeight.w400,
+  double spacing = 0,
+  double maxWidth = 1000,
+  TextAlign align = TextAlign.center,
+  TextDirection direction = TextDirection.ltr,
+  double height = 1.25,
+  List<Shadow>? shadows,
+}) => TextPainter(
+  text: TextSpan(
+    text: text,
+    style: TextStyle(
+      fontFamily: family,
+      fontSize: size,
+      color: paint == null ? color : null,
+      foreground: paint,
+      fontWeight: weight,
+      letterSpacing: spacing,
+      height: height,
+      shadows: shadows,
+    ),
+  ),
+  textAlign: align,
+  textDirection: direction,
+)..layout(minWidth: maxWidth < 1000 ? maxWidth : 0, maxWidth: maxWidth);
+
+void centred(Canvas c, TextPainter t, Offset at) =>
+    t.paint(c, at - Offset(t.width / 2, t.height / 2));
+
+void emblem(Canvas c, Offset o, double r, int id) {
+  final box = Rect.fromCircle(center: o, radius: r);
+  final line = gilt(box)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = math.max(.8, r * .075)
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+  final fill = gilt(box);
+  Offset p(double x, double y) => o + Offset(x * r, y * r);
+  Path path(List<double> pts) {
+    final path = Path()..moveTo(p(pts[0], pts[1]).dx, p(pts[0], pts[1]).dy);
+    for (var i = 2; i < pts.length; i += 2) {
+      final q = p(pts[i], pts[i + 1]);
+      path.lineTo(q.dx, q.dy);
+    }
+    return path;
+  }
+
+  void curve(double x0, double y0, double cx, double cy, double x1, double y1) {
+    c.drawPath(
+      Path()
+        ..moveTo(p(x0, y0).dx, p(x0, y0).dy)
+        ..quadraticBezierTo(p(cx, cy).dx, p(cx, cy).dy, p(x1, y1).dx, p(x1, y1).dy),
+      line,
+    );
+  }
+
+  switch (id) {
+    case 1: // a tree
+      c.drawPath(path([0, .9, 0, -.1]), line);
+      curve(0, .35, -.35, .1, -.55, -.2);
+      curve(0, .15, .35, -.05, .55, -.35);
+      curve(0, .9, -.2, .95, -.45, 1);
+      curve(0, .9, .2, .95, .45, 1);
+      for (final (x, y) in [
+        (-.55, -.3),
+        (-.28, -.58),
+        (.08, -.72),
+        (.42, -.62),
+        (.62, -.38),
+        (-.02, -.34),
+        (.28, -.28),
+        (-.34, -.16),
+      ]) {
+        c.drawCircle(p(x, y), r * .13, fill);
+      }
+    case 2: // the sea parted
+      for (final y in [-.45, -.05, .35, .75]) {
+        curve(-.95, y, -.7, y - .28, -.45, y);
+        curve(-.45, y, -.3, y + .18, -.18, y - .12);
+        curve(.95, y, .7, y - .28, .45, y);
+        curve(.45, y, .3, y + .18, .18, y - .12);
+      }
+      c.drawPath(path([0, .9, 0, -.8]), line);
+      c.drawCircle(p(0, -.8), r * .1, fill);
+    case 3: // flame on an altar
+      c.drawPath(path([-.7, .85, .7, .85, .5, .35, -.5, .35, -.7, .85]), line);
+      curve(0, .3, -.7, -.1, 0, -.9);
+      curve(0, -.9, .1, -.4, .38, -.3);
+      curve(.38, -.3, .55, .05, 0, .3);
+    case 4: // tents
+      for (final (x, s) in [(-.5, .5), (.5, .5), (0.0, .75)]) {
+        c.drawPath(path([x - s * .8, .7, x, .7 - s * 1.5, x + s * .8, .7, x - s * .8, .7]), line);
+      }
+      c.drawCircle(p(0, -.8), r * .09, fill);
+    case 5 || 19 when id == 5: // two tablets
+      for (final x in [-.38, .38]) {
+        c.drawRRect(
+          RRect.fromRectAndCorners(
+            Rect.fromPoints(p(x - .3, -.75), p(x + .3, .75)),
+            topLeft: Radius.circular(r * .3),
+            topRight: Radius.circular(r * .3),
+          ),
+          line,
+        );
+        for (var y = -.3; y < .55; y += .24) {
+          c.drawPath(path([x - .16, y, x + .16, y]), line);
+        }
+      }
+    case 19: // a lyre
+      curve(-.55, -.8, -.95, .6, 0, .75);
+      curve(.55, -.8, .95, .6, 0, .75);
+      c.drawPath(path([-.6, -.55, .6, -.55]), line);
+      for (var x = -.28; x <= .29; x += .14) {
+        c.drawPath(path([x, -.55, x * .6, .7]), line);
+      }
+      c.drawPath(path([-.35, .92, .35, .92]), line);
+    case 40: // a fish
+      curve(-.8, 0, -.1, -.75, .55, 0);
+      curve(-.8, 0, -.1, .75, .55, 0);
+      c.drawPath(path([.55, 0, .95, -.4, .85, 0, .95, .4, .55, 0]), line);
+      c.drawCircle(p(-.42, -.08), r * .07, fill);
+    case 41: // a sword
+      c.drawPath(path([0, -.95, .13, -.7, .13, .35, -.13, .35, -.13, -.7, 0, -.95]), line);
+      c.drawPath(path([-.45, .4, .45, .4]), line);
+      c.drawPath(path([0, .4, 0, .78]), line);
+      c.drawCircle(p(0, .86), r * .09, fill);
+    case 43: // a lamp
+      curve(-.7, .25, -.2, .8, .4, .25);
+      curve(.4, .25, .75, .05, .85, .2);
+      c.drawPath(path([-.7, .25, .4, .25]), line);
+      curve(.83, .08, .6, -.35, .83, -.65);
+      curve(.83, -.65, 1.02, -.3, .83, .08);
+      c.drawPath(path([-.15, .5, -.15, .8, -.45, .8, .15, .8]), line);
+    case 44: // a scroll
+      c.drawRect(Rect.fromPoints(p(-.55, -.6), p(.55, .6)), line);
+      for (final x in [-.68, .68]) {
+        c.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromPoints(p(x - .13, -.8), p(x + .13, .8)), Radius.circular(r * .13)),
+          line,
+        );
+      }
+      for (var y = -.3; y < .4; y += .3) {
+        c.drawPath(path([-.35, y, .35, y]), line);
+      }
+    case 47: // seven branched lamp
+      for (final s in [.25, .5, .75]) {
+        c.drawArc(Rect.fromCircle(center: p(0, -.4), radius: r * s), 0, math.pi, false, line);
+      }
+      c.drawPath(path([0, -.4, 0, .75]), line);
+      c.drawPath(path([-.4, .85, .4, .85]), line);
+      for (final x in [-.75, -.5, -.25, 0.0, .25, .5, .75]) {
+        c.drawCircle(p(x, -.58), r * .07, fill);
+      }
+    case 48: // a crown
+      c.drawPath(path([-.75, .45, -.85, -.45, -.4, -.05, 0, -.7, .4, -.05, .85, -.45, .75, .45, -.75, .45]), line);
+      c.drawPath(path([-.75, .7, .75, .7]), line);
+      for (final (x, y) in [(-.85, -.58), (0.0, -.84), (.85, -.58)]) {
+        c.drawCircle(p(x, y), r * .09, fill);
+      }
+    default: // an eight pointed star
+      final star = Path();
+      for (var i = 0; i < 16; i++) {
+        final a = i * math.pi / 8 - math.pi / 2;
+        final d = i.isEven ? .85 : .38;
+        final q = p(math.cos(a) * d, math.sin(a) * d);
+        i == 0 ? star.moveTo(q.dx, q.dy) : star.lineTo(q.dx, q.dy);
+      }
+      c.drawPath(star..close(), line);
+      c.drawCircle(o, r * .12, fill);
+  }
+}
+
+void paintCover(Canvas c, Size s, Spec b) {
+  final r = Offset.zero & s;
+  c.drawRect(
+    r,
+    Paint()
+      ..shader = ui.Gradient.radial(
+        Offset(s.width * .35, s.height * .25),
+        s.height * .95,
+        [shade(b.color, .16), b.color, shade(b.color, -.5)],
+        const [0, .45, 1],
+      ),
+  );
+  grain(c, s, b.book.id);
+  c.drawRect(Rect.fromLTWH(s.width * .065, 0, 2, s.height), Paint()..color = const Color(0x88000000));
+  c.drawRect(Rect.fromLTWH(s.width * .065 + 2, 0, 1, s.height), Paint()..color = const Color(0x30ffffff));
+  final outer = Rect.fromLTRB(s.width * .12, s.width * .07, s.width * .93, s.height - s.width * .07);
+  final inner = outer.deflate(s.width * .035);
+  final line = gilt(r)..style = PaintingStyle.stroke;
+  c.drawRect(outer, line..strokeWidth = s.width * .014);
+  c.drawRect(inner, line..strokeWidth = s.width * .005);
+  final k = s.width * .09;
+  for (final (corner, dx, dy) in [
+    (inner.topLeft, 1.0, 1.0),
+    (inner.topRight, -1.0, 1.0),
+    (inner.bottomLeft, 1.0, -1.0),
+    (inner.bottomRight, -1.0, -1.0),
+  ]) {
+    c.drawPath(
+      Path()
+        ..moveTo(corner.dx + dx * k, corner.dy)
+        ..quadraticBezierTo(corner.dx + dx * k * .25, corner.dy + dy * k * .25, corner.dx, corner.dy + dy * k),
+      line..strokeWidth = s.width * .009,
+    );
+    c.drawCircle(corner + Offset(dx * k * .34, dy * k * .34), s.width * .012, gilt(r));
+  }
+  final mid = Offset(s.width * .525, s.height * .545);
+  final radius = s.width * .25;
+  c.drawCircle(mid, radius, line..strokeWidth = s.width * .011);
+  c.drawCircle(mid, radius * .86, line..strokeWidth = s.width * .004);
+  for (var i = 0; i < 32; i++) {
+    final a = i * math.pi / 16;
+    c.drawCircle(mid + Offset(math.cos(a), math.sin(a)) * radius * 1.12, s.width * .006, gilt(r));
+  }
+  emblem(c, mid, radius * .66, b.book.id);
+  final title = words(
+    b.book.name.toUpperCase(),
+    size: s.width * (b.book.name.length > 12 ? .092 : .115),
+    paint: gilt(r),
+    weight: FontWeight.w600,
+    spacing: s.width * .008,
+    maxWidth: s.width * .72,
+    height: 1.15,
+  );
+  centred(c, title, Offset(s.width * .525, s.height * .19));
+  centred(
+    c,
+    words(b.book.section, size: s.width * .062, paint: gilt(r), maxWidth: s.width * .72),
+    Offset(s.width * .525, s.height * .875),
+  );
+}
+
+void paintSpine(Canvas c, Size s, Spec b) {
+  final r = Offset.zero & s;
+  c.drawRect(
+    r,
+    Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(s.width, 0),
+        [shade(b.color, -.55), shade(b.color, .17), b.color, shade(b.color, -.6)],
+        const [0, .34, .66, 1],
+      ),
+  );
+  grain(c, s, b.book.id + 400);
+  for (final y in [.07, .125, .815, .87]) {
+    c.drawRect(Rect.fromLTWH(0, s.height * y + 2, s.width, 2.4), Paint()..color = const Color(0x90000000));
+    c.drawRect(Rect.fromLTWH(0, s.height * y, s.width, 2), gilt(r));
+  }
+  final name = words(
+    b.book.name,
+    size: (s.width * .44).clamp(9.5, 13.5),
+    paint: gilt(r),
+    weight: FontWeight.w600,
+    maxWidth: 1000,
+  );
+  final room = s.height * .64;
+  c.save();
+  c.translate(s.width / 2, s.height * .47);
+  c.rotate(math.pi / 2);
+  if (name.width > room) c.scale(room / name.width);
+  centred(c, name, Offset.zero);
+  c.restore();
+  emblem(c, Offset(s.width / 2, s.height * .94), math.min(s.width * .3, 9), b.book.id);
+}
+
+void paintPages(Canvas c, Size s, bool across) {
+  c.drawRect(Offset.zero & s, Paint()..color = const Color(0xffd8caa4));
+  final line = Paint()
+    ..color = const Color(0x55705a2c)
+    ..strokeWidth = .6;
+  if (across) {
+    for (var x = 1.0; x < s.width; x += 2.2) {
+      c.drawLine(Offset(x, 0), Offset(x, s.height), line);
+    }
+  } else {
+    for (var y = 1.0; y < s.height; y += 2.2) {
+      c.drawLine(Offset(0, y), Offset(s.width, y), line);
+    }
+  }
+}
+
+/// The page the book opens to, before it fills the screen.
+void paintTitlePage(Canvas c, Size s, Spec b) {
+  paintVellum(c, Offset.zero & s);
+  centred(c, words(b.book.name, size: s.width * .14, color: gold, weight: FontWeight.w600), Offset(s.width / 2, s.height * .4));
+  emblem(c, Offset(s.width / 2, s.height * .58), s.width * .12, b.book.id);
+}
+
+void paintVellum(Canvas c, Rect r) {
+  c.drawRect(
+    r,
+    Paint()
+      ..shader = ui.Gradient.radial(
+        Offset(r.center.dx, r.top + r.height * .32),
+        r.height * .8,
+        const [Color(0xff141c3d), Color(0xff0a1027), Color(0xff050815)],
+        const [0, .6, 1],
+      ),
+  );
+  c.drawRect(
+    r.deflate(r.width * .035),
+    gilt(r)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r.width * .005,
+  );
+  c.drawRect(
+    r.deflate(r.width * .05),
+    gilt(r)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r.width * .0018,
+  );
+}
+
+void drawBook(Canvas c, Spec b, Pose p, {double open = 0}) {
+  final w = b.w / 2, h = b.h / 2, t = b.t / 2;
+  List<P3> quad(List<(double, double, double)> m) => [
+    for (final (x, y, z) in m) p.at(x, y, z),
+  ];
+  face(
+    c,
+    quad([(w, -h, -t), (-w, -h, -t), (-w, h, -t), (w, h, -t)]),
+    Size(b.w, b.h),
+    (c, s) => c.drawRect(Offset.zero & s, Paint()..color = shade(b.color, -.3)),
+  );
+  face(
+    c,
+    quad([(-w, -h, -t), (-w, -h, t), (-w, h, t), (-w, h, -t)]),
+    Size(b.t, b.h),
+    (c, s) => paintSpine(c, s, b),
+  );
+  // The page block, with the boards of the cover showing round it.
+  face(
+    c,
+    quad([(w, -h, t), (w, -h, -t), (w, h, -t), (w, h, t)]),
+    Size(b.t, b.h),
+    (c, s) {
+      c.drawRect(Offset.zero & s, Paint()..color = shade(b.color, -.35));
+      c.save();
+      c.translate(3, 4);
+      paintPages(c, Size(s.width - 6, s.height - 8), true);
+      c.restore();
+    },
+  );
+  face(
+    c,
+    quad([(-w, -h, -t), (w, -h, -t), (w, -h, t), (-w, -h, t)]),
+    Size(b.w, b.t),
+    (c, s) {
+      c.drawRect(Offset.zero & s, Paint()..color = shade(b.color, -.3));
+      c.save();
+      c.translate(2, 3);
+      paintPages(c, Size(s.width - 6, s.height - 6), false);
+      c.restore();
+    },
+    shading: 1.3,
+  );
+  if (open <= 0) {
+    face(
+      c,
+      quad([(-w, -h, t), (w, -h, t), (w, h, t), (-w, h, t)]),
+      Size(b.w, b.h),
+      (c, s) => paintCover(c, s, b),
+    );
+    return;
+  }
+  face(
+    c,
+    quad([(-w, -h + 4, t - 2), (w - 4, -h + 4, t - 2), (w - 4, h - 4, t - 2), (-w, h - 4, t - 2)]),
+    Size(b.w - 4, b.h - 8),
+    (c, s) => paintTitlePage(c, s, b),
+    shading: 0,
+  );
+  final angle = open * math.pi * .93;
+  final ex = -w + b.w * math.cos(angle), ez = t + b.w * math.sin(angle);
+  face(
+    c,
+    quad([(-w, -h, t), (ex, -h, ez), (ex, h, ez), (-w, h, t)]),
+    Size(b.w, b.h),
+    (c, s) => paintCover(c, s, b),
+  );
+  face(
+    c,
+    quad([(ex, -h, ez), (-w, -h, t), (-w, h, t), (ex, h, ez)]),
+    Size(b.w, b.h),
+    (c, s) {
+      c.drawRect(Offset.zero & s, Paint()..color = shade(b.color, -.25));
+      c.drawRect((Offset.zero & s).deflate(7), Paint()..color = const Color(0xff2a3566));
+      grain(c, s, 9);
+    },
+  );
+}
+
+// ---------- the room ----------
+
+class Shelved {
+  Shelved(this.spec, this.pose);
+  final Spec spec;
+  final Pose pose;
+}
+
+class Shelf {
+  Shelf(this.label, this.y, this.books);
+  final String label;
+  final double y;
+  final List<Shelved> books;
+}
+
+List<Shelf> buildShelves() {
+  Shelf shelf(String label, double y, int from, int to) {
+    final books = <Shelved>[];
+    var x = 20.0;
+    for (var id = from; id <= to; id++) {
+      final book = repository.book(id);
+      final t = (19 + book.chapters * .5).clamp(23.0, 40.0);
+      if (x + t > sw - 18) break;
+      final r = math.Random(id * 31);
+      final h = 156 + r.nextInt(30).toDouble();
+      final spec = Spec(book, leather(book), 120, h, t);
+      books.add(Shelved(spec, Pose(x + t / 2, y - h / 2, -spec.w / 2, yaw: math.pi / 2)));
+      x += t + 1.2;
+    }
+    return Shelf(label, y, books);
+  }
+
+  return [
+    shelf('Old Testament', 316, 1, 19),
+    shelf('Apocrypha', 540, 40, 54),
+    shelf('New Testament', 764, 55, 81),
+  ];
+}
+
+void paintRoom(Canvas c, List<Shelf> shelves, {int? gone}) {
+  const all = Rect.fromLTWH(0, 0, sw, sh);
+  c.drawRect(all, Paint()..color = deep);
+  for (var x = 0.0; x < sw; x += 65) {
+    c.drawRect(
+      Rect.fromLTWH(x, 0, 65, sh),
+      Paint()
+        ..shader = ui.Gradient.linear(Offset(x, 0), Offset(x + 65, 0), const [
+          Color(0xff080d22),
+          Color(0xff0d1532),
+          Color(0xff080d22),
+        ], const [0, .5, 1]),
+    );
+  }
+  c.drawRect(
+    all,
+    Paint()
+      ..shader = ui.Gradient.radial(const Offset(sw / 2, 60), 640, const [
+        Color(0x50f0a54a),
+        Color(0x14e2893a),
+        Color(0x00000000),
+      ], const [0, .45, 1]),
+  );
+  words('Library', size: 34, color: ivory).paint(c, const Offset(22, 52));
+  words('Touch a book to take it down', size: 14.5, color: mist).paint(c, const Offset(23, 98));
+  for (final shelf in shelves) {
+    final y = shelf.y;
+    // the top of the board, running back to the wall
+    face(
+      c,
+      [P3(6, y, -132), P3(sw - 6, y, -132), P3(sw - 6, y, 4), P3(6, y, 4)],
+      const Size(378, 136),
+      (c, s) => c.drawRect(
+        Offset.zero & s,
+        Paint()
+          ..shader = ui.Gradient.linear(Offset.zero, Offset(0, s.height), const [
+            Color(0xff04060f),
+            Color(0xff1a2450),
+          ]),
+      ),
+      shading: 0,
+    );
+    final sorted = [...shelf.books]
+      ..sort((a, b) => (b.pose.x - vp.dx).abs().compareTo((a.pose.x - vp.dx).abs()));
+    for (final book in sorted) {
+      if (book.spec.book.id == gone) continue;
+      c.drawOval(
+        Rect.fromCenter(center: Offset(book.pose.x, y + 1), width: book.spec.t * 1.5, height: 9),
+        Paint()
+          ..color = const Color(0xaa000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      drawBook(c, book.spec, book.pose);
+    }
+    final front = Rect.fromLTWH(4, y, sw - 8, 20);
+    c.drawRect(
+      front.translate(0, 12),
+      Paint()
+        ..color = const Color(0xcc000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+    );
+    c.drawRect(
+      front,
+      Paint()
+        ..shader = ui.Gradient.linear(front.topCenter, front.bottomCenter, const [
+          Color(0xff2b3870),
+          Color(0xff121a3d),
+        ]),
+    );
+    c.drawRect(Rect.fromLTWH(4, y, sw - 8, 1.4), gilt(front));
+    c.drawRect(Rect.fromLTWH(4, y + 19, sw - 8, .8), Paint()..color = const Color(0x66e2b65c));
+    centred(
+      c,
+      words(shelf.label, size: 11.5, paint: gilt(front), weight: FontWeight.w600, spacing: 1.2),
+      Offset(sw / 2, y + 10.5),
+    );
+  }
+}
+
+// ---------- the page that lights up ----------
+
+double ease(double t) {
+  final x = t.clamp(0.0, 1.0);
+  return x * x * (3 - 2 * x);
+}
+
+double span(double t, double from, double to) => ((t - from) / (to - from)).clamp(0.0, 1.0);
+
+/// The original, lighting gold a letter at a time.
+TextPainter original(String text, double done, double width, {required bool rtl, required double size}) {
+  final letters = text.characters.toList();
+  final at = done * letters.length;
+  final spans = <TextSpan>[];
+  for (var i = 0; i < letters.length; i++) {
+    final age = at - i;
+    final Color color;
+    List<Shadow>? glow;
+    if (age <= 0) {
+      color = const Color(0x2ee2b65c);
+    } else {
+      final fresh = (1 - age / 7).clamp(0.0, 1.0);
+      color = Color.lerp(const Color(0xfff6cc6a), const Color(0xfffff6d8), fresh)!;
+      glow = [
+        Shadow(color: const Color(0xffffb62e).withValues(alpha: .85), blurRadius: 7 + 9 * fresh),
+        Shadow(color: const Color(0xffff9d1c).withValues(alpha: .45), blurRadius: 18 + 12 * fresh),
+      ];
+    }
+    spans.add(TextSpan(text: letters[i], style: TextStyle(color: color, shadows: glow)));
+  }
+  return TextPainter(
+    text: TextSpan(
+      style: TextStyle(fontFamily: rtl ? 'NotoSerifHebrew' : 'GreekSerif', fontSize: size, height: 1.75),
+      children: spans,
+    ),
+    textAlign: TextAlign.center,
+    textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+  )..layout(minWidth: width, maxWidth: width);
+}
+
+/// The English, arriving a word at a time in a blue-white glow.
+TextPainter english(String text, double done, double width) {
+  final list = text.split(' ');
+  final at = done * (list.length + 2);
+  final spans = <TextSpan>[];
+  for (var i = 0; i < list.length; i++) {
+    final seen = ((at - i) / 2).clamp(0.0, 1.0);
+    final fresh = (1 - (at - i) / 5).clamp(0.0, 1.0);
+    spans.add(
+      TextSpan(
+        text: i == list.length - 1 ? list[i] : '${list[i]} ',
+        style: TextStyle(
+          color: const Color(0xffeef6ff).withValues(alpha: seen),
+          shadows: seen <= 0
+              ? null
+              : [
+                  Shadow(color: const Color(0xff7cc0ff).withValues(alpha: .9 * seen), blurRadius: 6 + 10 * fresh),
+                  Shadow(color: const Color(0xff3d86ff).withValues(alpha: .6 * seen), blurRadius: 16 + 14 * fresh),
+                ],
+        ),
+      ),
+    );
+  }
+  return TextPainter(
+    text: TextSpan(
+      style: const TextStyle(fontFamily: 'Spectral', fontSize: 21, height: 1.55),
+      children: spans,
+    ),
+    textAlign: TextAlign.center,
+    textDirection: TextDirection.ltr,
+  )..layout(minWidth: width, maxWidth: width);
+}
+
+class Reading {
+  Reading(this.title, this.first, this.second, {required this.rtl});
+  final String title;
+  final String first;
+  final String second;
+  final bool rtl;
+}
+
+Reading reading(int book, int verses) {
+  final list = repository.chapter(Passage(book, 1)).where((v) => v.number >= 1).take(verses).toList();
+  return Reading(
+    '${repository.book(book).name} 1',
+    list.map((v) => v.original!).join(' '),
+    list.map((v) => v.english).join(' '),
+    rtl: list.first.language == OriginalLanguage.hebrew,
+  );
+}
+
+void paintReading(Canvas c, Rect r, Reading text, double gilded, double blue, double hint) {
+  paintVellum(c, r);
+  c.save();
+  c.translate(r.left, r.top);
+  final s = Size(r.width, r.height);
+  final base = s.width / 362;
+  c.scale(base);
+  final w = s.width / base, h = s.height / base;
+  centred(c, words(text.title, size: 22, color: gold, weight: FontWeight.w600, spacing: 1), Offset(w / 2, 52));
+  c.drawRect(Rect.fromCenter(center: Offset(w / 2, 76), width: 60, height: 1), Paint()..color = const Color(0x99e2b65c));
+  final top = original(text.first, gilded, w - 62, rtl: text.rtl, size: text.rtl ? 28 : 23);
+  top.paint(c, const Offset(31, 96));
+  final under = 96 + top.height + 20;
+  if (blue > 0) {
+    final line = Paint()
+      ..shader = ui.Gradient.linear(Offset(w * .3, under), Offset(w * .7, under), const [
+        Color(0x007cc0ff),
+        Color(0xcc9fd0ff),
+        Color(0x007cc0ff),
+      ], const [0, .5, 1]);
+    c.drawRect(Rect.fromLTWH(w * .3, under, w * .4, 1.2), line);
+    english(text.second, blue, w - 66).paint(c, Offset(33, under + 20));
+  }
+  if (hint > 0) {
+    centred(
+      c,
+      words('Swipe to turn the page', size: 13, color: mist.withValues(alpha: hint)),
+      Offset(w / 2, h - 36),
+    );
+  }
+  c.restore();
+}
+
+const filled = Rect.fromLTWH(14, 54, sw - 28, sh - 92);
+
+/// The whole sequence at [t] seconds.
+void paintAt(Canvas c, double t, List<Shelf> shelves, Reading genesis) {
+  final home = shelves.first.books.first;
+  final spec = home.spec;
+  paintRoom(c, shelves, gone: t >= 1.2 ? spec.book.id : null);
+  if (t >= .75 && t < 1.25) {
+    final k = span(t, .75, 1.25);
+    c.drawCircle(
+      project(P3(home.pose.x, home.pose.y, 0)),
+      8 + 34 * k,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..color = const Color(0xffffe3a0).withValues(alpha: 1 - k),
+    );
+  }
+  if (t < 1.2) return;
+  final dim = ease(span(t, 1.6, 2.8)) * .74;
+  c.drawRect(const Rect.fromLTWH(0, 0, sw, sh), Paint()..color = Color.fromRGBO(3, 5, 14, dim));
+  // Out of the shelf first, then to the middle, turning to show the cover.
+  final out = ease(span(t, 1.2, 1.85));
+  final fly = ease(span(t, 1.85, 3.0));
+  const scale = 2.05;
+  final pose = Pose(
+    ui.lerpDouble(home.pose.x, sw / 2, fly)!,
+    ui.lerpDouble(home.pose.y, 392, fly)!,
+    ui.lerpDouble(home.pose.z + out * (spec.w + 10), 0, fly)!,
+    yaw: math.pi / 2 * (1 - fly),
+    scale: ui.lerpDouble(1, scale, fly)!,
+  );
+  final open = ease(span(t, 3.5, 4.7));
+  final zoom = ease(span(t, 4.5, 5.4));
+  if (zoom < 1) drawBook(c, spec, pose, open: open);
+  if (t >= 2.7 && t < 3.8) {
+    final a = math.min(span(t, 2.7, 3.0), 1 - span(t, 3.5, 3.8));
+    centred(c, words(spec.book.name, size: 26, color: ivory.withValues(alpha: a), weight: FontWeight.w600), const Offset(sw / 2, 662));
+    centred(
+      c,
+      words(spec.book.intro, size: 14.5, color: mist.withValues(alpha: a), maxWidth: 300),
+      const Offset(sw / 2, 702),
+    );
+  }
+  if (zoom > 0) {
+    final start = Rect.fromPoints(
+      project(pose.at(-spec.w / 2, -spec.h / 2 + 4, spec.t / 2 - 2)),
+      project(pose.at(spec.w / 2 - 4, spec.h / 2 - 4, spec.t / 2 - 2)),
+    );
+    final r = Rect.lerp(start, filled, zoom)!;
+    c.drawRect(const Rect.fromLTWH(0, 0, sw, sh), Paint()..color = Color.fromRGBO(2, 3, 10, zoom));
+    paintReading(
+      c,
+      r,
+      genesis,
+      span(t, 5.6, 9.4),
+      span(t, 9.8, 12.6),
+      span(t, 12.8, 13.3),
+    );
+  }
+}
+
+// ---------- the carousel ----------
+
+void paintCarousel(Canvas c) {
+  const all = Rect.fromLTWH(0, 0, sw, sh);
+  c.drawRect(all, Paint()..color = deep);
+  c.drawRect(
+    all,
+    Paint()
+      ..shader = ui.Gradient.radial(const Offset(sw / 2, 340), 420, const [
+        Color(0x66e9a24a),
+        Color(0x22734a9a),
+        Color(0x00000000),
+      ], const [0, .45, 1]),
+  );
+  words('Apocrypha', size: 34, color: ivory).paint(c, const Offset(22, 52));
+  words('Swipe to turn through the shelf', size: 14.5, color: mist).paint(c, const Offset(23, 98));
+  const floor = 590.0;
+  Spec spec(int id) => Spec(repository.book(id), leather(repository.book(id)), 128, 188, 34);
+  final row = <(Spec, Pose)>[
+    (spec(41), const Pose(-6, 404, -420, yaw: 1.05, scale: 1.5)),
+    (spec(47), const Pose(396, 404, -420, yaw: -1.05, scale: 1.5)),
+    (spec(43), const Pose(36, 410, -190, yaw: .92, scale: 1.52)),
+    (spec(44), const Pose(354, 410, -190, yaw: -.92, scale: 1.52)),
+    (spec(40), const Pose(sw / 2 + 5, 416, 40, yaw: .2, scale: 1.45)),
+  ];
+  for (final (s, p) in row) {
+    // a soft reflection in a dark floor
+    c.saveLayer(all, Paint());
+    c.save();
+    final foot = project(p.at(0, s.h / 2, 0)).dy;
+    c.translate(0, foot * 2 + 4);
+    c.scale(1, -1);
+    drawBook(c, s, p);
+    c.restore();
+    c.drawRect(
+      all,
+      Paint()
+        ..blendMode = BlendMode.dstIn
+        ..shader = ui.Gradient.linear(Offset(0, foot), Offset(0, foot + 120), const [
+          Color(0x55000000),
+          Color(0x00000000),
+        ]),
+    );
+    c.restore();
+    drawBook(c, s, p);
+  }
+  c.drawRect(const Rect.fromLTWH(60, floor + 40, sw - 120, .8), Paint()..color = const Color(0x44e2b65c));
+  final tobit = repository.book(40);
+  centred(c, words(tobit.name, size: 30, color: ivory, weight: FontWeight.w600), const Offset(sw / 2, 668));
+  centred(c, words(tobit.date, size: 14, color: gold), const Offset(sw / 2, 700));
+  centred(c, words(tobit.intro, size: 15, color: mist, maxWidth: 310), const Offset(sw / 2, 740));
+  for (var i = 0; i < 15; i++) {
+    c.drawCircle(Offset(sw / 2 + (i - 7) * 11, 790), i == 0 ? 3.4 : 2, Paint()..color = i == 0 ? gold : const Color(0xff3c497e));
+  }
+}
+
+// ---------- rendering ----------
+
+Future<void> save(String name, void Function(Canvas) paint, {double scale = 2}) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder)..scale(scale);
+  canvas.clipRect(const Rect.fromLTWH(0, 0, sw, sh));
+  paint(canvas);
+  final picture = recorder.endRecording();
+  final image = await picture.toImage((sw * scale).round(), (sh * scale).round());
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  File('$out/$name.png')
+    ..parent.createSync(recursive: true)
+    ..writeAsBytesSync(bytes!.buffer.asUint8List());
+  image.dispose();
+  picture.dispose();
+}
+
+void main() {
+  setUpShots();
+  testWidgets('mockup', (tester) async {
+    await tester.runAsync(() async {
+      // Stands in for the phone's own Greek lettering.
+      await (FontLoader('GreekSerif')
+            ..addFont(
+              Future.value(
+                ByteData.sublistView(
+                  File('/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf').readAsBytesSync(),
+                ),
+              ),
+            ))
+          .load();
+      final shelves = buildShelves();
+      final genesis = reading(1, 2);
+      final video = Platform.environment['VIDEO'] == '1';
+      if (!video) {
+        await save('shelf', (c) => paintAt(c, 0, shelves, genesis));
+        await save('turning', (c) => paintAt(c, 2.35, shelves, genesis));
+        await save('cover', (c) => paintAt(c, 3.2, shelves, genesis));
+        await save('opening', (c) => paintAt(c, 3.95, shelves, genesis));
+        await save('gold', (c) => paintAt(c, 7.7, shelves, genesis));
+        await save('blue', (c) => paintAt(c, 13.4, shelves, genesis));
+        await save('carousel', paintCarousel);
+        final john = reading(58, 2);
+        await save('greek', (c) {
+          c.drawRect(const Rect.fromLTWH(0, 0, sw, sh), Paint()..color = const Color(0xff02030a));
+          paintReading(c, filled, john, 1, .62, 0);
+        });
+      } else {
+        const fps = 24;
+        for (var i = 0; i <= (14.2 * fps).round(); i++) {
+          await save('frames/${i.toString().padLeft(4, '0')}', (c) => paintAt(c, i / fps, shelves, genesis), scale: 1.6);
+        }
+      }
+    });
+  });
+}

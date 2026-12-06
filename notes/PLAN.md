@@ -201,6 +201,25 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 - Needs: flutter_launcher_icons, flutter_native_splash, package_info_plus.
 - Done when: a signed release is available to testers.
 
+## After the 20 phases
+
+### 0.19: picture stories, footnotes, poetry layout, topics
+- Picture stories for children: unfoldingWord Open Bible Stories (50 stories, 598 pictures). Text CC BY-SA 4.0, shown unmodified so the trademarked title stays; pictures (c) Sweet Publishing, CC BY-SA 3.0, resized for phones. Pictures come as a pack downloaded on request.
+- Picture stories for adults: 100 engravings by Gustave Dore (public domain, Project Gutenberg 8710) beside the passages they show. Kept out of the children's side.
+- Footnotes and poetry layout for the 66 books from the BSB source files, stored apart from the verse text so voice timings and search stay right.
+- Topics (Nave) and reading guides as downloads are approved.
+
+### 0.20: immersive library
+- A switch from the plain library, which stays the default for older phones and screen readers.
+- Shelf room: every section on lit shelves, spine thickness by length, a ribbon for reading progress.
+- Covers drawn in code for all 181 books: leather color by shelf, gold tooling, a symbol for each.
+- Tap a book: it slides out, turns to its cover and opens.
+- The page lights the original gold, letter by letter or word by word, then the English in a blue-white glow. Tap to skip; turn pages; "read from here" opens the reader.
+- A carousel through one shelf's covers.
+- Original text exists for the Old and New Testament. For the Apocrypha, Greek from the Brenton Septuagint (eBible grcbrent, public domain) is offered but not yet approved. Other books are English only.
+- Drawn with Flutter itself: faces of each book are placed with a perspective transform, no 3D engine. Respect "remove animations"; keep pictures of covers cached.
+- Prototype: `notes/mockups/immersive_library.dart.txt`.
+
 ## Owner decisions needed
 - Decided: free for now.
 - Open or closed source (before release).
