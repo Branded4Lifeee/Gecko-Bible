@@ -12,6 +12,7 @@ import '../tour/tour_target.dart';
 import '../ui/gallery.dart';
 import 'book_details.dart';
 import 'bookshelf_screen.dart';
+import 'shelves/carousel.dart';
 import 'shelves/cover_screen.dart';
 import 'shelves/shelf_room.dart';
 import 'timeline_screen.dart';
@@ -62,6 +63,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 canon: canon,
                 read: _share(),
                 onOpen: _take,
+                onBrowse: _browse,
                 taken: _taken,
               ),
             ] else
@@ -253,6 +255,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ],
       ),
     );
+  }
+
+  /// The covers of a section, in a row to swipe through.
+  Future<void> _browse(String section) async {
+    final picked = await browseCovers(
+      context,
+      repository: widget.repository,
+      section: section,
+      userData: widget.userData,
+    );
+    if (picked != null && mounted) widget.onGo(picked);
   }
 
   /// A book was touched on a shelf: take it down and show its cover.

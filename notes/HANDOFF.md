@@ -1,9 +1,12 @@
 # Gecko Bible handoff
 
-Version 0.21.0, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1, 0.19.2 and 0.20.0 are also waiting.
+Version 0.22.0, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1, 0.19.2, 0.20.0 and 0.21.0 are also waiting.
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.22.0
+- Carousel of covers for a shelf section (below)
 
 ## New in 0.21.0
 - Open the book: the page that lights (below)
@@ -20,13 +23,17 @@ Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aram
 - Tests: test/shelves_test.dart (arrangement, switching, cover, reading from it, back button, screen reader names, tradition shading).
 - With the phone's "remove animations" on, the cover is simply there and goes away at once, and the shading changes without fading.
 
+## Carousel (0.22.0)
+- lib/library/shelves/carousel.dart: `browseCovers()` opens `ShelfCarousel` for one section; the button is beside each section heading in `ShelfRoom` (`onBrowse`). `carouselPose(place, width, middle)` gives a book's pose for a fractional place from the front (five slots, sliding on out past two). `_RowPainter` draws the books far to near with a reflection for those near the front. Drag moves the row (120 px a book), a fling carries it on, a touch at the side brings that book forward, a touch on the front book or "Take it down" calls `takeDown` and a chosen passage closes the row on the way out. It is adjustable for a screen reader (`onIncrease`/`onDecrease` with the next and previous names).
+- The row has no animation switch of its own beyond jumping to the place when "remove animations" is on.
+
 ## Open the book (0.21.0)
 - lib/library/shelves/page.dart: `BookPage` (a few verses of one chapter; title like "Genesis 1:1-2"; `passage` for "read from here"; `original`, `english`, `scale`), `pagesOf(book, chapter, verses, height:)` which packs verses onto a page by measuring text with the real styles (a single verse too long is shrunk, down to half size), `paintPage` (vellum, title, lit original, rule, lit English, hint line), `lightOriginal` (gold, a letter at a time, new letters glow white-gold) and `lightEnglish` (blue-white, a word at a time), `LightPage` (a widget that runs the lighting; tap skips; `still` shows it complete). Pages are drawn 362 units wide and scaled.
 - lib/library/shelves/open_book.dart: `PageBook` lays chapters out into pages only as they are asked for (so Psalms costs nothing until you swipe far), and `OpenBook` is a `PageView` of `LightPage`s with a close button and "Read from here". The lighting restarts each time a page comes into view.
 - lib/library/shelves/cover_screen.dart: tapping the cover or "Open the book" runs a 2.4 second animation: the book turns to face you, the cover swings open to a title page, and the page grows to fill the screen; then `OpenBook` takes over. Back or the cross closes the book first (the animation runs backward) and a second back puts the book on its shelf.
 - Where the book has an original (`Verse.original`: Hebrew and Aramaic from the Old Testament, Greek from the New) the page lights it first; otherwise the English alone lights. Greek is set in the phone's own Greek serif (`greekFont` is null; tests set it to stand in a font).
 - Light on time: gold takes 42 ms a letter (2.4 to 8 seconds) and the English 95 ms a word (1.8 to 6.5 seconds).
-- Greek for the Apocrypha (Brenton Septuagint, eBible grcbrent) is still offered and not approved. Not done: a carousel through one shelf; pages do not remember where you were.
+- Greek for the Apocrypha (Brenton Septuagint, eBible grcbrent) is still offered and not approved. Not done: pages do not remember where you were.
 
 ## New in 0.19.2
 - Topics (Nave's Topical Bible), M'Cheyne's reading plan and Daily Light (below)

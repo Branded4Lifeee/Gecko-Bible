@@ -49,6 +49,8 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Back or the cross: does the book close, and the next back put it on its shelf?
 - [ ] Turn on the phone's remove animations setting: is the book simply there, with the page showing complete?
 - [ ] Does anything stutter on the pages, on this phone?
+- [ ] Beside a section name on the shelves, tap the small carousel button. Do the covers swipe smoothly, and does touching a book at the side bring it forward?
+- [ ] Tap "Take it down" in the row, then Open the book. Does Back return to the row?
 
 ## Topics and reading guides (0.19.2 and later)
 - [ ] Study, Topics: search "faith", "shepherd", "Abdon". Does a topic's page list passages you can tap, and does tapping one open the reader there?

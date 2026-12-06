@@ -339,6 +339,7 @@ class ShelfRoom extends StatefulWidget {
     required this.canon,
     required this.read,
     required this.onOpen,
+    required this.onBrowse,
     this.taken,
   });
 
@@ -350,6 +351,9 @@ class ShelfRoom extends StatefulWidget {
 
   /// A book was touched: its place on the screen, for the cover to rise from.
   final void Function(Shelved shelved, Rect onScreen) onOpen;
+
+  /// The covers of a section were asked for as a row to swipe through.
+  final ValueChanged<String> onBrowse;
 
   /// The book that is out of its place, if one is.
   final int? taken;
@@ -444,17 +448,29 @@ class _ShelfRoomState extends State<ShelfRoom>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Semantics(
-              header: true,
-              child: Text(
-                section,
-                style: const TextStyle(
-                  fontFamily: 'Spectral',
-                  fontSize: 27,
-                  height: 1.15,
-                  color: ivory,
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      section,
+                      style: const TextStyle(
+                        fontFamily: 'Spectral',
+                        fontSize: 27,
+                        height: 1.15,
+                        color: ivory,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                IconButton(
+                  tooltip: 'Browse the covers of $section',
+                  icon: const Icon(Icons.view_carousel_outlined),
+                  color: mist,
+                  onPressed: () => widget.onBrowse(section),
+                ),
+              ],
             ),
             if (sectionNotes[section] case final note?)
               Padding(

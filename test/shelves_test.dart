@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/library/library_screen.dart';
+import 'package:gecko_bible/library/shelves/carousel.dart';
 import 'package:gecko_bible/library/shelves/open_book.dart';
 import 'package:gecko_bible/library/shelves/page.dart';
 import 'package:gecko_bible/library/shelves/shelf_room.dart';
@@ -181,6 +182,39 @@ void main() {
         chapter = psalms[i++].chapter;
       }
       expect(psalms[i - 1].chapter, 3);
+    });
+  });
+
+  group('the row of covers', () {
+    test('puts the front book in the middle and the others to each side', () {
+      final front = carouselPose(0, 390, 240);
+      expect(front.x, 390 / 2 + 5);
+      expect(front.scale, 1.45);
+      final left = carouselPose(-1, 390, 240),
+          right = carouselPose(1, 390, 240);
+      expect(left.x + right.x, closeTo(390, 1e-9));
+      expect(left.yaw, closeTo(-right.yaw, 1e-9));
+      expect(left.z, lessThan(front.z));
+    });
+
+    test('moves smoothly from one place to the next', () {
+      var last = carouselPose(0, 390, 240).x;
+      for (var i = 1; i <= 20; i++) {
+        final x = carouselPose(i / 10, 390, 240).x;
+        expect(x, greaterThan(last));
+        last = x;
+      }
+    });
+
+    test('slides a book on out of sight past the last place', () {
+      expect(
+        carouselPose(2.5, 390, 240).x,
+        greaterThan(carouselPose(2, 390, 240).x),
+      );
+      expect(
+        carouselPose(-3, 390, 240).x,
+        lessThan(carouselPose(-2, 390, 240).x),
+      );
     });
   });
 
@@ -423,6 +457,91 @@ void main() {
       await tester.tap(find.text('Open the book'));
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel(RegExp('^Tobit 1:1')), findsOneWidget);
+      handle.dispose();
+    });
+
+    Finder browse(String section) =>
+        find.byTooltip('Browse the covers of $section');
+
+    /// Opens the row of covers of a section, scrolling down to its heading.
+    Future<void> browseSection(WidgetTester tester, String section) async {
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      while (browse(section).evaluate().isEmpty) {
+        position.jumpTo(position.pixels + 400);
+        await tester.pump();
+      }
+      await tester.ensureVisible(browse(section));
+      await tester.pumpAndSettle();
+      await tester.tap(browse(section));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('browses a section as a row of covers', (tester) async {
+      await open(tester);
+      await browseSection(tester, 'Old Testament');
+      expect(find.text('Swipe to turn through the shelf'), findsOneWidget);
+      expect(find.text('Genesis'), findsOneWidget);
+      await tester.dragFrom(const Offset(195, 300), const Offset(-130, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Genesis'), findsNothing);
+      expect(find.text('Exodus'), findsOneWidget);
+      await tester.dragFrom(const Offset(195, 300), const Offset(130, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Genesis'), findsOneWidget);
+      // The row does not run off its ends.
+      await tester.dragFrom(const Offset(195, 300), const Offset(300, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Genesis'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back to the shelves'));
+      await tester.pumpAndSettle();
+      expect(find.text('Swipe to turn through the shelf'), findsNothing);
+    });
+
+    testWidgets('brings a book at the side to the front when touched', (
+      tester,
+    ) async {
+      await open(tester);
+      await browseSection(tester, 'New Testament');
+      expect(find.text('Matthew'), findsOneWidget);
+      await tester.tapAt(const Offset(195 + 159, 300));
+      await tester.pumpAndSettle();
+      expect(find.text('Mark'), findsOneWidget);
+    });
+
+    testWidgets('takes the front book down and reads from it', (tester) async {
+      final (_, went, _) = await open(tester);
+      await browseSection(tester, 'New Testament');
+      await tester.tap(find.text('Take it down'));
+      await tester.pumpAndSettle();
+      expect(find.text('Read Matthew'), findsOneWidget);
+      await tester.tap(find.byTooltip('Put it back'));
+      await tester.pumpAndSettle();
+      // Back to the row, with the book still in front.
+      expect(find.text('Matthew'), findsOneWidget);
+      await tester.tapAt(const Offset(195, 300));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Read Matthew'));
+      await tester.pumpAndSettle();
+      expect(went.map((p) => (p.book, p.chapter)), [(55, 1)]);
+      // The row closes behind it.
+      expect(find.text('Swipe to turn through the shelf'), findsNothing);
+    });
+
+    testWidgets('can be turned with a screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      await open(tester);
+      await browseSection(tester, 'Old Testament');
+      final row = find.bySemanticsLabel('Covers of Old Testament');
+      final data = tester.getSemantics(row);
+      expect(data.value, 'Genesis');
+      expect(data.increasedValue, 'Exodus');
+      tester.semantics.increase(
+        find.semantics.byLabel('Covers of Old Testament'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Exodus'), findsOneWidget);
       handle.dispose();
     });
 

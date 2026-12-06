@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.22.0 (2026-12-06)
+- Browse the covers: beside each section's name on the shelves there is a small button that sets its books in a row, face out, to swipe through. Touch a book at the side to bring it forward, or "Take it down" to see its cover and open it. A screen reader can step through the row too
+
 ## 0.21.0 (2026-12-06)
 - Open the book: on a book's cover in the shelf Library, tap the cover or "Open the book" and it opens to its first page. The Hebrew or Greek lights up in gold, a letter at a time, and then the English arrives word by word in a blue-white glow. Books with no original text, such as the Apocrypha, show the English alone
 - Swipe to turn the page, through every chapter of the book. A page holds as many verses as fit. Tap the page to skip to the end of the lighting
