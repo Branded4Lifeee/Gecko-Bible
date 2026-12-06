@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
+import '../data/progress.dart';
 import '../data/sections.dart';
 import '../data/user_data.dart';
-import '../lists/lists_screen.dart';
 import '../search_screen.dart';
 import '../settings.dart';
-import '../reader/book_picker.dart';
 import '../stories/story_data.dart';
 import '../tour/tour_target.dart';
 import '../ui/gallery.dart';
+import 'book_details.dart';
 import 'bookshelf_screen.dart';
+import 'shelves/cover_screen.dart';
+import 'shelves/shelf_room.dart';
 import 'timeline_screen.dart';
 
 /// The story books, then every book as an index. Choosing a tradition lights
@@ -41,117 +43,194 @@ class LibraryScreen extends StatefulWidget {
 class _LibraryScreenState extends State<LibraryScreen> {
   Canon? canon;
 
+  /// The book that is down from its shelf, while its cover is showing.
+  int? _taken;
+
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.settings, widget.userData]),
+      builder: (context, _) {
+        final shelves = widget.settings.shelfLook;
+        return CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: _top(shelves)),
+            if (shelves) ...[
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
+              ShelfRoom(
+                repository: widget.repository,
+                canon: canon,
+                read: _share(),
+                onOpen: _take,
+                taken: _taken,
+              ),
+            ] else
+              SliverToBoxAdapter(child: _index()),
+            SliverToBoxAdapter(child: _foot()),
+          ],
+        );
+      },
+    );
+  }
+
+  /// For each book, how much of it has been read, from 0 to 1.
+  double Function(Book) _share() {
+    final seen = chaptersSeen(
+      widget.repository,
+      widget.settings,
+      widget.userData,
+    );
+    final counts = <int, int>{};
+    for (final (book, _) in seen) {
+      counts[book] = (counts[book] ?? 0) + 1;
+    }
+    return (book) =>
+        book.chapters == 0 ? 0 : (counts[book.id] ?? 0) / book.chapters;
+  }
+
+  /// The heading, the story books and the choice of tradition.
+  Widget _top(bool shelves) {
     final theme = Theme.of(context);
     final books = widget.repository.books;
     final lit = canon == null
         ? books.length
         : books.where((book) => book.inCanon(canon!)).length;
-    final sections = {for (final book in books) book.section};
     const side = EdgeInsets.symmetric(horizontal: 20);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TabHeader(
-            title: 'Library',
-            art: heroArt(36),
-            trailing: IconButton(
-              tooltip: 'Search',
-              iconSize: 28,
-              icon: const Icon(Icons.search),
-              onPressed: () => _open(
-                SearchScreen(
-                  repository: widget.repository,
-                  userData: widget.userData,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TabHeader(
+          title: 'Library',
+          art: heroArt(36),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: shelves ? 'Show the list' : 'Show books on shelves',
+                iconSize: 28,
+                icon: Icon(
+                  shelves ? Icons.view_list : Icons.collections_bookmark,
+                ),
+                onPressed: () => widget.settings.shelfLook = !shelves,
+              ),
+              IconButton(
+                tooltip: 'Search',
+                iconSize: 28,
+                icon: const Icon(Icons.search),
+                onPressed: () => _open(
+                  SearchScreen(
+                    repository: widget.repository,
+                    userData: widget.userData,
+                  ),
                 ),
               ),
+            ],
+          ),
+        ),
+        if (widget.storyBook != null) _storyBooks(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+          child: Text('Every book', style: theme.textTheme.headlineSmall),
+        ),
+        Padding(
+          padding: side,
+          child: TweenAnimationBuilder<int>(
+            tween: IntTween(end: lit),
+            duration: const Duration(milliseconds: 500),
+            builder: (context, count, _) => Text(
+              canon == null
+                  ? '$count books'
+                  : '$count of ${books.length} in the ${canon!.title} canon',
+              style: TextStyle(color: theme.colorScheme.primary),
             ),
           ),
-          if (widget.storyBook != null) _storyBooks(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
-            child: Text('Every book', style: theme.textTheme.headlineSmall),
+        ),
+        const SizedBox(height: 10),
+        Padding(
+          padding: side,
+          child: TourTarget(
+            id: 'canons',
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final each in <Canon?>[null, ...Canon.values])
+                  ChoiceChip(
+                    label: Text(each?.title ?? 'All'),
+                    selected: each == canon,
+                    showCheckmark: false,
+                    onSelected: (_) {
+                      HapticFeedback.selectionClick();
+                      setState(() => canon = each);
+                    },
+                  ),
+              ],
+            ),
           ),
+        ),
+      ],
+    );
+  }
+
+  /// Every book by name, a section at a time.
+  Widget _index() {
+    final theme = Theme.of(context);
+    final books = widget.repository.books;
+    final sections = {for (final book in books) book.section};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final section in sections)
           Padding(
-            padding: side,
-            child: TweenAnimationBuilder<int>(
-              tween: IntTween(end: lit),
-              duration: const Duration(milliseconds: 500),
-              builder: (context, count, _) => Text(
-                canon == null
-                    ? '$count books'
-                    : '$count of ${books.length} in the ${canon!.title} canon',
-                style: TextStyle(color: theme.colorScheme.primary),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: theme.colorScheme.outlineVariant,
+                    width: 0.8,
+                  ),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Padding(
-            padding: side,
-            child: TourTarget(
-              id: 'canons',
-              child: Wrap(
-                spacing: 8,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final each in <Canon?>[null, ...Canon.values])
-                    ChoiceChip(
-                      label: Text(each?.title ?? 'All'),
-                      selected: each == canon,
-                      showCheckmark: false,
-                      onSelected: (_) {
-                        HapticFeedback.selectionClick();
-                        setState(() => canon = each);
-                      },
+                  const SizedBox(height: 14),
+                  Text(section, style: theme.textTheme.titleLarge),
+                  Text(
+                    sectionNotes[section] ?? '',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 22,
+                    children: [
+                      for (final book in books.where(
+                        (b) => b.section == section,
+                      ))
+                        _name(book),
+                    ],
+                  ),
                 ],
               ),
             ),
           ),
-          for (final section in sections) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: theme.colorScheme.outlineVariant,
-                      width: 0.8,
-                    ),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 14),
-                    Text(section, style: theme.textTheme.titleLarge),
-                    Text(
-                      sectionNotes[section] ?? '',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 22,
-                      children: [
-                        for (final book in books.where(
-                          (b) => b.section == section,
-                        ))
-                          _name(book),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+      ],
+    );
+  }
+
+  /// What comes after the books.
+  Widget _foot() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           const SizedBox(height: 18),
           Padding(
-            padding: side,
-            child: Text(dateNote, style: theme.textTheme.bodySmall),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(dateNote, style: Theme.of(context).textTheme.bodySmall),
           ),
           const SizedBox(height: 10),
           GalleryRow(
@@ -174,6 +253,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ],
       ),
     );
+  }
+
+  /// A book was touched on a shelf: take it down and show its cover.
+  Future<void> _take(Shelved shelved, Rect from) async {
+    setState(() => _taken = shelved.book.id);
+    final picked = await takeDown(
+      context,
+      shelved: shelved,
+      from: from,
+      userData: widget.userData,
+    );
+    if (!mounted) return;
+    setState(() => _taken = null);
+    if (picked != null) widget.onGo(picked);
   }
 
   /// The covers of the story books, side by side.
@@ -291,43 +384,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(book.name, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 4),
-            Text(
-              'Written: ${book.date}',
-              style: TextStyle(color: Theme.of(context).colorScheme.primary),
-            ),
-            const SizedBox(height: 8),
-            if (book.intro.isNotEmpty) Text(book.intro),
-            const SizedBox(height: 8),
-            Text(
-              acceptance(book),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            TextButton.icon(
-              icon: const Icon(Icons.playlist_add),
-              label: const Text('Add book to a list'),
-              onPressed: () => showAddToList(
-                context,
-                widget.userData,
-                ListItem(book.id),
-                book.name,
-              ),
-            ),
-            Wrap(
-              children: [
-                for (var chapter = 1; chapter <= book.chapters; chapter++)
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(chapter),
-                    child: Text('$chapter'),
-                  ),
-              ],
-            ),
-          ],
+        child: BookDetails(
+          book: book,
+          userData: widget.userData,
+          onChapter: Navigator.of(context).pop,
         ),
       ),
     );

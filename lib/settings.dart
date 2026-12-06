@@ -53,6 +53,12 @@ class Settings extends ChangeNotifier {
 
   set showMap(bool value) => _save(_store.setBool('showMap', value));
 
+  /// Whether the Library shows its books on shelves, as books, rather than as
+  /// a list of names.
+  bool get shelfLook => _store.getBool('shelfLook') ?? false;
+
+  set shelfLook(bool value) => _save(_store.setBool('shelfLook', value));
+
   /// Who reads aloud: a Voice's id.
   String get voice => _store.getString('voice') ?? 'phone';
 

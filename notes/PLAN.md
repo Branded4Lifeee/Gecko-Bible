@@ -214,6 +214,7 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 - Done: Topics (Nave) and reading guides ship in the app (0.19.2). A daily-office lectionary is not done.
 
 ### 0.20: immersive library
+- Done in 0.20.0 (slice 1): the shelf room, covers for all 181 books drawn in code, tradition shading, read-progress lines, the cover view and the switch in the Library. Still to do (slice 2): opening the book to the page that lights, swiping pages, "read from here", the carousel, "remove animations".
 - A switch from the plain library, which stays the default for older phones and screen readers.
 - Shelf room: every section on lit shelves, spine thickness by length, a ribbon for reading progress.
 - Covers drawn in code for all 181 books: leather color by shelf, gold tooling, a symbol for each.

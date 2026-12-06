@@ -35,6 +35,15 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Is a chapter that mixes prose and poetry (Genesis 1, Exodus 15) readable?
 - [ ] Listen to a psalm: does the highlight still follow the words?
 
+## Shelf room (0.20.0 and later)
+- [ ] Library: tap the shelf button beside Search. Do the books look like books on shelves, and does it scroll smoothly all the way down to the extra writings?
+- [ ] Touch a book. Does it come off the shelf, turn to its cover and settle? Drag it sideways to turn it. Back or the cross puts it back
+- [ ] On the cover, tap Read and then a chapter number: does the reader open there?
+- [ ] Choose Protestant, then Catholic, then All above the shelves: do the books outside fall into shadow and come back?
+- [ ] Read some chapters, then look at the shelf: is there a gold line up the spine of that book?
+- [ ] With a screen reader on, can you move from book to book and open one?
+- [ ] Tap the list button to go back to the plain list. Is it the same as before?
+
 ## Topics and reading guides (0.19.2 and later)
 - [ ] Study, Topics: search "faith", "shepherd", "Abdon". Does a topic's page list passages you can tap, and does tapping one open the reader there?
 - [ ] Tap Topics under John 3:16 and Psalm 23:1. Are the subjects sensible?

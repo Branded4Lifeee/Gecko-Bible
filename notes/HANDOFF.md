@@ -1,9 +1,22 @@
 # Gecko Bible handoff
 
-Version 0.19.2, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it).
+Version 0.20.0, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1 and 0.19.2 are also waiting.
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.20.0
+- The shelf-room Library (below), off by default
+
+## Shelf room (0.20.0)
+- A switch in the Library header (`Settings.shelfLook`, off by default) swaps the plain list of names for shelves of books. Story books, the tradition chips and the footer rows are the same in both looks. The Library is now a `CustomScrollView`; the shelves are a `SliverList` so only the rows near the screen are drawn.
+- Nothing is an image. lib/library/shelves/scene.dart draws the books: `Stage` (flat scene seen in perspective), `face()` maps a drawing onto a four-cornered shape, `drawBook(canvas, stage, spec, pose, open:)` draws a spine, cover, page block and edges lit from above left. Leather comes from the section (`_leathers`), the emblem on a book from `emblemOf(book)`. `open` (0 to 1) is for slice 2: it already swings the cover and shows the title page.
+- lib/library/shelves/shelf_room.dart: `arrange(books, width)` makes `SectionHeading` and `ShelfRow` items (a shelf is filled left to right; a section starts a new shelf; thickness is 19 + chapters/2, 23 to 40). `ShelfRoom` is the sliver. Each row is a stack of cached layers: the shelf and books (`_ShelfPainter`, repaints only when the book taken down changes), the same again with books outside the chosen tradition darkened (faded in over 380 ms), and `_OverPainter` for the read-progress line and the screen-reader nodes (one per book, from `semanticsBuilder`). A touch finds the spine by its rectangle.
+- lib/library/shelves/cover_screen.dart: `takeDown()` pushes a see-through route. The book flies from its spine (pose from the global rectangle the shelf gives) to the middle, turns from `pi/2` to `restingYaw`, with a lamplight glow, then the details fade in. A drag turns it. Back or the close button flies it home first. Choosing a chapter or "Read" pops a `Passage`.
+- lib/library/book_details.dart: `BookDetails`, shared by the cover and the plain list's bottom sheet.
+- Tests: test/shelves_test.dart (arrangement, switching, cover, reading from it, back button, screen reader names, tradition shading).
+- Not done yet (slice 2): the book opening to a page that lights the original in gold and then the English in blue-white, swiping pages, "read from here", and a carousel through a shelf. The prototype in notes/mockups/immersive_library.dart.txt has the page drawing (`paintReading`, `original`, `english`) ready to port. Greek for the Apocrypha (Brenton Septuagint) is still offered and not approved.
+- With the phone's "remove animations" on, the cover is simply there and goes away at once, and the shading changes without fading.
 
 ## New in 0.19.2
 - Topics (Nave's Topical Bible), M'Cheyne's reading plan and Daily Light (below)

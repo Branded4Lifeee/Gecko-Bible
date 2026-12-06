@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.0 (2026-12-06)
+- A new way to see the Library: every book standing on a shelf, in the leather and gold of its section, with a thicker spine for a longer book. Choose it with the shelf button beside Search. The plain list is still there, and is still what you see first
+- Touch a book and it comes off the shelf, turns to show its cover, and lights the story below it: when it was written, what it holds, which traditions include it, and a button for each chapter. Drag the book sideways to turn it. Read Genesis, or any chapter, straight from there
+- Choose a tradition above the shelves and the books outside it fall into shadow. A thin gold line up a spine shows how much of that book you have read
+
 ## 0.19.2 (2026-12-06)
 - Topics: 5,322 subjects from Nave's Topical Bible, from Aaron to Zuzims, each with the passages that speak of it. Find them under Topics in Study, or tap Topics under any verse to see the subjects that name it
 - A new reading plan, M'Cheyne's Bible in a year: four chapters a day, the Old Testament once and the New Testament and Psalms twice
