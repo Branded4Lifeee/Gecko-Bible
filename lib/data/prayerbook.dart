@@ -17,7 +17,10 @@ const prayerBookCredit =
     'The Book of Common Prayer (1979), public domain. Text from the E-text '
     'edition of 1993, as corrected for the bcp reader by Vittv (MIT license). '
     'The Daily Office lectionary tables are from Reuben L. Lillie’s '
-    'daily-office project (MIT license).';
+    'daily-office project (MIT license). The prayers, the catechism, the '
+    'pastoral offices, Holy Baptism, the Holy Eucharist, the liturgies for '
+    'special days and the episcopal services are read from the print pages '
+    'of the bcponline BCP-Source project.';
 
 /// One verse of a psalm.
 class PsalmVerse {
@@ -118,7 +121,8 @@ class DayAppointment {
 class ServiceItem {
   const ServiceItem(this.kind, this.text, {this.speaker, this.citation});
 
-  /// `text`, `rubric`, `heading`, `option` ("or this") or `season`.
+  /// `text`, `rubric`, `heading`, `option` ("or this"), `season`, or, in the
+  /// catechism, `question` and `answer`.
   final String kind;
   final String text;
 
@@ -139,7 +143,9 @@ class Service {
 
   final String id;
 
-  /// `office`, `devotion` or `litany`.
+  /// `office`, `devotion`, `litany`, or one of the rites of the book:
+  /// `prayers`, `catechism`, `pastoral`, `baptism`, `eucharist`, `special`
+  /// and `episcopal`.
   final String kind;
   final String name;
   final List<ServiceSection> sections;

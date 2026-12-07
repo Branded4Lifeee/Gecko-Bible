@@ -6,13 +6,20 @@ Reads the structured files of the "bcp" reader by Vittv (MIT), which are made fr
 the public domain E-text of the 1979 Book of Common Prayer (1993) and corrected
 against the printed book, and the lectionary tables by Reuben L. Lillie (MIT).
 
-    python3 tool/build_prayerbook.py <sources-dir>/vittv-bcp
+    python3 tool/build_prayerbook.py <sources-dir>/vittv-bcp <sources-dir>/bcp-source
+
+The second folder holds the print-layout pages of the 1979 Book of Common Prayer
+(the "BCP-Source" repository of bcponline, public domain text). From them come the
+prayers, the catechism, the pastoral offices, Holy Baptism, the Holy Eucharist
+with its extra forms, the liturgies for special days and the episcopal services.
 
 Tables
     psalm(num, verse, text)                 the Psalter, 150 psalms
     psalmday(day, am, pm)                   the Psalter in 30 days
     canticle(num, title, latin, source, note, body)
-    service(id, kind, name, body)           the offices, the Great Litany, the devotions
+    service(id, kind, name, body)           the offices, the Great Litany, the devotions, and the rites
+                                             of the print pages (kinds prayers, catechism, pastoral,
+                                             baptism, eucharist, special, episcopal)
                                              (body is JSON: sections of items)
     collect(rite, grp, ord, title, text, notes)
     dolect(year, week, day, data)           the Daily Office lectionary (JSON)
@@ -154,7 +161,7 @@ def norm_title(title):
     return title
 
 
-def main(root):
+def main(root, print_pages=None):
     vendor = Path(root) / "src" / "lib" / "content" / "vendor"
     bcp, dol = vendor / "bcp", vendor / "dol"
     load = lambda path: json.loads(path.read_text(encoding="utf-8"))
@@ -226,6 +233,14 @@ def main(root):
                     ensure_ascii=False, separators=(",", ":"))),
     )
 
+    # The rest of the book, from the print pages.
+    if print_pages:
+        import bcp_services
+
+        for entry in bcp_services.SERVICES:
+            sid, kind, name, _ = entry
+            db.execute("INSERT INTO service VALUES (?,?,?,?)", (sid, kind, name, bcp_services.build(print_pages, entry)))
+
     # The collects.
     for rite, groups in load(bcp / "collects.min.json").items():
         for grp, items in groups.items():
@@ -283,5 +298,5 @@ def main(root):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        sys.exit("usage: python3 tool/build_prayerbook.py <folder of the bcp reader>")
-    main(sys.argv[1])
+        sys.exit("usage: python3 tool/build_prayerbook.py <folder of the bcp reader> [<folder of the print pages>]")
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)

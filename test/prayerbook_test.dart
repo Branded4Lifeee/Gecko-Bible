@@ -379,10 +379,151 @@ void main() {
       );
     });
 
+    test('has the rites of the print pages, in their groups', () {
+      List<String> ids(String kind) => [
+        for (final s in prayer().services(kind)) s.$1,
+      ];
+      expect(ids('prayers'), ['prayers', 'thanksgivings']);
+      expect(ids('catechism'), ['catechism']);
+      expect(ids('baptism'), ['baptism']);
+      expect(ids('pastoral'), hasLength(12));
+      expect(ids('eucharist'), hasLength(17));
+      expect(ids('eucharist').take(2), ['eucharist-one', 'eucharist-two']);
+      expect(ids('special'), hasLength(6));
+      expect(ids('episcopal'), hasLength(8));
+    });
+
+    test('every rite reads cleanly', () {
+      const kinds = {
+        'text',
+        'rubric',
+        'heading',
+        'option',
+        'question',
+        'answer',
+      };
+      final page = RegExp(
+        r'^\d{3}\s+[A-Z]|^(?!Psalm)[A-Z][a-z]+( [A-Za-z]+)*\s+\d{3}$',
+      );
+      for (final kind in [
+        'prayers',
+        'catechism',
+        'pastoral',
+        'baptism',
+        'eucharist',
+        'special',
+        'episcopal',
+      ]) {
+        for (final (id, name) in prayer().services(kind)) {
+          final service = prayer().service(id)!;
+          expect(service.name, name);
+          final items = service.sections.single.items;
+          expect(items.length, greaterThan(2), reason: id);
+          for (final item in items) {
+            expect(kinds, contains(item.kind), reason: id);
+            expect(item.text.trim(), item.text, reason: '$id: ${item.text}');
+            expect(item.text, isNotEmpty, reason: id);
+            expect(
+              item.text,
+              isNot(contains('  ')),
+              reason: '$id: ${item.text}',
+            );
+            expect(
+              item.text,
+              isNot(contains('<')),
+              reason: '$id: ${item.text}',
+            );
+            expect(item.text, isNot(contains('&nbsp;')), reason: id);
+            if (item.text.length < 40) {
+              expect(
+                page.hasMatch(item.text),
+                isFalse,
+                reason: '$id: ${item.text}',
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test('the catechism asks and answers', () {
+      final items = prayer().service('catechism')!.sections.single.items;
+      final kinds = items.map((i) => i.kind).toList();
+      expect(kinds.where((k) => k == 'question'), hasLength(124));
+      expect(kinds.where((k) => k == 'answer'), hasLength(134));
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind == 'question') {
+          expect(items[i + 1].kind, 'answer', reason: items[i].text);
+        }
+      }
+      expect(items.where((i) => i.kind == 'heading').map((i) => i.text), [
+        'Human Nature',
+        'God the Father',
+        'The Old Covenant',
+        'The Ten Commandments',
+        'Sin and Redemption',
+        'God the Son',
+        'The New Covenant',
+        'The Creeds',
+        'The Holy Spirit',
+        'The Holy Scriptures',
+        'The Church',
+        'The Ministry',
+        'Prayer and Worship',
+        'The Sacraments',
+        'Holy Baptism',
+        'The Holy Eucharist',
+        'Other Sacramental Rites',
+        'The Christian Hope',
+      ]);
+      expect(items.first.text, 'Human Nature');
+      expect(items[1].text, 'What are we by nature?');
+      expect(
+        items.last.text,
+        endsWith('which is in Christ Jesus our Lord. Amen.'),
+      );
+    });
+
+    test('the rites keep their words and their speakers', () {
+      String all(String id) => prayer()
+          .service(id)!
+          .sections
+          .single
+          .items
+          .map((i) => i.text)
+          .join('\n');
+      expect(
+        all('marriage'),
+        contains('Dearly beloved: We have come together'),
+      );
+      expect(
+        all('marriage'),
+        contains('Into this holy union N.N. and N.N. now'),
+      );
+      expect(all('baptism'), contains('I renounce them.'));
+      expect(
+        all('eucharist-two'),
+        contains('The Gifts of God for the People of God.'),
+      );
+      expect(all('eucharist-two'), contains('always and everywhere'));
+      expect(all('eucharist-one'), contains('Lift up your hearts'));
+      expect(all('good-friday'), contains('We adore you, O Christ'));
+      expect(all('thanksgivings'), contains('A General Thanksgiving'));
+      expect(all('prayers'), contains('For Joy in God’s Creation'));
+      final baptism = prayer().service('baptism')!.sections.single.items;
+      final renounce = baptism.indexWhere(
+        (i) => i.text.startsWith('Do you renounce Satan'),
+      );
+      expect(baptism[renounce].speaker, 'officiant');
+      expect(baptism[renounce + 1].text, 'I renounce them.');
+      expect(baptism[renounce + 1].speaker, 'people');
+    });
+
     test('the credit names the book and its sources', () {
       expect(prayerBookCredit, contains('Book of Common Prayer (1979)'));
       expect(prayerBookCredit, contains('public domain'));
       expect(prayerBookCredit, contains('Lillie'));
+      expect(prayerBookCredit, contains('BCP-Source'));
     });
   });
 
@@ -575,6 +716,50 @@ void main() {
       await tester.tap(find.text('15. The Song of Mary'));
       await tester.pumpAndSettle();
       expect(find.textContaining('My soul proclaims'), findsOneWidget);
+    });
+
+    testWidgets('the rites of the book are listed and read', (tester) async {
+      final prefs = await settings();
+      await show(
+        tester,
+        PrayerBookScreen(
+          repository: repository,
+          settings: prefs,
+          now: DateTime(2026, 12, 7),
+        ),
+      );
+      // A tall screen, so that the whole list is built.
+      tester.view.physicalSize = const Size(420, 20000);
+      await tester.pumpAndSettle();
+      for (final heading in [
+        'Prayers and thanksgivings',
+        'The Holy Eucharist',
+        'Pastoral offices',
+        'Special days',
+        'The catechism',
+        'Ordinations and other services of the bishop',
+      ]) {
+        expect(find.text(heading), findsOneWidget, reason: heading);
+      }
+      expect(find.text('Holy Baptism'), findsNWidgets(2));
+      expect(find.text('The Burial of the Dead: Rite Two'), findsOneWidget);
+      await tester.tap(find.text('Good Friday'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('We adore you, O Christ'), findsWidgets);
+    });
+
+    testWidgets('the catechism shows its questions in bold', (tester) async {
+      await show(
+        tester,
+        ServiceScreen(repository: repository, id: 'catechism'),
+      );
+      expect(find.text('What are we by nature?'), findsOneWidget);
+      final question = tester.widget<Text>(find.text('What are we by nature?'));
+      expect(question.style?.fontWeight, FontWeight.w700);
+      expect(
+        find.text('We are part of God’s creation, made in the image of God.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a psalm is read by its number', (tester) async {

@@ -66,6 +66,15 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## The rest of the prayer book (0.27.0)
+- [ ] Prayer book, scroll down: Prayers and thanksgivings, The Holy Eucharist, Holy Baptism, Pastoral offices, Special days, The catechism and the bishop's services are listed. Open each group's first service
+- [ ] The Holy Eucharist: Rite Two. Directions are in italics, what the people say is in bold and set in from the edge. Is any line cut off in the middle of a sentence, or does a page number show in the text?
+- [ ] Rite One: after "The Lord be with you." comes "Lift up your hearts."
+- [ ] The catechism: each question is bold with its answer under it, in groups from "Human Nature" to "The Christian Hope". The Ten Commandments answer lists I to X
+- [ ] Holy Baptism: the questions to the candidates and the answers "I renounce them." and "I do." read in turn
+- [ ] Burial of the Dead (either rite), Good Friday and the Great Vigil of Easter read from start to end
+- [ ] Selecting text in a service and copying it works
+
 ## Syriac New Testament (0.26.0)
 - [ ] Study, Aramaic, "Read the Peshitta": the 27 books are listed. Open John. Do the Syriac letters show (not boxes), read from the right, with the English under each verse?
 - [ ] Previous, Next and the chapter chooser (the numbers icon) work. Does the Syriac stay readable at your largest text size?

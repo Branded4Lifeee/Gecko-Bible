@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.0 (2026-12-07)
+- The rest of the Book of Common Prayer (1979), in the Prayer book on the Today and Study pages. New under it: Prayers and Thanksgivings; the Holy Eucharist in Rite One and Rite Two, with the Prayers of the People, the other Great Thanksgivings, the Proper Prefaces, the Penitential Orders, the Decalogue and the Exhortation; Holy Baptism; the Pastoral Offices (Confirmation, Marriage and the blessing of a civil marriage, Thanksgiving for a Child, Reconciliation, Ministration to the Sick and at the Time of Death, and Burial in both rites); the liturgies of Ash Wednesday, Palm Sunday, Maundy Thursday, Good Friday, Holy Saturday and the Easter Vigil; the Outline of the Faith (the Catechism); and the services of the bishop (ordinations, a new ministry, the dedication of a church).
+- Each rite shows the directions in italics, what the people say in bold, and the words as the book prints them. The Catechism sets each question in bold with its answer under it.
+- The Credits page and the Prayer book now name the print pages of the bcponline BCP-Source project as the source of these services.
+
 ## 0.26.0 (2026-12-07)
 - The Syriac New Testament: in Study, on the Aramaic page, "Read the Peshitta" opens the whole New Testament in the Aramaic of Syria, as the Syriac churches have read it, with James Murdock's English of the Syriac under each verse. It reads from right to left, a chapter at a time, and "Read this chapter" takes you to the same chapter in the reader. The text is the 1905 printing, with no vowel marks. Credits are on the About page.
 - The Aramaic page no longer sends you to a website for the Peshitta, since it is here.

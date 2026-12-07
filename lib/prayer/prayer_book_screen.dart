@@ -11,6 +11,48 @@ import '../ui/gallery.dart';
 import 'daily_prayer_screen.dart';
 import 'service_view.dart';
 
+/// The rites of the book, as groups of services: a heading and the kind of
+/// service the database files under it.
+const _groups = [
+  ('Prayers and thanksgivings', 'prayers'),
+  ('The Holy Eucharist', 'eucharist'),
+  ('Holy Baptism', 'baptism'),
+  ('Pastoral offices', 'pastoral'),
+  ('Special days', 'special'),
+  ('The catechism', 'catechism'),
+  ('Ordinations and other services of the bishop', 'episcopal'),
+];
+
+/// A line under a service in the list, where the name alone is not enough.
+const _blurbs = {
+  'prayers': 'For the world, the church, the nation, the home and the heart',
+  'thanksgivings': 'For use after the collects, or on their own',
+  'catechism':
+      'Questions and answers on the faith, from creation to eternal life',
+  'eucharist-one': 'In traditional language',
+  'eucharist-two': 'In contemporary language',
+  'eucharist-prayers': 'Six forms of prayer for the church and the world',
+  'confirmation': 'With forms for reception and for renewing baptismal vows',
+  'marriage': 'The wedding service',
+  'marriage-order': 'When a wedding is held in another way',
+  'marriage-civil': 'For a couple married by a civil authority',
+  'birth': 'For the birth or adoption of a child',
+  'reconciliation': 'Confession to a priest, in two forms',
+  'sick': 'Visits, prayers and anointing',
+  'death': 'Prayers for a person near death',
+  'burial-one': 'In traditional language',
+  'burial-two': 'In contemporary language',
+  'burial-order': 'When the full service cannot be used',
+  'baptism': 'With the Baptismal Covenant',
+  'ash-wednesday': 'The beginning of Lent',
+  'palm-sunday': 'The procession and the Passion',
+  'maundy-thursday': 'The washing of feet and the stripping of the altar',
+  'good-friday':
+      'The Passion, the solemn collects and the veneration of the cross',
+  'holy-saturday': 'A service of waiting at the tomb',
+  'easter-vigil': 'Light, readings, baptism and the first Eucharist of Easter',
+};
+
 /// Pops with a [Passage] when the reader chooses to open a reading.
 class PrayerBookScreen extends StatelessWidget {
   const PrayerBookScreen({
@@ -110,6 +152,19 @@ class PrayerBookScreen extends StatelessWidget {
               ServiceScreen(repository: repository, id: 'litany'),
             ),
           ),
+          for (final (heading, kind) in _groups)
+            if (prayer.services(kind).isNotEmpty) ...[
+              _heading(context, heading),
+              for (final (id, name) in prayer.services(kind))
+                GalleryRow(
+                  title: name,
+                  under: _blurbs[id],
+                  onTap: () => _open(
+                    context,
+                    ServiceScreen(repository: repository, id: id),
+                  ),
+                ),
+            ],
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
             child: Text(

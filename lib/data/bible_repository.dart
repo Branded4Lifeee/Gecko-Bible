@@ -202,7 +202,7 @@ class BibleRepository {
   static const tyndaleVersion = 1;
 
   /// Bump when prayerbook.db.gz changes.
-  static const prayerBookVersion = 1;
+  static const prayerBookVersion = 2;
 
   /// Bump when peshitta.db.gz changes.
   static const peshittaVersion = 1;

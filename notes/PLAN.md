@@ -215,10 +215,12 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 
 ### 0.23: Greek for the Apocrypha, study notes, daily prayer
 - Done in 0.23.0: the Septuagint's Greek under the English of the Apocrypha (not 2 Esdras); Tyndale Open Study Notes (verse notes, a book introduction for each of the 66 books, 423 articles on people and themes), credited as the licence asks; daily prayer (Morning, Noonday, Evening, Compline) with the psalms, readings and collect for every day, and the Psalter, canticles and collects of the Book of Common Prayer (1979).
-- Not done: the Prayers and Thanksgivings, the catechism, the Pastoral Offices and the Eucharist propers (the data source lacks them; the print HTML in the `bcp-source` clone could be read). Introductions for the Apocrypha and the other books (Tyndale has none). Readings for the daily office in a translation other than the app's own text.
+- Done later, in 0.27.0: the Prayers and Thanksgivings, the catechism, the Pastoral Offices, Holy Baptism, the Eucharist with its propers, the special-day liturgies and the episcopal services, read from the print HTML in the `bcp-source` clone. Once published, add them to the README and website feature lists.
+- Not done: Introductions for the Apocrypha and the other books (Tyndale has none). Readings for the daily office in a translation other than the app's own text.
 - Once 0.23.0 is published, add Greek for the Apocrypha, study notes and daily prayer to the README and website feature lists (the credits already ship).
 
 ### 0.24: Greek words, word audio, listening in the original, Aramaic
+- Done in 0.27.0: the rest of the prayer book (see 0.23 above).
 - Done in 0.26.0: the Syriac New Testament (Peshitta) with Murdock's English, from the Aramaic page. Once published, add it to the README and website feature lists.
 - Done in 0.25.0: five more books from scans and typed pages (Apocalypse of Abraham, 2 Baruch, Ascension of Isaiah, Acts of Peter, Pistis Sophia), 186 in all. Once published, change 181 to 186 on the README, website, store listing and meta tags.
 - Done in 0.24.0: Greek word guides like the Hebrew; a speaker on every Hebrew and Greek word (the phone's voice); "Read the Hebrew and Greek" in the player; Greek words for the Apocrypha; an Aramaic page in Study (Jesus' words, the Aramaic in the Old Testament, and links to living Aramaic).

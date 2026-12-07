@@ -172,6 +172,17 @@ class ServiceView extends StatelessWidget {
           ),
         ),
       ),
+      'question' => Padding(
+        padding: const EdgeInsets.only(top: 10, bottom: 2),
+        child: Text(
+          item.text,
+          style: _body(context).copyWith(fontWeight: FontWeight.w700),
+        ),
+      ),
+      'answer' => Padding(
+        padding: const EdgeInsets.only(left: 14, bottom: 8),
+        child: Text(item.text, style: _body(context)),
+      ),
       'season' => Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 2),
         child: Text(

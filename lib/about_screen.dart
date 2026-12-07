@@ -28,7 +28,7 @@ class AboutScreen extends StatelessWidget {
     ),
     (
       'Book of Common Prayer and daily readings',
-      'The Book of Common Prayer (1979), public domain. Text from the E-text edition of 1993, as corrected for the bcp reader by Vittv (MIT license). The Daily Office lectionary tables are from Reuben L. Lillie\'s daily-office project (MIT license). Daily Morning, Noonday, Evening and Compline services, the Psalter, canticles and collects. The readings are shown from the Bible text in this app.',
+      'The Book of Common Prayer (1979), public domain. Text from the E-text edition of 1993, as corrected for the bcp reader by Vittv (MIT license). The Daily Office lectionary tables are from Reuben L. Lillie\'s daily-office project (MIT license). The prayers, the catechism, the pastoral offices, Holy Baptism, the Holy Eucharist, the liturgies for special days and the episcopal services are read from the print pages of the bcponline BCP-Source project. Daily Morning, Noonday, Evening and Compline services, the Psalter, canticles and collects. The readings are shown from the Bible text in this app.',
     ),
     (
       'Open Scriptures Hebrew Bible',

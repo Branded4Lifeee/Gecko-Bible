@@ -128,12 +128,13 @@ Downloaded in `dl/` on 2026-12-05 to 2026-12-07. Read by tool/build_apocrypha_gr
 | grcbrent/ | https://ebible.org/Scriptures/grcbrent_usfm.zip, the Greek Septuagint compiled by Sir Lancelot C. L. Brenton, public domain | sha256 9de434f4922f85a475276e4754f6d114dee0f3bf5323d90dcd559a1f8286e9a4 |
 | eng-Brenton/ | https://ebible.org/Scriptures/eng-Brenton_usfm.zip, Brenton's English, public domain | sha256 19ea0ae9e48118d60b9d4e352df737d33de7694c069111eda18906a11895ed1c |
 | tyndale/ | Tyndale Open Study Notes, tyndale_open-studynotes.zip, from tyndaleopenresources.com (Copyright 2022 Tyndale House Publishers, CC BY-SA 4.0) | sha256 7b4d5ae088449d5a6925170c4b89b978acee2f78f73dc6b8a278fa948a7e8498 |
+| bcp-source/ | https://github.com/bcponline/BCP-Source, the print-layout pages of the Book of Common Prayer (1979) behind bcponline.org; the repository states no licence, the text is the 1979 book (public domain, as the prayer book credit says); only the words are used, none of its markup, styles or images | git commit 915677b32f528025e4aca54647f6870f77741ad2 |
 | vittv-bcp/ | https://github.com/Vittv/bcp (MIT), the structured Book of Common Prayer (1979) and the Daily Office lectionary tables of Reuben L. Lillie's https://github.com/reubenlillie/daily-office (MIT) | git commit 19448d416167e97b90c83b4366d6cddf5da1eae0 |
 
 Notes:
 - Tyndale is adapted (formatting only) and its credit must stay wherever the notes, introductions or articles show: "Adapted from Tyndale Open Study Notes. The original work by Tyndale House Publishers is available for free at tyndaleopenresources.com. © 2022 Tyndale House Publishers, CC BY-SA 4.0." The adapted notes are shared under the same licence.
 - The prayer book credit is `prayerBookCredit` in lib/data/prayerbook.dart. The MIT licence texts are in the clone (LICENSE and public/licenses/THIRD-PARTY-NOTICES.txt) and should be kept with any copy of the data.
-- The clone `bcp-source/` (https://github.com/bcponline/BCP-Source, the print layout HTML of the 1979 book) was fetched but is not read by any tool yet.
+- The clone `bcp-source/` is read by tool/bcp_print.py and tool/bcp_services.py (0.27.0) for the prayers, catechism, pastoral offices, baptism, eucharist, special days and episcopal services. Its pages have slips that the reader repairs (see HANDOFF.md, "New in 0.27.0").
 - Brenton's Greek and English are numbered his own way; build_apocrypha_greek.py pairs them with the app's WEB English by number or by meaning and writes what it left out to its report.
 - Checked: every date from December 2024 to 2032 resolves to readings and a collect, and every reading appointed from 2026 to 2028 was found in the app's Bible text.
 
