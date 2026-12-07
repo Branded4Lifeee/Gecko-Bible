@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.0 (2026-12-07)
+- The Syriac New Testament: in Study, on the Aramaic page, "Read the Peshitta" opens the whole New Testament in the Aramaic of Syria, as the Syriac churches have read it, with James Murdock's English of the Syriac under each verse. It reads from right to left, a chapter at a time, and "Read this chapter" takes you to the same chapter in the reader. The text is the 1905 printing, with no vowel marks. Credits are on the About page.
+- The Aramaic page no longer sends you to a website for the Peshitta, since it is here.
+
 ## 0.25.0 (2026-12-07)
 - Five more ancient books, 186 in all: the Apocalypse of Abraham, 2 Baruch (the Syriac Apocalypse), the Ascension of Isaiah, the Acts of Peter and the Pistis Sophia. Each opens with a note on who translated it, when, and where the text comes from. Where a book's own pages are damaged or missing, the gap is marked in the text.
 - Where a source does not number its verses (the Apocalypse of Abraham, the Acts of Peter and the Pistis Sophia), the verse numbers are this app's, and the introduction says so. Book and chapter numbers follow the source wherever it has them.

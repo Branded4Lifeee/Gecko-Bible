@@ -1,9 +1,18 @@
 # Gecko Bible handoff
 
-Version 0.25.0, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1 to 0.24.0 are also waiting.
+Version 0.26.0, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1 to 0.25.0 are also waiting.
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.26.0
+- The Syriac New Testament (Peshitta) beside Murdock's English, reached from the Aramaic page in Study ("Read the Peshitta"). `python3 tool/build_peshitta.py <dir with Peshitta.zip and Murdock.zip>` (needs `pip install pysword`) writes assets/peshitta.db.gz (0.7 MB): table `verse(book, chapter, verse, syriac, english)`, New Testament only (the CrossWire Old Testament is empty). Book ids are the app's (55 to 81). Sources, checksums and the slips mended: SOURCES.lock.md ("The Syriac New Testament").
+- lib/data/peshitta.dart: `PeshittaRepository` (reached as `repository.peshitta`: `books`, `chapters(book)`, `chapter(book, chapter)`), `peshittaCredit`. It is unpacked once to `peshitta-1.db` (`BibleRepository.peshittaVersion`; bump it when the asset changes). The repository's constructor takes it as the eighth optional database, and test/test_repository.dart opens it.
+- lib/study/peshitta_screen.dart: `PeshittaScreen` (the books) and `SyriacChapterScreen` (a chapter, right to left, with a chapter chooser and "Read this chapter", which pops a `Passage` all the way back to the shell). Font: Noto Sans Syriac, bundled (assets/fonts, OFL), family `NotoSansSyriac`.
+- Murdock has no verse of his own at ten places; the screen says "Murdock reads this verse together with the one before it."
+- The Aramaic page lost its link to Sacred Texts' Peshitta (copyright unknown there).
+- Tests: test/peshitta_test.dart. Credits: lib/about_screen.dart (also the five books of 0.25.0). Not on the README or website yet.
+- Ideas not done: the Syriac Old Testament (needs a licensed source; the ETCBC text is non-commercial and transliterated), Etheridge's 1846 English as a second translation, tapping a Syriac word for its meaning.
 
 ## New in 0.25.0
 - Five books added to the end of the writings list (ids 183 to 187, so no saved place moves): Apocalypse of Abraham (APABR), 2 Baruch (2BAR), Ascension of Isaiah (ASCIS), Acts of Peter (APETE), Pistis Sophia (PISTI). 186 books in all.

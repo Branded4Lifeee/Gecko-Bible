@@ -1,7 +1,7 @@
 name: gecko_bible
 description: English study Bible with original-language subtext.
 publish_to: none
-version: 0.25.0+29
+version: 0.26.0+30
 
 environment:
   sdk: ^3.8.0
@@ -38,6 +38,7 @@ flutter:
     - assets/greek_apocrypha.db.gz
     - assets/tyndale.db.gz
     - assets/prayerbook.db.gz
+    - assets/peshitta.db.gz
     - assets/daily_light.json.gz
     - assets/widget_looks/
     - assets/voice_sizes.json
@@ -57,6 +58,9 @@ flutter:
     - family: NotoSerifHebrew
       fonts:
         - asset: assets/fonts/NotoSerifHebrew.ttf
+    - family: NotoSansSyriac
+      fonts:
+        - asset: assets/fonts/NotoSansSyriac.ttf
     - family: GeckoMarks
       fonts:
         - asset: assets/fonts/GeckoMarks.ttf

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/bible_repository.dart';
+import 'peshitta_screen.dart';
 import '../voice/original_speech.dart';
 import 'word_speaker.dart';
 
@@ -207,12 +208,6 @@ const _links = [
     'https://www.globalrecordings.net/en/language/aii',
   ),
   _Link(
-    'The Aramaic New Testament (Peshitta)',
-    'The New Testament in the Syriac Aramaic of the early church, in the '
-        'public domain.',
-    'https://sacred-texts.com/bib/wb/ara/index.htm',
-  ),
-  _Link(
     'What Jesus\'s last words probably sounded like',
     'An interview with Holger Gzella, who studies Aramaic, from the '
         'University of Munich.',
@@ -284,6 +279,26 @@ class AramaicScreen extends StatelessWidget {
             'In the player, "Read the Hebrew and Greek" reads these in your '
             "phone's Hebrew voice, which says Aramaic as it would Hebrew.",
             style: theme.textTheme.bodySmall,
+          ),
+          heading('The Syriac New Testament'),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Read the Peshitta'),
+            subtitle: const Text(
+              'The New Testament in the Aramaic of Syria, with James '
+              "Murdock's English beside it",
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              final passage = await Navigator.of(context).push<Passage>(
+                MaterialPageRoute(
+                  builder: (_) => PeshittaScreen(repository: repository),
+                ),
+              );
+              if (passage != null && context.mounted) {
+                Navigator.of(context).pop(passage);
+              }
+            },
           ),
           heading('Hear and read more'),
           for (final link in _links)

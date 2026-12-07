@@ -154,3 +154,19 @@ Notes:
 - Early Christian Writings' typed copies are mechanical transcriptions of public-domain translations, and the site's own page for the Ascension is Charles 1900, not his 1917 wording; the introduction says so.
 - Tried and not used: Wesley Center's Baruch (an edited adaptation), pseudepigrapha.com's Abraham (translator not stated), Early Journal of Wesleyan pages for 2 Baruch and the Ascension (no text).
 - Slips fixed by hand are listed in tool/scan_fixes.py. Words the app's own text never uses were read one by one; what is left is names, archaic endings and incantations. The Pistis Sophia keeps the Coptic names and magic words as Horner prints them.
+
+## The Syriac New Testament (content added in 0.26.0)
+
+Downloaded in `dl/peshitta/` on 2026-12-07. Read by tool/build_peshitta.py (needs `pip install pysword`), which writes assets/peshitta.db.gz.
+
+| File | From | Used for | sha256 |
+|---|---|---|---|
+| Peshitta.zip | https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Peshitta.zip, the CrossWire module "Syriac Peshitta": the British and Foreign Bible Society's 1905 text, "Public Domain, courtesy John Richards" (module's own words); text source named there: tertullian.org's Syriac Library and madenkha.net | the Syriac | badce0aa0a9b70a9c81891ed48d5a9e86de1e24d12ad4ad378e060e03cabc7b9 |
+| Murdock.zip | https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Murdock.zip, the CrossWire module "James Murdock's Translation of the Syriac Peshitta" (1852), DistributionLicense Public Domain | the English | 4f0adeba385acbfa37921f66677d4aaf99e23b4e65ca162f122832689036641f |
+| assets/fonts/NotoSansSyriac.ttf | https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssyriac/NotoSansSyriac%5Bwght%5D.ttf (Noto Sans Syriac, variable weight), SIL Open Font License 1.1; licence text in assets/fonts/NotoSansSyriac-OFL.txt | Syriac letters on screen | 775585cc3c12877115d588f70af3aa140c78cb440f9d42c98273bf05bed3f6b1 |
+
+Notes:
+- The Peshitta module's Old Testament is empty (every verse has no text), so only the 27 New Testament books are in the app. The module's own description says Old and New Testament; it did not hold the Old.
+- Slips mended in tool/build_peshitta.py: a Latin "V" for a Syriac mem in 30 verses of Hebrews 6:20 to 10:37; Mark 9:50 run into 9:49 after the printed number "50"; Murdock's dash stored as a control character (restored as an em dash); a stray dagger in Matthew 27:42; spacing inside brackets.
+- Murdock has no verse of his own at ten places (Matthew 26:30 and 26:45, Mark 4:10, 8:19, 9:31 and 11:19, Luke 18:35, Acts 19:41 and 20:17, 2 Corinthians 13:14): he reads them with the verse before. The app says so under the Syriac. Where his text carries a bracketed "(Romans 7:26)" and similar, that is how the module marks a verse the Syriac numbers differently; it is kept.
+- Not used: the Oxford Text Archive's Syriac New Testament (CC BY-NC-SA, non-commercial), the ETCBC Peshitta (Old Testament only, transliterated, CC BY-NC), Etheridge's English of 1846 (public domain, also at CrossWire, left as a possible second English), Sacred Texts' "Aramaic Bible (NT)" (its page says the date and copyright status of the text are unknown).

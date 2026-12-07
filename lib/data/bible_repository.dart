@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import 'layout.dart';
 import 'merge_writings.dart';
+import 'peshitta.dart';
 import 'region.dart';
 import 'study_repository.dart';
 import 'topics.dart';
@@ -173,11 +174,13 @@ class BibleRepository {
     this._greek,
     Database? notes,
     Database? prayers,
+    Database? peshitta,
   ]) : books = _loadBooks(_db),
        study = StudyRepository(_db),
        topics = TopicRepository(topics),
        tyndale = TyndaleRepository(notes),
-       prayer = PrayerBookRepository(prayers);
+       prayer = PrayerBookRepository(prayers),
+       peshitta = PeshittaRepository(peshitta);
 
   /// The older translations; null where they were not unpacked.
   final Database? _translations;
@@ -201,6 +204,9 @@ class BibleRepository {
   /// Bump when prayerbook.db.gz changes.
   static const prayerBookVersion = 1;
 
+  /// Bump when peshitta.db.gz changes.
+  static const peshittaVersion = 1;
+
   /// Bump when topics.db.gz changes.
   static const topicsVersion = 1;
 
@@ -223,6 +229,10 @@ class BibleRepository {
   /// The Book of Common Prayer and the Daily Office lectionary; empty where the
   /// database was not unpacked.
   final PrayerBookRepository prayer;
+
+  /// The Syriac New Testament with Murdock's English; empty where the database
+  /// was not unpacked.
+  final PeshittaRepository peshitta;
 
   static Future<BibleRepository> openBundled() async {
     final directory = await getApplicationSupportDirectory();
@@ -285,6 +295,12 @@ class BibleRepository {
       await _unpack('assets/prayerbook.db.gz', partial);
       await partial.rename(prayers.path);
     }
+    final syriac = File('${directory.path}/peshitta-$peshittaVersion.db');
+    if (!syriac.existsSync()) {
+      final partial = File('${syriac.path}.partial');
+      await _unpack('assets/peshitta.db.gz', partial);
+      await partial.rename(syriac.path);
+    }
     return BibleRepository(
       sqlite3.open(file.path, mode: OpenMode.readOnly),
       sqlite3.open(other.path, mode: OpenMode.readOnly),
@@ -293,6 +309,7 @@ class BibleRepository {
       sqlite3.open(greek.path, mode: OpenMode.readOnly),
       sqlite3.open(notes.path, mode: OpenMode.readOnly),
       sqlite3.open(prayers.path, mode: OpenMode.readOnly),
+      sqlite3.open(syriac.path, mode: OpenMode.readOnly),
     );
   }
 
@@ -778,5 +795,6 @@ class BibleRepository {
     _greek?.close();
     tyndale.close();
     prayer.close();
+    peshitta.close();
   }
 }

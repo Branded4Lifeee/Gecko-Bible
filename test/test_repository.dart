@@ -36,6 +36,10 @@ BibleRepository openTestRepository() {
     unpack('prayerbook.db').path,
     mode: OpenMode.readOnly,
   );
+  final syriac = sqlite3.open(
+    unpack('peshitta.db').path,
+    mode: OpenMode.readOnly,
+  );
   // The open file stays readable, and nothing is left behind: each copy is
   // large. Windows will not delete a file in use.
   if (!Platform.isWindows) directory.deleteSync(recursive: true);
@@ -47,5 +51,6 @@ BibleRepository openTestRepository() {
     greek,
     notes,
     prayers,
+    syriac,
   );
 }

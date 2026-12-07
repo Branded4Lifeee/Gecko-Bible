@@ -135,8 +135,32 @@ class AboutScreen extends StatelessWidget {
       'Samuel Zinner and Mark M. Mattison, committed to the public domain. othergospels.com.',
     ),
     (
+      'Apocalypse of Abraham',
+      'Translated by G. H. Box with J. I. Landsman (1918). Public domain in the US. Text from the copy of the printed book at Marquette University; notes removed.',
+    ),
+    (
+      '2 Baruch',
+      'Translated by R. H. Charles (1918). Public domain in the US. Read from a scan of the printed book at the Internet Archive and corrected by hand; notes and headings removed.',
+    ),
+    (
+      'Ascension of Isaiah',
+      'Translated by R. H. Charles (1900). Public domain in the US. Typed text from Early Christian Writings; notes removed.',
+    ),
+    (
+      'Acts of Peter',
+      'Translated by M. R. James, The Apocryphal New Testament (1924). Public domain in the US. Typed text from Early Christian Writings; his remarks on the sources removed.',
+    ),
+    (
+      'Pistis Sophia',
+      'Translated literally from the Coptic by G. Horner, with an introduction by F. Legge (1924). Public domain in the US. Typed text from Project Gutenberg eBook 76266; folio numbers and footnotes removed.',
+    ),
+    (
+      'Syriac New Testament (Peshitta)',
+      'The Peshitta as printed by the British and Foreign Bible Society in 1905, public domain, from the CrossWire Bible Society (courtesy John Richards). The English beside it is James Murdock\'s translation of the Syriac (1852), public domain. The Syriac letters are set in Noto Sans Syriac, SIL Open Font License.',
+    ),
+    (
       'Paragraph numbers',
-      'Where a source has no verse numbers, this app numbers the paragraphs. Those numbers are not standard citations.',
+      'Where a source has no verse numbers, this app numbers the paragraphs or sentences. Those numbers are not standard citations.',
     ),
     (
       'Commentary and dictionary',

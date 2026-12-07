@@ -66,6 +66,13 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Syriac New Testament (0.26.0)
+- [ ] Study, Aramaic, "Read the Peshitta": the 27 books are listed. Open John. Do the Syriac letters show (not boxes), read from the right, with the English under each verse?
+- [ ] Previous, Next and the chapter chooser (the numbers icon) work. Does the Syriac stay readable at your largest text size?
+- [ ] "Read this chapter" lands in the reader at the same chapter
+- [ ] Matthew 26:30: Murdock's line says it reads with the verse before. Hebrews 7: no Latin letters among the Syriac. Mark 9:49 and 50 are two verses
+- [ ] About, Sources and credits: the Syriac New Testament and the five new books are named
+
 ## Five more books (0.25.0)
 - [ ] Library, Apocalypses: the Apocalypse of Abraham, 2 Baruch and the Ascension of Isaiah are there; Acts: Acts of Peter; Sayings & Gnostic: Pistis Sophia. 186 books in all
 - [ ] Open each one: the introduction names the translator, year and source. Read a chapter or two. Anything that looks like a scanner mistake (a strange word, a stray number or page heading)? Note the book, chapter and verse

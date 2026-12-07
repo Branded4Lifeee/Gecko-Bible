@@ -219,6 +219,7 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 - Once 0.23.0 is published, add Greek for the Apocrypha, study notes and daily prayer to the README and website feature lists (the credits already ship).
 
 ### 0.24: Greek words, word audio, listening in the original, Aramaic
+- Done in 0.26.0: the Syriac New Testament (Peshitta) with Murdock's English, from the Aramaic page. Once published, add it to the README and website feature lists.
 - Done in 0.25.0: five more books from scans and typed pages (Apocalypse of Abraham, 2 Baruch, Ascension of Isaiah, Acts of Peter, Pistis Sophia), 186 in all. Once published, change 181 to 186 on the README, website, store listing and meta tags.
 - Done in 0.24.0: Greek word guides like the Hebrew; a speaker on every Hebrew and Greek word (the phone's voice); "Read the Hebrew and Greek" in the player; Greek words for the Apocrypha; an Aramaic page in Study (Jesus' words, the Aramaic in the Old Testament, and links to living Aramaic).
 - Not done: recorded audio. The options and their licences are in notes/AUDIO_SOURCES.md and wait for the owner's choice.
