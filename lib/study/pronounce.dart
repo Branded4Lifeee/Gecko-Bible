@@ -1,3 +1,17 @@
+import 'greek_sound.dart';
+
+/// How to say a tagged word: the sound guide, and for Greek the scholars'
+/// spelling beside it. [hebrew] is true for the Hebrew and Aramaic books.
+String soundOf({
+  required bool hebrew,
+  required String text,
+  required String translit,
+}) {
+  if (hebrew) return sayIt(translit);
+  final said = sayGreek(text);
+  return translit.isEmpty || said.isEmpty ? said : '$said  ($translit)';
+}
+
 /// Turns the scholarly spelling of a Hebrew or Aramaic word, such as
 /// "be.re.Shit", into one an English reader can say: "beh-reh-SHEET".
 ///

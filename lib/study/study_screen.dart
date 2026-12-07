@@ -12,6 +12,7 @@ import 'grammar.dart';
 import 'mark_bar.dart';
 import 'name_screen.dart';
 import 'pronounce.dart';
+import 'word_speaker.dart';
 import 'tyndale_views.dart';
 import 'word_screen.dart';
 
@@ -75,7 +76,7 @@ class _StudyScreenState extends State<StudyScreen> {
     }
 
     final reference = '${book.name} ${passage.chapter}:${verse.label}';
-    final words = repository.study.words(passage);
+    final words = repository.wordsAt(passage);
     final links = repository.crossReferences(passage, limit: 12);
     final names = repository.names(passage);
     final citedBy = repository.citedBy(passage);
@@ -90,8 +91,9 @@ class _StudyScreenState extends State<StudyScreen> {
         if (repository.translated(each, passage)[verse.number] case final text?)
           (each, text),
     ];
-    // The Old Testament and Apocrypha words are Hebrew or Aramaic.
-    final hebrew = passage.book < 55;
+    // Words of the Old Testament are Hebrew or Aramaic; the Apocrypha's and the
+    // New Testament's are Greek.
+    final hebrew = passage.book < 40;
 
     // Sections are parted by a fine line, not boxed.
     Widget section(String title, List<Widget> children) => Padding(
@@ -246,21 +248,52 @@ class _StudyScreenState extends State<StudyScreen> {
                               fontFamily: hebrew ? 'NotoSerifHebrew' : null,
                             ),
                           ),
-                          TextSpan(text: '  ·  ${word.gloss}'),
+                          if (word.gloss.isNotEmpty)
+                            TextSpan(text: '  ·  ${word.gloss}'),
                         ],
                       ),
                     ),
                     subtitle: Text(
                       [
-                        hebrew ? sayIt(word.translit) : word.translit,
+                        soundOf(
+                          hebrew: hebrew,
+                          text: word.text,
+                          translit: word.translit,
+                        ),
                         describeGrammar(word.morph, greek: !hebrew),
                       ].where((text) => text.isNotEmpty).join('\n'),
                     ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _visit(
-                      context,
-                      WordScreen(repository: repository, word: word),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        WordSpeaker(
+                          text: word.text,
+                          language: hebrew
+                              ? OriginalLanguage.hebrew
+                              : OriginalLanguage.greek,
+                          guide: soundOf(
+                            hebrew: hebrew,
+                            text: word.text,
+                            translit: word.translit,
+                          ),
+                        ),
+                        if (word.strong.isNotEmpty)
+                          const Icon(Icons.chevron_right),
+                      ],
                     ),
+                    onTap: word.strong.isEmpty
+                        ? null
+                        : () => _visit(
+                            context,
+                            WordScreen(repository: repository, word: word),
+                          ),
+                  ),
+                if (passage.book >= 40 && passage.book <= 54)
+                  Text(
+                    'Meanings are matched by spelling with words of the New '
+                    'Testament, so some may not fit here. A word not found '
+                    'there has none.',
+                    style: theme.textTheme.bodySmall,
                   ),
               ]),
             if (notes.isNotEmpty)

@@ -5,6 +5,16 @@ Version 0.23.0, not yet published (the last published version is 0.19.0, with th
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
 
+## New in 0.24.0
+- Greek word guides, a speaker for every Hebrew and Greek word, reading the original in the player, and an Aramaic page in Study. All use the phone's own voices, so nothing new is downloaded and no new licence applies. What recorded audio could be added, and the licence questions, are in notes/AUDIO_SOURCES.md.
+- Greek sound guide: lib/study/greek_sound.dart (`sayGreek`, `plainGreek`, `speakableGreek`), data lib/study/greek_marks.dart (generated: each accented or marked letter to its plain letter and mark). A modern-style respelling with the stressed syllable in capitals. Deliberately labeled approximate. `soundOf` in lib/study/pronounce.dart picks the Hebrew or Greek guide.
+- Word audio: lib/voice/original_speech.dart (`speakableHebrew` strips points and cantillation, `speakableOriginal(Verse)`, `speechLanguage`, `WordVoice.say` and `sayGuide`, and the shared `wordVoice`), lib/study/word_speaker.dart (`WordSpeaker`). `Speech.canSpeak(language)` asks the phone whether a voice is installed; if not, the English guide is said and a snackbar says why.
+- Player: `Settings.listenOriginal` (voice sheet switch "Read the Hebrew and Greek"). `ReadingPlayer` speaks each verse's original in he-IL or el-GR, with the English shown below (lib/voice/listen_screen.dart); verses with no original are read in English. People's recordings are not used in this mode, and the letters light only for English.
+- Apocrypha words: `BibleRepository.wordsAt(passage)` (books 40 to 54 take their Greek words from the New Testament forms, matched by spelling: `StudyRepository.wordsOfGreek`). Meanings may not fit; the screens say so.
+- Aramaic page: lib/study/aramaic_screen.dart (`jesusWords`, `aramaicPassages`, links), a band in Study with id `aramaic`. test/aramaic_test.dart checks that each word is in the verse it names, as the Greek spells it. Genesis 31:47 is not tagged Aramaic in the database (the verse holds both languages), so the page lists it but the test only requires it to be found.
+- Not done: recorded audio of words or chapters. Needs a choice of source and licence (notes/AUDIO_SOURCES.md).
+- Tests added: test/aramaic_test.dart, test/word_audio_test.dart; extended test/pronounce_test.dart and test/voice_test.dart.
+
 ## New in 0.23.0
 - Greek for the Apocrypha, Tyndale study notes and the daily prayer office (all below). Three new optional databases, each unpacked once like the layout one.
 

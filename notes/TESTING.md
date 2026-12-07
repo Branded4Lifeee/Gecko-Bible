@@ -66,6 +66,14 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Original languages and Aramaic (0.24.0 and later)
+- [ ] Study, open an Old Testament verse, then a New Testament verse: both show their words, with a sound guide, meaning and Strong's number
+- [ ] Open a verse in Tobit or Wisdom: the Greek words are tappable, and the note about spelling-matched meanings shows
+- [ ] Tap the speaker on a Hebrew word and on a Greek word. Does your phone say it? Try with the phone's Hebrew or Greek voice not installed: does it say the English guide and tell you?
+- [ ] Voice sheet, "Read the Hebrew and Greek": press play on Genesis 1 and on John 1. Does the original read, with English beneath? Try 2 Esdras (English only)
+- [ ] Study, Aramaic: tap each speaker, then each guide button. Tap "Read Mark 5:41" and see it open in the reader. Open Daniel 2:4
+- [ ] Aramaic links open in the browser: Maaloula "Our Father", the speech corpus, the Assyrian Neo-Aramaic Bible, the recordings, the Peshitta
+
 ## Topics and reading guides (0.19.2 and later)
 - [ ] Study, Topics: search "faith", "shepherd", "Abdon". Does a topic's page list passages you can tap, and does tapping one open the reader there?
 - [ ] Tap Topics under John 3:16 and Psalm 23:1. Are the subjects sensible?

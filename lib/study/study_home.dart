@@ -11,6 +11,7 @@ import '../prayer/daily_prayer_screen.dart';
 import '../settings.dart';
 import '../tour/tour_target.dart';
 import '../ui/gallery.dart';
+import 'aramaic_screen.dart';
 import 'dictionary_screen.dart';
 import 'maps_screen.dart';
 import 'paths_screen.dart';
@@ -114,6 +115,13 @@ class StudyHome extends StatelessWidget {
         'Psalms, readings and the prayer book',
         84,
         (_) => DailyPrayerScreen(repository: repository, settings: settings),
+      ),
+      (
+        'language',
+        'Aramaic',
+        'The words Jesus spoke, and to hear them',
+        78,
+        (_) => AramaicScreen(repository: repository),
       ),
       (
         'maps',

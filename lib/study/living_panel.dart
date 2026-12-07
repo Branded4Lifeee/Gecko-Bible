@@ -13,6 +13,7 @@ import 'grammar.dart';
 import 'mark_bar.dart';
 import 'name_screen.dart';
 import 'pronounce.dart';
+import 'word_speaker.dart';
 import 'study_screen.dart';
 import 'topics_screen.dart';
 import 'tyndale_views.dart';
@@ -196,13 +197,15 @@ class _LivingPanelState extends State<LivingPanel> {
   ];
 
   // The Old Testament and Apocrypha words are Hebrew or Aramaic.
-  TextStyle get _originalStyle => TextStyle(
-    fontSize: 20,
-    fontFamily: widget.passage.book < 55 ? 'NotoSerifHebrew' : null,
-  );
+  TextStyle get _originalStyle =>
+      TextStyle(fontSize: 20, fontFamily: _hebrew ? 'NotoSerifHebrew' : null);
+
+  /// Words of the Old Testament are Hebrew or Aramaic; those of the Apocrypha
+  /// and the New Testament are Greek.
+  bool get _hebrew => widget.passage.book < 40;
 
   List<Widget> _words(BuildContext context) {
-    final words = repository.study.words(widget.passage);
+    final words = repository.wordsAt(widget.passage);
     // Without tagged originals, offer the English words to the dictionaries.
     if (words.isEmpty) {
       return [
@@ -222,31 +225,49 @@ class _LivingPanelState extends State<LivingPanel> {
             TextSpan(
               children: [
                 TextSpan(text: chosen.text, style: _originalStyle),
-                TextSpan(text: '  ·  ${chosen.gloss}'),
+                if (chosen.gloss.isNotEmpty)
+                  TextSpan(text: '  ·  ${chosen.gloss}'),
               ],
             ),
           ),
           subtitle: Text(
             [
-              widget.passage.book < 55
-                  ? sayIt(chosen.translit)
-                  : chosen.translit,
-              describeGrammar(chosen.morph, greek: widget.passage.book >= 55),
+              soundOf(
+                hebrew: _hebrew,
+                text: chosen.text,
+                translit: chosen.translit,
+              ),
+              describeGrammar(chosen.morph, greek: !_hebrew),
             ].where((text) => text.isNotEmpty).join('\n'),
           ),
-          trailing: TextButton(
-            onPressed: () =>
-                _visit(WordScreen(repository: repository, word: chosen)),
-            child: const Text('Every use'),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              WordSpeaker(
+                text: chosen.text,
+                language: _hebrew
+                    ? OriginalLanguage.hebrew
+                    : OriginalLanguage.greek,
+                guide: soundOf(
+                  hebrew: _hebrew,
+                  text: chosen.text,
+                  translit: chosen.translit,
+                ),
+              ),
+              if (chosen.strong.isNotEmpty)
+                TextButton(
+                  onPressed: () =>
+                      _visit(WordScreen(repository: repository, word: chosen)),
+                  child: const Text('Every use'),
+                ),
+            ],
           ),
         ),
       Wrap(
         spacing: 6,
         runSpacing: 6,
         // Keep the original reading order: right to left for Hebrew.
-        textDirection: widget.passage.book < 55
-            ? TextDirection.rtl
-            : TextDirection.ltr,
+        textDirection: _hebrew ? TextDirection.rtl : TextDirection.ltr,
         children: [
           for (final each in words)
             Material(
@@ -278,6 +299,16 @@ class _LivingPanelState extends State<LivingPanel> {
             ),
         ],
       ),
+      if (widget.passage.book >= 40 && widget.passage.book <= 54)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Text(
+            'Meanings are matched by spelling with words of the New '
+            'Testament, so some may not fit here. A word not found there has '
+            'none.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
     ];
   }
 

@@ -309,8 +309,13 @@ class _ListenScreenState extends State<ListenScreen>
         : Text(
             verse.english,
             style: style.copyWith(
-              // Without timings, nothing is dimmed as though it were known.
-              color: !follow || index < player.current ? Lapis.ivory : unsaid,
+              // Without timings, nothing is dimmed as though it were known; in
+              // the original, the verse being read stands out.
+              color: player.readingOriginal
+                  ? (here ? Lapis.ivory : unsaid)
+                  : !follow || index < player.current
+                  ? Lapis.ivory
+                  : unsaid,
             ),
           );
     // Verses fade and soften the further they are from the one being read.
@@ -356,6 +361,22 @@ class _ListenScreenState extends State<ListenScreen>
               curve: Curves.easeOutCubic,
               child: text,
             ),
+            if (player.readingOriginal && here && verse.original != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(
+                  verse.original!,
+                  textDirection: verse.language?.direction,
+                  style: TextStyle(
+                    fontFamily: verse.language == OriginalLanguage.greek
+                        ? null
+                        : 'NotoSerifHebrew',
+                    fontSize: size * 0.9,
+                    height: 1.7,
+                    color: Lapis.gold,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -371,6 +392,9 @@ class _ListenScreenState extends State<ListenScreen>
             ? 'Getting ${player.title}…'
             : player.passage == null || player.state == PlayState.preparing
             ? null
+            : player.readingOriginal
+            ? "Your phone's ${player.originalName} voice is reading, as "
+                  'the phone says it today. The English is for following along.'
             : !player.followsLetters
             ? "Following letter by letter isn't ready for this voice yet."
             : chosen.kind == VoiceKind.person && player.reader == Voice.michael

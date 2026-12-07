@@ -1,5 +1,7 @@
 import 'package:sqlite3/sqlite3.dart';
 
+import '../study/greek_sound.dart';
+
 import 'bible_repository.dart';
 
 /// One Hebrew, Aramaic or Greek word in a verse.
@@ -43,6 +45,9 @@ class DictionaryEntry {
   final String body;
 }
 
+/// The New Testament's forms of words, by spelling, once they have been read.
+final _forms = Expando<Map<String, Word>>();
+
 /// Word study, commentary and dictionary lookups.
 class StudyRepository {
   const StudyRepository(this._db);
@@ -63,6 +68,51 @@ class StudyRepository {
         morph: row['morph'] as String,
       ),
   ];
+
+  /// The words of a Greek verse that is not tagged, such as one of the
+  /// Apocrypha's. Each is matched by its spelling with a form in the New
+  /// Testament, and given that word's meaning; one with no match has none.
+  List<Word> wordsOfGreek(String greek) {
+    final forms = _forms[this] ??= _formsOfNewTestament();
+    return [
+      for (final token in greek.split(RegExp(r'\s+')))
+        if (plainGreek(token).isNotEmpty)
+          if (forms[plainGreek(token)] case final known?)
+            Word(
+              text: token,
+              translit: '',
+              gloss: lexicon(known.strong)?.gloss ?? '',
+              strong: known.strong,
+              morph: known.morph,
+            )
+          else
+            Word(text: token, translit: '', gloss: '', strong: '', morph: ''),
+    ];
+  }
+
+  /// The commonest word and grammar of each spelling in the New Testament.
+  Map<String, Word> _formsOfNewTestament() {
+    final best = <String, (int, Word)>{};
+    for (final row in _db.select(
+      'SELECT text, strong, morph, COUNT(*) AS uses FROM word '
+      'WHERE book >= 55 AND book <= 81 GROUP BY text, strong, morph',
+    )) {
+      final key = plainGreek(row['text'] as String);
+      final uses = row['uses'] as int;
+      if (key.isEmpty || (best[key]?.$1 ?? 0) >= uses) continue;
+      best[key] = (
+        uses,
+        Word(
+          text: row['text'] as String,
+          translit: '',
+          gloss: '',
+          strong: row['strong'] as String,
+          morph: row['morph'] as String,
+        ),
+      );
+    }
+    return {for (final entry in best.entries) entry.key: entry.value.$2};
+  }
 
   LexiconEntry? lexicon(String strong) {
     final rows = _db.select(

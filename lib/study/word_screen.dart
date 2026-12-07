@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
 import '../data/study_repository.dart';
+import 'greek_sound.dart';
 import 'pronounce.dart';
+import 'word_speaker.dart';
 
 /// Dictionary entry for a word and the verses that use it.
 class WordScreen extends StatelessWidget {
@@ -40,15 +42,34 @@ class WordScreen extends StatelessWidget {
     );
   }
 
+  bool get _hebrew => word.strong.startsWith('H');
+
+  /// How to say the dictionary form.
+  String _guide(LexiconEntry entry) =>
+      _hebrew ? sayIt(entry.translit) : sayGreek(entry.lemma);
+
   Widget _entry(BuildContext context, LexiconEntry? entry, int uses) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (entry != null) ...[
-          Text(
-            '${word.strong.startsWith('H') ? sayIt(entry.translit) : entry.translit}'
-            '  ·  ${entry.gloss}',
-            style: Theme.of(context).textTheme.titleLarge,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${_guide(entry)}  ·  ${entry.gloss}',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              WordSpeaker(
+                text: entry.lemma,
+                language: _hebrew
+                    ? OriginalLanguage.hebrew
+                    : OriginalLanguage.greek,
+                guide: _guide(entry),
+                tooltip: 'Hear this word as listed in the dictionary',
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           Text(

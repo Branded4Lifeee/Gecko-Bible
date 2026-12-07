@@ -641,6 +641,22 @@ class BibleRepository {
     );
   }
 
+  /// The tagged words of a verse. In the Apocrypha, whose Greek is not tagged,
+  /// they are found by matching its spelling with the New Testament's.
+  List<Word> wordsAt(Passage passage) {
+    final tagged = study.words(passage);
+    if (tagged.isNotEmpty || passage.book < 40 || passage.book > 54) {
+      return tagged;
+    }
+    final verse = chapter(
+      passage,
+    ).where((each) => each.number == passage.verse).firstOrNull;
+    final greek = verse?.language == OriginalLanguage.greek
+        ? verse?.original
+        : null;
+    return greek == null ? const [] : study.wordsOfGreek(greek);
+  }
+
   /// The text of one verse, or an empty string if there is no such verse.
   String verseText(Passage passage) {
     final rows = _query(

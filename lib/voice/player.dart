@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../data/bible_repository.dart';
 import '../settings.dart';
 import 'audio.dart';
+import 'original_speech.dart';
 import 'speech.dart';
 import 'timings.dart';
 import 'voice_store.dart';
@@ -89,6 +90,22 @@ class ReadingPlayer extends ChangeNotifier {
   var _heardWords = false;
   var _heldFill = 0.0;
 
+  // Whether this chapter is being read in Hebrew, Aramaic or Greek.
+  var _original = false;
+
+  /// Whether the phone is reading the original language, not English.
+  bool get readingOriginal => _original;
+
+  /// What the original is called, for the listener.
+  String get originalName =>
+      verses.any(
+        (verse) =>
+            verse.language == OriginalLanguage.greek &&
+            speakableOriginal(verse) != null,
+      )
+      ? 'Greek'
+      : 'Hebrew';
+
   bool get active => state != PlayState.idle;
   bool get playing => state == PlayState.playing;
   bool get recorded => reader.kind != VoiceKind.phone;
@@ -103,7 +120,7 @@ class ReadingPlayer extends ChangeNotifier {
       : _position;
 
   /// Whether the spoken letters can be followed.
-  bool get followsLetters => !recorded || timings != null;
+  bool get followsLetters => !_original && (!recorded || timings != null);
 
   /// The phone voice that was chosen, if one was.
   PhoneVoice? get phoneVoice {
@@ -155,8 +172,35 @@ class ReadingPlayer extends ChangeNotifier {
     length = 0;
     _word = null;
     _heldFill = 0;
+    // Reading the original needs the phone to have a voice for its language.
+    _original = false;
+    if (settings.listenOriginal) {
+      final needed = {
+        for (final verse in chapter)
+          if (speakableOriginal(verse) != null) speechLanguage(verse.language),
+      };
+      if (needed.isNotEmpty) {
+        final missing = <String>[];
+        for (final language in needed) {
+          if (!await speech.canSpeak(language)) {
+            missing.add(language == 'el-GR' ? 'Greek' : 'Hebrew');
+          }
+        }
+        if (run != _run) return;
+        if (missing.isEmpty) {
+          _original = true;
+        } else {
+          problem =
+              'Your phone has no ${missing.join(' or ')} voice yet, so it is '
+              'reading in English. You can add one in the phone\'s '
+              'text-to-speech settings.';
+        }
+      }
+    }
     state = PlayState.preparing;
-    reader = Voice.byId(settings.voice).forBook(book.code);
+    reader = _original
+        ? Voice.phone
+        : Voice.byId(settings.voice).forBook(book.code);
     notifyListeners();
 
     final store = this.store, audio = this.audio;
@@ -236,7 +280,9 @@ class ReadingPlayer extends ChangeNotifier {
     try {
       await audio?.hold(
         title: title,
-        subtitle: Voice.phone.name,
+        subtitle: _original
+            ? '${Voice.phone.name}, in $originalName'
+            : Voice.phone.name,
         playing: playing,
       );
     } catch (error) {
@@ -256,18 +302,26 @@ class ReadingPlayer extends ChangeNotifier {
         _heldFill = 0;
         _verseAt = _now;
         notifyListeners();
-        final text = verses[i].english;
+        // A verse with no original in the chapter is read in English.
+        final original = _original ? speakableOriginal(verses[i]) : null;
+        final text = original ?? verses[i].english;
         if (text.trim().isEmpty) continue;
         await speech.speak(
           text,
           speed: speed,
-          voice: phoneVoice,
-          onWord: (start, end) {
-            if (run != _run) return;
-            _word = (start, end);
-            _wordAt = _now;
-            _heardWords = true;
-          },
+          voice: original == null ? phoneVoice : null,
+          language: original == null
+              ? null
+              : speechLanguage(verses[i].language),
+          // The words said are the original's, not the English on screen.
+          onWord: original != null
+              ? null
+              : (start, end) {
+                  if (run != _run) return;
+                  _word = (start, end);
+                  _wordAt = _now;
+                  _heardWords = true;
+                },
         );
       }
     } catch (error) {
@@ -315,6 +369,7 @@ class ReadingPlayer extends ChangeNotifier {
   /// How many characters of the verse being read have been said, with the
   /// fraction of the way through the next.
   double filled() {
+    if (_original) return 0;
     if (!active || verses.isEmpty || state == PlayState.preparing) return 0;
     final characters = verses[current].english.runes.length;
     if (recorded) {

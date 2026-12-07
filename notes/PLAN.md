@@ -218,6 +218,11 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 - Not done: the Prayers and Thanksgivings, the catechism, the Pastoral Offices and the Eucharist propers (the data source lacks them; the print HTML in the `bcp-source` clone could be read). Introductions for the Apocrypha and the other books (Tyndale has none). Readings for the daily office in a translation other than the app's own text.
 - Once 0.23.0 is published, add Greek for the Apocrypha, study notes and daily prayer to the README and website feature lists (the credits already ship).
 
+### 0.24: Greek words, word audio, listening in the original, Aramaic
+- Done in 0.24.0: Greek word guides like the Hebrew; a speaker on every Hebrew and Greek word (the phone's voice); "Read the Hebrew and Greek" in the player; Greek words for the Apocrypha; an Aramaic page in Study (Jesus' words, the Aramaic in the Old Testament, and links to living Aramaic).
+- Not done: recorded audio. The options and their licences are in notes/AUDIO_SOURCES.md and wait for the owner's choice.
+- Once 0.24.0 is published, add Greek word guides, word audio, listening in the original and the Aramaic page to the README and website feature lists.
+
 ### 0.20: immersive library
 - Done in 0.20.0 (slice 1): the shelf room, covers for all 181 books drawn in code, tradition shading, read-progress lines, the cover view and the switch in the Library.
 - Done in 0.21.0 (slice 2): opening the book to the page that lights, swiping pages, "read from here", "remove animations".

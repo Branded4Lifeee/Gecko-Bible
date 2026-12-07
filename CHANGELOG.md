@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.0 (2026-12-07)
+- Greek words like the Hebrew words: in Study, the Greek of a verse is taken apart word by word, each with how it sounds in English letters, its meaning and its Strong's number, as the Hebrew is. The Apocrypha's Greek now has tappable words too. Their meanings are matched by spelling with the words of the New Testament, so a few may not fit, and a word not found there has none
+- Hear a word: every Hebrew and Greek word has a speaker button. It says the word in your phone's own Hebrew or Greek voice, as those languages are spoken today, not as in the Bible's time. If your phone has no voice for the language, the app says the English sound guide and tells you
+- Listen in the original: in the player's voice sheet, "Read the Hebrew and Greek" reads each verse in Hebrew or Greek, with the English shown below to follow along. Books with no original text, such as 2 Esdras, are read in English
+- Aramaic: a new page in Study on the language Jesus most likely spoke. His words in the Gospels (Talitha koum, Ephphatha, Eloi Eloi lema sabachthani, Abba, Rabbouni, Maranatha and more) with the Aramaic, a sound guide, the meaning, a button to hear them, and the verse. It lists the Aramaic parts of the Old Testament (Daniel, Ezra, Jeremiah and Genesis) and links to where living Aramaic can be heard and read. No recording of Jesus exists, and the page says so
+
 ## 0.23.0 (2026-12-07)
 - Greek for the Apocrypha: Tobit, Judith, Wisdom, Sirach, Baruch, the Maccabees and the rest now show the Septuagint's Greek under the English, as the Old and New Testaments do. Each Greek verse sits beside the English verse it renders; where the numbering differs, they are paired by what they say, and a verse with no sure match stays in English alone. 2 Esdras has no Greek
 - Study notes: Tyndale Open Study Notes, adapted. Tap a verse in Study and a Notes layer shows the notes on it. Each book has an introduction (who wrote it, when, what it holds), reached from "Read the full introduction" and from the book's cover and details in the Library

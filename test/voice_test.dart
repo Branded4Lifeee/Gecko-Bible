@@ -14,6 +14,7 @@ import 'package:gecko_bible/voice/audio.dart';
 import 'package:gecko_bible/voice/listen_screen.dart';
 import 'package:gecko_bible/voice/lyric_text.dart';
 import 'package:gecko_bible/voice/mini_player.dart';
+import 'package:gecko_bible/voice/original_speech.dart';
 import 'package:gecko_bible/voice/player.dart';
 import 'package:gecko_bible/voice/speech.dart';
 import 'package:gecko_bible/voice/timings.dart';
@@ -32,14 +33,25 @@ class FakeSpeech implements Speech {
   void Function(int, int)? onWord;
   double? speed;
 
+  /// The language each thing was said in; null is English.
+  final languages = <String?>[];
+
+  /// Languages this phone has a voice for.
+  final installed = <String>{'he-IL', 'el-GR'};
+
+  @override
+  Future<bool> canSpeak(String language) async => installed.contains(language);
+
   @override
   Future<void> speak(
     String text, {
     required double speed,
     PhoneVoice? voice,
+    String? language,
     void Function(int start, int end)? onWord,
   }) {
     said.add(text);
+    languages.add(language);
     this.speed = speed;
     this.onWord = onWord;
     return (_saying = Completer<void>()).future;
@@ -345,6 +357,81 @@ void main() {
     expect(player.state, PlayState.idle, reason: 'told to stop at the end');
   });
 
+  test('the phone reads the Greek or Hebrew when asked', () async {
+    final speech = FakeSpeech();
+    final player = ReadingPlayer(
+      repository: repository,
+      settings: await settings({'keepReading': false, 'listenOriginal': true}),
+      speech: speech,
+    );
+    final verses = repository.chapter(john3());
+    unawaited(player.start(john3(), from: 15));
+    await pumpEventQueue();
+    expect(player.readingOriginal, isTrue);
+    expect(player.originalName, 'Greek');
+    // The letters of the English are not followed while the Greek is said.
+    expect(player.followsLetters, isFalse);
+    expect(speech.said.single, speakableOriginal(verses[15]));
+    expect(speech.said.single, startsWith('ούτως'));
+    expect(speech.languages.single, 'el-GR');
+    expect(player.filled(), 0);
+    player.stop();
+    await pumpEventQueue();
+
+    final hebrew = ReadingPlayer(
+      repository: repository,
+      settings: await settings({'keepReading': false, 'listenOriginal': true}),
+      speech: speech,
+    );
+    unawaited(hebrew.start(const Passage(1, 1), from: 0));
+    await pumpEventQueue();
+    expect(hebrew.originalName, 'Hebrew');
+    expect(speech.languages.last, 'he-IL');
+    expect(speech.said.last, startsWith('בראשית'));
+    hebrew.stop();
+  });
+
+  test(
+    'without the phone voice, English is read and the reason given',
+    () async {
+      final speech = FakeSpeech()..installed.clear();
+      final player = ReadingPlayer(
+        repository: repository,
+        settings: await settings({
+          'keepReading': false,
+          'listenOriginal': true,
+        }),
+        speech: speech,
+      );
+      unawaited(player.start(john3(), from: 15));
+      await pumpEventQueue();
+      expect(player.readingOriginal, isFalse);
+      expect(player.problem, contains('no Greek voice yet'));
+      expect(
+        speech.said.single,
+        repository.verseText(const Passage(58, 3, 16)),
+      );
+      expect(speech.languages.single, isNull);
+      player.stop();
+    },
+  );
+
+  test('where the book has no original, English is read as usual', () async {
+    final speech = FakeSpeech();
+    final player = ReadingPlayer(
+      repository: repository,
+      settings: await settings({'keepReading': false, 'listenOriginal': true}),
+      speech: speech,
+    );
+    // 2 Esdras has no Greek.
+    unawaited(player.start(const Passage(53, 1), from: 0));
+    await pumpEventQueue();
+    expect(player.readingOriginal, isFalse);
+    expect(player.problem, isNull);
+    expect(speech.languages.single, isNull);
+    player.stop();
+  });
+
   test('a list is read in its own order, a lone verse by itself', () async {
     final speech = FakeSpeech();
     final player = ReadingPlayer(
@@ -516,6 +603,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('John 3, Phone voice'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the original is read, and shown under the English', (
+      tester,
+    ) async {
+      await open(tester, saved: {'listenOriginal': true});
+      await listen(tester);
+      await settle(tester);
+      final verses = repository.chapter(john3());
+      expect(speech.languages.first, 'el-GR');
+      expect(speech.said.first, speakableOriginal(verses.first));
+      expect(find.text(verses.first.english), findsOneWidget);
+      expect(find.text(verses.first.original!), findsOneWidget);
+      expect(find.textContaining('Greek voice is reading'), findsOneWidget);
+      speech.finish();
+      await settle(tester);
+      // The next verse is the one that stands out now.
+      expect(find.text(verses[1].original!), findsOneWidget);
+      expect(find.text(verses.first.original!), findsNothing);
+      await tester.tap(find.byTooltip('Pause'));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the voice sheet chooses Hebrew and Greek', (tester) async {
+      final kept = await open(tester);
+      await listen(tester);
+      await settle(tester);
+      await tester.tap(find.text('Phone voice').first);
+      await settle(tester);
+      expect(find.text('Read the Hebrew and Greek'), findsOneWidget);
+      expect(kept.listenOriginal, isFalse);
+      await tester.tap(find.text('Read the Hebrew and Greek'));
+      await settle(tester);
+      expect(kept.listenOriginal, isTrue);
+      // The reading starts again from the verse it was at, in Greek.
+      expect(speech.languages.last, 'el-GR');
     });
 
     testWidgets('a newcomer picks a voice first', (tester) async {

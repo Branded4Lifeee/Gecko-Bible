@@ -177,6 +177,24 @@ class _VoiceSheetState extends State<VoiceSheet> {
           bottom: MediaQuery.paddingOf(context).bottom + 16,
         ),
         children: [
+          SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+            title: const Text('Read the Hebrew and Greek'),
+            subtitle: Text(
+              "Your phone's Hebrew or Greek voice reads the Old Testament in "
+              'Hebrew and Aramaic and the New Testament and the Apocrypha in '
+              'Greek, as the phone says them today. The English stays on '
+              'screen. Where a verse has no original, English is read.',
+              style: theme.textTheme.bodySmall,
+            ),
+            value: player.settings.listenOriginal,
+            onChanged: (on) {
+              HapticFeedback.selectionClick();
+              setState(() => player.settings.listenOriginal = on);
+              player.changeVoice();
+            },
+          ),
+          const Divider(height: 24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Text('Who reads', style: theme.textTheme.titleLarge),

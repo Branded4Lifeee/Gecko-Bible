@@ -91,6 +91,12 @@ class Settings extends ChangeNotifier {
   set voiceSpeed(double value) => _save(_store.setDouble('voiceSpeed', value));
 
   /// Whether reading carries on into the next chapter.
+  /// Whether listening reads the Hebrew, Aramaic and Greek rather than English.
+  bool get listenOriginal => _store.getBool('listenOriginal') ?? false;
+
+  set listenOriginal(bool value) =>
+      _save(_store.setBool('listenOriginal', value));
+
   bool get keepReading => _store.getBool('keepReading') ?? true;
 
   set keepReading(bool value) => _save(_store.setBool('keepReading', value));
