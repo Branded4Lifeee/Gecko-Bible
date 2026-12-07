@@ -5,14 +5,14 @@ fails if a book has none. Traditional religious dating is often earlier.
 
 ## How far they have been checked
 
-Compared on 4 December 2026 with the pages below. These are general reference
+Compared on 4 December 2026 (the five books added in 0.25.0, on 7 December) with the pages below. These are general reference
 pages, mostly Wikipedia, read as summaries of what each page states. That is a
 sanity check, not scholarly review: a knowledgeable reader should still go
 through them before the app is promoted widely.
 
-- **agrees** (124): the date shown fits what the page gives.
+- **agrees** (128): the date shown fits what the page gives.
 - **changed** (32): the date or its wording was changed to follow the page.
-- **partly** (3): the page gives only a related fact, such as the first mention.
+- **partly** (4): the page gives only a related fact, such as the first mention.
 - **not checked** (22): no date for the work was found.
 
 Notes: a second report of Pilate is not told apart on the page used, so both
@@ -201,6 +201,11 @@ forms share its date. Several Wikipedia entries rest on one scholar's view.
 | SIB12 | Sibylline Oracles, Book 12 | About AD 235 or later | not checked |  |
 | SIB13 | Sibylline Oracles, Book 13 | About AD 265 | not checked |  |
 | SIB14 | Sibylline Oracles, Book 14 | Very late; about AD 300–700 | agrees | <https://en.wikipedia.org/wiki/Sibylline_Oracles> |
+| APABR | Apocalypse of Abraham | About AD 70–150 | agrees | <https://en.wikipedia.org/wiki/Apocalypse_of_Abraham> |
+| 2BAR | 2 Baruch (Syriac Apocalypse) | About AD 70–135 | agrees | <https://en.wikipedia.org/wiki/2_Baruch> |
+| ASCIS | Ascension of Isaiah | About AD 70–175; the Jewish and Christian parts were joined later | agrees | <https://en.wikipedia.org/wiki/Ascension_of_Isaiah> |
+| APETE | Acts of Peter | About AD 150–200 | agrees | <https://en.wikipedia.org/wiki/Acts_of_Peter> |
+| PISTI | Pistis Sophia | About AD 200–300; debated | partly | <https://en.wikipedia.org/wiki/Pistis_Sophia> |
 
 Only books have dates. People, places and individual events do not: no dated
 source for them is bundled yet.

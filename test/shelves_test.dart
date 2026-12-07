@@ -598,10 +598,10 @@ void main() {
       await tester.tap(find.text('Protestant'));
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
-      expect(find.text('66 of 181 in the Protestant canon'), findsOneWidget);
+      expect(find.text('66 of 186 in the Protestant canon'), findsOneWidget);
       await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
-      expect(find.text('181 books'), findsOneWidget);
+      expect(find.text('186 books'), findsOneWidget);
     });
   });
 }

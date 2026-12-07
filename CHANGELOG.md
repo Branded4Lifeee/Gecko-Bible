@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.0 (2026-12-07)
+- Five more ancient books, 186 in all: the Apocalypse of Abraham, 2 Baruch (the Syriac Apocalypse), the Ascension of Isaiah, the Acts of Peter and the Pistis Sophia. Each opens with a note on who translated it, when, and where the text comes from. Where a book's own pages are damaged or missing, the gap is marked in the text.
+- Where a source does not number its verses (the Apocalypse of Abraham, the Acts of Peter and the Pistis Sophia), the verse numbers are this app's, and the introduction says so. Book and chapter numbers follow the source wherever it has them.
+
 ## 0.24.0 (2026-12-07)
 - Greek words like the Hebrew words: in Study, the Greek of a verse is taken apart word by word, each with how it sounds in English letters, its meaning and its Strong's number, as the Hebrew is. The Apocrypha's Greek now has tappable words too. Their meanings are matched by spelling with the words of the New Testament, so a few may not fit, and a word not found there has none
 - Hear a word: every Hebrew and Greek word has a speaker button. It says the word in your phone's own Hebrew or Greek voice, as those languages are spoken today, not as in the Bible's time. If your phone has no voice for the language, the app says the English sound guide and tells you

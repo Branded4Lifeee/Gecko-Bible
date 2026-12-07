@@ -29,7 +29,7 @@ void main() {
   });
 
   test('merges in the New Testament-era books with their introductions', () {
-    expect(repository.books.length, 181);
+    expect(repository.books.length, 186);
     expect(repository.book(id('Gospel of Thomas')).canons, isEmpty);
     expect(repository.book(id('Genesis')).canons, 'JPCOE');
     expect(repository.books.every((book) => book.intro.isNotEmpty), isTrue);
@@ -38,6 +38,46 @@ void main() {
       repository.chapter(Passage(id('Didache'), 1)).first.english,
       startsWith('There are two ways'),
     );
+  });
+
+  test('reads the five books made from scans and typed pages cleanly', () {
+    const chapters = {
+      'Apocalypse of Abraham': 32,
+      '2 Baruch (Syriac Apocalypse)': 87,
+      'Ascension of Isaiah': 11,
+      'Acts of Peter': 43,
+      'Pistis Sophia': 58,
+    };
+    final stray = RegExp(
+      r'\^|\[\d+[ab]\]|THE APOCALYPSE OF BARUCH|Footnote|\bLegge\b|\d+\s*$',
+    );
+    chapters.forEach((name, count) {
+      expect(repository.book(id(name)).chapters, count, reason: name);
+      for (var chapter = 1; chapter <= count; chapter++) {
+        final verses = repository.chapter(Passage(id(name), chapter));
+        expect(verses, isNotEmpty, reason: '$name $chapter');
+        for (final verse in verses) {
+          expect(
+            verse.english,
+            isNot(matches(stray)),
+            reason: '$name $chapter:${verse.label}',
+          );
+        }
+      }
+    });
+    expect(
+      verse('2 Baruch (Syriac Apocalypse)', 1, '2').english,
+      startsWith('\u201cHast thou seen all that'),
+    );
+    expect(
+      repository.chapter(Passage(id('Pistis Sophia'), 21)).first.heading,
+      startsWith('The Second Document'),
+    );
+    expect(
+      repository.chapter(Passage(id('Acts of Peter'), 42)).first.heading,
+      'The Coptic fragment',
+    );
+    expect(repository.book(id('Pistis Sophia')).intro, contains('Horner'));
   });
 
   test('keeps the numbering of the later additions', () {

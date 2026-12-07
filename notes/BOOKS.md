@@ -1,6 +1,6 @@
 # Books: what is in and what is missing
 
-181 books: 39 Old Testament, 27 New Testament, 15 Apocrypha, 1 Enoch, Jubilees and the 98 below.
+186 books: 39 Old Testament, 27 New Testament, 15 Apocrypha, 1 Enoch, Jubilees and the 103 below.
 
 ## New Testament-era writings in the app
 
@@ -21,7 +21,7 @@
 - Shepherd of Hermas
 - Epistle to Diognetus
 
-### Sayings & Gnostic (11)
+### Sayings & Gnostic (12)
 - Gospel of Thomas
 - Gospel of Mary
 - Gospel of Philip
@@ -33,6 +33,7 @@
 - Egerton Gospel
 - Sayings of Jesus (P.Oxy. 5575)
 - Secret Gospel of Mark
+- Pistis Sophia
 
 ### Infancy & Mary (10)
 - Protevangelium of James
@@ -60,7 +61,7 @@
 - Narrative of Joseph of Arimathea
 - Avenging of the Saviour
 
-### Acts (16)
+### Acts (17)
 - Acts of Peter and Paul
 - Acts of Paul and Thecla
 - Acts of Barnabas
@@ -77,13 +78,14 @@
 - Acts of Xanthippe and Polyxena
 - Teaching of Addai
 - Teaching of the Apostles (Syriac)
+- Acts of Peter
 
 ### Letters (3)
 - Laodiceans
 - Paul and Seneca
 - Christ and Abgar
 
-### Apocalypses (11)
+### Apocalypses (14)
 - Apocalypse of Peter
 - Revelation of Paul
 - Vision of Paul (Latin)
@@ -95,9 +97,18 @@
 - Revelation of John the Theologian
 - Apocalypse of the Virgin
 - Apocalypse of Sedrach
+- Apocalypse of Abraham
+- 2 Baruch (Syriac Apocalypse)
+- Ascension of Isaiah
 
 Some of these are late antique or medieval, and Testament of Abraham is Jewish in origin. Several are
 included in more than one form.
+
+### Added in 0.25.0 from scans and typed pages (5 entries)
+- Apocalypse of Abraham (Box 1918, from the Marquette PDF), 2 Baruch (Charles 1918, read from a scan and corrected by hand),
+  Ascension of Isaiah (Charles 1900, typed), Acts of Peter (James 1924, typed), Pistis Sophia (Horner 1924, Project Gutenberg)
+- The parsers are in tool/import_scans.py, the fix tables in tool/scan_fixes.py, and tool/check_scans.py lists the words
+  the app's own text never uses so a misreading shows up. Sources and checksums are in SOURCES.lock.md.
 
 ### Added from the source report (20 entries)
 - Epistle of the Apostles, 3 Corinthians, Acts of John
@@ -108,11 +119,9 @@ included in more than one form.
 ## Not in the app
 
 ### Waiting
-- Acts of Peter, Ascension of Isaiah, 2 Baruch, Apocalypse of Abraham: public-domain scans exist
-  (see EXPANSION_SOURCES.md) but need proofreading; no clean typed copy was found
 - 4 Baruch: the translation found is limited to non-commercial use
-- The full second-century Acts of Andrew, 3 Enoch, Testaments of the Twelve Patriarchs, Meqabyan 1-3
-- Pistis Sophia (Project Gutenberg 76266, public domain in the US, not yet imported)
+- The full second-century Acts of Andrew, 3 Enoch, Testaments of the Twelve Patriarchs, Meqabyan 1-3: the owner
+  will supply links or files when we reach them
 
 ### Probably only in copyrighted translations (not verified one by one)
 - Other Nag Hammadi works, for example the Apocryphon of John, Coptic Gospel of the Egyptians,

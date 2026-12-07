@@ -189,6 +189,11 @@ SIB11|About 30 BC–AD 300; debated
 SIB12|About AD 235 or later
 SIB13|About AD 265
 SIB14|Very late; about AD 300–700
+APABR|About AD 70–150
+2BAR|About AD 70–135
+ASCIS|About AD 70–175; the Jewish and Christian parts were joined later
+APETE|About AD 150–200
+PISTI|About AD 200–300; debated
 """
 DATES = dict(line.split("|", 1) for line in _DATE_TEXT.split("\n") if line)
 

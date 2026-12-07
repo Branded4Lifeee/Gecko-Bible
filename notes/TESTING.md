@@ -66,6 +66,14 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Five more books (0.25.0)
+- [ ] Library, Apocalypses: the Apocalypse of Abraham, 2 Baruch and the Ascension of Isaiah are there; Acts: Acts of Peter; Sayings & Gnostic: Pistis Sophia. 186 books in all
+- [ ] Open each one: the introduction names the translator, year and source. Read a chapter or two. Anything that looks like a scanner mistake (a strange word, a stray number or page heading)? Note the book, chapter and verse
+- [ ] Pistis Sophia: chapters 1, 21, 40, 51 and 56 start the five Documents and show the Document's name above the first verse
+- [ ] Acts of Peter chapter 1 shows "The Vercelli Acts", chapter 42 "The Coptic fragment" and chapter 43 "The Gardener's Daughter"
+- [ ] Listening: press play in one of the new books. Does the voice cope with the strange names?
+- [ ] Your places: a bookmark, highlight or reading place saved in 0.24.0 or earlier is still where you left it
+
 ## Original languages and Aramaic (0.24.0 and later)
 - [ ] Study, open an Old Testament verse, then a New Testament verse: both show their words, with a sound guide, meaning and Strong's number
 - [ ] Open a verse in Tobit or Wisdom: the Greek words are tappable, and the note about spelling-matched meanings shows

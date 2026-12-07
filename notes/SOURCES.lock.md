@@ -136,3 +136,21 @@ Notes:
 - The clone `bcp-source/` (https://github.com/bcponline/BCP-Source, the print layout HTML of the 1979 book) was fetched but is not read by any tool yet.
 - Brenton's Greek and English are numbered his own way; build_apocrypha_greek.py pairs them with the app's WEB English by number or by meaning and writes what it left out to its report.
 - Checked: every date from December 2024 to 2032 resolves to readings and a collect, and every reading appointed from 2026 to 2028 was found in the app's Bible text.
+
+## Five more books (content added in 0.25.0)
+
+Downloaded in `dl/src/scans/` on 2026-12-07. Read by tool/build_writings.py through the parsers in tool/import_scans.py (fixes in tool/scan_fixes.py; tool/check_scans.py lists words to check). All are US public domain (translators and print years below); none is bundled as a file in the repository, only the book text built from it.
+
+| File | From | Used for | sha256 |
+|---|---|---|---|
+| scans/maqom_box.pdf | https://www.marquette.edu/maqom/box.pdf, G. H. Box with J. I. Landsman, The Apocalypse of Abraham (SPCK, 1918) | APABR (text layer of pages 21-54, footnotes separated by type size) | c0fe804dc0cc660df920383a10a9c4354f395b1543ea4f90671b0f8568df67a6 |
+| scans/baruch_djvu.txt | https://archive.org/details/apocalypseofbaru00char, R. H. Charles, The Apocalypse of Baruch (SPCK, 1918), the page's plain-text (OCR) file | 2BAR (OCR, cleaned and corrected by hand) | 6d737bf36cee50419174d5f0ff53066ee7c95086c34c8ca47e77335764d484e8 |
+| scans/ecw_ascension.html | https://www.earlychristianwritings.com/text/ascension.html, R. H. Charles, The Ascension of Isaiah (1900), typed | ASCIS | 9cc07d5732bc0b31371d37440761eacb85ee41369744a334da13937426bd6435 |
+| scans/actspeter_lines.txt | https://www.earlychristianwritings.com/text/actspeter.html, M. R. James, The Apocryphal New Testament (Oxford, 1924), typed; saved as plain lines | APETE | ad42cd7c920ea7c4595de826eb5f2160b20e367670d15176ccb9fe95fb23a6ec |
+| scans/pistis_pg76266.txt | https://www.gutenberg.org/ebooks/76266, G. Horner's literal translation with an introduction by F. Legge (SPCK, 1924) | PISTI | 9c0b7cda25cce5f1cdd6c35147809440308a2faa2523471b4198879411f334e9 |
+
+Notes:
+- All five were first printed in 1924 or earlier, so they are public domain in the United States. For the United Kingdom, the translators' death years (Charles, James, Box and Horner all in the early 1930s, as far as I know; not looked up one by one) are well inside the life-plus-70 limit, but J. I. Landsman, who assisted Box, has no date found. The owner has chosen to hold back only the King James in the UK, so this is recorded rather than acted on.
+- Early Christian Writings' typed copies are mechanical transcriptions of public-domain translations, and the site's own page for the Ascension is Charles 1900, not his 1917 wording; the introduction says so.
+- Tried and not used: Wesley Center's Baruch (an edited adaptation), pseudepigrapha.com's Abraham (translator not stated), Early Journal of Wesleyan pages for 2 Baruch and the Ascension (no text).
+- Slips fixed by hand are listed in tool/scan_fixes.py. Words the app's own text never uses were read one by one; what is left is names, archaic endings and incantations. The Pistis Sophia keeps the Coptic names and magic words as Horner prints them.

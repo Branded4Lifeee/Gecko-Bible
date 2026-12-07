@@ -17,6 +17,7 @@ import tempfile
 from pathlib import Path
 
 import core_extras
+import import_scans as scans
 import import_writings as parse
 from import_names import names
 from build_db import BOOKS
@@ -172,7 +173,7 @@ def main():
         for book_id, work in enumerate(WRITINGS, len(CORE_CODES) + 1):
             code, name, section, parser, source, arguments, intro = work
             parse.WIKI_NOTES.clear()
-            chapters = getattr(parse, parser)(sources / source, *arguments)
+            chapters = (getattr(parse, parser, None) or getattr(scans, parser))(sources / source, *arguments)
             if not chapters:
                 sys.exit(f"{name}: no text found")
             db.execute("INSERT INTO book VALUES(?,?,?,?)", (book_id, code, name, section))

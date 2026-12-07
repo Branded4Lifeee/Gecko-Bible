@@ -1,9 +1,18 @@
 # Gecko Bible handoff
 
-Version 0.23.0, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1 to 0.22.1 are also waiting.
+Version 0.25.0, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1 to 0.24.0 are also waiting.
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.25.0
+- Five books added to the end of the writings list (ids 183 to 187, so no saved place moves): Apocalypse of Abraham (APABR), 2 Baruch (2BAR), Ascension of Isaiah (ASCIS), Acts of Peter (APETE), Pistis Sophia (PISTI). 186 books in all.
+- They come from scans and typed pages, not from the Wikisource and ANF files the other writings use. Parsers are in tool/import_scans.py (`abraham` reads the Marquette PDF's text layer and tells footnotes from text by type size; `baruch` cleans the OCR of Charles 1918; `ascension` and `acts_of_peter` read typed Early Christian Writings pages; `pistis_sophia` reads Project Gutenberg 76266). tool/build_writings.py now looks in import_scans when import_writings has no parser of that name.
+- Hand fixes are in tool/scan_fixes.py: `FIXES` (per book, phrase by phrase), `TYPED_WORDS` (typed pages), `WORDS` (OCR mistakes anywhere). `python3 tool/check_scans.py <sources>/scans [CODE]` lists the words the app's own text never uses; read what it prints before adding a fix, and add legitimate rare words to `KNOWN`. Sources and checksums: SOURCES.lock.md ("Five more books").
+- Verse numbers: Baruch's and the Ascension's are the source's; Abraham, Acts of Peter and Pistis Sophia have none, so verses are cut after a sentence at about 600 letters (Pistis Sophia: paragraphs, with long ones cut at about 650, and a new chapter about every 6,500 letters; a Document always starts a chapter). The introductions say so.
+- Rebuild: `python3 tool/build_writings.py <sources> <main-sources>` (about 10 seconds). The test files that count books (181 before) now say 186.
+- Not advertised on the README or website yet: those still say 181 until the owner publishes.
+- Still waiting for links or files from the owner: Testaments of the Twelve Patriarchs, 3 Enoch, the full Acts of Andrew, Meqabyan 1 to 3. Recorded audio still needs the owner's choice (notes/AUDIO_SOURCES.md).
 
 ## New in 0.24.0
 - Greek word guides, a speaker for every Hebrew and Greek word, reading the original in the player, and an Aramaic page in Study. All use the phone's own voices, so nothing new is downloaded and no new licence applies. What recorded audio could be added, and the licence questions, are in notes/AUDIO_SOURCES.md.
@@ -201,7 +210,7 @@ Books can be heard in the app as each part finishes. Until a book has been made 
 - The app-*.webp pictures in docs/site/img (660 px wide) are screenshots of the real app, and screen-*.webp are the captioned cards the README uses, made from them by tool/make_site_art.py (edit its SCREENS list to add one). To retake the screenshots, write a throwaway widget test that opens GeckoBibleApp over the real databases (test_repository.dart), a PictureStore whose fetch reads the pictures-1 packs from disk, and takes goldens at 780x1688 with a 2x pixel ratio, then shrink them to webp and delete the test and its shots. The widget previews in docs/site/img (verse_*, continue_*, plan_*) are copies of assets/widget_looks.
 - Written by hand and refreshed for 0.19.0: the five-tab look, story books, engravings, Offline downloads and the Doré widget look, and the picture credits (Open Bible Stories and Sweet Publishing, CC BY-SA; Doré, public domain) in the sources list of both.
 - "Why I made this" (site and README) was written for the owner from his words and is his to edit.
-- Written by hand, so update if they change: book counts by shelf and canon (README), 181 and 216,000, the minimum Android version and the download size (site and README), and the questions (site and README).
+- Written by hand, so update if they change: book counts by shelf and canon (README), 181 (186 from 0.25.0) and 216,000, the minimum Android version and the download size (site and README), and the questions (site and README).
 
 ## Voices
 All voices were started on 2026-12-05. If parts fail, run it again (see "Make the voices" above). Nothing is published by pushing.
@@ -280,7 +289,7 @@ All voices were started on 2026-12-05. If parts fail, run it again (see "Make th
 ### Texts
 - 39 Old Testament and 27 New Testament books (Berean Standard Bible)
 - 15 Apocrypha sections (World English Bible), 1 Enoch and Jubilees, English only
-- 98 more ancient writings (English), 181 books in all: see notes/BOOKS.md
+- 103 more ancient writings (English), 186 books in all: see notes/BOOKS.md
 - Hebrew, Aramaic and Greek subtext for the 66 books
 - Introduction for every book, a filter by tradition and a plain explanation of each section (lib/data/sections.dart)
 
