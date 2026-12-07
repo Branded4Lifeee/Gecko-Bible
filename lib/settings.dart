@@ -53,6 +53,13 @@ class Settings extends ChangeNotifier {
 
   set showMap(bool value) => _save(_store.setBool('showMap', value));
 
+  /// Whether the prayer book is read in the older language of Rite One ("thee")
+  /// rather than the modern language of Rite Two.
+  bool get prayerTraditional => _store.getBool('prayerTraditional') ?? false;
+
+  set prayerTraditional(bool value) =>
+      _save(_store.setBool('prayerTraditional', value));
+
   /// Whether the Library shows its books on shelves, as books, rather than as
   /// a list of names.
   bool get shelfLook => _store.getBool('shelfLook') ?? false;

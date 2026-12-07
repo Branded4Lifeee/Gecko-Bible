@@ -118,3 +118,21 @@ Slips in the sources, and what the tools do about them:
 - Nave: 49 references where the link finder took a digit of the next book ("Micah 2" then "Ch 34:20" for 2 Chronicles 34:20) are put back together; "2Co" read as Colossians is turned back to 2 Corinthians; five passages that name verses the text does not have (Exodus 3:29, Mark 18:42-43, 1 Chronicles 22:27 and 30) are left out. 708 of the 4,368 "See" links name topics Nave does not have; they are shown as plain words.
 - M'Cheyne: the table has "2 Corinthians 1" on 6 March where 5 belongs, and spells Philippians "Phillipians". Both are mended. Where it gives part of a chapter, the whole chapter is kept.
 - Daily Light: the header of 9 September (morning) says evening; the readings are taken in order, so it is put right. Words the book broke across a line with a hyphen are joined where the King James Version has the joined word (194 of them). "Co1." is read as "Col.", and "l:13" as "1:13".
+
+## Greek of the Apocrypha, study notes and the prayer book (content added in 0.23.0)
+
+Downloaded in `dl/` on 2026-12-05 to 2026-12-07. Read by tool/build_apocrypha_greek.py, tool/build_tyndale.py and tool/build_prayerbook.py.
+
+| Folder | From | Version |
+|---|---|---|
+| grcbrent/ | https://ebible.org/Scriptures/grcbrent_usfm.zip, the Greek Septuagint compiled by Sir Lancelot C. L. Brenton, public domain | sha256 9de434f4922f85a475276e4754f6d114dee0f3bf5323d90dcd559a1f8286e9a4 |
+| eng-Brenton/ | https://ebible.org/Scriptures/eng-Brenton_usfm.zip, Brenton's English, public domain | sha256 19ea0ae9e48118d60b9d4e352df737d33de7694c069111eda18906a11895ed1c |
+| tyndale/ | Tyndale Open Study Notes, tyndale_open-studynotes.zip, from tyndaleopenresources.com (Copyright 2022 Tyndale House Publishers, CC BY-SA 4.0) | sha256 7b4d5ae088449d5a6925170c4b89b978acee2f78f73dc6b8a278fa948a7e8498 |
+| vittv-bcp/ | https://github.com/Vittv/bcp (MIT), the structured Book of Common Prayer (1979) and the Daily Office lectionary tables of Reuben L. Lillie's https://github.com/reubenlillie/daily-office (MIT) | git commit 19448d416167e97b90c83b4366d6cddf5da1eae0 |
+
+Notes:
+- Tyndale is adapted (formatting only) and its credit must stay wherever the notes, introductions or articles show: "Adapted from Tyndale Open Study Notes. The original work by Tyndale House Publishers is available for free at tyndaleopenresources.com. © 2022 Tyndale House Publishers, CC BY-SA 4.0." The adapted notes are shared under the same licence.
+- The prayer book credit is `prayerBookCredit` in lib/data/prayerbook.dart. The MIT licence texts are in the clone (LICENSE and public/licenses/THIRD-PARTY-NOTICES.txt) and should be kept with any copy of the data.
+- The clone `bcp-source/` (https://github.com/bcponline/BCP-Source, the print layout HTML of the 1979 book) was fetched but is not read by any tool yet.
+- Brenton's Greek and English are numbered his own way; build_apocrypha_greek.py pairs them with the app's WEB English by number or by meaning and writes what it left out to its report.
+- Checked: every date from December 2024 to 2032 resolves to readings and a collect, and every reading appointed from 2026 to 2028 was found in the app's Bible text.

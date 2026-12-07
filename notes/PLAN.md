@@ -211,12 +211,17 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 - Story books: unfoldingWord Open Bible Stories (50 stories, 598 pictures). Text CC BY-SA 4.0, shown unmodified so the trademarked title stays; pictures (c) Sweet Publishing, CC BY-SA 3.0, resized for phones. Pictures come as a pack downloaded on request.
 - Art: 100 engravings by Gustave Dore (public domain, Project Gutenberg 8710), shown in Bible study beside the passages they picture.
 - Footnotes and poetry layout for the 66 books from the BSB source files, stored apart from the verse text so voice timings and search stay right.
-- Done: Topics (Nave) and reading guides ship in the app (0.19.2). A daily-office lectionary is not done.
+- Done: Topics (Nave) and reading guides ship in the app (0.19.2). The daily-office lectionary and the Book of Common Prayer are done in 0.23.0 (see below).
+
+### 0.23: Greek for the Apocrypha, study notes, daily prayer
+- Done in 0.23.0: the Septuagint's Greek under the English of the Apocrypha (not 2 Esdras); Tyndale Open Study Notes (verse notes, a book introduction for each of the 66 books, 423 articles on people and themes), credited as the licence asks; daily prayer (Morning, Noonday, Evening, Compline) with the psalms, readings and collect for every day, and the Psalter, canticles and collects of the Book of Common Prayer (1979).
+- Not done: the Prayers and Thanksgivings, the catechism, the Pastoral Offices and the Eucharist propers (the data source lacks them; the print HTML in the `bcp-source` clone could be read). Introductions for the Apocrypha and the other books (Tyndale has none). Readings for the daily office in a translation other than the app's own text.
+- Once 0.23.0 is published, add Greek for the Apocrypha, study notes and daily prayer to the README and website feature lists (the credits already ship).
 
 ### 0.20: immersive library
 - Done in 0.20.0 (slice 1): the shelf room, covers for all 181 books drawn in code, tradition shading, read-progress lines, the cover view and the switch in the Library.
 - Done in 0.21.0 (slice 2): opening the book to the page that lights, swiping pages, "read from here", "remove animations".
-- Done in 0.22.0: the carousel of covers for a section. Still to do: Greek for the Apocrypha (needs approval).
+- Done in 0.22.0: the carousel of covers for a section. Greek for the Apocrypha was done in 0.23.0.
 - A switch from the plain library, which stays the default for older phones and screen readers.
 - Shelf room: every section on lit shelves, spine thickness by length, a ribbon for reading progress.
 - Covers drawn in code for all 181 books: leather color by shelf, gold tooling, a symbol for each.

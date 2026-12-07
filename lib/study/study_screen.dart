@@ -12,6 +12,7 @@ import 'grammar.dart';
 import 'mark_bar.dart';
 import 'name_screen.dart';
 import 'pronounce.dart';
+import 'tyndale_views.dart';
 import 'word_screen.dart';
 
 /// Everything about one verse on a single page.
@@ -82,6 +83,7 @@ class _StudyScreenState extends State<StudyScreen> {
     final notes = repository.notes(passage);
     final fuller = repository.study.fuller(passage);
     final comment = repository.study.commentary(passage);
+    final studyNotes = repository.tyndale.notesAt(passage);
     final original = verse.original;
     final translations = [
       for (final each in repository.translations)
@@ -195,6 +197,15 @@ class _StudyScreenState extends State<StudyScreen> {
                     ),
                   ),
               ]),
+            if (studyNotes.isNotEmpty)
+              section('Study notes', [
+                StudyNotes(
+                  repository: repository,
+                  passage: passage,
+                  notes: studyNotes,
+                  onGo: (target) => Navigator.of(context).pop(target),
+                ),
+              ]),
             section('About ${book.name}', [
               Text('Written: ${book.date}'),
               const SizedBox(height: 4),
@@ -205,6 +216,20 @@ class _StudyScreenState extends State<StudyScreen> {
               Text('${book.section}. ${sectionNotes[book.section] ?? ''}'),
               const SizedBox(height: 10),
               Text(acceptance(book)),
+              if (repository.tyndale.intro(book.id) != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.menu_book_outlined),
+                    label: const Text('Read the full introduction'),
+                    onPressed: () async {
+                      final picked = await openIntro(context, repository, book);
+                      if (picked != null && context.mounted) {
+                        Navigator.of(context).pop(picked);
+                      }
+                    },
+                  ),
+                ),
             ]),
             if (words.isNotEmpty)
               section('Words', [

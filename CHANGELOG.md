@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.0 (2026-12-07)
+- Greek for the Apocrypha: Tobit, Judith, Wisdom, Sirach, Baruch, the Maccabees and the rest now show the Septuagint's Greek under the English, as the Old and New Testaments do. Each Greek verse sits beside the English verse it renders; where the numbering differs, they are paired by what they say, and a verse with no sure match stays in English alone. 2 Esdras has no Greek
+- Study notes: Tyndale Open Study Notes, adapted. Tap a verse in Study and a Notes layer shows the notes on it. Each book has an introduction (who wrote it, when, what it holds), reached from "Read the full introduction" and from the book's cover and details in the Library
+- Themes and people: 423 articles on the people and themes of the Bible, under Themes and people in Study, with a search and a choice of All, People or Themes. Verses in them are links
+- Daily prayer: Morning, Noonday and Evening Prayer and Compline from the Book of Common Prayer (1979), for every day of the church year. The Psalm for the day, the readings and the collect are filled in for you, and each reading is shown from the Bible text in this app, with a button to open it in the reader. Step to another day, and choose modern or traditional wording
+- The Book of Common Prayer itself: the Daily Office services, the whole Psalter by number and by day of the month, the canticles, and the collects. Find it on Today (Daily prayer) and in Study
+- Credits for all of this are on the About page, in the README and on the website
+
 ## 0.22.1 (2026-12-06)
 - On a small phone, or with the largest text, the covers row now scrolls so the words and the "Take it down" button below it can be reached, instead of running off the screen. The book now leaves from where its row stands
 

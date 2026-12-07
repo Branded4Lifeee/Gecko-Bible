@@ -288,8 +288,10 @@ class _BookCoverScreenState extends State<BookCoverScreen>
                         ),
                         BookDetails(
                           book: _book,
+                          repository: widget.repository,
                           userData: widget.userData,
                           onChapter: _read,
+                          onGo: (passage) => Navigator.of(context).pop(passage),
                           padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
                         ),
                       ],

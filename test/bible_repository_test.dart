@@ -147,7 +147,11 @@ void main() {
     expect(verse('Daniel', 2, '5').language, OriginalLanguage.aramaic);
     expect(verse('John', 3, '16').language, OriginalLanguage.greek);
     expect(verse('John', 3, '16').original, startsWith('Οὕτως'));
-    expect(verse('Tobit', 1, '1').original, isNull);
+    // The Apocrypha now has its Greek; 2 Esdras, which survives only in
+    // Latin and other languages, has none.
+    expect(verse('Tobit', 1, '1').language, OriginalLanguage.greek);
+    expect(verse('Tobit', 1, '1').original, startsWith('ΒΙΒΛΟΣ'));
+    expect(verse('2 Esdras', 1, '1').original, isNull);
   });
 
   test('uses English verse numbers for the Hebrew', () {

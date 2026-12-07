@@ -53,6 +53,19 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Tap "Take it down" in the row, then Open the book. Does Back return to the row?
 - [ ] Turn the text size to the largest in the phone's settings. Do the shelves, the cover, the open book and the covers row all stay readable? On the covers row, can you scroll down to the title, notes and "Take it down" button?
 
+## Study notes, Greek and daily prayer (0.23.0 and later)
+- [ ] Study, Genesis 1:1: is there a Notes layer, and does it have a note that makes sense? Tap a verse link inside a note: does it open that verse?
+- [ ] Study, "Read the full introduction": who wrote it, when, what it holds. Try it from a book's cover in the Library too ("Read the introduction")
+- [ ] Study, Themes and people: search "Moses" and "grace". Switch between All, People and Themes. Does an article read well, and do its verse links work?
+- [ ] About: do the Tyndale and Book of Common Prayer credits appear in full?
+- [ ] Read Tobit 1:1 and Wisdom 1:1 with the original switched on: is there Greek under the English? Try 2 Esdras: English alone
+- [ ] Today, Daily prayer: does it name today (the weekday, the week of the church year and Year One or Two)? Step a day forward and back, then "Back to today"
+- [ ] Open Morning Prayer: are the psalm, the readings and the collect for the day in the right places? Tap "Open in the reader" under a reading
+- [ ] Switch between Modern and Traditional wording (thee and thou): does the service change and stay changed next time?
+- [ ] In Advent the opening sentences are about watching and the coming; in Lent they are about turning back. Look at the season you are in
+- [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
+- [ ] Compline and Noonday Prayer: do they read through from start to end?
+
 ## Topics and reading guides (0.19.2 and later)
 - [ ] Study, Topics: search "faith", "shepherd", "Abdon". Does a topic's page list passages you can tap, and does tapping one open the reader there?
 - [ ] Tap Topics under John 3:16 and Psalm 23:1. Are the subjects sensible?

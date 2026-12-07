@@ -24,8 +24,28 @@ BibleRepository openTestRepository() {
     unpack('topics.db').path,
     mode: OpenMode.readOnly,
   );
+  final greek = sqlite3.open(
+    unpack('greek_apocrypha.db').path,
+    mode: OpenMode.readOnly,
+  );
+  final notes = sqlite3.open(
+    unpack('tyndale.db').path,
+    mode: OpenMode.readOnly,
+  );
+  final prayers = sqlite3.open(
+    unpack('prayerbook.db').path,
+    mode: OpenMode.readOnly,
+  );
   // The open file stays readable, and nothing is left behind: each copy is
   // large. Windows will not delete a file in use.
   if (!Platform.isWindows) directory.deleteSync(recursive: true);
-  return BibleRepository(database, translations, layout, topics);
+  return BibleRepository(
+    database,
+    translations,
+    layout,
+    topics,
+    greek,
+    notes,
+    prayers,
+  );
 }

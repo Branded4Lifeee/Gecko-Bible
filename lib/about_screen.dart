@@ -19,6 +19,18 @@ class AboutScreen extends StatelessWidget {
       'Apocrypha. Public domain. "World English Bible" is a trademark of eBible.org.',
     ),
     (
+      'Greek of the Apocrypha',
+      'The Septuagint as compiled by Sir Lancelot C. L. Brenton, from ebible.org. Public domain. Each Greek verse is set beside the English verse it renders; where the numbering differs they are paired by what they say, and a verse with no sure match stays in English alone. 2 Esdras has no Greek.',
+    ),
+    (
+      'Tyndale Open Study Notes',
+      'Adapted from Tyndale Open Study Notes. The original work by Tyndale House Publishers is available for free at tyndaleopenresources.com. © 2022 Tyndale House Publishers, CC BY-SA 4.0. Study notes on the verses, an introduction to each book, and articles on people and themes. Formatting changed to suit small screens; the words are as published.',
+    ),
+    (
+      'Book of Common Prayer and daily readings',
+      'The Book of Common Prayer (1979), public domain. Text from the E-text edition of 1993, as corrected for the bcp reader by Vittv (MIT license). The Daily Office lectionary tables are from Reuben L. Lillie\'s daily-office project (MIT license). Daily Morning, Noonday, Evening and Compline services, the Psalter, canticles and collects. The readings are shown from the Bible text in this app.',
+    ),
+    (
       'Open Scriptures Hebrew Bible',
       'Westminster Leningrad Codex text, public domain; OSHB work licensed CC BY 4.0. github.com/openscriptures/morphhb. Word separators removed and verses renumbered to English numbering.',
     ),

@@ -13,6 +13,7 @@ import '../data/user_data.dart';
 import '../device/device.dart';
 import '../memory/memory_screen.dart';
 import '../plans_screen.dart';
+import '../prayer/daily_prayer_screen.dart';
 import '../search_screen.dart';
 import '../settings.dart';
 import '../stories/picture_store.dart';
@@ -407,6 +408,32 @@ class TodayScreen extends StatelessWidget {
           ),
         );
       }
+    }
+
+    if (repository.prayer.available) {
+      final prayer = repository.prayer;
+      final church = prayer.churchDay(time);
+      final appointment = prayer.appointment(church);
+      rows.add(
+        TourTarget(
+          id: 'prayer',
+          child: GalleryRow(
+            title: 'Daily prayer',
+            under:
+                '${appointment.title}. '
+                '${eveningAt(time) ? 'Evening' : 'Morning'} Prayer: '
+                '${officeSummary(eveningAt(time) ? appointment.evening : appointment.morning)}',
+            onTap: () => _open(
+              context,
+              DailyPrayerScreen(
+                repository: repository,
+                settings: settings,
+                now: now,
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
     // Its verses are the King James Version, which is held back in the UK.

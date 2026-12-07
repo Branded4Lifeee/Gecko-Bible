@@ -4,6 +4,8 @@ import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../lists/lists_screen.dart';
 import '../reader/book_picker.dart';
+import '../study/tyndale_text.dart';
+import '../study/tyndale_views.dart';
 
 /// What to know about a book, and a way in: its name and date, the few lines
 /// about it, which traditions hold it, and a button for each chapter.
@@ -11,16 +13,22 @@ class BookDetails extends StatelessWidget {
   const BookDetails({
     super.key,
     required this.book,
+    required this.repository,
     required this.userData,
     required this.onChapter,
+    required this.onGo,
     this.padding = const EdgeInsets.fromLTRB(20, 0, 20, 24),
   });
 
   final Book book;
+  final BibleRepository repository;
   final UserData userData;
 
   /// A chapter was chosen.
   final ValueChanged<int> onChapter;
+
+  /// A passage was chosen, from the introduction.
+  final ValueChanged<Passage> onGo;
   final EdgeInsets padding;
 
   @override
@@ -41,6 +49,35 @@ class BookDetails extends StatelessWidget {
           if (book.intro.isNotEmpty) Text(book.intro),
           const SizedBox(height: 8),
           Text(acceptance(book), style: theme.textTheme.bodySmall),
+          if (repository.tyndale.intro(book.id) case final intro?) ...[
+            const SizedBox(height: 10),
+            for (final (name, text) in intro.facts.take(2))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '$name  ',
+                        style: TextStyle(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      TextSpan(text: plainOf(text)),
+                    ],
+                  ),
+                ),
+              ),
+            TextButton.icon(
+              icon: const Icon(Icons.menu_book_outlined),
+              label: const Text('Read the introduction'),
+              onPressed: () async {
+                final picked = await openIntro(context, repository, book);
+                if (picked != null && context.mounted) onGo(picked);
+              },
+            ),
+          ],
           TextButton.icon(
             icon: const Icon(Icons.playlist_add),
             label: const Text('Add book to a list'),

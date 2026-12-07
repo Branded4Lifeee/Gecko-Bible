@@ -215,6 +215,9 @@ No. Gecko Bible is for Android.
 ## Where the texts come from
 
 - Berean Standard Bible (public domain) and World English Bible Apocrypha (public domain; "World English Bible" is a trademark of eBible.org)
+- Greek of the Apocrypha: the Septuagint as compiled by Sir Lancelot C. L. Brenton, from [ebible.org](https://ebible.org) (public domain)
+- Study notes, book introductions and articles on people and themes: adapted from [Tyndale Open Study Notes](https://tyndaleopenresources.com). The original work by Tyndale House Publishers is available for free at tyndaleopenresources.com. © 2022 Tyndale House Publishers, CC BY-SA 4.0. Formatting changed; the words are as published
+- Daily prayer (Morning, Noonday, Evening and Compline), the Psalter, canticles and collects: The Book of Common Prayer (1979), public domain; text from the E-text edition of 1993 as corrected for the [bcp reader](https://github.com/Vittv/bcp) by Vittv (MIT license); the Daily Office lectionary tables are from Reuben L. Lillie's [daily-office](https://github.com/reubenlillie/daily-office) project (MIT license)
 - Hebrew: Westminster Leningrad Codex, with Open Scriptures work under CC BY 4.0
 - Greek: SBL Greek New Testament, © 2010 Society of Biblical Literature and Logos Bible Software, CC BY 4.0
 - Word meanings and proper names: [STEPBible](https://www.STEPBible.org), CC BY 4.0

@@ -1,9 +1,35 @@
 # Gecko Bible handoff
 
-Version 0.22.1, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1, 0.19.2, 0.20.0 and 0.21.0 are also waiting.
+Version 0.23.0, not yet published (the last published version is 0.19.0, with the `pictures-1` release beside it). 0.19.1 to 0.22.1 are also waiting.
 
 ## What it is
 Offline English study Bible (Flutter, Android first), free for now. Hebrew, Aramaic and Greek subtext can be switched off.
+
+## New in 0.23.0
+- Greek for the Apocrypha, Tyndale study notes and the daily prayer office (all below). Three new optional databases, each unpacked once like the layout one.
+
+## Greek for the Apocrypha (0.23.0)
+- `python3 tool/build_apocrypha_greek.py <sources-dir> [report]` (the folder holds `grcbrent/` and `eng-Brenton/`, the eBible USFM of Brenton's Septuagint, public domain) writes assets/greek_apocrypha.db.gz (0.4 MB): one table, `greek(book, chapter, ord, original)`, 5,948 verses over app books 40 to 54 except 53 (2 Esdras has no Greek).
+- The app's English is the WEB, whose verse numbers differ from Brenton's in places. Where a chapter is numbered alike, verses pair by number. Elsewhere each Greek verse is matched to the English verse it renders by comparing Brenton's own English (numbered as his Greek is) with the app's, and a pair is kept only when the two read alike; the rest stay English alone. The report lists what was left out.
+- `BibleRepository.chapter(passage)` reads `original` from the main database and falls back to this one; the language is then Greek. The database is unpacked once to `greek-1.db` (bump `BibleRepository.greekVersion` when the asset changes). test/apocrypha_greek_test.dart.
+- The old tests that said Tobit had no original now use 2 Esdras (id 53), the one Apocrypha book left without.
+
+## Tyndale Open Study Notes (0.23.0)
+- `python3 tool/build_tyndale.py <folder>` (the unzipped Tyndale Open Study Notes: StudyNotes.xml, BookIntroSummaries.xml, BookIntros.xml, Profiles.xml, ThemeNotes.xml) writes assets/tyndale.db.gz (3.0 MB). Tables: `note(seq, book, c1, v1, c2, v2, body)` (16,923 notes), `intro(book, purpose, author, date, setting, body)` (66 books), `article(id, kind, title, body)` (423, kinds people and themes).
+- It adapts the work (CC BY-SA 4.0) and every place that shows it says so: `tyndaleCredit` in lib/data/tyndale.dart, the About page, README and website. Only formatting is changed; the words are as published. Keep the credit wherever notes, introductions or articles are shown.
+- Mini markup in `body`, one block to a line: `# ` heading, `- ` item, `> ` quote, else a paragraph; inline `<b> <i> <q> <sc> <h>` and `<a r="book.chapter.verse">`. lib/study/tyndale_text.dart (`blocksOf`, `piecesOf`, `plainOf`, `TyndaleText`) draws it.
+- lib/data/tyndale.dart: `TyndaleRepository` (reached as `repository.tyndale`): `notesAt(passage)` (single-verse notes first, then ranges that start at the verse, then earlier ranges that cover it), `intro(book)`, `articles`, `article(id)`. Empty where the database is missing. Unpacked once to `tyndale-1.db` (bump `tyndaleVersion`).
+- UI (lib/study/tyndale_views.dart): `StudyNotes` (the Notes layer under a verse, in `LivingPanel`, and a section in `StudyScreen`), `TyndaleIntroScreen` and `openIntro` (from "Read the full introduction" and from `BookDetails`, which now takes the repository and an `onGo`), `ArticlesScreen` (search and All, People, Themes) and `ArticleScreen`, reached from the "Themes and people" band in Study. Intros cover the 66 books of the Protestant canon only.
+- test/tyndale_test.dart.
+
+## Daily prayer and the Book of Common Prayer (0.23.0)
+- `python3 tool/build_prayerbook.py <sources-dir>/vittv-bcp` writes assets/prayerbook.db.gz (0.24 MB). The source is the structured data of Vittv's "bcp" reader (MIT; the 1979 Book of Common Prayer from the public domain E-text of 1993, corrected against the print) with the Daily Office lectionary tables of Reuben L. Lillie (MIT), pinned in notes/SOURCES.lock.md. Credit string: `prayerBookCredit` in lib/data/prayerbook.dart.
+- Tables: `psalm(num, verse, text)` (verses split at " * " for the two halves), `psalmday(day, am, pm)` (the 30-day cycle), `canticle`, `service(id, kind, name, body)` (JSON: sections of items rubric, text, season, and so on; both rites), `collect(rite, grp, ord, title, text, notes)`, `dolect(year, week, day, data)` (810 days of the Sunday-to-Saturday lectionary, years One and Two), `holyday`, `occasion`. Rite one is traditional, rite two modern.
+- lib/prayer/church_year.dart works out the day: Easter (computus), Advent (the Sunday on or before 24 December minus 21 days, so Advent begins the church year and Year One is when the year Advent starts in is even), the week key and the collect of the day, holy days and their eves.
+- lib/data/prayerbook.dart: `PrayerBookRepository` (reached as `repository.prayer`): `appointment(date)` gives psalms, readings and the collect for the day (holy days and eves override), plus the lookups for the Psalter, canticles, services and collects. `PsalmRef.parse` reads references like `25`, `[8]` (the whole psalm is optional) and `110:1–5(6–7)` (verses in round brackets may be left out). `parseCitation` (lib/prayer/scripture_ref.dart) turns a citation such as `Isa 5:8-12, 18-23` or `12-2:1` into verse ranges and `versesOf` reads them from the app's own Bible, so readings are shown in the English the person has chosen. Every appointed reading from 2026 to 2028 was checked against the app's Bible text.
+- UI: `DailyPrayerScreen` (the day, a stepper, Modern or Traditional, four offices and the prayer book), `OfficeScreen` (a service with the psalms, the readings and the collect put in where the rubric calls for them; opening sentences are shown for the season), and lib/prayer/prayer_book_screen.dart (`PrayerBookScreen`, services, Psalter by number and by day, canticles, collects). `Settings.prayerTraditional` keeps the wording choice. A row "Daily prayer" is on Today (tour target `prayer`) and a band in Study.
+- Not in the data: the Prayers and Thanksgivings, the catechism, the Pastoral Offices and the Eucharist's propers, which the source does not have. `tool/build_prayerbook.py` could be taught to read them from the older print HTML (the clone `bcp-source`, not used so far).
+- test/prayerbook_test.dart: the calendar, appointments, psalms, citations, and the screens.
 
 ## New in 0.22.1
 - The carousel page scrolls (a `CustomScrollView`: the heading and row, then the words in a `SliverFillRemaining`), so a short screen or large text no longer overflows. `_take` asks the row's `RenderBox` (`_row` key) where it is for the fly-from position. test/shelves_small_test.dart runs shelves, cover, open book and carousel at 320x568 with text 1x and 2x.
@@ -344,6 +370,9 @@ All of them also have names matched by spelling and English dictionary lookup. N
 | tool/release_info.py | Builds update.json and release notes |
 | lib/data/bible_repository.dart | All text database access and models |
 | lib/data/study_repository.dart | Word, commentary and dictionary access |
+| lib/data/tyndale.dart, lib/study/tyndale_text.dart, tyndale_views.dart, tool/build_tyndale.py | Tyndale study notes, book introductions and articles: data, the markup reader, the screens and the database maker |
+| lib/data/prayerbook.dart, lib/prayer/, tool/build_prayerbook.py | Daily prayer and the Book of Common Prayer: data, the church-year calendar, citation reader, screens and the database maker |
+| tool/build_apocrypha_greek.py, assets/greek_apocrypha.db.gz | The Greek of the Apocrypha, paired with the app's English |
 | lib/data/user_data.dart | Highlights, bookmarks and notes (user.db, never replaced by updates) |
 | lib/data/merge_writings.dart | Merges the bundled databases on first run |
 | lib/about_screen.dart | License credits (keep up to date) |

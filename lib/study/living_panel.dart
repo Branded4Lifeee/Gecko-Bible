@@ -4,6 +4,7 @@ import '../art/art_block.dart';
 import '../art/art_places.dart';
 import '../data/bible_repository.dart';
 import '../data/study_repository.dart';
+import '../data/tyndale.dart';
 import '../data/user_data.dart';
 import '../tour/tour_target.dart';
 import 'commentary_view.dart';
@@ -14,6 +15,7 @@ import 'name_screen.dart';
 import 'pronounce.dart';
 import 'study_screen.dart';
 import 'topics_screen.dart';
+import 'tyndale_views.dart';
 import 'word_screen.dart';
 
 /// Study material that unfolds under a verse, without leaving the page.
@@ -39,6 +41,7 @@ class LivingPanel extends StatefulWidget {
 
 enum _Layer {
   words('Words'),
+  notes('Notes'),
   links('Links'),
   people('People'),
   commentary('Commentary'),
@@ -57,6 +60,9 @@ class _LivingPanelState extends State<LivingPanel> {
   /// The subjects that speak of this verse, found once for each verse.
   late var topics = repository.topics.about(widget.passage);
 
+  /// Tyndale's notes on this verse, found once for each verse.
+  late List<StudyNote> studyNotes = repository.tyndale.notesAt(widget.passage);
+
   @override
   void didUpdateWidget(LivingPanel old) {
     super.didUpdateWidget(old);
@@ -65,7 +71,9 @@ class _LivingPanelState extends State<LivingPanel> {
         old.passage.chapter != here.chapter ||
         old.passage.verse != here.verse) {
       topics = repository.topics.about(here);
+      studyNotes = repository.tyndale.notesAt(here);
       if (layer == _Layer.topics && topics.isEmpty) layer = _Layer.words;
+      if (layer == _Layer.notes && studyNotes.isEmpty) layer = _Layer.words;
     }
   }
 
@@ -116,7 +124,8 @@ class _LivingPanelState extends State<LivingPanel> {
             children: [
               for (final each in _Layer.values)
                 if ((each != _Layer.art || art.isNotEmpty) &&
-                    (each != _Layer.topics || topics.isNotEmpty))
+                    (each != _Layer.topics || topics.isNotEmpty) &&
+                    (each != _Layer.notes || studyNotes.isNotEmpty))
                   ChoiceChip(
                     label: Text(each.title),
                     showCheckmark: false,
@@ -131,6 +140,14 @@ class _LivingPanelState extends State<LivingPanel> {
         const SizedBox(height: 10),
         ...switch (layer) {
           _Layer.words => _words(context),
+          _Layer.notes => [
+            StudyNotes(
+              repository: repository,
+              passage: widget.passage,
+              notes: studyNotes,
+              onGo: widget.onGo,
+            ),
+          ],
           _Layer.links => _links(),
           _Layer.people => _people(),
           _Layer.commentary => _commentary(),

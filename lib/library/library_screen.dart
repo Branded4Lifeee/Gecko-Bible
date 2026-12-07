@@ -392,7 +392,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _details(Book book) async {
-    final chapter = await showModalBottomSheet<int>(
+    final picked = await showModalBottomSheet<Passage>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -400,11 +400,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
       builder: (context) => SingleChildScrollView(
         child: BookDetails(
           book: book,
+          repository: widget.repository,
           userData: widget.userData,
-          onChapter: Navigator.of(context).pop,
+          onChapter: (chapter) =>
+              Navigator.of(context).pop(Passage(book.id, chapter)),
+          onGo: Navigator.of(context).pop,
         ),
       ),
     );
-    if (chapter != null && mounted) widget.onGo(Passage(book.id, chapter));
+    if (picked != null && mounted) widget.onGo(picked);
   }
 }

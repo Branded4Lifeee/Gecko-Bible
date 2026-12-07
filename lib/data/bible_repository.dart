@@ -9,6 +9,8 @@ import 'merge_writings.dart';
 import 'region.dart';
 import 'study_repository.dart';
 import 'topics.dart';
+import 'prayerbook.dart';
+import 'tyndale.dart';
 
 class Book {
   const Book({
@@ -168,9 +170,14 @@ class BibleRepository {
     this._translations,
     this._layout,
     Database? topics,
+    this._greek,
+    Database? notes,
+    Database? prayers,
   ]) : books = _loadBooks(_db),
        study = StudyRepository(_db),
-       topics = TopicRepository(topics);
+       topics = TopicRepository(topics),
+       tyndale = TyndaleRepository(notes),
+       prayer = PrayerBookRepository(prayers);
 
   /// The older translations; null where they were not unpacked.
   final Database? _translations;
@@ -178,8 +185,21 @@ class BibleRepository {
   /// Lines, paragraph gaps and footnotes; null where it was not unpacked.
   final Database? _layout;
 
+  /// The Greek of the Apocrypha, which the main database has none of; null
+  /// where it was not unpacked.
+  final Database? _greek;
+
   /// Bump when layout.db.gz changes.
   static const layoutVersion = 1;
+
+  /// Bump when greek_apocrypha.db.gz changes.
+  static const greekVersion = 1;
+
+  /// Bump when tyndale.db.gz changes.
+  static const tyndaleVersion = 1;
+
+  /// Bump when prayerbook.db.gz changes.
+  static const prayerBookVersion = 1;
 
   /// Bump when topics.db.gz changes.
   static const topicsVersion = 1;
@@ -196,6 +216,13 @@ class BibleRepository {
 
   /// Nave's topics; empty where the database was not unpacked.
   final TopicRepository topics;
+
+  /// The Tyndale Open Study Notes; empty where the database was not unpacked.
+  final TyndaleRepository tyndale;
+
+  /// The Book of Common Prayer and the Daily Office lectionary; empty where the
+  /// database was not unpacked.
+  final PrayerBookRepository prayer;
 
   static Future<BibleRepository> openBundled() async {
     final directory = await getApplicationSupportDirectory();
@@ -240,11 +267,32 @@ class BibleRepository {
       await _unpack('assets/topics.db.gz', partial);
       await partial.rename(subjects.path);
     }
+    final greek = File('${directory.path}/greek-$greekVersion.db');
+    if (!greek.existsSync()) {
+      final partial = File('${greek.path}.partial');
+      await _unpack('assets/greek_apocrypha.db.gz', partial);
+      await partial.rename(greek.path);
+    }
+    final notes = File('${directory.path}/tyndale-$tyndaleVersion.db');
+    if (!notes.existsSync()) {
+      final partial = File('${notes.path}.partial');
+      await _unpack('assets/tyndale.db.gz', partial);
+      await partial.rename(notes.path);
+    }
+    final prayers = File('${directory.path}/prayerbook-$prayerBookVersion.db');
+    if (!prayers.existsSync()) {
+      final partial = File('${prayers.path}.partial');
+      await _unpack('assets/prayerbook.db.gz', partial);
+      await partial.rename(prayers.path);
+    }
     return BibleRepository(
       sqlite3.open(file.path, mode: OpenMode.readOnly),
       sqlite3.open(other.path, mode: OpenMode.readOnly),
       sqlite3.open(setting.path, mode: OpenMode.readOnly),
       sqlite3.open(subjects.path, mode: OpenMode.readOnly),
+      sqlite3.open(greek.path, mode: OpenMode.readOnly),
+      sqlite3.open(notes.path, mode: OpenMode.readOnly),
+      sqlite3.open(prayers.path, mode: OpenMode.readOnly),
     );
   }
 
@@ -344,23 +392,37 @@ class BibleRepository {
 
   Book book(int id) => books.firstWhere((book) => book.id == id);
 
-  List<Verse> chapter(Passage passage) => [
-    for (final row in _query(
-      'SELECT ord, label, heading, english, original, lang FROM verse '
-      'WHERE book = ? AND chapter = ? ORDER BY ord',
-      [passage.book, passage.chapter],
-    ))
-      Verse(
-        label: row['label'] as String,
-        ord: row['ord'] as int,
-        heading: row['heading'] as String?,
-        english: row['english'] as String,
-        original: row['original'] as String?,
-        language: OriginalLanguage.values
-            .where((language) => language.code == row['lang'])
-            .firstOrNull,
-      ),
-  ];
+  List<Verse> chapter(Passage passage) {
+    // The Apocrypha's Greek is kept apart, by the place of each verse.
+    final greek = <int, String>{
+      for (final row
+          in _greek?.select(
+                'SELECT ord, original FROM greek WHERE book = ? AND chapter = ?',
+                [passage.book, passage.chapter],
+              ) ??
+              const <Row>[])
+        row['ord'] as int: row['original'] as String,
+    };
+    return [
+      for (final row in _query(
+        'SELECT ord, label, heading, english, original, lang FROM verse '
+        'WHERE book = ? AND chapter = ? ORDER BY ord',
+        [passage.book, passage.chapter],
+      ))
+        Verse(
+          label: row['label'] as String,
+          ord: row['ord'] as int,
+          heading: row['heading'] as String?,
+          english: row['english'] as String,
+          original: (row['original'] as String?) ?? greek[row['ord']],
+          language: row['original'] == null && greek.containsKey(row['ord'])
+              ? OriginalLanguage.greek
+              : OriginalLanguage.values
+                    .where((language) => language.code == row['lang'])
+                    .firstOrNull,
+        ),
+    ];
+  }
 
   static const _shortNames = {
     'mt': 'matthew',
@@ -697,5 +759,8 @@ class BibleRepository {
     _db.close();
     _translations?.close();
     _layout?.close();
+    _greek?.close();
+    tyndale.close();
+    prayer.close();
   }
 }

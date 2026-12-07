@@ -158,9 +158,13 @@ void main() {
       expect(john.rtl, isFalse);
       expect(john.language, OriginalLanguage.greek);
       final tobit = pages(40, 1).first;
-      expect(tobit.original, isNull);
-      expect(tobit.goldTime, Duration.zero);
-      expect(genesis.goldTime, greaterThan(tobit.goldTime));
+      expect(tobit.original, isNotNull);
+      expect(tobit.language, OriginalLanguage.greek);
+      // 2 Esdras has no Greek, so nothing lights gold there.
+      final esdras = pages(53, 1).first;
+      expect(esdras.original, isNull);
+      expect(esdras.goldTime, Duration.zero);
+      expect(genesis.goldTime, greaterThan(esdras.goldTime));
       expect(genesis.blueTime.inMilliseconds, greaterThanOrEqualTo(1800));
     });
 
@@ -328,7 +332,12 @@ void main() {
     testWidgets('reads a chapter chosen on the cover', (tester) async {
       final (_, went, _) = await open(tester);
       await touch(tester, 2);
-      await tester.tap(find.text('5').first);
+      // The cover also holds the book's facts and its introduction, so the
+      // chapters may sit below the fold.
+      final five = find.text('5').first;
+      await tester.ensureVisible(five);
+      await tester.pumpAndSettle();
+      await tester.tap(five);
       await tester.pumpAndSettle();
       expect(went.map((p) => (p.book, p.chapter)), [(2, 5)]);
     });

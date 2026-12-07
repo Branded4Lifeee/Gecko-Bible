@@ -7,6 +7,7 @@ import '../data/user_data.dart';
 import '../guide/guide_screen.dart';
 import '../library/timeline_screen.dart';
 import '../memory/memory_screen.dart';
+import '../prayer/daily_prayer_screen.dart';
 import '../settings.dart';
 import '../tour/tour_target.dart';
 import '../ui/gallery.dart';
@@ -14,6 +15,7 @@ import 'dictionary_screen.dart';
 import 'maps_screen.dart';
 import 'paths_screen.dart';
 import 'topics_screen.dart';
+import 'tyndale_views.dart';
 
 /// The ways of studying, each behind a strip of its own picture.
 class StudyHome extends StatelessWidget {
@@ -98,6 +100,20 @@ class StudyHome extends StatelessWidget {
         'Every verse on a subject',
         36,
         (_) => TopicsScreen(repository: repository),
+      ),
+      (
+        'themes',
+        'Themes and people',
+        'Study Bible articles to read',
+        44,
+        (_) => ArticlesScreen(repository: repository),
+      ),
+      (
+        'prayer',
+        'Daily prayer',
+        'Psalms, readings and the prayer book',
+        84,
+        (_) => DailyPrayerScreen(repository: repository, settings: settings),
       ),
       (
         'maps',
