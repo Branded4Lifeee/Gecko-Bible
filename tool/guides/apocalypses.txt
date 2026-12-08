@@ -1,0 +1,92 @@
+APPET
+who: Anonymous. Written in Greek in the first half of the 100s, in the name of Peter. The text survives in Ethiopic and in a Greek fragment from Akhmim. Clement of Alexandria and the Muratorian list knew it.
+about: Jesus shows his disciples the rewards of the righteous and the punishments of the damned, in a detailed vision of Hell, with punishments fitted to each sin. It is the earliest Christian tour of the afterlife.
+parts: 1:1-3 The Lord's teaching on the end | 1:4-6 The blessed | 1:7-21 The punishments | 2-5 Pieces quoted by Clement and Methodius
+verses: 1:4 | 1:7
+watch: Dante and later writers drew on this tradition. The punishments match the sin, and it spoke strongly to later believers.
+
+APPAU
+who: Anonymous. A Greek work probably from about AD 380 to 420, reworking an earlier tradition.
+about: Paul is taken up to heaven and shown the souls of the righteous and the wicked, as an echo of 2 Corinthians 12:2-4 where he mentions being caught up to the third heaven.
+verses: 1:1
+watch: It builds on Paul's own words in 2 Corinthians 12 about being caught up to the third heaven and hearing what could not be told.
+
+VPAUL
+who: Anonymous. The Latin form of the Apocalypse of Paul, perhaps from the 300s, based on the Greek.
+about: An angel takes Paul through the other world, including Hell, the Land of the Blessed and a City of Christ. Paul pleads for the damned and wins a day's rest every Sunday.
+parts: 1-30 Heaven and the City of Christ | 31-44 Hell and Paul's plea | 45-51 The end
+verses: 1:1 | 43:1
+watch: It is probably the book that most shaped the medieval picture of Hell. Paul's plea for rest on Sundays is a famous detail.
+
+TAB1
+who: Anonymous. A Jewish work, probably from about AD 1 to 200, from Egypt. Its older, longer form is known as version A.
+about: The archangel Michael tells Abraham that he will die, but Abraham refuses to go. Michael shows him the whole world and the judgment of souls, then Death comes in his own terrible form and Abraham dies and is taken.
+parts: 1-6 Michael visits Abraham | 7-9 Abraham refuses to go | 10-14 The tour and the judgment | 15-20 Death and Abraham's passing
+verses: 1:1 | 8:1
+watch: The humor and warmth: Abraham is stubborn, gentle and kind to sinners. He is not afraid to argue with God and Michael.
+
+TAB2
+who: Anonymous. The shorter form of the Testament of Abraham, called version B. It tells the same story in fewer words.
+about: Abraham is told that he will die, but wishes to see the world and the judgment first. He is shown the judgment of souls and prays for a sinner. Death comes in his gentler form.
+parts: 1-6 Michael comes | 7-9 The judgment | 10-11 Abraham dies
+verses: 1:1
+watch: Compare it with the longer form to see how a story is told differently.
+
+ZOSIM
+who: Anonymous. A Greek work, probably from about AD 300 to 600, using older Jewish material. Sometimes called the History of the Rechabites.
+about: Zosimus, a hermit in the desert, goes to find the "Blessed Ones," a people who live on an island of peace. He hears their way of life, from their own mouths, and returns.
+parts: 1-6 Zosimus in the desert | 7-16 Life of the Blessed | 17-22 The return
+verses: 1:1 | 10:1
+watch: The Blessed Ones live without private property and without sorrow.
+
+APMOS
+who: Anonymous. A Greek form of the Life of Adam and Eve, from perhaps 100 BC to AD 200. Also called the Apocalypse of Moses.
+about: A retelling of what happened to Adam and Eve and their sons after they left paradise: Abel's death, Adam's last illness and death, and his burial, with Seth and Eve at his side.
+verses: 1:1 | 1:19
+watch: This is one of the main sources for later stories about Adam and Eve after the fall.
+
+APESD
+who: Anonymous. A short Greek work with a very uncertain date, between AD 150 and 850.
+about: In this brief vision Ezra is on a mountain when a voice tells him to come and die. He pleads for the world, and the text breaks off after only four verses.
+verses: 1:1
+watch: It seems to depend on 2 Esdras and works that followed it.
+
+APJOH
+who: Anonymous. A Greek text, probably from about AD 350 to 850, written in the name of John the Theologian.
+about: John asks God a series of questions about the future: what will happen after the end, what happens to the dead, who is judged first. The Lord answers each in turn.
+verses: 1:4 | 1:16
+watch: The question and answer form is the whole book.
+
+APVIR
+who: Anonymous. A Greek work from about AD 800 to 1100, among the more recent of the apocalypses.
+about: The Virgin Mary is taken through the places of punishment and sees many kinds of sinners. She begs for mercy, and in answer the condemned are granted a period of rest each year.
+parts: 1-8 Mary asks to see the punishments | 9-24 The punishments | 25-30 Mary's prayer
+verses: 1:1 | 25:1
+watch: Mary acts as an intercessor. Medieval Byzantine ideas of her role are visible here.
+
+APSED
+who: Anonymous. A Greek work, with an uncertain date between AD 150 and 500, or later. Sedrach appears only here.
+about: Sedrach, a holy man, argues with God about mercy for sinners. The book ends with God's compassion.
+verses: 3:1 | 5:1
+watch: Sedrach's argument is bold: he says God made humans and must have compassion for them. It is a very human book.
+
+APABR
+who: Anonymous. A Jewish work in Slavonic, probably written after the fall of the temple in AD 70, with a Christian copy. About AD 70 to 150.
+about: Abraham breaks his father Terah's idols, is led by an angel to offer a sacrifice, and flies up to heaven on the wings of a dove. He sees the end of the world and the future of his people, including the destruction of the temple.
+parts: 1-8 Abraham and the idols | 9-18 The sacrifice and the journey to heaven | 19-23 The vision of the heavens | 24-32 The vision of the future
+verses: 1:1 | 7:1
+watch: The story of Abraham as a boy smashing his father's idols appears in this book, as it does in Jewish tradition.
+
+2BAR
+who: Presented as written by Baruch, Jeremiah's secretary, after the fall of Jerusalem in 586 BC. Written after AD 70, as a response to the second fall of Jerusalem. Surviving in Syriac, from a Greek original.
+about: Baruch grieves over the destruction of the city and asks God why. He receives visions of a forest and vine, of clouds and waters, and of the Messiah's time. The book ends with a letter to the nine and a half tribes of the exile.
+parts: 1-12 The fall of Jerusalem | 13-34 Baruch's questions and the coming time | 35-46 The forest, the vine and the Messiah | 47-52 Prayer and the resurrection | 53-76 The cloud of black and bright waters | 77-87 Baruch's letter to the exiles
+verses: 3:5 | 29:5 | 54:19
+watch: 54:19, the line that each is "the Adam of his own soul." It is a close cousin of 2 Esdras.
+
+ASCIS
+who: A Jewish-Christian work in two parts, preserved in Ethiopic, Latin and Slavonic. Chapters 1 to 5 tell of Isaiah's martyrdom, and 6 to 11 describe his vision. About AD 70 to 175.
+about: King Manasseh has Isaiah sawn in two, in a story also found in the Jewish tradition. In the second part Isaiah is taken up through seven heavens and sees the Beloved descend, be born and return.
+parts: 1-5 The martyrdom of Isaiah | 6-11 The vision of Isaiah
+verses: 5:1 | 9:27
+watch: A strange picture of Christ descending in disguise through the heavens. Hebrews 11:37 is often thought to refer to the sawing in two.

@@ -4,6 +4,7 @@ import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../lists/lists_screen.dart';
 import '../reader/book_picker.dart';
+import '../study/book_guide_screen.dart';
 import '../study/tyndale_text.dart';
 import '../study/tyndale_views.dart';
 
@@ -78,6 +79,14 @@ class BookDetails extends StatelessWidget {
               },
             ),
           ],
+          TextButton.icon(
+            icon: const Icon(Icons.travel_explore_outlined),
+            label: const Text('Read the book guide'),
+            onPressed: () async {
+              final picked = await openGuide(context, repository, book);
+              if (picked != null && context.mounted) onGo(picked);
+            },
+          ),
           TextButton.icon(
             icon: const Icon(Icons.playlist_add),
             label: const Text('Add book to a list'),

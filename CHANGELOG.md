@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.0 (2026-12-08)
+- Book guides: every one of the 200 books has a short guide in Study, and a "Read the book guide" button in the Library. It says who wrote the book and when, what it is, gives an outline you can tap to read each part, lists verses worth knowing and points out one thing to look for. Each part and verse was checked against the text of the book.
+- The Old Testament in the New: a new page in Study that finds where the New Testament uses the words of older writings. It lists 274 direct quotations and 146 echoes, found by comparing the two texts word for word, and 20 places that use writings outside the Old Testament, such as Jude's words from 1 Enoch. Look by the New Testament book that quotes or by the Old Testament book that is quoted, and the words the two verses share are set in bold.
+- Charts and family trees: seven family trees (Adam to Abraham, Abraham's family, Lot, Levi with Moses and Aaron, David's family, and the lines of Jesus from Matthew and from Luke, which is read straight from Luke 3) and ten charts: the kings of Israel and Judah, the judges, the twelve tribes, the temples and the tabernacle, the feasts, the rulers of the New Testament, Paul's journeys and letters, weights and measures, and the Gospels side by side. Every place named is a button that opens the text.
+- Where the copies differ: a new page in Study on the places where the oldest manuscripts of the New Testament differ from later ones: the end of Mark, the woman caught in adultery, the three that testify in 1 John, the angel in Gethsemane, "Father, forgive them" and the end of the Lord's Prayer. Each says what the earliest copies show, what came later and what this app does. The sixteen verses the main text skips are listed under it.
+
 ## 0.29.0 (2026-12-08)
 - Every connection: a new page in Study that draws all 216,365 links between verses at once, as arcs over a line from Genesis to Revelation. The farther apart two verses are, the higher the arc; where many cross, the picture glows. Touch a book to bring its links forward and see which books it is joined to most, then open it. The links are kept inside the app, so it works with no internet.
 - The website has the same picture, with a way to go through any book and chapter, and new pages for every feature, the whole library, each version and the sources.

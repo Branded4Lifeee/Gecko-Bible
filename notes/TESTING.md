@@ -66,6 +66,16 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Guides, quotations, charts and variants (0.30.0)
+- [ ] Library: open any book's details. Does "Read the book guide" open who wrote it, what it is, an outline, verses to know and one thing to look for? Tap an outline part: does the reader open there?
+- [ ] Study, Book guides: search "Thomas" and "Psalms". Does each guide read well? Try a one-chapter book (Jude, Philemon): do the verses say "Verse 3" and not "3:1"?
+- [ ] Study, The Old Testament in the New: open Matthew, then Romans. Are the shared words in bold? Switch to the Old Testament view and open Isaiah. Is Jude's use of 1 Enoch under the outside view?
+- [ ] Study, Charts and family trees: open Adam to Abraham on a small phone. Is the line easy to follow and not squeezed to the right? Tap a person: does the reader open at that verse?
+- [ ] Open Matthew's line and Luke's line: do they run from Abraham or Adam to Jesus? Read the kings of Judah and Israel: do the dates and verdicts look right to you?
+- [ ] Open The Gospels side by side. Tap "Mark 16:1": does it open? Is anything wrong with a row?
+- [ ] Study, Where the copies differ: open the end of Mark. Does it say what the oldest copies show, what later copies add and what the app does? Does "Read Mark 16:9–20" open the reader there? Do the skipped verses under it open?
+- [ ] With the text size at its largest, does every one of these pages stay readable?
+
 ## Every connection (0.29.0)
 - [ ] Study: is there a band "Every connection" (All the links between verses, at once) after Connections? Does it open with a picture of arcs over a line, Genesis on the left and Revelation on the right, within a few seconds? Is the line "All 216,365 links" there?
 - [ ] Switch on airplane mode and open it again: it should still work (the links are inside the app)

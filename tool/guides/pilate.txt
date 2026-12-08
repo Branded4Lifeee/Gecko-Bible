@@ -1,0 +1,77 @@
+APILA
+who: Anonymous. The Greek "Acts of Pilate" is the first part of what is called the Gospel of Nicodemus. It claims to be a record made in Pilate's time. The surviving forms date to the 300s to 400s.
+about: A long retelling of Jesus' trial before Pilate, with witnesses for Jesus, then the crucifixion, Joseph of Arimathea's arrest and release, and the guards' report of the resurrection. It adds some new scenes to the Gospels.
+parts: 1-4 The charge and Pilate's hesitation | 5-9 Witnesses speak for Jesus | 10-11 Sentence and crucifixion | 12-14 Joseph of Arimathea and the guards | 15-16 The Jewish council
+verses: 1:1 | 15:6
+watch: Pilate keeps trying to release Jesus. This is a feature of the story that grew over time.
+
+APILB
+who: Anonymous. A second Greek form, with changes, of the same Acts of Pilate, later than the first.
+about: It retells the same trial and its aftermath with its own wording and some differences of detail.
+parts: 1-4 The charge | 5-9 Witnesses | 10-11 Crucifixion | 12-16 After the burial
+verses: 1:1
+watch: Comparing this form to Greek A shows how the text changed in copying.
+
+DESCG
+who: Anonymous. Part II of the Gospel of Nicodemus, the account of Christ's descent into Hades. Written in the 400s to 600s.
+about: Two men who rose from the dead after Jesus' crucifixion tell the council what they saw: Jesus enters Hades, breaks its gates, and leads out Adam and the righteous dead. Satan and Hades argue about it.
+parts: 1:1-10 The risen men's testimony | 1:11-20 Satan and Hades | 1:21-35 The King of glory enters
+verses: 1:21
+watch: This is the main source of the "Harrowing of Hell" in later art and liturgy.
+
+APILL
+who: Anonymous. A Latin form of the Acts of Pilate, part of the Gospel of Nicodemus. Written in the 400s to 600s, and used widely in medieval Europe.
+about: The same story as the Greek Acts of Pilate, with a preface by a man named Aeneas, in Latin and with later changes.
+parts: 1-4 The charge | 5-9 Witnesses | 10-12 Sentence and crucifixion | 13-16 After the burial
+verses: 1:1
+watch: The Latin form was the one most people knew in the Middle Ages.
+
+DESCL
+who: Anonymous. The Latin form of the descent into Hell, Part II of the Gospel of Nicodemus. Written in the 400s to 600s.
+about: Karinus and Leucius, two sons of Simeon who rose from the dead, write what they saw. Jesus breaks the gates of Hades and leads the righteous out. This form is longer than the Greek.
+parts: 1:1-13 The testimony of Karinus and Leucius | 1:14-39 Satan, Hades and the King of glory | 1:40-92 The risen men and the Jews | 1:93-96 Closing
+verses: 1:1
+watch: The longer dialogue between Satan and Hades, with Hades blaming Satan for letting Jesus die.
+
+LPILA
+who: Anonymous. A short letter said to be from Pilate to the emperor, perhaps from the 200s to 500s.
+about: Pilate writes to the emperor that Jesus did wonders and was crucified, with darkness at noon. It is one of many legends about how Pilate reported the events.
+verses: 1:2
+watch: The legend grew from the real fact that a letter from a governor to the emperor would have been routine.
+
+RPILA
+who: Anonymous. The first Greek form of a report that Pilate is said to have sent to Rome. From about AD 380 to 500.
+about: Pilate tells Caesar about Jesus' trial and execution, the darkness, the earthquake and the dead raised, and says he was afraid of the people.
+verses: 1:2
+watch: Pilate here blames the Jews and is partly sympathetic to Jesus.
+
+RPILB
+who: Anonymous. A second Greek form of the Report of Pilate. About AD 380 to 500.
+about: Another version of Pilate's report to Tiberius, close to the first with changes of wording and some details.
+verses: 1:2
+watch: Compare it with the first form.
+
+GUPIL
+who: Anonymous. A Greek legend of the giving up of Pilate, from about AD 300 to 500.
+about: Tiberius hears the news and orders Pilate brought to Rome. When Pilate names Christ, the emperor's anger melts, and he is not condemned. Pilate prays and a voice says he is blessed.
+verses: 1:3 | 1:10
+watch: In the Ethiopian and Coptic churches, Pilate is honored as a saint, and this story is part of the reason.
+
+DPILA
+who: Anonymous. A medieval Latin legend of how Pilate died.
+about: Tiberius is ill, learns of Jesus' cloth, and has Pilate seized. Pilate is condemned and, in the story, takes his own life.
+verses: 1:4
+watch: Medieval legends of Pilate's end take many forms.
+
+NJOSA
+who: Anonymous. A Greek narrative, after the 5th century, whose date is unknown.
+about: A tale of Joseph of Arimathea's arrest and rescue after he buried Jesus. He is shut in a room with no door, and the risen Jesus comes to him there.
+parts: 1 Joseph and the two thieves | 2-3 Jesus appears to Joseph | 4-5 The council and the stolen body
+verses: 1:1
+watch: The scene of Jesus appearing in the locked room.
+
+AVENG
+who: Anonymous. A medieval Latin legend, from about AD 700 to 900.
+about: Tiberius is cured of leprosy by a portrait of Jesus held by Veronica. Titus and Vespasian are sent to avenge Jesus' death, and Jerusalem falls.
+verses: 1:5 | 1:13
+watch: The Veronica legend. The original Veronica of the story is a woman healed by touching Jesus' garment.

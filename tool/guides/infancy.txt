@@ -1,0 +1,68 @@
+PROTJ
+who: Anonymous, though it names James, the brother of Jesus. Written in Greek in the second century, probably between AD 145 and 200. About 140 Greek manuscripts survive.
+about: The story of Mary before and after Jesus' birth: her parents Joachim and Anna, her childhood in the temple, her betrothal to Joseph and the birth of Jesus in a cave. It was written to honor Mary and shaped later Marian devotion.
+parts: 1-8 Joachim, Anna and Mary's birth | 9-16 Joseph and the annunciation | 17-20 The journey and the birth | 21-24 The Magi, Herod and the death of Zechariah
+verses: 1:1 | 4:1 | 19:1
+watch: The names Joachim and Anna come from this book, not from the Gospels. The midwife in chapters 19 and 20 sees Mary's virginity proved.
+
+PSMAT
+who: Anonymous. A Latin work of the 600s or 700s that draws on the Protevangelium of James and the Infancy Gospel of Thomas.
+about: It retells Mary's birth and upbringing, the flight into Egypt, and miracles during the journey: the palm tree that bends, the dragons that worship Jesus, and the idols that fall. It was widely read in the Middle Ages.
+parts: 1-12 Mary's birth and upbringing | 13-17 The nativity and the Magi | 18-24 The flight into Egypt | 25-41 Egypt, and the return | 42 Conclusion
+verses: 20:1 | 22:1
+watch: Many later paintings of the flight to Egypt come from this story.
+
+NATMA
+who: Anonymous. A Latin work, probably from the late 800s or early 900s, that shortens the Gospel of Pseudo-Matthew. It was once attributed to Jerome.
+about: A short account of Mary's birth and her years in the temple, up to the annunciation. It was an important source for the medieval legends of Mary's family.
+parts: 1-6 Joachim, Anna and Mary's birth | 7-8 Mary in the temple and Joseph's rod | 9-10 The annunciation and Mary's wedding
+verses: 1:1 | 8:1
+watch: The flowering rod: Joseph is chosen because the staff he carries blossoms.
+
+JOSEP
+who: Anonymous. An Egyptian Christian work, preserved in Coptic and Arabic. About AD 400 to 700.
+about: Jesus tells his disciples on the Mount of Olives how Joseph died at age 111, with long scenes of Joseph's fear of death, Jesus' comfort, and a funeral.
+parts: 1-11 Jesus begins the story | 12-23 Joseph's last days | 24-32 Death and burial
+verses: 2:1
+watch: Joseph's prayers at the moment of death. The book helped create Joseph's role as the patron of a good death.
+
+INFTA
+who: Anonymous. It names Thomas the Israelite. This earliest Greek form goes back to the late second century. The Greek A form is the one most often called the Infancy Gospel of Thomas.
+about: Stories of Jesus from age five to twelve. He makes clay sparrows live, curses a boy who bumps into him, teaches his teachers, heals a man who was cut by an axe, and in the last story goes to the temple at twelve, as in Luke.
+parts: 1-5 Sparrows and early miracles | 6-8 The teacher Zacchaeus | 9-15 Healings | 16-19 Later miracles and the temple
+verses: 2:1 | 19:1
+watch: Jesus is sometimes harsh with other children and then mends the damage. The stories tell a young Jesus who is already powerful.
+
+INFTB
+who: Anonymous. A later and shorter Greek form of the same stories, from around the 5th century or later.
+about: It tells the childhood of Jesus again, with some differences from Greek A: the miracles come in a different order, and the sparrows are twelve.
+parts: 1-8 Rain, sparrows and school | 9-11 Later miracles
+verses: 3:1
+watch: How the tradition is reworked from copy to copy, showing the same stories told gently.
+
+INFTL
+who: Anonymous. A Latin form, shorter than the Greek, with later changes. Date uncertain, perhaps the 5th to 7th centuries.
+about: The same stories of the boyhood of Jesus in Latin. It is divided into short labeled sections.
+verses: 1:6
+watch: The section titles in the text, which help the reader find each story.
+
+ARABI
+who: Anonymous. Preserved in Arabic, probably translated from a Syriac original. Around AD 500 to 700, with later additions.
+about: A very large collection of stories of the infant Jesus, including the flight into Egypt, with healing by the water in which Jesus was washed and by his swaddling clothes. Mary and Jesus bring healing everywhere they go.
+parts: 1-6 Birth and shepherds | 7-23 Healings in Bethlehem and the journey | 24-37 In Egypt | 38-55 The boyhood miracles
+verses: 7:1
+watch: Healings by contact with Jesus' bath water or clothes, and Jesus speaking from the cradle, a story also found in the Qur'an.
+
+DORMJ
+who: Anonymous. It names John the Theologian. A Greek account of Mary's death, from the 400s to 600s.
+about: Mary is told by an angel that she will die, the apostles are brought on clouds to Jerusalem, and Jesus receives her soul. Her body is placed in a tomb and later taken to paradise.
+parts: 1:1-6 The angel and the apostles | 1:7-13 The funeral and the miracle
+verses: 1:2 | 1:11
+watch: One of the oldest accounts of the Dormition, the Eastern church's feast on August 15.
+
+PASSM
+who: Anonymous. Two Latin forms, from about the 400s to 700s, here called First and Second.
+about: Two Latin versions of the account of Mary's "passing." The apostles gather, Mary dies, and her body is taken to heaven. Jesus himself comes for her.
+parts: 1:1-10 First Latin form | 1:11 Second Latin form, which runs to the end of the text
+verses: 1:1
+watch: The differences between the two forms, which show how the story was retold.

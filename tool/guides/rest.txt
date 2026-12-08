@@ -1,0 +1,104 @@
+PSSOL
+who: Anonymous poems in the name of Solomon, in Greek from a Hebrew original. Written in Jerusalem between about 70 and 5 BC, shortly after Pompey captured the city in 63 BC.
+about: Eighteen psalms that react to the conquest of Jerusalem by Pompey, see it as God's judgment on a corrupt priesthood, and long for a righteous king from David's line. Psalms 17 and 18 are the best known, and they describe the Messiah.
+parts: 1-2 Pompey and the fall of Jerusalem | 3-8 The righteous and the sinners | 9-16 Prayers and trust | 17-18 The Messiah, son of David
+verses: 17:1 | 18:1
+watch: Psalm 17 paints the Messiah as a king who is righteous and who does not trust in horse or bow. It is one of the clearest pictures of a Davidic Messiah from the time just before Jesus.
+
+ODES
+who: Anonymous. Forty-two short hymns in Syriac, probably from the late 1st or 2nd century AD. Found in the 1900s and since 1909 widely known. Scholars disagree about where it was written and whether the author was a Jewish Christian or a Gnostic.
+about: Poems of praise written in the first person. They speak of the Lord as a wreath, a spring of milk and honey, and a living spring. The poet describes joy at being saved, being reborn and singing to God.
+verses: 1:1 | 11:1 | 40:1
+watch: The imagery of the Spirit as a harp, and of the nativity as milk from the Father's breast. Ode 19 describes a birth without pain.
+
+2EN
+who: Presented as the words of Enoch. A Jewish work, probably written in Greek in Egypt, though only a Slavonic version survives. The date is strongly debated; often placed in the first century AD. Two forms, a longer and a shorter, exist.
+about: Enoch is taken through ten heavens and is shown creation, the stars, paradise and hell. God tells him how he made the world. Enoch returns to teach his sons and is taken up again.
+parts: 1-21 Enoch's journey through the first seven heavens | 22-38 The tenth heaven, God's face and the story of creation | 39-66 Enoch's teaching to his sons | 67-68 His second ascent
+verses: 22:8 | 30:8 | 65:1
+watch: The story of creation told in this book is quite different from Genesis. The book has a long list of ethical teachings that sound like Proverbs and the Sermon on the Mount.
+
+ENOC3
+who: Presented as given to Rabbi Ishmael. A Hebrew mystical book, probably from the 400s to 800s AD. It is part of the Hekhalot tradition of Jewish mysticism.
+about: Rabbi Ishmael ascends to heaven and meets Metatron, the angel who was once Enoch. Metatron explains how he was transformed and describes the heavenly order, the angels and God's throne.
+parts: 1-2 Ishmael ascends | 3-15 Enoch becomes Metatron | 16-48 The heavenly order, the angels and the judgments
+verses: 4:1 | 10:1
+watch: The Jewish mystical tradition of the "chariot." It has a different tone from 1 and 2 Enoch.
+
+PISTI
+who: Anonymous. A Gnostic work in Coptic, in a manuscript of about AD 400, from a Greek original of the 200s or 300s. It was published by G. R. S. Mead in 1896 in an English translation.
+about: Jesus spends eleven years with his disciples after the resurrection and teaches them about the heavens and the fall and rescue of Pistis Sophia ("Faith-Wisdom"). Mary Magdalene is the main questioner. It includes long prayers modeled on the Psalms and Odes of Solomon.
+verses: 1:1
+watch: Mary Magdalene asks more questions than anyone else, and Jesus praises her. The long book is of great interest to students of Gnosticism.
+
+SIB1
+who: A Jewish poem, revised by a Christian, in Greek hexameter verse. The Sibyl is a prophetess of the Greek and Roman world. The Sibylline Oracles were put together between about 30 BC and AD 250.
+about: A poem on the history of the world from creation to the flood, with the creation of man and the first generations. The Christian hand shows in the account of Jesus and a prophecy of the Messiah.
+verses: 1:1
+watch: The retelling of Genesis in epic verse.
+
+SIB2
+who: A Jewish poem, revised by a Christian, from between about 30 BC and AD 250.
+about: A poem about the ten generations of the world and about judgment and the afterlife. It includes ethical advice in the style of Pseudo-Phocylides and a long vision of the afterlife: rivers of fire and of the righteous in the Elysian fields.
+verses: 1:1
+watch: The long passage of moral teaching in the middle.
+
+SIB3
+who: The oldest and longest of the books, in Greek verse, mostly from a Jewish writer in Egypt in the 100s BC. Some later parts were added.
+about: A sweeping poem that denounces idolatry and sin, declares the one God, and surveys the nations and the Roman conquest. It anticipates a time of peace under God's king and a final judgment.
+verses: 1:1
+watch: The prophecy of a king from the east and of a time when all nations come to the temple.
+
+SIB4
+who: A Jewish poem written around AD 80, after the eruption of Vesuvius in AD 79 and the fall of Jerusalem.
+about: It rejects temples and sacrifices and calls for baptism and repentance. It names the four world kingdoms: Assyria, Media, Persia and Macedonia, then Rome, and ends with a promise of resurrection.
+verses: 1:1
+watch: Baptism in a river is a way to wash away sin. It looks for the return of Nero.
+
+SIB5
+who: A Jewish poem, probably from Egypt, written between AD 70 and 150.
+about: It surveys the Roman emperors, the return of Nero, and the destruction of Rome, with prophecies against Egypt, Babylon and the nations. It ends with a hope for a new Jerusalem.
+verses: 1:1
+watch: The belief that Nero would come back. It looks forward to a heavenly Jerusalem.
+
+SIB6
+who: A very short hymn to Christ, written by a Christian probably between AD 100 and 300.
+about: A song to Christ, baptism and the cross. It is only eight lines in this edition.
+verses: 1:1
+watch: Short enough to read in one minute.
+
+SIB7
+who: A Christian poem in the voice of the Sibyl, probably from between AD 100 and 300.
+about: A mix of visions of coming disasters, of the end, and of the nations being judged, with a call for repentance and baptism.
+verses: 1:1
+watch: The way pagan prophecy has been taken up for Christian use.
+
+SIB8
+who: A poem in two parts: the first, up to line 216, is Jewish and written around AD 175 in Egypt; the later part is Christian and was added by about AD 300.
+about: It begins with a long prophecy of Rome's fall and judgment. The Christian section has an acrostic poem on the first letters of the words Jesus Christ, Son of God, Savior, Cross, and a long description of the last judgment and the story of Jesus.
+verses: 1:1
+watch: The acrostic that spells "Jesus Christ, God's Son, Savior, Cross." Eusebius and Augustine quoted it.
+
+SIB11
+who: A Jewish book from between 30 BC and AD 300, debated. It continues the history of Egypt and the East.
+about: A history of the world down to Cleopatra, in the form of prophecy, written in Greek verse.
+verses: 1:1
+watch: The poems retell history from the flood as if it were future.
+
+SIB12
+who: A Jewish work of AD 235 or later, in Greek verse.
+about: A list of Roman emperors from Augustus to Alexander Severus, each described in a riddle, such as by the first letters of their names.
+verses: 1:1
+watch: The practice of naming emperors by the numerical value of the first letters in their names.
+
+SIB13
+who: A poem written around AD 265, probably by a Jewish or Christian author, about the Roman emperors from Gordian III to Gallienus.
+about: A prophecy in verse of the troubles of the empire: wars with Persia, the capture of the emperor Valerian by the Persians, and the rise of the city of Palmyra under Odenathus.
+verses: 1:1
+watch: A look at the third-century crisis from the point of view of an eastern subject.
+
+SIB14
+who: A late book of the Sibylline Oracles, from around AD 300 to 700. The date is much debated.
+about: A prophecy of kingdoms and wars that follows the Roman emperors down into the late period. It is badly preserved.
+verses: 1:1
+watch: One of the latest of the Sibylline books.

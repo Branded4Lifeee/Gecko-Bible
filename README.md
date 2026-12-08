@@ -141,9 +141,12 @@ All 216,365 cross-references, drawn at once: the line is the Bible from Genesis 
 
 ## In the next update
 
-One thing is finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks it "Next update", and [What's new](CHANGELOG.md) lists every version.
+Four things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
 
-- **Every connection** in Study: the picture above, inside the app, with no internet needed
+- **Book guides**: all 200 books, each with who wrote it, an outline you can tap, verses to know and one thing to look for
+- **The Old Testament in the New**: 274 quotations and 146 echoes, found by comparing the texts word for word
+- **Charts and family trees**: kings, judges, tribes, feasts, Paul's journeys, weights and measures, the Gospels side by side, and seven family trees
+- **Where the copies differ**: the end of Mark, the woman caught in adultery and the other places the oldest manuscripts differ
 
 ## The books
 

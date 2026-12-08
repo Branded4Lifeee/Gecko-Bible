@@ -13,8 +13,12 @@ import '../settings.dart';
 import '../tour/tour_target.dart';
 import '../ui/gallery.dart';
 import 'aramaic_screen.dart';
+import 'book_guides_screen.dart';
+import 'charts_screen.dart';
 import 'dictionary_screen.dart';
 import 'maps_screen.dart';
+import 'quotes_screen.dart';
+import 'variants_screen.dart';
 import 'paths_screen.dart';
 import 'topics_screen.dart';
 import 'tyndale_views.dart';
@@ -98,6 +102,34 @@ class StudyHome extends StatelessWidget {
           repository: repository,
           onGo: (passage) => Navigator.of(page).pop(passage),
         ),
+      ),
+      (
+        'guides',
+        'Book guides',
+        'Who wrote each book, and what to look for',
+        31,
+        (page) => BookGuidesScreen(repository: repository),
+      ),
+      (
+        'quotes',
+        'The Old Testament in the New',
+        'Where the New Testament uses the old words',
+        57,
+        (page) => QuotesScreen(repository: repository),
+      ),
+      (
+        'charts',
+        'Charts and family trees',
+        'Kings, journeys, feasts and who came from whom',
+        63,
+        (page) => ChartsScreen(repository: repository),
+      ),
+      (
+        'variants',
+        'Where the copies differ',
+        'What the oldest manuscripts leave out',
+        15,
+        (page) => VariantsScreen(repository: repository),
       ),
       (
         'dictionary',
