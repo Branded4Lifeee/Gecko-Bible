@@ -156,6 +156,27 @@ Notes:
 - Tried and not used: Wesley Center's Baruch (an edited adaptation), pseudepigrapha.com's Abraham (translator not stated), Early Journal of Wesleyan pages for 2 Baruch and the Ascension (no text).
 - Slips fixed by hand are listed in tool/scan_fixes.py. Words the app's own text never uses were read one by one; what is left is names, archaic endings and incantations. The Pistis Sophia keeps the Coptic names and magic words as Horner prints them.
 
+## Fourteen more books (content added in 0.28.0)
+
+Supplied by the project owner as uploaded files on 2026-12-08 and kept in `dl/src/scans/`; nothing for these books was fetched from other websites. Read by tool/build_writings.py through the parsers in tool/import_scans.py (fixes in tool/scan_fixes.py and tool/andrew_fixes.py; tool/check_scans.py lists words to check).
+
+| File | What it is | Used for | sha256 |
+|---|---|---|---|
+| scans/testaments_charles1917.pdf | The Testaments of the Twelve Patriarchs, translated by R. H. Charles (1908), as reprinted in Oesterley and Box's Translations of Early Documents (SPCK, 1917); a scan of the printed book | the twelve Testaments (source of the next file) | e21e9fb09968eb6c7229959a411ecf3829e21c17043ad6455aa9710ad0f1de52 |
+| scans/testaments_raw.txt | The scan's own text layer, saved as plain lines | TREU to TBEN | 7fa660ed866e2c42453021a003b1126089e80ece4e847b21fbf3ac62cd942603 |
+| scans/enoch3_odeberg.pdf | 3 Enoch or the Hebrew Book of Enoch, translated by Hugo Odeberg (Cambridge University Press, 1928) | source of the next file | 64bd7c23bb39d2a58d0196a65cd80fdaacb724d788136d5b2a20b4aad55b740d |
+| scans/enoch3_raw.txt | A typed copy of Odeberg's translation, saved as plain lines | ENOC3 | 66b15cdc4ea8b86204f5080a1d2eb76be89de2d61ca9c0033d62e718b15fd522 |
+| scans/andrew_james.pdf | The Acts of Andrew (Gregory's summary, the quoted pieces, the Greek fragment and the Martyrdom) from M. R. James, The Apocryphal New Testament (Oxford, 1924); a scan of the printed pages | AANDJ (read by word position, with `pdftotext -bbox-layout`) | 8db9deb74faea60cdf3dc384259e68bdd6fa6028e3806d9dbfd353f472a34ab6 |
+| scans/andrew_raw.txt | The scan's own text, for reference only (the parser reads the PDF) | not used by the build | 595d84d08a2c68ce09366c253f889b8ae320f94356b0f3381e813240621c4dcb |
+
+Notes:
+- Charles died in 1931 and James in 1936, so their translations are public domain in the United States and the United Kingdom. Odeberg's translation was published in 1928 (public domain in the United States since 2024), but he died in 1973, so it stays in copyright in the United Kingdom until the end of 2043. The app does not hide books by region; see HANDOFF.md.
+- The Testaments follow Charles's manuscript a, or c where a is missing (the editors' preface says so); the parallel columns, notes and introduction are left out.
+- A second typed copy of Odeberg's text was glimpsed on other websites while checking three words; it was not used and nothing from it was kept, because the owner asked for no outside links. The three words (hot flames, finger, juniper) also follow from the page itself.
+- The Acts of Andrew was also cross-checked against two independent Tesseract readings of the page images, rendered locally from the supplied PDF; 350 phrase fixes were accepted only where both readings agreed and the replacement is a word the app's text already uses. Names and daggers were checked by eye against cropped page images.
+- Meqabyan 1 to 3: a 2015 blog translation was offered, but it has no licence and a translator known only by initials; it is not in the app. Vermes and Martínez (Dead Sea Scrolls translations) and high-resolution scroll images are also not in the app until the owner documents permission.
+- Slips fixed by hand are in tool/scan_fixes.py. Words the app's own text never uses were read one by one; what is left is names, Hebrew and Aramaic words, and archaic spellings kept as printed.
+
 ## The Syriac New Testament (content added in 0.26.0)
 
 Downloaded in `dl/peshitta/` on 2026-12-07. Read by tool/build_peshitta.py (needs `pip install pysword`), which writes assets/peshitta.db.gz.

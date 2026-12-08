@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import 'layout.dart';
 import 'merge_writings.dart';
+import 'omitted_verses.dart';
 import 'peshitta.dart';
 import 'region.dart';
 import 'study_repository.dart';
@@ -335,6 +336,29 @@ class BibleRepository {
               const <Row>[])
         row['number'] as int: row['text'] as String,
   };
+
+  /// The verse numbers the main text skips in a chapter, because the oldest
+  /// Greek manuscripts lack them. See omitted_verses.dart.
+  List<int> omittedIn(int book, int chapter) =>
+      omittedVerses[this.book(book).code]?[chapter] ?? const [];
+
+  /// A skipped verse, read from the King James where it is offered here, and
+  /// otherwise from Murdock's English of the Peshitta. Null if neither has it.
+  OmittedText? omittedText(Passage passage) {
+    final number = passage.verse;
+    if (number == null) return null;
+    final kjv = translated(Translation.kjv, passage)[number];
+    if (kjv != null && kjv.trim().isNotEmpty) {
+      return OmittedText(kjv, 'King James Version');
+    }
+    for (final verse in peshitta.chapter(passage.book, passage.chapter)) {
+      final english = verse.english;
+      if (verse.number == number && english != null && english.isNotEmpty) {
+        return OmittedText(english, 'Murdock’s English of the Peshitta');
+      }
+    }
+    return null;
+  }
 
   /// How the verses of a chapter are set: lines, gaps and footnotes. Empty
   /// where the chapter is plain text or the layout is not to be had.

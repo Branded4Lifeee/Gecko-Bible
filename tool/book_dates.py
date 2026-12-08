@@ -194,6 +194,20 @@ APABR|About AD 70–150
 ASCIS|About AD 70–175; the Jewish and Christian parts were joined later
 APETE|About AD 150–200
 PISTI|About AD 200–300; debated
+TREU|About 190–100 BC, with later Christian additions
+TSIM|About 190–100 BC, with later Christian additions
+TLEV|About 190–100 BC, with later Christian additions
+TJUD|About 190–100 BC, with later Christian additions
+TISS|About 190–100 BC, with later Christian additions
+TZEB|About 190–100 BC, with later Christian additions
+TDAN|About 190–100 BC, with later Christian additions
+TNAP|About 190–100 BC, with later Christian additions
+TGAD|About 190–100 BC, with later Christian additions
+TASH|About 190–100 BC, with later Christian additions
+TJOS|About 190–100 BC, with later Christian additions
+TBEN|About 190–100 BC, with later Christian additions
+ENOC3|About AD 450–850; debated
+AANDJ|The lost Acts about AD 150–260; this summary about AD 590
 """
 DATES = dict(line.split("|", 1) for line in _DATE_TEXT.split("\n") if line)
 

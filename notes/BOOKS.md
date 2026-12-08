@@ -110,6 +110,11 @@ included in more than one form.
 - The parsers are in tool/import_scans.py, the fix tables in tool/scan_fixes.py, and tool/check_scans.py lists the words
   the app's own text never uses so a misreading shows up. Sources and checksums are in SOURCES.lock.md.
 
+### Added in 0.28.0 from the owner's files (14 entries)
+- The twelve Testaments of the Twelve Patriarchs (Charles 1908, as reprinted 1917), 3 Enoch (Odeberg 1928) and the
+  Acts of Andrew, Gregory of Tours's summary with the quoted pieces and the Martyrdom (James 1924). Read from
+  the scans and the typed copy the owner supplied; checksums and licence reasoning are in SOURCES.lock.md.
+
 ### Added from the source report (20 entries)
 - Epistle of the Apostles, 3 Corinthians, Acts of John
 - Gospel of the Hebrews, Gospel of the Ebionites (fragments only; the Nazarene quotations are within Hebrews)
@@ -120,8 +125,11 @@ included in more than one form.
 
 ### Waiting
 - 4 Baruch: the translation found is limited to non-commercial use
-- The full second-century Acts of Andrew, 3 Enoch, Testaments of the Twelve Patriarchs, Meqabyan 1-3: the owner
-  will supply links or files when we reach them
+- Meqabyan 1-3: the only English text found is a 2015 blog translation with no licence. Waits for a file, the
+  translator's name and written permission from the owner.
+- Dead Sea Scrolls translations (Vermes, Martínez) and the Swete Septuagint: waiting for documented permission
+  (Swete is public domain but needs Greek text work and a versification map).
+- The full second-century Acts of Andrew is lost; the app has Gregory's summary and the quoted pieces (James 1924).
 
 ### Probably only in copyrighted translations (not verified one by one)
 - Other Nag Hammadi works, for example the Apocryphon of John, Coptic Gospel of the Egyptians,

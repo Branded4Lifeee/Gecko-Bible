@@ -13,7 +13,7 @@ through them before the app is promoted widely.
 - **agrees** (128): the date shown fits what the page gives.
 - **changed** (32): the date or its wording was changed to follow the page.
 - **partly** (4): the page gives only a related fact, such as the first mention.
-- **not checked** (22): no date for the work was found.
+- **not checked** (36): no date for the work was found, or (the 14 books added in 0.28.0) no reference page has been read yet. Their dates come from the translators' introductions and general scholarly summaries as I know them, so check them first.
 
 Notes: a second report of Pilate is not told apart on the page used, so both
 forms share its date. Several Wikipedia entries rest on one scholar's view.
@@ -206,6 +206,20 @@ forms share its date. Several Wikipedia entries rest on one scholar's view.
 | ASCIS | Ascension of Isaiah | About AD 70–175; the Jewish and Christian parts were joined later | agrees | <https://en.wikipedia.org/wiki/Ascension_of_Isaiah> |
 | APETE | Acts of Peter | About AD 150–200 | agrees | <https://en.wikipedia.org/wiki/Acts_of_Peter> |
 | PISTI | Pistis Sophia | About AD 200–300; debated | partly | <https://en.wikipedia.org/wiki/Pistis_Sophia> |
+| TREU | Testament of Reuben | About 190–100 BC, with later Christian additions | not checked |  |
+| TSIM | Testament of Simeon | About 190–100 BC, with later Christian additions | not checked |  |
+| TLEV | Testament of Levi | About 190–100 BC, with later Christian additions | not checked |  |
+| TJUD | Testament of Judah | About 190–100 BC, with later Christian additions | not checked |  |
+| TISS | Testament of Issachar | About 190–100 BC, with later Christian additions | not checked |  |
+| TZEB | Testament of Zebulun | About 190–100 BC, with later Christian additions | not checked |  |
+| TDAN | Testament of Dan | About 190–100 BC, with later Christian additions | not checked |  |
+| TNAP | Testament of Naphtali | About 190–100 BC, with later Christian additions | not checked |  |
+| TGAD | Testament of Gad | About 190–100 BC, with later Christian additions | not checked |  |
+| TASH | Testament of Asher | About 190–100 BC, with later Christian additions | not checked |  |
+| TJOS | Testament of Joseph | About 190–100 BC, with later Christian additions | not checked |  |
+| TBEN | Testament of Benjamin | About 190–100 BC, with later Christian additions | not checked |  |
+| ENOC3 | 3 Enoch (Hebrew Book of Enoch) | About AD 450–850; debated | not checked |  |
+| AANDJ | Acts of Andrew (Gregory of Tours) | The lost Acts about AD 150–260; this summary about AD 590 | not checked |  |
 
 Only books have dates. People, places and individual events do not: no dated
 source for them is bundled yet.

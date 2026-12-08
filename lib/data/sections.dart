@@ -45,6 +45,10 @@ const sectionNotes = {
   'Sibylline Oracles':
       'Poems presented as prophecies of the Sibyl, a prophetess of Greek and '
       'Roman legend, written by Jewish and Christian authors.',
+  'Twelve Patriarchs':
+      'The last words of Jacob’s twelve sons to their children: warnings, '
+      'family memories and hopes for a coming savior. Jewish in origin, with '
+      'later Christian additions.',
 };
 
 /// Shown wherever dates are introduced.

@@ -46,6 +46,22 @@ KNOWN = set("""
     sacrificer satisfieth shinest shortening slandereth stareth straightforward terrestrial threateningly
     wended conquereth confusions adaptation alternate animate approximated ascendest atmospheres
     outgoing destructions
+    Abel-Maul Ambram Gersam Eblaen Lomni Mouses Anoniram Barsaba Beelesath Kozeba Euna Asteho Abila Aretan
+    Aspis Bathshua Canaanitish Makir Melcha Memphian Ozeel Pentephris Rabael Rotheus Thamna Troglodytes
+    Madianites abominateth burnt-offerings callousness chicanery concealments contemn continency
+    corrupting cowering cranes dabbled darkening day-time discriminating disorderliness double-faced
+    earth-born embark enslavement evil-doing evil-speaking evildoings expend fantasy fellow-slaves fifthly
+    filthily fourthly free-born freewill-offerings greaves hammock hares hastiness hind hinds hiring
+    home-born humbleness imbeciles inebriated inordinate instil jests lascivious many-coloured minished
+    necessaries nine-hundredth ninety-fourth obeisance obsequiousness officious outstripped paw
+    peace-offerings potions procreation profligate purer roes sea-coast sea-monsters sheathed sickening
+    single-handed sixthly spleen stags stiff-neckedness straked stunning sweet-smelling tare thirty-fifth
+    thirty-seven threefold tributaries tributary unabated uncorrupt unlooked-for upbraided vain-glory
+    valour vengeances venially vestment wedding-feast well-born well-watered  windpipe wintertime
+    attractions beguiles beleaguering a-whoring tost womankind God-fearing High-priest
+    harlot's eagle's stone's yesterday's watcher's thing's hundred-and-eighteenth sixty-fourth twenty-eight
+    twenty-six twenty-five father-in-law harts perverseness conviviality messages twos slinging soberly
+    seventhly achievement bowel overtaking sympathiseth indocolpitae overreacheth dispraiseth warding
 """.split())
 BOOKS = {
     "ABRAHAM": ("maqom_box.pdf", scans.abraham),
@@ -53,7 +69,11 @@ BOOKS = {
     "BARUCH": ("baruch_djvu.txt", scans.baruch),
     "PETER": ("actspeter_lines.txt", scans.acts_of_peter),
     "PISTIS": ("pistis_pg76266.txt", scans.pistis_sophia),
+    "ENOCH3": ("enoch3_raw.txt", scans.enoch3),
+    "ANDREW": ("andrew_james.pdf", scans.acts_of_andrew),
 }
+for _name, _chapters in scans.TESTAMENTS:
+    BOOKS["T_" + _name] = ("testaments_raw.txt", lambda path, _name=_name: scans.testament_of(path, _name))
 
 
 def vocabulary():
@@ -106,7 +126,10 @@ def main():
             for label, text, _ in verses:
                 for match in re.finditer(r"[A-Za-z][A-Za-z'’\-]*", text):
                     word = match[0].strip("'-’")
-                    if word.lower().replace("’", "'") not in known and word:
+                    low = word.lower().replace("’", "'")
+                    if re.search(r"e(?:th|st)$", low) and (low[:-3] in known or low[:-2] in known or low[:-4] + "y" in known or low[:-4] in known):
+                        continue  # followeth, lovest: a form the Bible's own words explain
+                    if low not in known and word:
                         found[word] += 1
                         where.setdefault(word, (chapter, label, text[max(0, match.start() - 30):match.end() + 30]))
         print(f"== {key}: {len(chapters)} chapters, {sum(len(v) for v in chapters.values())} verses, {len(found)} unfamiliar words")

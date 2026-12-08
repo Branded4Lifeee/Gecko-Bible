@@ -174,6 +174,11 @@ const _leathers = {
     Color(0xff301f55),
     Color(0xff4a1f5a),
   ],
+  'Twelve Patriarchs': [
+    Color(0xff1f4a5c),
+    Color(0xff1b4455),
+    Color(0xff24505a),
+  ],
 };
 
 Color leather(Book b) {
@@ -280,6 +285,7 @@ int emblemOf(Book b) {
     'Acts' => 3,
     'Apocalypses' => 47,
     'Psalms & Odes' => 19,
+    'Twelve Patriarchs' => 4, // tents, for the twelve tribes
     _ => 0,
   };
 }

@@ -220,6 +220,7 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 - Once 0.23.0 is published, add Greek for the Apocrypha, study notes and daily prayer to the README and website feature lists (the credits already ship).
 
 ### 0.24: Greek words, word audio, listening in the original, Aramaic
+- Done in 0.28.0: the twelve Testaments of the Twelve Patriarchs (Charles), 3 Enoch (Odeberg) and Gregory of Tours's Acts of Andrew (James), 200 books in all. Once published, change 186 to 200 on the README, website, store listing and meta tags.
 - Done in 0.27.0: the rest of the prayer book (see 0.23 above).
 - Done in 0.26.0: the Syriac New Testament (Peshitta) with Murdock's English, from the Aramaic page. Once published, add it to the README and website feature lists.
 - Done in 0.25.0: five more books from scans and typed pages (Apocalypse of Abraham, 2 Baruch, Ascension of Isaiah, Acts of Peter, Pistis Sophia), 186 in all. Once published, change 181 to 186 on the README, website, store listing and meta tags.

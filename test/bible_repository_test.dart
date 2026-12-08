@@ -29,7 +29,7 @@ void main() {
   });
 
   test('merges in the New Testament-era books with their introductions', () {
-    expect(repository.books.length, 186);
+    expect(repository.books.length, 200);
     expect(repository.book(id('Gospel of Thomas')).canons, isEmpty);
     expect(repository.book(id('Genesis')).canons, 'JPCOE');
     expect(repository.books.every((book) => book.intro.isNotEmpty), isTrue);
@@ -79,6 +79,85 @@ void main() {
     );
     expect(repository.book(id('Pistis Sophia')).intro, contains('Horner'));
   });
+
+  test(
+    'reads the Twelve Patriarchs, 3 Enoch and the Acts of Andrew cleanly',
+    () {
+      const chapters = {
+        'Testament of Reuben': 7,
+        'Testament of Simeon': 9,
+        'Testament of Levi': 19,
+        'Testament of Judah': 26,
+        'Testament of Issachar': 7,
+        'Testament of Zebulun': 10,
+        'Testament of Dan': 7,
+        'Testament of Naphtali': 9,
+        'Testament of Gad': 8,
+        'Testament of Asher': 8,
+        'Testament of Joseph': 20,
+        'Testament of Benjamin': 12,
+        '3 Enoch (Hebrew Book of Enoch)': 48,
+        'Acts of Andrew (Gregory of Tours)': 41,
+      };
+      final stray = RegExp(r'\^|[*\u2022|~{}<>\\]|(^|\s)i(\s|$)');
+      // Odeberg's lists of divine names are set in mixed capitals (SeDeQ).
+      final mixed = RegExp(r'[a-z][A-Z]');
+      chapters.forEach((name, count) {
+        expect(repository.book(id(name)).chapters, count, reason: name);
+        for (var chapter = 1; chapter <= count; chapter++) {
+          final verses = repository.chapter(Passage(id(name), chapter));
+          expect(verses, isNotEmpty, reason: '$name $chapter');
+          for (final verse in verses) {
+            expect(
+              verse.english,
+              isNot(matches(stray)),
+              reason: '$name $chapter:${verse.label}',
+            );
+            if (!name.startsWith('3 Enoch')) {
+              expect(
+                verse.english,
+                isNot(matches(mixed)),
+                reason: '$name $chapter:${verse.label}',
+              );
+            }
+            expect(verse.number, greaterThan(0), reason: '$name $chapter');
+          }
+        }
+      });
+      expect(
+        verse('Testament of Reuben', 1, '1').english,
+        startsWith('The copy of the Testament of Reuben'),
+      );
+      expect(
+        verse('3 Enoch (Hebrew Book of Enoch)', 1, '1').english,
+        startsWith('Rabbi Ishmael said'),
+      );
+      expect(
+        repository
+            .chapter(Passage(id('3 Enoch (Hebrew Book of Enoch)'), 22))
+            .map((verse) => verse.label)
+            .toList(),
+        [for (var n = 1; n <= 35; n++) '$n'],
+      );
+      expect(
+        repository
+            .chapter(Passage(id('Acts of Andrew (Gregory of Tours)'), 1))
+            .first
+            .heading,
+        "Gregory's prologue",
+      );
+      expect(
+        repository.book(id('Testament of Levi')).intro,
+        contains('Charles'),
+      );
+      expect(
+        repository.books
+            .where((book) => book.section == 'Twelve Patriarchs')
+            .length,
+        12,
+      );
+    },
+  );
 
   test('keeps the numbering of the later additions', () {
     expect(repository.book(id('Epistle of the Apostles')).chapters, 51);

@@ -229,7 +229,7 @@ void main() {
       find.text('${first.chapters} of $total chapters read'),
       findsOneWidget,
     );
-    expect(find.text('1 book of 186 finished'), findsOneWidget);
+    expect(find.text('1 book of 200 finished'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -50,7 +50,7 @@ void main() {
     expect(repository.translated(Translation.kjv, john), isEmpty);
     expect(repository.translated(Translation.asv, john), isNotEmpty);
     // Every book and the main text are there as anywhere else.
-    expect(repository.books, hasLength(186));
+    expect(repository.books, hasLength(200));
     expect(repository.verseText(john), isNotEmpty);
   });
 

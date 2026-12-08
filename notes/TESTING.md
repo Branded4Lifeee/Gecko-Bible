@@ -66,6 +66,17 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Fourteen more books (0.28.0)
+- [ ] Library: a new shelf, Twelve Patriarchs, holds twelve Testaments (Reuben to Benjamin). 3 Enoch is among the Other writings and Acts of Andrew (Gregory of Tours) among the Acts. 200 books in all
+- [ ] Open the Testament of Reuben: the introduction names Charles, 1917 and the brackets. Read chapter 1. Any stray letter, odd mark or number in the text? Note the book, chapter and verse
+- [ ] Testament of Levi chapter 2 and Testament of Judah chapter 24: do the [ ] and ( ) read naturally?
+- [ ] 3 Enoch chapter 1 shows its two headings; chapter 22 has three parts headed 22a, 22b and 22c with verses numbered 1 to 35 straight through; chapter 48 has Alternative reading 1 to 3 headings under 48c
+- [ ] Acts of Andrew: chapter 1 shows "Gregory's prologue"; chapter 1 shows "The summary begins" above verse 3; chapters 39 to 41 are the quoted pieces, the Greek fragment and the Martyrdom. Doubtful readings have a dagger (†)
+- [ ] Listening: press play in one of the new books. Does the voice cope with the Hebrew and angel names in 3 Enoch?
+- [ ] About, Sources and credits: the Testaments, 3 Enoch and the Acts of Andrew are named
+- [ ] Read Matthew 17: after verse 20 a quiet line says verse 21 is not in the oldest manuscripts. Tap it: the verse opens with its source named. Try Mark 9 (44 and 46), John 5 (4), Acts 8 (37) and Romans 16 (24). Does anything look cramped at your largest text size?
+- [ ] Your places: a bookmark, highlight or reading place saved before is still where you left it
+
 ## The rest of the prayer book (0.27.0)
 - [ ] Prayer book, scroll down: Prayers and thanksgivings, The Holy Eucharist, Holy Baptism, Pastoral offices, Special days, The catechism and the bishop's services are listed. Open each group's first service
 - [ ] The Holy Eucharist: Rite Two. Directions are in italics, what the people say is in bold and set in from the edge. Is any line cut off in the middle of a sentence, or does a page number show in the text?

@@ -140,6 +140,52 @@ FIXES = {
     ],
 }
 
+# The Testaments of the Twelve Patriarchs (Charles, 1917), from a scan of the printed book.
+FIXES.update({
+    "T_REUBEN": [
+        ("death!. Yov to Levi", "death. 7. For to Levi"),
+        ("alf things", "all things"), ("\\A atchers", "Watchers"), ("awa\\.", "away."), ("s])irits", "spirits"),
+        ("of -outh", "of youth"), ("b\\ outward", "by outward"), ("sleej),", "sleep,"), ("ynn-pose", "purpose"),
+    ],
+    "T_SIMEON": [
+        ("ceaseth from his envy IV. And my father", "ceaseth from his envy. IV. And my father"),
+        ("c di dded", "divided"), ("\\M oth", "wroth"), ("from 5 ou your", "from you your"),
+    ],
+    "T_LEVI": [
+        ("XML III. A Decadent Priesthood ", ""),
+        ("clothe themselves with XIX.", "clothe themselves with joy. XIX."),  # the word stands alone on its line
+        ("\\dsion", "vision"), ("da3-s", "days"), ("unto 3-ou", "unto you"), ("\\ cars", "years"),
+    ],
+    "T_JUDAH": [
+        ("9.]\\Ioreo er,", "9. Moreover,"),
+        ("all.]. Then shall the sceptre", "all.] 5. Then shall the sceptre"),
+        ("spoil. D V. On", "spoil. V. On"),
+        ("Hn costly apparer", "in costly apparel"), ("the ra ens", "the ravens"), ("lea% e", "leave"),
+        ("of 5 ou eunuchs", "of you eunuchs"), ("Tin joyy", "in joy"),
+        ("destroj-ed", "destroyed"), ("fatherin-law", "father-in-law"), ("and-account", "and account"),
+    ],
+    "T_ISSACHAR": [("II. And had not craft", "11. And had not craft"), ("sai4", "said")],
+    "T_ZEBULUN": [("j-ou", "you")],
+    "T_DAN": [
+        ("THE TWELVE PATRL RCHS ", ""), ("Ij ing", "lying"), ("mth l ing", "with lying"), ("h ing!", "lying"), ("hate h ing.", "hate lying."), ("Le\\ i unto", "Levi unto"), ("work Hn you!", "work in you."),
+        ("angr\\%", "angry"), ("proA-ed", "proved"),
+    ],
+    "T_NAPHTALI": [("noble. II. And he was taken captive", "noble. 11. And he was taken captive")],
+    "T_GAD": [("sla3ang", "slaying"), ("destroy-eth", "destroyeth"), ("Ixiing", "being")],
+    "T_ASHER": [("begin neth", "beginneth"), ("twentj -fifth", "twenty-fifth")],
+    "T_JOSEPH": [
+        ("e il deed", "evil deed"), ("besough t", "besought"), ("hidej e one", "hide ye one"),
+        ("Win, f \\vretclied woman", "Why, wretched woman"), ("LidocoljntcC", "Indocolpitae"),
+        ("Eg3-pt", "Egypt"), ("da -s", "days"),
+        ("sah-ation", "salvation"), ("carr\\- up", "carry up"), ("h veth", "liveth"),
+    ],
+    "T_BENJAMIN": [
+        ("X. I. Benjamin\u2019s Vision of Joseph X. Now", "X. Now"),
+        ("unto the Lord, XL And I shall", "unto the Lord. XI. And I shall"),
+        ("glor\\.", "glory."), ("the s magogues", "the synagogues"),
+    ],
+})
+
 # Verb endings that the typed page has put in the modern way, as the book sets them.
 TYPED_WORDS = {
     "ASCENSION": {
@@ -169,5 +215,140 @@ WORDS = {
     "knowTi": "known", "owti": "own", "wdsdom": "wisdom", "wisdoni": "wisdom", "wiU": "will",
     "oi": "of", "flighty": "Mighty", "moumine": "mourning", "boldest": "holdest",
     "tnhabiters": "inhabiters", "Ajid": "And", "Aod": "And", "Bamch": "Baruch", "La": "La",
-    "IMighty": "Mighty", "Xevertheless": "Nevertheless",
+    "IMighty": "Mighty", "Xevertheless": "Nevertheless", "rpor": "For",
+    "Tpower": "power", "TBehar": "Beliar", "tliat": "that", "tlien": "then", "tliy": "thy", "liim": "him",
+    "lier": "her", "liad": "had", "lielp": "help", "whicli": "which", "wiiich": "which", "wlien": "when",
+    "sliall": "shall", "sliould": "should", "wratliful": "wrathful", "cliildren": "children",
+    "Clirist": "Christ", "thj": "thy", "niy": "my", "mv": "my", "followetli": "followeth",
+    "dividetli": "divideth", "numberetli": "numbereth", "seetli": "seeth", "merey": "mercy", "sakc": "sake",
+    "selhng": "selling", "fulfihed": "fulfilled", "miiltitude": "multitude", "hcence": "licence",
+    "souP": "soul", "RacheP": "Rachel", "IsraeP": "Israel", "continuaP": "continual", "wickecP": "wicked",
+    "stilP": "still", "hearf": "heart", "feef": "feet", "toir": "toil", "sufhce": "suffice", "cofhn": "coffin",
+    "conviviahty": "conviviality", "yiost": "most", "vmtil": "until", "imto": "unto", "imjust": "unjust",
+    "beyoncl": "beyond", "holj": "holy", "mightj": "mighty", "countrj": "country", "everj": "every",
+    "extremitj": "extremity", "twentj": "twenty", "daj": "day", "anj": "any", "bj": "by", "monej": "money",
+    "accovmt": "account", "dsfile": "defile", "tornication": "fornication", "utterh": "utterly",
+    "soberh": "soberly", "mercilessh": "mercilessly", "shaU": "shall", "shnging": "slinging",
+    "sleej": "sleep", "lawof": "law of", "ofthyson": "of thy son", "thvsons": "thy sons",
+    "yomuncleanness": "your uncleanness", "yoxir": "your", "sixtyfourth": "sixty-fourth",
+    "twentyfifth": "twenty-fifth", "fatherin": "father-in", "Andhe": "And he", "mone": "money",
+    "awav": "away", "lamentatioms": "lamentations", "consunnuation": "consummation", "chvided": "divided",
+    "therefone": "therefore", "havi": "have", "td": "to", "andcleave": "and cleave", "thedevil": "the devil",
+    "theloveof": "the love of", "destroj": "destroy", "doublefaced": "double-faced", "aie": "are",
+    "iov": "for", "Vnd": "And", "Xruly": "Truly", "Xow": "Now", "andlo": "and lo", "knowindeed": "know indeed",
+    "mjbrethren": "my brethren", "sawthis": "saw this", "Qove": "Love", "onlybegotten": "only-begotten",
+    "seventUy": "seventhly", "smeir": "smell", "strainof": "strain of", "Qiis": "his", "fatheni": "fathers",
+    "Billiah": "Bilhah", "Ishmaehtes": "Ishmaelites", "wierewithal": "wherewithal", "Lordlooketh": "Lord looketh",
+    "Hn": "in", "hespeaketh": "he speaketh", "fiesh": "flesh", "gateJ": "gate", "davs": "days", "davto": "day to",
+    "thevbe": "they be", "secreth": "secretly", "dehghteth": "delighteth", "joyy": "joy", "Tin": "in",
 }
+
+# More misreadings of the Testaments, found by setting an independent reading of the page beside the text.
+for _book, _fixes in {'T_SIMEON': [('V. I. The Comeliness of Joseph V. Therefore', 'V. Therefore'), ('before lie died', 'before he died'), ('beyoncl air', 'beyond all')], 'T_REUBEN': [('tell \\ 0u that', 'tell you that'), ('copy of the. Testament', 'copy of the Testament')], 'T_LEVI': [('when I M ent into', 'when I went into'), ('And behold, 1 I am clear', 'And behold, I am clear'), ('of 3-our mouth', 'of your mouth'), ('shall thou light up', 'shalt thou light up')], 'T_JUDAH': [('Heading to fornication', 'leading to fornication'), ('godliness. 6 For he is a slave', 'godliness. 6. For he is a slave'), ('i)f deceit', 'of deceit'), ('j;his day', 'this day'), ('ladder f in the sight of air', 'ladder in the sight of all'), ('enter into if,', 'enter into it,'), ('as I m self', 'as I myself')], 'T_ISSACHAR': [('to Jacob. 1 7. Now', 'to Jacob. 7. Now'), ('night 1, and did not', 'night, and did not'), ('my heart 1.', 'my heart.'), ('in it air that is', 'in it all that is')], 'T_ZEBULUN': [('to ah men', 'to all men'), ('the sour, and weareth', 'the soul, and weareth'), ('Lord, f and the commandments', 'Lord, and the commandments')], 'T_DAN': [('whereby lie persuadeth', 'whereby he persuadeth')], 'T_NAPHTALI': [('9. And, lo,', '10. And, lo,'), ('for 1 have read', 'for I have read'), ('the shall again', 'they shall again')], 'T_GAD': [('destroj-eth', 'destroyeth'), ('also f then! looked', 'also then looked'), ('stumble, 1 it delighteth', 'stumble, it delighteth')], 'T_JOSEPH': [('x nd I declared', 'And I declared'), ('And T said unto them', 'And I said unto them'), ('m - kingdom', 'my kingdom'), ('x And when he had said', 'And when he had said'), ('a child, 1 had the fear', 'a child, I had the fear')], 'T_BENJAMIN': [('Cain n envy', 'Cain in envy'), ('that bad beaten me', 'that had beaten me')]}.items():
+    FIXES.setdefault(_book, []).extend(_fixes)
+WORDS.update({'lire': 'fire', 'tool': 'took', 'alP': 'all', 'alp': 'all', 'wiliest': 'willest', 'bether': 'Bethel', 'Bether': 'Bethel'})
+
+# 3 Enoch (Odeberg, 1928), from a typed copy. Fixes to single lines come first, then to the joined verses.
+FIXES["ENOCH3_LINES"] = [
+    ("These are the seventy-two names written on the heart", "(1) These are the seventy-two names written on the heart"),
+    ("(9) I committed unto him 70 angels", "(6) I committed unto him 70 angels"),
+    ("(n) And Na'aririel", "(11) And Na'aririel"),
+    ("(i8) He has", "(18) He has"),
+    ("1 R. Ishmael said: Metatron, the Angel, the Prince of the Presence, said to me", "R. Ishmael said: Metatron, the Angel, the Prince of the Presence, said to me"),
+]
+
+FIXES["ENOCH3"] = [
+    # footnote marks that the typed copy left inside the sentences
+    ("King3 and", "King and"), ("before 6the Holy", "before the Holy"), ("hour1 I asked", "hour I asked"),
+    ("divisions 6 of fiery", "divisions of fiery"), ("Above 2 these", "Above these"), ("Above these la there", "Above these there"),
+    ("another12 myriads", "another 12 myriads"), ("Wisdom” 5and", "Wisdom” and"), ("Wisdom\" 5and", "Wisdom\" and"),
+    ("the wind 14 returneth", "the wind returneth"), ("leader 1 and a swift", "leader and a swift"),
+    ("glory of 4the Divine", "glory of the Divine"), ("Ma1 on", "Ma'on"), ("moment 4thousand", "moment thousand"),
+    ("Shekina1.", "Shekina."), ("thee 1where are1 the", "thee where are the"), ("loftiness, 4 fall", "loftiness, fall"),
+    ("spirits 4 of the righteous", "spirits of the righteous"), ("thee 7and not7 deliver", "thee and not deliver"),
+    ("nations 16 of the world", "nations of the world"), ("Aleph1 I made", "Aleph I made"), ("And 1 lifted", "And I lifted"),
+    ("Araboth Raqia1 would", "Araboth Raqia') would"), ("3and the spirits", "and the spirits"),
+    # references
+    ("(i Kings.xix. 1 1)", "(1 Kings xix. 11)"), ("(i Kings xix. n)", "(1 Kings xix. 11)"), ("(i Kings", "(1 Kings"), ("(i Sam.", "(1 Sam."),
+    ("Is.Iv. n)", "Is. lv. 11)"), ("Is. Hi. 10", "Is. lii. 10"), ("Mai. iv. 4", "Mal. iv. 4"), ("365,ooo", "365,000"),
+    # letters the typing got wrong
+    ("dot flames", "hot flames"), ("his ringer with", "his finger with"), ("silendour", "splendour"), ("fiety", "fiery"),
+    ("burning jumper", "burning juniper"), ("griten", "written"), ("Pie said", "He said"), ("fingers Mike a father", "fingers like a father"),
+    ("palapes of Araboih", "palaces of Araboth"), ("Araboih", "Araboth"), ("Raqiaf", "Raqia'"), ("Raqict", "Raqia'"),
+    ("(Raqirf)", "(Raqia')"), ("Keiher Nora", "Kether Nora"), ("KeruUm", "Kerubim"), ("Qedushshd", "Qedushsha"),
+    ("Rctashiel", "Ra'ashiel"), ("'Ophanniml Cover", "'Ophannim! Cover"), ("Ophannimare", "Ophannim are"),
+    ("Chashmattim", "Chashmallim"), ("uthe ", "the "), ("\\ts remotest", "its remotest"), ("xAnd ", "And "), ("xstones", "stones"),
+    # the Irin and the Qaddishin
+    ("lrin and Qaddishin by name", "'Irin and Qaddishin by name"), ("The llrin are two", "The 'Irin are two"),
+    ("one ‘lr is standing", "one 'Ir is standing"), ("the other ‘lr on", "the other 'Ir on"), ("'Irm", "'Irin"),
+    ("Qaddishcame", "Qaddish came"), ("called 'Irin and Qaddishint", "called 'Irin and Qaddishin?"),
+    # words run together
+    ("Andwhen", "And when"), ("Seraphimsurround", "Seraphim surround"), ("Shekinaand", "Shekina and"), ("spiritand", "spirit and"),
+    ("thechildren", "the children"), ("allthe", "all the"), ("intheir", "in their"), ("inthe ", "in the "), ("ranksand", "ranks and"),
+    ("Shekinafrom", "Shekina from"), ("ofjudgement", "of judgement"), ("ofJudgement", "of Judgement"), ("(vss. i, 2)", "(vss. 1, 2)"),
+    ("Holy? esp.", "Holy’, esp."), ("Angels protests", "Angels’ protests"), ("offfrom", "off from"), ("fly offfrom", "fly off from"),
+    ("andpunished", "and punished"), ("consumingfire", "consuming fire"), ("past andfuture", "past and future"),
+    ("ask thou u thy", "ask thou thy"), ("Metatron, x the Angel", "Metatron, the Angel"),
+    ("Qafsiel*,", "Qafsiel,"), ("seas, upon] the mountains", "seas, [upon] the mountains"),
+    ("befote Him", "before Him"), ("lie has the", "He has the"),
+    ("timeor", "time or"), ("theearth", "the earth"), ("fieryrivers", "fiery rivers"), ("andfear", "and fear"),
+    ("angelsperforming", "angels performing"), ("brillianceof", "brilliance of"), ("offear", "of fear"), ("offire", "of fire"),
+    ("offlaming", "of flaming"), ("ofjoy", "of joy"), ("ofparasangs", "of parasangs"), ("notin me", "not in me"),
+]
+
+from andrew_fixes import ANDREW_FIXES  # noqa: E402
+
+FIXES["ANDREW"] = list(ANDREW_FIXES)
+
+# Acts of Andrew: what the two readings of the pages could not settle by vote, set right by hand.
+FIXES["ANDREW"].extend([
+    ("Adi.mantus", "Adimantus"), ("Ae!{cates an<l", "Aegeates and"), ("Aege11.tes", "Aegeates"),
+    ("de.adenPd bee:rnse", "deadened because"), ("affectioncst", "affectionest"), ("affiict", "afflict"),
+    ("agrecth", "agreeth"), ("t aken", "taken"), ("beinp; set up and awailing", "being set up and awaiting"),
+    ("trou ble yo u", "trouble you"), ("bonds-I say", "bonds\u2014I say"), ("great-desire", "great\u2014desire"),
+    ("man-he began", "man\u2014he began"), ("not-to thee", "not\u2014to thee"), ("person-hath", "person\u2014hath"),
+    ("season-as", "season\u2014as"), ("thee-for I", "thee\u2014for I"), ("Aegeates-after", "Aegeates\u2014after"),
+    ("checks and", "cheeks and"), ("chastiscst t he", "chastisest the"), ("cisposed", "disposed"),
+    ("continuallyt,", "continually\u2020,"), ("crucifled", "crucified"), ("daretb", "dareth"), ("ddiver", "deliver"),
+    ("enrac.e", "enrage"), ("P erceiving", "Perceiving"), ("estaolish", "establish"), ("exceeding-Iv.", "exceedingly."),
+    ("fr ienchhip", "friendship"), ("Fol' we have lcamt", "For we have learnt"), ("hctwecn", "between"),
+    ("hearin!!", "hearing"), ("said to hrr:", "said to her:"), ("Iler husuand", "Her husband"),
+    ("indec\u00b7d", "indeed"), ("indec\xb7d", "indeed"), ("Ilut", "But"), ("Lt::mpks shoul<l !Jc tlc:;,troyed", "temples should be destroyed"),
+    ("lonl!:", "long:"), ("lovecl", "loved"), ("notbing", "nothing"), ("opposcth", "opposeth"), ('paintin"s', "paintings"),
+    ("suustituted", "substituted"), ("rm1fess", "confess"), ("startcth", "starteth"), ("stretclwth", "stretcheth"),
+    ("tltou", "thou"), ("Titten", "written"), ("usa.ge", "usage"), ("whollv", "wholly"), 
+    ("Xarr.", "Narr."), ("Yhom", "Whom"), ("\\Whom", "Whom"), ("undC'rstandest", "understandest"), ("2 hom", "Whom"),
+    ("as be had", "as he had"), ("place, be raged", "place, he raged"), ("Go<l who won)(] have you saved", "God who would have you saved"),
+    ("a thin<1 filled", "a thing filled"), ("h:wing", "having"), ("l.nd let no mo.n", "and let no man"),
+    ("tol<l Ph.ilomedes", "told Philomedes"),
+    ("u hast been strongt", "u hast been strong\u2020"), ('for thou hast been', 'for \u2020thou hast been'),
+    ("unto her tconfessiont", "unto her \u2020confession\u2020"), ('"j"clear secingt', "\u2020clear seeing\u2020"),
+    ("pledges toft its", "pledges \u2020of\u2020 its"), ("so long thatt he", "so long that\u2020 he"),
+    ("Exoos", "Exo\u00f6s"), ("c1\xb7itic", "critic"), ("an~cl", "angel"), ("appoint ed", "appointed"),
+    ("1';.irr. ", ""), ("unpicrced", "unpierced"), ("t hou excellest", "thou excellest"),
+    ("and l phidamia", "and Iphidamia"), ("and lphidamia", "and Iphidamia"), ("to<rether", "together"),
+    ("receh\xb7ed", "received"), ("gi:ts", "gifts"), ("mystcric!:", "mysteries"), ('kno"v', "know"),
+    ("them. ,'t1ult mcancth", "them. What meaneth"), ("'l'he proconsul", "'The proconsul"),
+    ("'l'rophima in", "'Trophima in"), ("'l'ake down", "'Take down"), ("'l'his much", "'This much"),
+    ("l>oth transgressed", "both transgressed"), ("Sostrat us", "Sostratus"), ("togetht:r", "together"),
+    ("~udgement", "judgement"), ("let 1it", "let it"), ("that 1s on", "that is on"), ("that 1is a", "that is a"),
+    ("omitting_!?", "omitting"), ("th<' way", "the way"), ("fully .enlightened ('?)", "fully enlightened (?)"),
+    ("enmity .and assaults", "enmity and assaults"), ("this:; one thing;: answer", "this one thing: answer"),
+    ("executioner::, that his legs", "executioners, that his legs"), ("him: :\\My child", "him: My child"),
+    ("said be,", "said he,"), ("A8 looking toward", "looking toward"), ("spoken I I recognize", "spoken! I recognize"),
+    ("Acts,; of", "Acts of"), ("tha.t", "that"), ("indeed,:.'\\Maximilla", "indeed, Maximilla"), ("(l.nd let", "(and let"),
+    ("0 m11n of God", "O man of God"), ("'\\'11at", "'What"), ("\\'anished", "vanished"), ("docente '.)", "docente'.)"),
+    ("saying!!:", "saying:"), ("embrace not Laud the cross, that\xb0by", "embrace not the cross, that by"), ("\u2018 1 This is the devil", "\u2018This is the devil"), ("with I phidamia,", "with Iphidamia,"), ("tol!t\xb7ther with", "together with"),
+    ("l\\,~egara", "Megara"), ("!adders", "ladders"), ("1\xb7elapsed", "relapsed"), ("long<1 delay", "long delay"), ("whom be prcachcth", "whom he preacheth"), ("do t hou", "do thou"), ("in the m11n of God", "in the man of God"),
+])
+
+ANDREW_WORDS = {
+    "Acgeates": "Aegeates", "Aegcates": "Aegeates", "Aegeatcs": "Aegeates", "Aeueatcs": "Aegeates",
+    "Egcas": "Egeas", "Egctes": "Egetes", "Bgetes": "Egetes", "Lcsbius": "Lesbius", "Lcshius": "Lesbius",
+    "Lesuius": "Lesbius", "Iphldamia": "Iphidamia", "lphidamia": "Iphidamia", "Strntocles": "Stratocles",
+    "Stratoeles": "Stratocles", "Slratocles": "Stratocles", "Iaximilla": "Maximilla", "Jaximilla": "Maximilla",
+    "Maxirnilla": "Maximilla", "Mctlias": "Medias", "Maccdonia": "Macedonia", "Hlm": "Him",
+    "Ile": "He", "Aleman": "Alcman", "Jet": "let", "Kow": "Now", "kt": "let", "niaht": "night", "oYe": "love", "mcancth": "meaneth",
+    "prcachcth": "preacheth", "raiscth": "raiseth", "speakcth": "speaketh", "stablishcst": "stablishest",
+}
+

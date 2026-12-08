@@ -25,6 +25,7 @@ import '../voice/player.dart';
 import '../voice/voice_sheet.dart';
 import 'book_picker.dart';
 import 'display_sheet.dart';
+import 'omitted_note.dart';
 import 'verse_tile.dart';
 
 class ReaderScreen extends StatefulWidget {
@@ -497,6 +498,16 @@ class ReaderScreenState extends State<ReaderScreen> {
     final other = beside == null
         ? const <int, String>{}
         : widget.repository.translated(beside, passage);
+    // Where the main text skips a verse number, a note goes after the verse
+    // before it.
+    final skipped = <int, List<int>>{};
+    for (final number in widget.repository.omittedIn(
+      passage.book,
+      passage.chapter,
+    )) {
+      final after = verses.lastIndexWhere((verse) => verse.number < number);
+      if (after >= 0) skipped.putIfAbsent(after, () => []).add(number);
+    }
     // A new key per chapter starts each one at the top and fades it in.
     return TweenAnimationBuilder<double>(
       key: ValueKey('${passage.book}.${passage.chapter}'),
@@ -577,6 +588,15 @@ class ReaderScreenState extends State<ReaderScreen> {
                             : null,
                       ),
                     ),
+                    for (final number in skipped[index] ?? const <int>[])
+                      OmittedNote(
+                        key: ValueKey('skipped.$number'),
+                        number: number,
+                        found: widget.repository.omittedText(
+                          Passage(passage.book, passage.chapter, number),
+                        ),
+                        textSize: settings.textSize,
+                      ),
                   ],
                 ],
               ),

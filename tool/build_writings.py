@@ -190,6 +190,11 @@ def main():
                     verse[1] = parse.MARKER.sub("", verse[1]).strip()
                     if verse[2]:
                         verse[2] = parse.MARKER.sub("", verse[2]).strip()
+            # The app reads a verse's number from the start of its label.
+            for chapter, verses in chapters.items():
+                for verse in verses:
+                    if not re.match(r"\d", verse[0]):
+                        sys.exit(f"{name} {chapter}: verse label {verse[0]!r} does not start with a digit")
             # The app expects chapters numbered from 1 with no gaps.
             for number, (_, verses) in enumerate(sorted(chapters.items()), 1):
                 db.executemany(

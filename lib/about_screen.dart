@@ -155,6 +155,18 @@ class AboutScreen extends StatelessWidget {
       'Translated literally from the Coptic by G. Horner, with an introduction by F. Legge (1924). Public domain in the US. Typed text from Project Gutenberg eBook 76266; folio numbers and footnotes removed.',
     ),
     (
+      'Testaments of the Twelve Patriarchs',
+      'Translated by R. H. Charles (1908), as reprinted in 1917 by the Society for Promoting Christian Knowledge, edited by W. O. E. Oesterley and G. H. Box. Public domain in the US and the UK. Read from a scan of the printed book and corrected by hand; notes, introductions and parallel columns removed.',
+    ),
+    (
+      '3 Enoch',
+      'Translated by Hugo Odeberg (1928). Public domain in the US. Typed copy of the printed book, corrected by hand; notes removed.',
+    ),
+    (
+      'Acts of Andrew (Gregory of Tours)',
+      'Translated by M. R. James, The Apocryphal New Testament (1924). Public domain. Read from a scan of the printed book and corrected by hand; margin labels and footnotes removed.',
+    ),
+    (
       'Syriac New Testament (Peshitta)',
       'The Peshitta as printed by the British and Foreign Bible Society in 1905, public domain, from the CrossWire Bible Society (courtesy John Richards). The English beside it is James Murdock\'s translation of the Syriac (1852), public domain. The Syriac letters are set in Noto Sans Syriac, SIL Open Font License.',
     ),

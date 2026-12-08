@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.0 (2026-12-08)
+- Fourteen more ancient books, 200 in all. The Testaments of the Twelve Patriarchs, the last words of Jacob's twelve sons to their children, have a shelf of their own: Reuben, Simeon, Levi, Judah, Issachar, Zebulun, Dan, Naphtali, Gad, Asher, Joseph and Benjamin, in R. H. Charles's translation. 3 Enoch (the Hebrew Book of Enoch) in Hugo Odeberg's translation joins the Enoch books, and Gregory of Tours's summary of the Acts of Andrew, with the pieces quoted from the lost original and the Martyrdom of Andrew, joins the Acts, in M. R. James's translation.
+- Each opens with a note on who translated it, when it was probably written and how the text was prepared. The editors' brackets, the doubtful readings James marks with a dagger, and the lettered alternative readings in 3 Enoch are kept as the books print them.
+- The Credits page names the translators and the printed editions.
+- Where the main text skips a verse number because the oldest Greek manuscripts lack it, the reader now says so with a quiet line, and a tap opens the verse. The sixteen places are Matthew 17:21, 18:11 and 23:14; Mark 7:16, 9:44, 9:46, 11:26 and 15:28; Luke 17:36 and 23:17; John 5:4; Acts 8:37, 15:34, 24:7 and 28:29; and Romans 16:24. The verse is read from the King James, or, where the King James is not offered, from Murdock's English of the Peshitta.
+
 ## 0.27.0 (2026-12-07)
 - The rest of the Book of Common Prayer (1979), in the Prayer book on the Today and Study pages. New under it: Prayers and Thanksgivings; the Holy Eucharist in Rite One and Rite Two, with the Prayers of the People, the other Great Thanksgivings, the Proper Prefaces, the Penitential Orders, the Decalogue and the Exhortation; Holy Baptism; the Pastoral Offices (Confirmation, Marriage and the blessing of a civil marriage, Thanksgiving for a Child, Reconciliation, Ministration to the Sick and at the Time of Death, and Burial in both rites); the liturgies of Ash Wednesday, Palm Sunday, Maundy Thursday, Good Friday, Holy Saturday and the Easter Vigil; the Outline of the Faith (the Catechism); and the services of the bishop (ordinations, a new ministry, the dedication of a church).
 - Each rite shows the directions in italics, what the people say in bold, and the words as the book prints them. The Catechism sets each question in bold with its answer under it.

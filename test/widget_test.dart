@@ -290,7 +290,7 @@ void main() {
     await pump(tester);
     await goTo(tester, 'Library');
     await reach(tester, find.text('Protestant'));
-    expect(find.text('66 of 186 in the Protestant canon'), findsOneWidget);
+    expect(find.text('66 of 200 in the Protestant canon'), findsOneWidget);
     await reach(tester, find.text('Exodus'));
     await tester.tap(find.text('3'));
     await tester.pumpAndSettle();
