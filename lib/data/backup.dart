@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../settings.dart';
 import 'bible_repository.dart';
+import 'flashcards.dart';
 import 'reading_plan.dart';
 import 'user_data.dart';
 
@@ -19,6 +20,7 @@ String makeBackup(UserData userData, Settings settings) {
   ];
   data['following'] = [for (final plan in settings.followed) plan.key];
   data['activePlan'] = settings.activePlan;
+  if (settings.vocabCards.isNotEmpty) data['vocab'] = settings.vocabCards;
   return jsonEncode(data);
 }
 
@@ -93,6 +95,11 @@ Restored restoreBackup(String text, UserData userData, Settings settings) {
       active is String &&
       settings.plan(active) != null) {
     settings.activePlan = active;
+  }
+  if (data['vocab'] case final String vocab when vocab.isNotEmpty) {
+    settings.vocabCards = Flashcards.parse(
+      settings.vocabCards,
+    ).merged(Flashcards.parse(vocab)).save();
   }
   return (marks: restored.marks, plans: plans.length, lists: restored.lists);
 }

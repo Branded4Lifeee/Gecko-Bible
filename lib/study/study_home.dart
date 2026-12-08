@@ -15,6 +15,7 @@ import '../ui/gallery.dart';
 import 'aramaic_screen.dart';
 import 'book_guides_screen.dart';
 import 'charts_screen.dart';
+import 'learn_screen.dart';
 import 'dictionary_screen.dart';
 import 'maps_screen.dart';
 import 'quotes_screen.dart';
@@ -130,6 +131,13 @@ class StudyHome extends StatelessWidget {
         'What the oldest manuscripts leave out',
         15,
         (page) => VariantsScreen(repository: repository),
+      ),
+      (
+        'learn',
+        'Learn Hebrew and Greek',
+        'The letters, then the words you will meet most',
+        46,
+        (_) => LearnScreen(repository: repository, settings: settings),
       ),
       (
         'dictionary',

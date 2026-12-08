@@ -9,6 +9,7 @@ import '../home_widgets/home_widgets.dart';
 import '../home_widgets/looks_screen.dart';
 import '../lists/lists_screen.dart';
 import '../marks_screen.dart';
+import 'reading_map_screen.dart';
 import '../plans_screen.dart';
 import '../study/mark_bar.dart';
 import '../settings.dart';
@@ -99,6 +100,19 @@ class MineScreen extends StatelessWidget {
                         userData: userData,
                         settings: settings,
                         onListen: onListen,
+                      ),
+                    ),
+                  ),
+                  GalleryRow(
+                    leading: const Icon(Icons.grid_view_outlined),
+                    title: 'Your Bible at a glance',
+                    under: 'Every chapter, lit as you read it',
+                    onTap: () => _open(
+                      context,
+                      (_) => ReadingMapScreen(
+                        repository: repository,
+                        settings: settings,
+                        userData: userData,
                       ),
                     ),
                   ),

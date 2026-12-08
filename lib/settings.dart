@@ -97,6 +97,12 @@ class Settings extends ChangeNotifier {
   set listenOriginal(bool value) =>
       _save(_store.setBool('listenOriginal', value));
 
+  /// How well each Hebrew and Greek word is known, as written by
+  /// [Flashcards.save].
+  String get vocabCards => _store.getString('vocabCards') ?? '';
+
+  set vocabCards(String value) => _save(_store.setString('vocabCards', value));
+
   bool get keepReading => _store.getBool('keepReading') ?? true;
 
   set keepReading(bool value) => _save(_store.setBool('keepReading', value));

@@ -66,6 +66,16 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Every word, your Bible at a glance and learning the languages (0.31.0)
+- [ ] Study, Dictionary or a tapped Greek or Hebrew word: does the word page show a strip across the whole Bible, with chapters lit where the word is used? Touch a lit place: does the reader open at that chapter?
+- [ ] On that page choose one of the book chips: does the list below show only that book's verses? "All" brings them back
+- [ ] Mine, Your Bible at a glance: read a chapter in the reader, then open it. Is its square lit and the count one higher? Switch to "Every book": does the count change?
+- [ ] Touch a square: does it open that chapter? Does a book with many chapters (Psalms) look right on a small phone?
+- [ ] Study, Learn Hebrew and Greek: open the Greek alphabet. Do the names and sounds make sense? Tap the speaker on a word: does your phone say it? Try the Hebrew alphabet: does the note about reading right to left show, and the end-of-word forms?
+- [ ] Practice the Greek words: does a round of new words make sense? Miss one: does it come back in the same round? Close the app, open it later the same day: is "to review" and "learned" on the page right?
+- [ ] Do the English meanings of the words look right to you? Tell me any that look odd
+- [ ] Back up and restore: does the practice progress come back?
+
 ## Guides, quotations, charts and variants (0.30.0)
 - [ ] Library: open any book's details. Does "Read the book guide" open who wrote it, what it is, an outline, verses to know and one thing to look for? Tap an outline part: does the reader open there?
 - [ ] Study, Book guides: search "Thomas" and "Psalms". Does each guide read well? Try a one-chapter book (Jude, Philemon): do the verses say "Verse 3" and not "3:1"?

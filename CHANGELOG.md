@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.0 (2026-12-08)
+- Every word: each Hebrew and Greek word page now has a strip across the whole Bible, from Genesis to Revelation, with a thin bar for every chapter. A chapter where the word is used is lit, brighter the more it is used. Touch the strip to read that chapter, or choose one of the books that use the word most to list just its verses.
+- Your Bible at a glance: a new page in Mine that draws every chapter of every book as a small square, lit as you read it, with a count for each book and each shelf. Chapters count when you read them in the reader or tick a reading plan day. Show the 66 books or every book in the library, and touch a square to read that chapter.
+- Learn Hebrew and Greek: a new page in Study. Each alphabet has its letters with their names, their sounds and a word to meet each in, with a button to hear it. Then practice the 120 nouns, verbs and adjectives the Bible text uses most in each language, as flashcards: words you know come back after longer and longer waits, and words you miss come back tomorrow. Your progress stays on your phone, and is included in a backup.
+
 ## 0.30.0 (2026-12-08)
 - Book guides: every one of the 200 books has a short guide in Study, and a "Read the book guide" button in the Library. It says who wrote the book and when, what it is, gives an outline you can tap to read each part, lists verses worth knowing and points out one thing to look for. Each part and verse was checked against the text of the book.
 - The Old Testament in the New: a new page in Study that finds where the New Testament uses the words of older writings. It lists 274 direct quotations and 146 echoes, found by comparing the two texts word for word, and 20 places that use writings outside the Old Testament, such as Jude's words from 1 Enoch. Look by the New Testament book that quotes or by the Old Testament book that is quoted, and the words the two verses share are set in bold.

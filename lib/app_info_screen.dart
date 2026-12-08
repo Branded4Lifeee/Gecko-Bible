@@ -10,8 +10,8 @@ import 'update/updates.dart';
 const sourceAddress = 'https://github.com/GhostKrampus/Gecko-Bible';
 
 /// Keep both in step with the version in pubspec.yaml.
-const appVersion = '0.30.0';
-const appBuild = 34;
+const appVersion = '0.31.0';
+const appBuild = 35;
 
 /// Who made the app and where its source is.
 class AppInfoScreen extends StatelessWidget {
