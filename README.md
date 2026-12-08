@@ -8,7 +8,7 @@
   <a href="https://ghostkrampus.github.io/Gecko-Bible/"><img src="docs/site/img/button-website.svg" height="48" alt="Visit the website"></a>
 </p>
 
-<p align="center"><strong>181 books. Hebrew, Aramaic and Greek underneath. Study notes, dictionaries, maps, story books, Doré engravings and voices.<br>No price, no ads, no account. Works offline.</strong></p>
+<p align="center"><strong>200 books. Hebrew, Aramaic and Greek underneath. Study notes, dictionaries, maps, story books, Doré engravings and voices.<br>No price, no ads, no account. Works offline.</strong></p>
 
 <p align="center">
   <a href="#why-i-made-this">Why</a> &nbsp;&nbsp;
@@ -141,19 +141,13 @@ All 216,365 cross-references, drawn at once: the line is the Bible from Genesis 
 
 ## In the next update
 
-These are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks each one "Next update", and [What's new](CHANGELOG.md) lists them all.
+One thing is finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks it "Next update", and [What's new](CHANGELOG.md) lists every version.
 
-- **200 books**, with the Testaments of the Twelve Patriarchs, 3 Enoch, the Acts of Andrew and more, and a quiet note wherever the main text skips a verse number (Matthew 17:21, John 5:4, Acts 8:37 and others)
 - **Every connection** in Study: the picture above, inside the app, with no internet needed
-- **A shelf Library:** every book standing on a shelf; take one down, open it to a page that lights and swipe to turn it
-- **Study notes** (Tyndale), 423 articles on people and themes, 5,322 topics from Nave's, and Greek for the Apocrypha
-- **Greek and Aramaic:** Greek words taken apart like the Hebrew, a speaker on every original word, reading the original in the player, a page on the words Jesus spoke and the Syriac New Testament (the Peshitta)
-- **Prayer:** Morning, Noonday and Evening Prayer and Compline for every day, and the whole Book of Common Prayer
-- **Poetry set as poetry,** the Berean footnotes, Daily Light and M'Cheyne's reading plan
 
 ## The books
 
-181 in the download today, and you can [browse every one on the website](https://ghostkrampus.github.io/Gecko-Bible/library.html). Some old books survive in more than one version, and those are listed separately.
+200 in the download, and you can [browse every one on the website](https://ghostkrampus.github.io/Gecko-Bible/library.html). Some old books survive in more than one version, and those are listed separately.
 
 | Shelf | Books |
 |---|---:|

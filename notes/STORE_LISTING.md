@@ -16,7 +16,7 @@ No one should have to pay to learn about God.
 Gecko Bible is a free study Bible. No price, no ads, no account, nothing to unlock. Reading and study work with no internet.
 
 READ
-• 181 books, including the Apocrypha, 1 Enoch, Jubilees and many early Christian writings, with a plain note on which Bibles include each
+• 200 books, including the Apocrypha, 1 Enoch, Jubilees and many early Christian writings, with a plain note on which Bibles include each
 • Hebrew, Aramaic or Greek under each verse of the Old and New Testament, which you can switch off
 • King James or American Standard alongside (the King James is not offered in the United Kingdom)
 • Dark, light and sepia looks, with text from small to very large
