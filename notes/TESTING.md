@@ -66,6 +66,17 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Every connection (0.29.0)
+- [ ] Study: is there a band "Every connection" (All the links between verses, at once) after Connections? Does it open with a picture of arcs over a line, Genesis on the left and Revelation on the right, within a few seconds? Is the line "All 216,365 links" there?
+- [ ] Switch on airplane mode and open it again: it should still work (the links are inside the app)
+- [ ] Touch a book on the line (Isaiah, say): does it light up, and do the other links fade? Does the card under it name the book, its number of links and its five strongest partners? Tap "Show all" to go back
+- [ ] Pinch to zoom the picture and drag it. Do the book names on the strip stay readable and stay lined up with the picture?
+- [ ] "Open Isaiah" in the card: does it close the screen and open Isaiah 1 in Read?
+- [ ] The legend under the picture: three colors (Old to Old, New to New, Old to New), no Apocrypha line
+- [ ] With the largest text size and on a small phone, does nothing overflow?
+- [ ] The website: open the connections page on the phone. Slide the picture sideways, touch a book, then a chapter in the grid. Do the bars under it list where the chapter leads (Isaiah 53 should lead to Matthew 26 and 27, 1 Peter 2, Psalms 69)? Do the three color buttons hide and show their arcs?
+- [ ] The website's Library page: choose a tradition, then search "enoch"; open a book. Books not in the download carry a "Next update" tag until you publish
+
 ## Fourteen more books (0.28.0)
 - [ ] Library: a new shelf, Twelve Patriarchs, holds twelve Testaments (Reuben to Benjamin). 3 Enoch is among the Other writings and Acts of Andrew (Gregory of Tours) among the Acts. 200 books in all
 - [ ] Open the Testament of Reuben: the introduction names Charles, 1917 and the brackets. Read chapter 1. Any stray letter, odd mark or number in the text? Note the book, chapter and verse

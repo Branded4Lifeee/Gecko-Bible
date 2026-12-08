@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Every connection: Gecko Bible</title>
+<meta name="description" content="All 216,365 links between verses of the Bible drawn at once, from Genesis to Revelation. Touch a book, then a chapter, to see where it leads.">
+<meta name="theme-color" content="#0b1330">
+<meta name="author" content="GhostKrampus">
+<link rel="canonical" href="https://ghostkrampus.github.io/Gecko-Bible/connections.html">
+<meta property="og:site_name" content="Gecko Bible">
+<meta property="og:title" content="Every connection: Gecko Bible">
+<meta property="og:description" content="All 216,365 links between verses of the Bible drawn at once, from Genesis to Revelation. Touch a book, then a chapter, to see where it leads.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ghostkrampus.github.io/Gecko-Bible/connections.html">
+<meta property="og:image" content="https://ghostkrampus.github.io/Gecko-Bible/site/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Gecko Bible cover beside the words: No one should have to pay to learn about God.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="48x48" href="site/img/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="site/img/icon.png">
+<link rel="apple-touch-icon" href="site/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="site/fonts/Spectral-SemiBold.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="site/style.css">
+
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top">
+  <a class="brand" href="./"><img src="site/img/icon-96.webp" alt="" width="32" height="32"><span>Gecko Bible</span></a>
+  <nav class="wide" aria-label="Pages"><a href="features.html">Features</a><a href="library.html">Library</a><a href="connections.html" aria-current="page">Connections</a><a href="updates.html">What’s new</a></nav>
+  <a class="btn small" href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk">Download</a>
+  <details class="menu">
+    <summary aria-label="Menu"><span></span></summary>
+    <nav aria-label="Pages"><a href="features.html">Features</a><a href="library.html">Library</a><a href="connections.html">Connections</a><a href="updates.html">What’s new</a><a href="privacy.html">Privacy</a><a href="sources.html">Sources</a></nav>
+  </details>
+</header>
+
+<main id="main">
+<section class="pagehead">
+  <h1>Every connection</h1>
+  <p class="lede">216,365 places where one verse points to another, drawn at once. The line along the bottom is the Bible, Genesis on the left and Revelation on the right. Each arc joins two verses that refer to one another.</p>
+</section>
+
+<section class="web" id="picture" aria-labelledby="picture-h">
+  <h2 id="picture-h" class="visually-hidden">The picture</h2>
+  <div class="arcs" data-arcs data-mode="full" data-src="site/arcs.bin.gz" data-count="216,365" data-eager>
+  <div class="arcs-key" role="group" aria-label="Kinds of link to show"></div>
+  <div class="arcs-scroll" tabindex="0" role="region" aria-label="Arcs for every link between verses">
+    <div class="arcs-inner">
+      <div class="arcs-stage">
+        <img class="arcs-poster" src="site/img/arcs.webp" width="2000" height="660" alt="Arcs joining each pair of verses that refer to one another, from Genesis on the left to Revelation on the right. Gold arcs join the Old Testament to itself, blue the New Testament to itself and rose the Old Testament to the New." loading="lazy">
+        <canvas class="arcs-canvas" hidden aria-hidden="true"></canvas>
+        <div class="arcs-tip" hidden></div>
+      </div>
+      <div class="arcs-strip" aria-hidden="true"></div>
+      <div class="arcs-groups" aria-hidden="true"></div>
+    </div>
+  </div>
+  <p class="arcs-slide">Slide the picture sideways to see all of it.</p>
+  <div class="arcs-tools">
+    <label class="arcs-pick">Choose a book <select class="arcs-book" disabled><option>The whole Bible</option></select></label>
+    <p class="arcs-status" role="status" aria-live="polite"></p>
+  </div>
+  <div class="arcs-panel" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="reading" id="reading" aria-labelledby="reading-h">
+  <h2 id="reading-h">How to read it</h2>
+  <ul class="features">
+    <li><strong>Height</strong><p>The farther apart two verses are, the higher their arc rises. The highest arcs join the two ends of the Bible, and the small ones near the line join verses in the same book.</p></li>
+    <li><strong>Brightness</strong><p>Where many arcs cross, the picture glows. A link that more people have voted for counts for more, so well-trodden paths shine.</p></li>
+    <li><strong>Color</strong><p>Gold arcs join the Old Testament to itself, blue ones the New Testament to itself, and rose ones reach from one Testament to the other. Touch a color above the picture to show or hide it.</p></li>
+    <li><strong>Touch a book</strong><p>Its links come forward and the rest fade. You will see which books it is joined to most. Then choose a chapter to see where that chapter leads, and follow it on to the next.</p></li>
+  </ul>
+</section>
+
+<section class="source" id="source" aria-labelledby="source-h">
+  <h2 id="source-h">Where the links come from</h2>
+  <p class="intro">They are the cross-references of OpenBible.info, licensed CC BY: verses that many people have said shed light on one another, each with the number of votes it received. Links with fewer than three votes are left out. A link to a run of verses is drawn to the first of them, and the set covers the 66 books of the Old and New Testament, not the Apocrypha or the other ancient writings.</p>
+  <p class="intro">This page draws the picture on your own device, from a file that sits beside it on this site. Nothing is sent anywhere.</p>
+  <h3>In the app <span class="soon">Next update</span></h3>
+  <p class="intro">Study has two pages for this. <strong>Connections</strong> follows one verse to the next. <strong>Every connection</strong> is this picture, with the strongest partners of each book, and it works with no internet because the links are stored in the app. <a href="features.html#study">The rest of Study is on the features page.</a></p>
+</section>
+</main>
+
+<footer>
+  <a class="brand" href="./"><img src="site/img/icon-96.webp" alt="" width="40" height="40" loading="lazy"><span>Gecko Bible</span></a>
+  <ul class="links">
+    <li><a href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk">Download</a></li>
+    <li><a href="features.html">Features</a></li>
+    <li><a href="library.html">Library</a></li>
+    <li><a href="connections.html">Connections</a></li>
+    <li><a href="updates.html">What’s new</a></li>
+    <li><a href="sources.html">Sources and credits</a></li>
+    <li><a href="privacy.html">Privacy</a></li>
+    <li><a href="https://github.com/GhostKrampus/Gecko-Bible/issues">Report a problem</a></li>
+    <li><a href="https://github.com/GhostKrampus/Gecko-Bible">Source on GitHub</a></li>
+  </ul>
+  <p class="maker">Made by GhostKrampus. The texts, notes and pictures belong to the people named on the <a href="sources.html">sources page</a>.</p>
+</footer>
+
+<noscript><p class="noscript">Turn on JavaScript to try the interactive parts of these pages.</p></noscript>
+<script>window.RELEASED = "0.19.0";</script>
+<script src="site/common.js"></script>
+<script src="site/arcs.js"></script>
+</body>
+</html>

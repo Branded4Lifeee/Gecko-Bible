@@ -1,10 +1,13 @@
 """Writes docs/site/data.js: what the website shows, taken from the app's own data.
 
-    python3 tool/make_site_data.py <voice-samples folder>
+    python3 tool/make_site_data.py [<voice-samples folder>]
 
 The folder is the "voice-samples" download of the Voices workflow; Psalm 23 on
 the page uses its letter timings, and docs/site/audio/psalm23.mp3 is the sound
-from the same sample.
+from the same sample. Without the folder, the Psalm 23 timings already in
+docs/site/data.js are kept.
+
+The cross-reference arcs have their own file, made by tool/make_arcs.py.
 """
 
 import gzip
@@ -16,7 +19,7 @@ import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-voices = Path(sys.argv[1])
+voices = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 work = tempfile.TemporaryDirectory()
 
 
@@ -67,8 +70,21 @@ def verses_by_book(i):
     return source.execute("select english from verse where book=?", (i,)).fetchall()
 
 
+# The version of the app that first had each book. The books of 0.19.0 and
+# before have none.
+SINCE = {
+    "0.25.0": ["Apocalypse of Abraham", "2 Baruch (Syriac Apocalypse)", "Ascension of Isaiah",
+               "Acts of Peter", "Pistis Sophia"],
+    "0.28.0": ["Testament of Reuben", "Testament of Simeon", "Testament of Levi", "Testament of Judah",
+               "Testament of Issachar", "Testament of Zebulun", "Testament of Dan", "Testament of Naphtali",
+               "Testament of Gad", "Testament of Asher", "Testament of Joseph", "Testament of Benjamin",
+               "3 Enoch (Hebrew Book of Enoch)", "Acts of Andrew (Gregory of Tours)"],
+}
+since = {name: v for v, names in SINCE.items() for name in names}
 shelf = [[books[i][0], books[i][1], info[i][1], info[i][2], info[i][0],
-          sum(len(r[0] or "") for r in verses_by_book(i))] for i in sorted(books)]
+          sum(len(r[0] or "") for r in verses_by_book(i)), since.get(books[i][0], "")]
+         for i in sorted(books)]
+assert len(since) == 19 and all(name in by_name for name in since), "a book was renamed"
 
 
 def reference(text):
@@ -120,30 +136,6 @@ for language, passage in original.items():
         word["say"] = said
         sense = word["is"].rstrip(".,;")
         word["is"] = SENSE.get(sense, f"Here it means “{sense.replace('[', '').replace(']', '')}”.")
-
-# Cross-references: the best attested links between chapters of the 66.
-canon = [i for i in sorted(books) if i <= 39 or 55 <= i <= 81]
-start, total, spans = {}, 0, []
-for book in canon:
-    chapters = b.execute("select max(chapter) from verse where book=?", (book,)).fetchone()[0]
-    start[book] = total
-    spans.append([books[book][0], total, chapters, 0 if book <= 39 else 1])
-    total += chapters
-strength = {}
-for book, chapter, to_book, to_chapter, votes in b.execute(
-    "select book, chapter, to_book, to_chapter, votes from xref"
-):
-    if book in start and to_book in start:
-        pair = tuple(sorted((start[book] + chapter - 1, start[to_book] + to_chapter - 1)))
-        if pair[0] != pair[1]:
-            strength[pair] = strength.get(pair, 0) + votes
-top = sorted(strength, key=strength.get, reverse=True)[:1500]
-links = {
-    "chapters": total,
-    "count": b.execute("select count(*) from xref").fetchone()[0],
-    "books": spans,
-    "arcs": [n for pair in sorted(top, key=lambda p: p[1] - p[0]) for n in pair],
-}
 
 # Map: the lands of Acts 13 and 14.
 shapes = json.load(gzip.open(root / "assets/map.json.gz"))
@@ -199,19 +191,23 @@ for feeling, ref in feelings:
 guide = [{"feeling": f, "ref": r, "text": whole(reference(r))} for f, r in feelings]
 
 # Psalm 23 with the moment of every letter, as made for the app.
-times = json.loads((voices / "af_heart/PSA-23.times.json").read_text())["verses"]
-psalm = verses(by_name["Psalms"], 23)
-listen = []
-for verse in times:
-    label, english, _ = psalm[verse["o"]]
-    marks, at = [], 0
-    marks.append(verse["s"])
-    for step in verse["d"][1:]:
-        marks.append(marks[-1] + step)
-    assert len(marks) == len(english)
-    listen.append({"n": label, "text": english, "t": marks, "e": verse["e"]})
+if voices is None:
+    old = (root / "docs/site/data.js").read_text()
+    listen = json.loads(old[old.index("{"): old.rindex("}") + 1])["psalm"]
+else:
+    times = json.loads((voices / "af_heart/PSA-23.times.json").read_text())["verses"]
+    psalm = verses(by_name["Psalms"], 23)
+    listen = []
+    for verse in times:
+        label, english, _ = psalm[verse["o"]]
+        marks, at = [], 0
+        marks.append(verse["s"])
+        for step in verse["d"][1:]:
+            marks.append(marks[-1] + step)
+        assert len(marks) == len(english)
+        listen.append({"n": label, "text": english, "t": marks, "e": verse["e"]})
 
-data = {"shelf": shelf, "original": original, "links": links, "map": map_, "guide": guide, "psalm": listen}
+data = {"shelf": shelf, "original": original, "map": map_, "guide": guide, "psalm": listen}
 (root / "docs/site/data.js").write_text(
     "const DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
 )

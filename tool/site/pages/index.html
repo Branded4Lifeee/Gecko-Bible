@@ -1,0 +1,323 @@
+---
+title: Gecko Bible: a free study Bible
+description: A free, offline study Bible for Android with {{books}} books, the Hebrew and Greek underneath, notes, maps, story books, Doré engravings and voices that read to you.
+page: index
+scripts: common data arcs app
+---
+<!-- head -->
+<link rel="preload" as="image" imagesrcset="site/img/hero-640.webp 640w, site/img/hero.webp 900w" imagesizes="min(82vw, 40svh, 460px)">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "Gecko Bible",
+  "description": "A free, offline study Bible with {{books}} books, the Hebrew and Greek underneath, notes, maps, story books, Doré engravings and voices that read to you.",
+  "operatingSystem": "Android 7.0 or newer",
+  "applicationCategory": "ReferenceApplication",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "GhostKrampus" },
+  "downloadUrl": "https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk",
+  "url": "https://ghostkrampus.github.io/Gecko-Bible/",
+  "image": "https://ghostkrampus.github.io/Gecko-Bible/site/img/icon-512.png"
+}
+</script>
+<!-- /head -->
+
+<section class="hero" id="top">
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="hero-art">
+    <div class="halo" aria-hidden="true"></div>
+    <img src="site/img/hero.webp" srcset="site/img/hero-640.webp 640w, site/img/hero.webp 900w" sizes="min(82vw, 40svh, 460px)" width="900" height="900" fetchpriority="high" alt="A scorched leather Bible with a glowing cross on the cover and a green shoot growing from it">
+  </div>
+  <div class="hero-words">
+    <h1 data-rise>No one should have to pay to learn about God.</h1>
+    <p class="lede">Gecko Bible is a free study Bible for Android. {{books}} books, the Hebrew and Greek underneath, notes, dictionaries, maps, story books, engravings and voices that read to you.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk">Download for Android</a>
+      <button class="btn quiet" type="button" id="hear">Hear it read</button>
+      <a class="btn quiet" href="features.html">See what is inside</a>
+    </div>
+    <ul class="promises">
+      <li>No price</li>
+      <li>No ads</li>
+      <li>No account</li>
+      <li>Works offline</li>
+    </ul>
+  </div>
+</section>
+
+<section class="listen" id="listen" aria-labelledby="listen-h">
+  <h2 id="listen-h">It reads to you, and each letter lights as it is said</h2>
+  <p class="intro">Press play and follow Psalm 23 as it lights up, just as it does in the app.</p>
+  <div class="reader">
+    <div class="lyrics" id="lyrics" aria-label="Psalm 23"></div>
+    <div class="transport">
+      <button type="button" class="play" id="play" aria-label="Play Psalm 23"><span></span></button>
+      <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+      <p class="who">Psalm 23, read by Hannah, a computer voice</p>
+    </div>
+  </div>
+  <div class="voices">
+    <div>
+      <h3>Three people</h3>
+      <p>Recordings of Barry Hays, Bob Souer and Jordan Gilbert reading the Old and New Testament.</p>
+    </div>
+    <div>
+      <h3>Three computer voices</h3>
+      <p>They read every book, including the ones nobody has recorded. Tap to hear each one.</p>
+      <div class="samples">
+        <button type="button" data-sample="hannah">Hannah</button>
+        <button type="button" data-sample="bella">Bella</button>
+        <button type="button" data-sample="emma">Emma</button>
+      </div>
+      <p class="note">When you pick one of the men for a book he never recorded, a fourth computer voice, <button type="button" class="link" data-sample="michael">Michael</button>, reads it.</p>
+    </div>
+    <div>
+      <h3>Your phone</h3>
+      <p>Your phone’s own voice reads everything with nothing to download.</p>
+    </div>
+  </div>
+</section>
+
+<section class="why" aria-labelledby="why-h">
+  <h2 id="why-h">Why I made this</h2>
+  <div class="letter" id="letter">
+    <p class="first">I got tired of having to pay to learn more about God.</p>
+    <p>Every time I wanted to go deeper, there seemed to be another price in the way.</p>
+    <p>Yet so much of what helps you understand the Bible already belongs to everyone: free translations, the Hebrew and Greek texts, dictionaries and commentaries written long ago, and old books most people have never been shown.</p>
+    <p>So I put them together in one place and I am giving it away. No price, no ads, no account. Just you and the words.</p>
+    <p class="sign">GhostKrampus</p>
+  </div>
+</section>
+
+<section class="tour" id="around" aria-labelledby="around-h">
+  <h2 id="around-h">Five tabs, and what is behind each one</h2>
+  <p class="intro">Today, Read, Study, Library and Mine run along the bottom of the app. Each has its own part of the features page.</p>
+  <ul>
+    <li><a href="features.html#today"><strong>Today</strong> Where you left off, today’s reading, the verse of the day and prayers for the hour.</a></li>
+    <li><a href="features.html#read"><strong>Read</strong> The text with the original underneath, a map above the chapter and engravings beside the verses.</a></li>
+    <li><a href="features.html#listen"><strong>Listen</strong> Voices that read to you while each letter lights, even with the screen off.</a></li>
+    <li><a href="features.html#study"><strong>Study</strong> Word studies, 216,365 links between verses, commentary, dictionaries, topics and paths.</a></li>
+    <li><a href="features.html#library"><strong>Library</strong> Story books, and every book on a shelf, with who counts it as Scripture.</a></li>
+    <li><a href="features.html#mine"><strong>Mine</strong> Notes, highlights, plans, lists, widgets and everything you keep offline.</a></li>
+  </ul>
+</section>
+
+<section class="books" id="books" aria-labelledby="books-h">
+  <h2 id="books-h">The books, and who counts them as Scripture</h2>
+  <p class="intro">Including the ones most Bibles leave out. Some are Scripture to Catholic, Orthodox or Ethiopian churches; others were never part of any of these Bibles. The app tells you which is which. Some old books survive in more than one version, and those are listed separately. Choose a tradition, then tap any spine. <a href="library.html">The Library page lists every one with its date and a note.</a></p>
+  <div class="chips" id="canons" role="group" aria-label="Tradition"></div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div>
+    <div class="shelf" id="shelf"></div>
+    <div class="legend" id="legend"></div>
+    <article class="bookcard" id="bookcard" aria-live="polite"></article>
+  </div>
+</section>
+
+<section class="words" id="words" aria-labelledby="words-h">
+  <h2 id="words-h">Tap a word and see what is underneath</h2>
+  <p class="intro">Hebrew, Aramaic and Greek sit under each line of the Old and New Testament. Switch them off whenever you like.</p>
+  <div class="chips" role="group" aria-label="Language">
+    <button type="button" data-lang="hebrew" aria-pressed="true">Hebrew</button>
+    <button type="button" data-lang="greek" aria-pressed="false">Greek</button>
+  </div>
+  <figure class="verse">
+    <blockquote id="english"></blockquote>
+    <figcaption id="reference"></figcaption>
+  </figure>
+  <div class="tokens" id="tokens"></div>
+  <div class="entry" id="entry" aria-live="polite"></div>
+</section>
+
+<section class="web" id="web" aria-labelledby="web-h">
+  <h2 id="web-h">Every verse that points to another, all at once</h2>
+  <p class="intro">The app holds 216,365 links between verses. Here they all are. The line along the bottom is the Bible, Genesis on the left and Revelation on the right. Each arc joins two verses that refer to one another: the farther apart they are, the higher the arc rises, and where many cross, the picture glows.</p>
+  {{arcs:home}}
+  <p class="more-link"><a href="connections.html">Open it larger, and go through any book chapter by chapter</a></p>
+  <p class="note">In the app, Study has an <strong>Every connection</strong> page with this picture, and it works with no internet.{{new:0.29.0}}</p>
+</section>
+
+<section class="journey" aria-labelledby="map-h">
+  <h2 id="map-h">See where it happened</h2>
+  <p class="intro">A map sits above the chapter and lights the places in the verses on your screen. Here is the first journey in Acts 13.</p>
+  <div class="mapbox">
+    <svg id="map" role="img" aria-label="Map of the eastern Mediterranean with the stops of Paul’s first journey"></svg>
+  </div>
+  <figure class="stop" aria-live="polite">
+    <figcaption><strong id="stop-name"></strong> <span id="stop-ref"></span></figcaption>
+    <blockquote id="stop-text"></blockquote>
+  </figure>
+</section>
+
+<section class="guide" aria-labelledby="guide-h">
+  <h2 id="guide-h">When you don’t know where to look</h2>
+  <p class="intro">Say how you are feeling and the Guide brings verses to you. What you type stays on your phone and is never saved. If it sounds like you are in danger, it shows a crisis line first.</p>
+  <div class="chips" id="feelings" role="group" aria-label="Feeling"></div>
+  <figure class="answer" aria-live="polite">
+    <blockquote id="answer"></blockquote>
+    <figcaption id="answer-ref"></figcaption>
+  </figure>
+</section>
+
+<section class="paths" aria-labelledby="paths-h">
+  <h2 id="paths-h">Not sure where to start?</h2>
+  <p class="intro">Study paths take you through short readings in order, with something to think about at each step. What you write stays on your phone with your notes.</p>
+  <ul class="features">
+    <li><strong>Start here</strong> New to the Bible, and the books left out.</li>
+    <li><strong>Questions</strong> Why isn’t Enoch in most Bibles? Why do some Bibles have more Old Testament books?</li>
+    <li><strong>People</strong> Abraham, David and Paul.</li>
+    <li><strong>Themes</strong> Prayer, forgiveness and worry.</li>
+    <li><strong>Original words</strong> One English word, with more than one idea underneath.</li>
+    <li><strong>Any book</strong> Take any of the {{books}} a chapter at a time.</li>
+  </ul>
+</section>
+
+<section class="pictures" aria-labelledby="pictures-h">
+  <h2 id="pictures-h">Pictures beside the words</h2>
+  <p class="intro">Gustave Doré’s engravings stand beside the verses they picture, and tapping one shows it whole. Seven story books tell fifty Bible stories a picture and a few words at a time, and any story can be read to you. Download the pictures once from one page and they work offline.</p>
+  <div class="widgets shots">
+    <img src="site/img/app-read.webp" alt="Genesis 11 with Doré’s engraving of the tower of Babel above the verses" width="660" height="1428" loading="lazy">
+    <img src="site/img/app-storybooks.webp" alt="The story book In the Beginning, with a picture for each of its stories" width="660" height="1428" loading="lazy">
+    <img src="site/img/app-story.webp" alt="The first page of the story of the Creation" width="660" height="1428" loading="lazy">
+  </div>
+</section>
+
+{{if-next}}
+<section class="ahead" id="ahead" aria-labelledby="ahead-h">
+  <h2 id="ahead-h">On its way to the download</h2>
+  <p class="intro">These pages describe the newest version of the app. The download today is version {{released}}, and what follows arrives in the next one. Wherever this site mentions something the download does not have yet, it carries a <span class="soon">Next update</span> tag. <a href="updates.html">The full list is on the What’s new page.</a></p>
+  <ul>
+    {{when:0.29.0}}<li><strong>Every connection</strong> The picture above, inside the app and working with no internet.</li>{{/when}}
+    {{when:0.28.0}}<li><strong>{{books_all}} books</strong> The Testaments of the Twelve Patriarchs, 3 Enoch and the Acts of Andrew join the shelf, and a quiet note appears wherever the main text skips a verse number, such as Matthew 17:21 and John 5:4.</li>{{/when}}
+    {{when:0.27.0}}<li><strong>The whole Book of Common Prayer</strong> The Eucharist, Baptism, the Catechism, the pastoral offices and the services of Holy Week, beside the daily prayers.</li>{{/when}}
+    {{when:0.26.0}}<li><strong>The Syriac New Testament</strong> The Peshitta in the Aramaic of Syria, with James Murdock’s English beside it.</li>{{/when}}
+    {{when:0.25.0}}<li><strong>Five more ancient books</strong> The Apocalypse of Abraham, 2 Baruch, the Ascension of Isaiah, the Acts of Peter and the Pistis Sophia.</li>{{/when}}
+    {{when:0.24.0}}<li><strong>Greek and Aramaic</strong> Greek words taken apart like the Hebrew, a speaker button on every original word, and a page on the words Jesus spoke.</li>{{/when}}
+    {{when:0.23.0}}<li><strong>Study notes and daily prayer</strong> Tyndale’s study notes, 423 articles on people and themes, Greek for the Apocrypha and Morning, Noonday and Evening Prayer.</li>{{/when}}
+    {{when:0.22.0}}<li><strong>A shelf Library</strong> Every book standing on a shelf. Take one down, open it to a page that lights and swipe to turn it.</li>{{/when}}
+    {{when:0.19.2}}<li><strong>Topics and Daily Light</strong> 5,322 subjects from Nave’s Topical Bible, a morning and evening reading for every day, and M’Cheyne’s plan.</li>{{/when}}
+    {{when:0.19.1}}<li><strong>Poetry and footnotes</strong> Psalms and prophets set as poetry, and the Berean footnotes as small gold letters.</li>{{/when}}
+  </ul>
+</section>
+{{/if-next}}
+
+<section class="inside" id="inside" aria-labelledby="inside-h">
+  <h2 id="inside-h">Inside the app</h2>
+  <p class="intro">Swipe through the screens. <a href="features.html">Every feature is explained on its own page.</a></p>
+  <div class="rail" id="rail" tabindex="0" aria-label="Screens from the app">
+    <figure><img src="site/img/app-today.webp" alt="The Today screen with an engraving behind today’s reading" width="660" height="1428" loading="lazy"><figcaption><strong>Today</strong> Today’s reading, where you left off and what to do next.</figcaption></figure>
+    <figure><img src="site/img/app-read.webp" alt="Genesis 11 with an engraving above the verses and Hebrew under each one" width="660" height="1428" loading="lazy"><figcaption><strong>Read</strong> English with the original underneath, and an engraving beside the verses it pictures.</figcaption></figure>
+    <figure><img src="site/img/app-verse.webp" alt="A verse opened to show each Hebrew word" width="660" height="1428" loading="lazy"><figcaption><strong>Open a verse</strong> Words, links, people, commentary and your marks.</figcaption></figure>
+    <figure><img src="site/img/app-listen.webp" alt="Psalm 23 lighting up as it is read" width="660" height="1428" loading="lazy"><figcaption><strong>Listen</strong> Follow along letter by letter, with a sleep timer if you want one.</figcaption></figure>
+    <figure><img src="site/img/app-map.webp" alt="A map above Acts 13" width="660" height="1428" loading="lazy"><figcaption><strong>Chapter map</strong> The places on the page, lit as you scroll.</figcaption></figure>
+    <figure><img src="site/img/app-library.webp" alt="The Library with story books above the list of books" width="660" height="1428" loading="lazy"><figcaption><strong>Library</strong> Story books first, then every book, each shelf explained in plain words.</figcaption></figure>
+    <figure><img src="site/img/app-storybooks.webp" alt="The story book In the Beginning" width="660" height="1428" loading="lazy"><figcaption><strong>Story books</strong> Seven books of stories, each with a picture.</figcaption></figure>
+    <figure><img src="site/img/app-story.webp" alt="The first page of the story of the Creation" width="660" height="1428" loading="lazy"><figcaption><strong>A story</strong> A picture and a few words at a time, read to you if you like.</figcaption></figure>
+    <figure><img src="site/img/app-art.webp" alt="An engraving of the tower of Babel by Gustave Doré" width="660" height="1428" loading="lazy"><figcaption><strong>Engravings</strong> Doré’s art, full screen, with the verses it pictures.</figcaption></figure>
+    <figure><img src="site/img/app-study.webp" alt="The Study tab with its ways of digging deeper" width="660" height="1428" loading="lazy"><figcaption><strong>Study</strong> Every way of digging deeper, in one place.</figcaption></figure>
+    <figure><img src="site/img/app-connect.webp" alt="Genesis 1:1 joined to related verses" width="660" height="1428" loading="lazy"><figcaption><strong>Connect</strong> Travel from one verse to the next one it touches.</figcaption></figure>
+    <figure><img src="site/img/app-feeling.webp" alt="Verses for feeling anxious" width="660" height="1428" loading="lazy"><figcaption><strong>How are you?</strong> Verses for what you are going through, and study paths.</figcaption></figure>
+    <figure><img src="site/img/app-search.webp" alt="Searching for shepherd" width="660" height="1428" loading="lazy"><figcaption><strong>One search</strong> Verses, books, people, places, dictionaries and your notes.</figcaption></figure>
+    <figure><img src="site/img/app-timeline.webp" alt="A timeline of when the books were written" width="660" height="1428" loading="lazy"><figcaption><strong>Timeline</strong> About when each book was written.</figcaption></figure>
+    <figure><img src="site/img/app-sidebyside.webp" alt="Stories told in more than one Gospel" width="660" height="1428" loading="lazy"><figcaption><strong>Side by side</strong> One story, more than one telling.</figcaption></figure>
+    <figure><img src="site/img/app-plans.webp" alt="Reading plans with progress" width="660" height="1428" loading="lazy"><figcaption><strong>Reading plans</strong> No dates, so there is nothing to fall behind.</figcaption></figure>
+    <figure><img src="site/img/app-paths.webp" alt="The list of study paths" width="660" height="1428" loading="lazy"><figcaption><strong>Study paths</strong> Short readings in order.</figcaption></figure>
+    <figure><img src="site/img/app-step.webp" alt="A study step about the Jewish canon" width="660" height="1428" loading="lazy"><figcaption><strong>Each step</strong> Read, think and look closer.</figcaption></figure>
+    <figure><img src="site/img/app-shelf.webp" alt="A bookshelf showing how much of each book has been read" width="660" height="1428" loading="lazy"><figcaption><strong>Bookshelf</strong> See how much of every book you have read.</figcaption></figure>
+    <figure><img src="site/img/app-offline.webp" alt="The Offline downloads page" width="660" height="1428" loading="lazy"><figcaption><strong>Offline downloads</strong> Pictures and voices kept on your phone, with what each takes up.</figcaption></figure>
+    <figure><img src="site/img/app-mine.webp" alt="The Mine tab with notes, lists, plans and downloads" width="660" height="1428" loading="lazy"><figcaption><strong>Mine</strong> Your notes, lists, plans and downloads.</figcaption></figure>
+  </div>
+  <div class="turns">
+    <button type="button" id="before" aria-label="Previous screen"></button>
+    <button type="button" id="after" aria-label="Next screen"></button>
+  </div>
+</section>
+
+<section class="widgetsec" aria-labelledby="home-h">
+  <h2 id="home-h">On your home screen</h2>
+  <p class="intro">Verse of the day, continue reading and today’s reading, each in four looks: book art, a manuscript page, original-language words or a Doré engraving. An optional daily reminder stays off until you turn it on.</p>
+  <div class="widgets">
+    <img src="site/img/verse_art.webp" alt="Verse of the day widget with the book artwork" width="680" height="360" loading="lazy">
+    <img src="site/img/continue_page.webp" alt="Continue reading widget styled like a manuscript page" width="680" height="360" loading="lazy">
+    <img src="site/img/plan_words.webp" alt="Today’s reading widget with original-language words" width="680" height="360" loading="lazy">
+  </div>
+  <div class="widgets">
+    <img src="site/img/verse_engraving.webp" alt="Verse of the day widget with a Doré engraving" width="680" height="360" loading="lazy">
+    <img src="site/img/continue_engraving.webp" alt="Continue reading widget with a Doré engraving" width="680" height="360" loading="lazy">
+    <img src="site/img/plan_engraving.webp" alt="Today’s reading widget with a Doré engraving" width="680" height="360" loading="lazy">
+  </div>
+</section>
+
+<section class="price" aria-labelledby="price-h">
+  <p class="zero" id="zero" aria-hidden="true">$0</p>
+  <h2 id="price-h"><span>No price.</span> <span>No ads.</span> <span>No account.</span></h2>
+  <p>Everything you read and study is on your phone and works offline. The app goes online only to look for a new version, which you can turn off, to fetch a voice or pictures you ask for, to play radio and to open links you tap. Your notes are never sent to me. <a href="privacy.html">Read the privacy page</a>.</p>
+</section>
+
+<section class="questions" id="questions" aria-labelledby="questions-h">
+  <h2 id="questions-h">Questions</h2>
+  <details>
+    <summary>Is it really free?</summary>
+    <p>Yes. There is no price, no ads, no account and nothing to unlock.</p>
+  </details>
+  <details>
+    <summary>Does it work without internet?</summary>
+    <p>Yes. Reading, the study tools, maps, the links between verses, your notes and your phone’s own voice all work offline. The story book pictures and the full-size engravings download once, from Offline downloads, and then work offline too. The other voices download a chapter the first time you play it, or a whole book ahead of time. Radio always needs the internet.</p>
+  </details>
+  <details>
+    <summary>How many books are there?</summary>
+    <p>{{books}} in the download today.{{if-next}} The newest version, on its way, has {{books_all}}.{{/if-next}} That counts the 39 of the Old Testament and 27 of the New, the extra books some churches include and a library of older writings that were never part of any Bible. Some old books survive in more than one version, and those are listed separately. <a href="library.html">Every one is on the Library page.</a></p>
+  </details>
+  <details>
+    <summary>Which Bible text does it use?</summary>
+    <p>The Berean Standard Bible, which is in the public domain. You can put the King James or the American Standard under each verse as a second English. Underneath the Old and New Testament sit the Hebrew, Aramaic and Greek.</p>
+  </details>
+  <details>
+    <summary>Where do the 216,365 links between verses come from?</summary>
+    <p>From OpenBible.info, which gathers cross-references that many people have voted on. Links with fewer than three votes are left out, and the brighter a place in the picture, the more votes crossed it. <a href="connections.html">See them all drawn together.</a></p>
+  </details>
+  <details>
+    <summary>Why does Android ask before installing it?</summary>
+    <p>Android checks with you before installing any app that does not come from the Play store. Gecko Bible is built on GitHub from its public code and signed with the same key each time, and Android refuses an update signed with a different one.</p>
+  </details>
+  <details>
+    <summary>Which books do most Bibles leave out?</summary>
+    <p>Some are Scripture to Catholic, Orthodox or Ethiopian churches, such as Tobit, 1 Maccabees and 1 Enoch. Others, such as the Gospel of Thomas, are not in any of these Bibles. The app says which is which.</p>
+  </details>
+  <details>
+    <summary>Are the extra books in Hebrew or Greek too?</summary>
+    <p>The original languages sit under the Old and New Testament, and the Greek of the Apocrypha sits under those books.{{new:0.23.0}} The other books are in English.</p>
+  </details>
+  <details>
+    <summary>Is everything available in the United Kingdom?</summary>
+    <p>Almost. For now the King James Version, Daily Light and Christian radio are not offered there, because of rights that belong to others. Everything else is.</p>
+  </details>
+  <details>
+    <summary>How do I get new versions?</summary>
+    <p>The app tells you when there is one, shows what changed and can install it for you. You can switch that check off. <a href="updates.html">What’s new</a> lists every version.</p>
+  </details>
+  <details>
+    <summary>Is there an iPhone version?</summary>
+    <p>No. Gecko Bible is for Android.</p>
+  </details>
+  <details>
+    <summary>I found a mistake. Where do I report it?</summary>
+    <p><a href="https://github.com/GhostKrampus/Gecko-Bible/issues">Open an issue on GitHub</a> and say which book and verse, or which screen.</p>
+  </details>
+</section>
+
+<section class="get" id="download" aria-labelledby="get-h">
+  <h2 id="get-h">Put it on your Android phone</h2>
+  <ol>
+    <li>Tap <strong>Download Gecko Bible</strong> on your phone.</li>
+    <li>Open the file when it finishes.</li>
+    <li>If Android asks, allow installs from your browser.</li>
+    <li>Open Gecko Bible. A short tour shows you around.</li>
+  </ol>
+  <div class="actions">
+    <a class="btn" href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk">Download Gecko Bible</a>
+    <a class="btn quiet" href="https://github.com/GhostKrampus/Gecko-Bible/releases">All versions</a>
+  </div>
+  <p class="note">For Android 7.0 or newer. About 85 MB. Not on the Google Play store.</p>
+</section>

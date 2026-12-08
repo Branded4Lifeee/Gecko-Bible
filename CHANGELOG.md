@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.0 (2026-12-08)
+- Every connection: a new page in Study that draws all 216,365 links between verses at once, as arcs over a line from Genesis to Revelation. The farther apart two verses are, the higher the arc; where many cross, the picture glows. Touch a book to bring its links forward and see which books it is joined to most, then open it. The links are kept inside the app, so it works with no internet.
+- The website has the same picture, with a way to go through any book and chapter, and new pages for every feature, the whole library, each version and the sources.
+
 ## 0.28.0 (2026-12-08)
 - Fourteen more ancient books, 200 in all. The Testaments of the Twelve Patriarchs, the last words of Jacob's twelve sons to their children, have a shelf of their own: Reuben, Simeon, Levi, Judah, Issachar, Zebulun, Dan, Naphtali, Gad, Asher, Joseph and Benjamin, in R. H. Charles's translation. 3 Enoch (the Hebrew Book of Enoch) in Hugo Odeberg's translation joins the Enoch books, and Gregory of Tours's summary of the Acts of Andrew, with the pieces quoted from the lost original and the Martyrdom of Andrew, joins the Acts, in M. R. James's translation.
 - Each opens with a note on who translated it, when it was probably written and how the text was prepared. The editors' brackets, the doubtful readings James marks with a dagger, and the lettered alternative readings in 3 Enoch are kept as the books print them.

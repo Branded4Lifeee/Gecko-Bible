@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../compare/parallels_screen.dart';
 import '../connect/connect_screen.dart';
+import '../connect/web_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../guide/guide_screen.dart';
@@ -85,6 +86,16 @@ class StudyHome extends StatelessWidget {
         (page) => ConnectScreen(
           repository: repository,
           start: verse(),
+          onGo: (passage) => Navigator.of(page).pop(passage),
+        ),
+      ),
+      (
+        'web',
+        'Every connection',
+        'All the links between verses, at once',
+        38,
+        (page) => WebScreen(
+          repository: repository,
           onGo: (passage) => Navigator.of(page).pop(passage),
         ),
       ),

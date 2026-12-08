@@ -1,0 +1,28 @@
+---
+title: The library: Gecko Bible
+description: Every book in Gecko Bible, from Genesis to the Acts of Andrew, with when it was written, a note on it and which churches count it as Scripture.
+page: library
+scripts: common data library
+---
+<section class="pagehead">
+  <h1>The library</h1>
+  <p class="lede">Every book in the newest version of the app: the Old and New Testament, the books some churches include and a library of older writings, each with a date, a note and the traditions that count it as Scripture.{{if-next}} The download today has {{books}}; the other {{books_new}} are tagged below.{{/if-next}}</p>
+</section>
+
+<section class="shelves" aria-labelledby="shelves-h">
+  <h2 id="shelves-h" class="visually-hidden">The books</h2>
+  <div class="libtools">
+    <div class="chips" id="traditions" role="group" aria-label="Show the books in the Bible of"></div>
+    <input id="find" type="search" placeholder="Search by name, date or word" aria-label="Search the books" autocomplete="off">
+  </div>
+  <p class="count" id="tally" aria-live="polite"></p>
+  <div id="books"></div>
+  <noscript><p>The list needs JavaScript. The app has all of these books.</p></noscript>
+</section>
+
+<section class="reading" aria-labelledby="canon-h">
+  <h2 id="canon-h">Who counts what</h2>
+  <p class="intro">Churches have never agreed on one list of Scripture. The Jewish Bible, the Protestant Old Testament, the Catholic and Orthodox Old Testaments and the Ethiopian Bible each include different books, and some of the older writings here are in none of them. The app marks each book with the traditions that include it, and says plainly when there are none, so you can read what you are curious about and know where it stands.</p>
+  <p class="intro">Some old books survive in more than one version, and those are listed separately. Where a source does not number its verses, the app numbers the paragraphs, and says so in the book’s note.</p>
+  <p class="more-link"><a href="features.html#library">What the Library does in the app</a></p>
+</section>

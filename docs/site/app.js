@@ -19,12 +19,6 @@
     ).observe(node);
   };
 
-  /* ---------- top bar ---------- */
-  const top = document.querySelector(".top");
-  const solid = () => top.classList.toggle("solid", scrollY > 24);
-  addEventListener("scroll", solid, { passive: true });
-  solid();
-
   /* ---------- the headline, a word at a time ---------- */
   document.querySelectorAll("[data-rise]").forEach((node) => {
     const words = node.textContent.trim().split(/\s+/);
@@ -285,6 +279,7 @@
       ["Apocrypha", "#e0703a", ["Apocrypha"]],
       ["New Testament", "#f1ead6", ["New Testament"]],
       ["Enoch and Jubilees", "#7fae56", ["Other writings"]],
+      ["Twelve Patriarchs", "#c9915c", ["Twelve Patriarchs"]],
       ["Apostolic Fathers", "#6fb3c4", ["Apostolic Fathers"]],
       ["Other gospel writings", "#d4707a", ["Sayings & Gnostic", "Infancy & Mary", "Passion & Pilate", "Fragment Gospels"]],
       ["Acts, letters and apocalypses", "#7d8fd6", ["Acts", "Letters", "Apocalypses"]],
@@ -295,11 +290,18 @@
     const card = $("bookcard");
     const count = $("count");
     const biggest = Math.max(...DATA.shelf.map((b) => b[5]));
+    const after = (a, b) => {
+      const x = a.split(".").map(Number), y = b.split(".").map(Number);
+      return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+    };
+    /* Books the download does not have yet. */
+    const fresh = (book) => Boolean(book[6]) && after(book[6], window.RELEASED || "0.0.0") > 0;
+    const unreleased = DATA.shelf.filter(fresh).length;
     let canon = "";
 
     const spines = DATA.shelf.map((book, i) => {
       const [name, section, held, date, intro, size] = book;
-      const spine = make("button", { type: "button", className: "spine", title: name });
+      const spine = make("button", { type: "button", className: fresh(book) ? "spine fresh" : "spine", title: name });
       spine.setAttribute("aria-label", name);
       spine.style.setProperty("--c", colour.get(section) || "#8f9ab8");
       /* Longer books stand taller. */
@@ -312,6 +314,7 @@
 
     const pick = (i) => {
       const [name, section, held, date, intro] = DATA.shelf[i];
+      const soon = fresh(DATA.shelf[i]);
       spines.forEach((s, n) => {
         s.style.transitionDelay = "0s";
         s.classList.toggle("picked", n === i);
@@ -319,7 +322,7 @@
       });
       const kept = canons.filter(([letter]) => letter && held.includes(letter)).map(([, title]) => title);
       card.replaceChildren(
-        make("h3", { textContent: name }),
+        make("h3", {}, name, soon ? make("span", { className: "soon", textContent: "Next update" }) : ""),
         make("p", { className: "meta", textContent: [section === "Other writings" ? "" : section, date].filter(Boolean).join(". ") }),
         make("p", { textContent: intro }),
         make("p", {
@@ -338,7 +341,9 @@
         spine.style.transitionDelay = still ? "0s" : `${i * 3}ms`;
         spine.classList.toggle("out", !included);
       });
-      count.textContent = canon ? `${lit} of ${DATA.shelf.length} are in the ${title} canon` : `${DATA.shelf.length} books`;
+      count.textContent = canon
+        ? `${lit} of ${DATA.shelf.length} are in the ${title} canon`
+        : `${DATA.shelf.length} books${unreleased ? `, ${unreleased} of them in the next update` : ""}`;
       [...$("canons").children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.canon === canon)));
     };
 
@@ -353,6 +358,7 @@
       mark.style.setProperty("--c", c);
       $("legend").append(make("span", {}, mark, name));
     });
+    if (unreleased) $("legend").append(make("span", { className: "new" }, make("i"), "Marked: in the next update"));
     choose("", "All");
     pick(DATA.shelf.findIndex((b) => b[0] === "1 Enoch"));
     watch(shelf, () => shelf.classList.add("shown"), null, 0.05);
@@ -407,111 +413,6 @@
       clearInterval(timer);
       if (!touched && !still) timer = setInterval(() => open((current + 1) % words.length), 2600);
     }, () => clearInterval(timer));
-  })();
-
-  /* ---------- cross-references ---------- */
-  (() => {
-    const canvas = $("arcs");
-    const label = $("arclabel");
-    const g = canvas.getContext("2d");
-    const { arcs, books, chapters } = DATA.links;
-    let width = 0, height = 0, drawn = 0, frame = 0, chosen = -1, shown = false;
-    const base = () => height - 16;
-    const x = (chapter) => 4 + ((chapter + 0.5) / chapters) * (width - 8);
-
-    const colour = (span, alpha) => {
-      const t = Math.min(1, span / (chapters * 0.75));
-      const stops = [[255, 222, 148], [238, 138, 61], [125, 143, 214]];
-      const [a, b, f] = t < 0.5 ? [stops[0], stops[1], t * 2] : [stops[1], stops[2], (t - 0.5) * 2];
-      return `rgba(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(",")},${alpha})`;
-    };
-
-    const axis = () => {
-      books.forEach(([, start, count, testament], i) => {
-        g.fillStyle = i === chosen ? "#ffffff" : testament ? "#f1ead6" : "#d9a441";
-        g.globalAlpha = i === chosen || i % 2 ? 1 : 0.5;
-        g.fillRect(x(start - 0.5), base() + 4, Math.max(1, x(start + count - 0.5) - x(start - 0.5) - 0.5), i === chosen ? 10 : 6);
-      });
-      g.globalAlpha = 1;
-    };
-
-    const arc = (i, alpha, line) => {
-      const from = arcs[i * 2], to = arcs[i * 2 + 1];
-      const a = x(from), b = x(to);
-      const radius = (b - a) / 2;
-      const tall = Math.min(radius, (base() - 6) * (0.18 + 0.82 * Math.sqrt((b - a) / width)));
-      g.strokeStyle = colour(to - from, alpha);
-      g.lineWidth = line;
-      g.beginPath();
-      g.ellipse(a + radius, base(), Math.max(radius, 0.1), Math.max(tall, 0.1), 0, Math.PI, 0);
-      g.stroke();
-    };
-
-    const total = arcs.length / 2;
-    const belongs = (i) => {
-      if (chosen < 0) return true;
-      const [, start, count] = books[chosen];
-      return [arcs[i * 2], arcs[i * 2 + 1]].some((c) => c >= start && c < start + count);
-    };
-
-    const redraw = () => {
-      g.clearRect(0, 0, width, height);
-      for (let i = 0; i < drawn; i++) {
-        if (chosen < 0) arc(i, 0.2, 0.8);
-        else if (!belongs(i)) arc(i, 0.035, 0.6);
-      }
-      if (chosen >= 0) for (let i = 0; i < drawn; i++) if (belongs(i)) arc(i, 0.8, 1.1);
-      axis();
-    };
-
-    const grow = () => {
-      const next = Math.min(total, drawn + 14);
-      for (let i = drawn; i < next; i++) arc(i, 0.2, 0.8);
-      drawn = next;
-      axis();
-      frame = drawn < total ? requestAnimationFrame(grow) : 0;
-    };
-
-    const size = () => {
-      const ratio = Math.min(devicePixelRatio || 1, 2);
-      if (canvas.clientWidth === width) return;
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = width * ratio;
-      canvas.height = height * ratio;
-      g.setTransform(ratio, 0, 0, ratio, 0, 0);
-      redraw();
-    };
-
-    const point = (event) => {
-      const box = canvas.getBoundingClientRect();
-      const chapter = ((event.clientX - box.left - 4) / (width - 8)) * chapters;
-      const found = books.findIndex(([, start, count]) => chapter >= start && chapter < start + count);
-      if (found < 0 || found === chosen) return;
-      chosen = found;
-      cancelAnimationFrame(frame);
-      frame = 0;
-      drawn = total;
-      redraw();
-      const links = Array.from({ length: total }, (_, i) => i).filter(belongs).length;
-      label.textContent = `${books[found][0]}: ${links} of these links`;
-    };
-    canvas.addEventListener("pointerdown", point);
-    canvas.addEventListener("pointermove", point);
-    canvas.addEventListener("pointerleave", (event) => {
-      if (event.pointerType !== "mouse") return;
-      chosen = -1;
-      label.textContent = "Genesis to Revelation";
-      redraw();
-    });
-    addEventListener("resize", size);
-    size();
-    axis();
-    watch(canvas, () => {
-      if (shown) return;
-      shown = true;
-      if (still) { drawn = total; redraw(); } else frame = requestAnimationFrame(grow);
-    }, null, 0.4);
   })();
 
   /* ---------- the journey on the map ---------- */
