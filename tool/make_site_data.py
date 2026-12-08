@@ -79,12 +79,44 @@ SINCE = {
                "Testament of Issachar", "Testament of Zebulun", "Testament of Dan", "Testament of Naphtali",
                "Testament of Gad", "Testament of Asher", "Testament of Joseph", "Testament of Benjamin",
                "3 Enoch (Hebrew Book of Enoch)", "Acts of Andrew (Gregory of Tours)"],
+    "0.32.0": ["Antiquities, Preface",
+               "Antiquities, Book 1",
+               "Antiquities, Book 2",
+               "Antiquities, Book 3",
+               "Antiquities, Book 4",
+               "Antiquities, Book 5",
+               "Antiquities, Book 6",
+               "Antiquities, Book 7",
+               "Antiquities, Book 8",
+               "Antiquities, Book 9",
+               "Antiquities, Book 10",
+               "Antiquities, Book 11",
+               "Antiquities, Book 12",
+               "Antiquities, Book 13",
+               "Antiquities, Book 14",
+               "Antiquities, Book 15",
+               "Antiquities, Book 16",
+               "Antiquities, Book 17",
+               "Antiquities, Book 18",
+               "Antiquities, Book 19",
+               "Antiquities, Book 20",
+               "Jewish War, Preface",
+               "Jewish War, Book 1",
+               "Jewish War, Book 2",
+               "Jewish War, Book 3",
+               "Jewish War, Book 4",
+               "Jewish War, Book 5",
+               "Jewish War, Book 6",
+               "Jewish War, Book 7",
+               "Against Apion, Book 1",
+               "Against Apion, Book 2",
+               "The Life of Josephus"],
 }
 since = {name: v for v, names in SINCE.items() for name in names}
 shelf = [[books[i][0], books[i][1], info[i][1], info[i][2], info[i][0],
           sum(len(r[0] or "") for r in verses_by_book(i)), since.get(books[i][0], "")]
          for i in sorted(books)]
-assert len(since) == 19 and all(name in by_name for name in since), "a book was renamed"
+assert len(since) == 51 and all(name in by_name for name in since), "a book was renamed"
 
 
 def reference(text):

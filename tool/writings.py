@@ -119,3 +119,91 @@ WRITINGS = [
     ('ENOC3', '3 Enoch (Hebrew Book of Enoch)', 'Other writings', 'enoch3', 'scans/enoch3_raw.txt', (), "Translated by Hugo Odeberg (1928); text from a typed copy of the printed book, corrected by hand. A Hebrew mystical text in which Rabbi Ishmael tells of his journey through the heavens and of Enoch, who is changed into the angel Metatron and given rule over the angels. It belongs to the early Jewish mystical writings of the heavenly halls, probably written in Babylonia or Palestine; it is unrelated to the Ethiopic 1 Enoch beyond the name. Chapters are Odeberg's. Chapters 15, 22 and 48 are printed in parts that each number their verses from 1 (with alternative readings in 48); here the parts keep their headings (15a, 15b and so on) and the verse numbers run straight through the chapter, so those numbers are this app's. His brackets and parentheses are kept as printed, and the lists of names are as in the copy. Odeberg's notes are left out."),
     ('AANDJ', 'Acts of Andrew (Gregory of Tours)', 'Acts', 'acts_of_andrew', 'scans/andrew_james.pdf', (), "Translated by M. R. James, The Apocryphal New Testament (1924); read by computer from a scan of the printed book and corrected by hand against it, so a stray misreading may remain. The original Acts of Andrew (probably third century) is lost. This is the summary made by Gregory of Tours about AD 590 (chapters 1-38), (chapter 1 holds his prologue as verses 1 and 2 and his first paragraph as verse 3), then the passages quoted from the lost work by other writers (39), a Greek fragment of Andrew's last speeches (40) and the Martyrdom of Andrew at Patras (41). James's comments in square brackets, his parentheses and his daggers † around doubtful readings are kept as printed. The names of sources in his margin and the few footnotes at the foot of the page are left out."),
 ]
+
+# Flavius Josephus, in William Whiston's English (1737), from Project Gutenberg.
+# Each book of Josephus is a book of the library and keeps his own numbering of
+# chapters and sections, so "Antiquities 18.3.3" is Book 18, chapter 3, section 3.
+# They come last in the list so that no saved place in an earlier book moves.
+_WHISTON = (" Translated by William Whiston (1737); typed text from Project "
+            "Gutenberg, with the translator's notes. Not Scripture.")
+_ANTIQUITIES = [
+    ('AJ00', 'Antiquities, Preface', 0,
+     'Josephus says why he is writing a history of his people from the beginning, and who urged him on. He also tells the story of how the Hebrew Law was first put into Greek.'),
+    ('AJ01', 'Antiquities, Book 1', 1,
+     'From creation to the death of Isaac. Josephus retells Genesis, from Adam and the Flood to Abraham, Sodom, Isaac and the early years of Jacob, with his own additions.'),
+    ('AJ02', 'Antiquities, Book 2', 2,
+     'From the death of Isaac to the crossing of the sea. Jacob and Esau, Joseph in Egypt, the slavery of the Hebrews, Moses, the ten plagues and the escape from Egypt.'),
+    ('AJ03', 'Antiquities, Book 3', 3,
+     'The wilderness at Sinai. The Law, the tabernacle, the priests and their clothing, the sacrifices, the festivals and the purifications, then the spies sent into Canaan.'),
+    ('AJ04', 'Antiquities, Book 4', 4,
+     'Thirty-eight years in the wilderness, Korah\'s revolt, Balaam, the first conquests east of the Jordan, and the laws and last words of Moses, who then disappears from among mankind.'),
+    ('AJ05', 'Antiquities, Book 5', 5,
+     'Joshua and the conquest of Canaan, then the judges from Othniel to Samson, the story of Ruth, and Eli with the young Samuel.'),
+    ('AJ06', 'Antiquities, Book 6', 6,
+     'The ark among the Philistines, Samuel, the choice of Saul as king, David and Goliath, Saul\'s hatred of David, and Saul\'s last battle.'),
+    ('AJ07', 'Antiquities, Book 7', 7,
+     'The reign of David: Jerusalem taken, the ark brought in, Bathsheba, the revolt of Absalom, the census and the plague, and the choice of Solomon.'),
+    ('AJ08', 'Antiquities, Book 8', 8,
+     'Solomon and the building of the temple, the kingdom splitting under Rehoboam and Jeroboam, and Ahab and Elijah up to the death of Ahab.'),
+    ('AJ09', 'Antiquities, Book 9', 9,
+     'From Jehoshaphat to the fall of Samaria: Elijah and Elisha, Jehu, Athaliah, Jonah, the kings of both kingdoms, and the Assyrian exile of the ten tribes.'),
+    ('AJ10', 'Antiquities, Book 10', 10,
+     'Hezekiah and Sennacherib, Manasseh, Josiah, the fall of Jerusalem to Babylon, the exile, and the story of Daniel.'),
+    ('AJ11', 'Antiquities, Book 11', 11,
+     'Cyrus and the return from Babylon, the rebuilding of the temple, Ezra, Nehemiah and Esther, then Alexander the Great meeting the high priest.'),
+    ('AJ12', 'Antiquities, Book 12', 12,
+     'The Greek kings who ruled Judea: the translation of the Law into Greek, Antiochus Epiphanes, and the revolt of the Maccabees up to the death of Judas.'),
+    ('AJ13', 'Antiquities, Book 13', 13,
+     'The Hasmonean rulers: Jonathan, Simon, John Hyrcanus, Aristobulus, Alexander Jannaeus and Queen Alexandra.'),
+    ('AJ14', 'Antiquities, Book 14', 14,
+     'The brothers Hyrcanus and Aristobulus at war, Pompey taking Jerusalem, Julius Caesar, Antipater, and the rise of Herod to the throne.'),
+    ('AJ15', 'Antiquities, Book 15', 15,
+     'The reign of Herod the Great: his murders in his own family, Cleopatra, his dealings with Rome, a famine, and the rebuilding of the temple.'),
+    ('AJ16', 'Antiquities, Book 16', 16,
+     'Quarrels inside Herod\'s family. His sons Alexander and Aristobulus are accused by their brother and father and finally condemned.'),
+    ('AJ17', 'Antiquities, Book 17', 17,
+     'The last years and death of Herod, the revolts that followed, and Archelaus, who is made ruler and later banished.'),
+    ('AJ18', 'Antiquities, Book 18', 18,
+     'Judea under Roman governors: the census under Quirinius, the sects, Pilate, the passages about Jesus and John the Baptist, Herod Antipas, Agrippa, and the order to set up a statue in the temple.'),
+    ('AJ19', 'Antiquities, Book 19', 19,
+     'The murder of the emperor Caligula, the rise of Claudius, and the reign and sudden death of King Agrippa.'),
+    ('AJ20', 'Antiquities, Book 20', 20,
+     'From Fadus to Florus: the conversion of the royal house of Adiabene, Theudas, famine, Felix, the death of James the brother of Jesus, and the road to the war.'),
+]
+_WAR = [
+    ('BJ00', 'Jewish War, Preface', 0,
+     'Josephus says why he is writing about the war: other writers flatter the Romans or hate the Jews, and he was there. He lists what the seven books will cover.'),
+    ('BJ01', 'Jewish War, Book 1', 1,
+     'A short history from Antiochus Epiphanes and the Maccabees to the death of Herod the Great, with much on Herod, his building and his family troubles.'),
+    ('BJ02', 'Jewish War, Book 2', 2,
+     'From Archelaus to the first fighting of the war: Roman governors, the three Jewish sects, Pilate, Caligula, the outbreak of the revolt, and Josephus in Galilee.'),
+    ('BJ03', 'Jewish War, Book 3', 3,
+     'Vespasian takes command in Galilee. A description of the land and of the Roman army, the siege and fall of Jotapata, and Josephus surrendering to the Romans.'),
+    ('BJ04', 'Jewish War, Book 4', 4,
+     'The siege of Gamala, the Zealots and Idumeans in Jerusalem, and the civil war in Rome that ends with Vespasian proclaimed emperor.'),
+    ('BJ05', 'Jewish War, Book 5', 5,
+     'Titus besieges Jerusalem. The factions inside, a description of the city and its temple, the breaking of the walls, and the famine.'),
+    ('BJ06', 'Jewish War, Book 6', 6,
+     'The last of Jerusalem: the fall of the tower of Antonia, the burning of the temple, and the taking of the upper city.'),
+    ('BJ07', 'Jewish War, Book 7', 7,
+     'After the fall: the triumph in Rome, the last fortresses, the end at Masada, and the troubles of the Jews in Egypt and Cyrene.'),
+]
+_OTHERS = [
+    ('AP01', 'Against Apion, Book 1', 'apion', 1,
+     'Josephus answers writers who said the Jews were a late people with no history. He gathers Egyptian, Phoenician and Babylonian records that mention them, and answers Manetho, Cheremon and Lysimachus.'),
+    ('AP02', 'Against Apion, Book 2', 'apion', 2,
+     'A reply to Apion of Alexandria and others who slandered the Jews, followed by a long description of the Jewish Law and way of life.'),
+]
+WRITINGS += [
+    (code, name, 'Josephus', 'antiquities', 'josephus/antiquities.txt', (book,), intro + _WHISTON)
+    for code, name, book, intro in _ANTIQUITIES
+] + [
+    (code, name, 'Josephus', 'wars', 'josephus/wars.txt', (book,), intro + _WHISTON)
+    for code, name, book, intro in _WAR
+] + [
+    (code, name, 'Josephus', parser, 'josephus/apion.txt', (book,), intro + _WHISTON)
+    for code, name, parser, book, intro in _OTHERS
+] + [
+    ('VITA', 'The Life of Josephus', 'Josephus', 'life', 'josephus/life.txt', (),
+     'His own account of his family, his time as commander in Galilee at the start of the war, and his later life in Rome. It was added to the Antiquities.' + _WHISTON),
+]

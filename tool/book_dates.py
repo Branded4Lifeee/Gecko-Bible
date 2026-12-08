@@ -208,6 +208,38 @@ TJOS|About 190–100 BC, with later Christian additions
 TBEN|About 190–100 BC, with later Christian additions
 ENOC3|About AD 450–850; debated
 AANDJ|The lost Acts about AD 150–260; this summary about AD 590
+AJ00|About AD 93–94, in Greek
+AJ01|About AD 93–94, in Greek
+AJ02|About AD 93–94, in Greek
+AJ03|About AD 93–94, in Greek
+AJ04|About AD 93–94, in Greek
+AJ05|About AD 93–94, in Greek
+AJ06|About AD 93–94, in Greek
+AJ07|About AD 93–94, in Greek
+AJ08|About AD 93–94, in Greek
+AJ09|About AD 93–94, in Greek
+AJ10|About AD 93–94, in Greek
+AJ11|About AD 93–94, in Greek
+AJ12|About AD 93–94, in Greek
+AJ13|About AD 93–94, in Greek
+AJ14|About AD 93–94, in Greek
+AJ15|About AD 93–94, in Greek
+AJ16|About AD 93–94, in Greek
+AJ17|About AD 93–94, in Greek
+AJ18|About AD 93–94, in Greek
+AJ19|About AD 93–94, in Greek
+AJ20|About AD 93–94, in Greek
+BJ00|About AD 75–79; an earlier Aramaic version is lost
+BJ01|About AD 75–79; an earlier Aramaic version is lost
+BJ02|About AD 75–79; an earlier Aramaic version is lost
+BJ03|About AD 75–79; an earlier Aramaic version is lost
+BJ04|About AD 75–79; an earlier Aramaic version is lost
+BJ05|About AD 75–79; an earlier Aramaic version is lost
+BJ06|About AD 75–79; an earlier Aramaic version is lost
+BJ07|About AD 75–79; an earlier Aramaic version is lost
+AP01|About AD 94–100, after the Antiquities
+AP02|About AD 94–100, after the Antiquities
+VITA|About AD 94–100, added to the Antiquities
 """
 DATES = dict(line.split("|", 1) for line in _DATE_TEXT.split("\n") if line)
 

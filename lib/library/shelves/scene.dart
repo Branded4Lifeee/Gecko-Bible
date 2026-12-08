@@ -179,6 +179,7 @@ const _leathers = {
     Color(0xff1b4455),
     Color(0xff24505a),
   ],
+  'Josephus': [Color(0xff5a3b22), Color(0xff4d3320), Color(0xff61401f)],
 };
 
 Color leather(Book b) {
@@ -286,6 +287,7 @@ int emblemOf(Book b) {
     'Apocalypses' => 47,
     'Psalms & Odes' => 19,
     'Twelve Patriarchs' => 4, // tents, for the twelve tribes
+    'Josephus' => 44, // a scroll
     _ => 0,
   };
 }

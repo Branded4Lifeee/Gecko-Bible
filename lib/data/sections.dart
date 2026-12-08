@@ -49,6 +49,13 @@ const sectionNotes = {
       'The last words of Jacob’s twelve sons to their children: warnings, '
       'family memories and hopes for a coming savior. Jewish in origin, with '
       'later Christian additions.',
+  'Josephus':
+      'The histories of Flavius Josephus, a Jewish priest and general who '
+      'wrote in Rome in the first century AD: the Jewish War, the Antiquities '
+      'of the Jews, Against Apion and his Life. They are the main source for '
+      'Jewish history between the Old and New Testaments and the fall of '
+      'Jerusalem. Not Scripture. Numbered as he numbered them, so 18.3.3 means '
+      'book 18, chapter 3, section 3.',
 };
 
 /// Shown wherever dates are introduced.

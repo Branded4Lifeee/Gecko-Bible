@@ -17,6 +17,7 @@ import tempfile
 from pathlib import Path
 
 import core_extras
+import import_josephus as josephus
 import import_scans as scans
 import import_writings as parse
 from import_names import names
@@ -173,7 +174,8 @@ def main():
         for book_id, work in enumerate(WRITINGS, len(CORE_CODES) + 1):
             code, name, section, parser, source, arguments, intro = work
             parse.WIKI_NOTES.clear()
-            chapters = (getattr(parse, parser, None) or getattr(scans, parser))(sources / source, *arguments)
+            chapters = (getattr(parse, parser, None) or getattr(scans, parser, None)
+                        or getattr(josephus, parser))(sources / source, *arguments)
             if not chapters:
                 sys.exit(f"{name}: no text found")
             db.execute("INSERT INTO book VALUES(?,?,?,?)", (book_id, code, name, section))
@@ -207,8 +209,13 @@ def main():
                     continue
                 here = (book_id, numbers[chapter], int(label))
                 db.execute("INSERT INTO note VALUES(?,?,?,?)", (*here, body))
-                opening = references(body)
-                for to, to_chapter, to_verse, end in opening + mentioned(body):
+                if section == "Josephus":
+                    # The translator names the Bible passages in full.
+                    opening, found = [], josephus.bible_references(body)
+                else:
+                    opening = references(body)
+                    found = opening + mentioned(body)
+                for to, to_chapter, to_verse, end in found:
                     loose = int((to, to_chapter, to_verse, end) not in opening
                                 and not any(o[:3] == (to, to_chapter, to_verse)
                                             for o in opening))

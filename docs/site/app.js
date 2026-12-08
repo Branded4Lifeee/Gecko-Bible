@@ -284,6 +284,7 @@
       ["Other gospel writings", "#d4707a", ["Sayings & Gnostic", "Infancy & Mary", "Passion & Pilate", "Fragment Gospels"]],
       ["Acts, letters and apocalypses", "#7d8fd6", ["Acts", "Letters", "Apocalypses"]],
       ["Psalms and oracles", "#a784c9", ["Psalms & Odes", "Sibylline Oracles"]],
+      ["Josephus", "#c7b26b", ["Josephus"]],
     ];
     const colour = new Map(groups.flatMap(([, c, sections]) => sections.map((s) => [s, c])));
     const shelf = $("shelf");

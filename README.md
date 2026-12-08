@@ -141,30 +141,33 @@ All 216,365 cross-references, drawn at once: the line is the Bible from Genesis 
 
 ## In the next update
 
-Seven things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
+Eight things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
 
-- **Book guides**: all 200 books, each with who wrote it, an outline you can tap, verses to know and one thing to look for
+- **Book guides**: all 232 books, each with who wrote it, an outline you can tap, verses to know and one thing to look for
 - **The Old Testament in the New**: 274 quotations and 146 echoes, found by comparing the texts word for word
 - **Charts and family trees**: kings, judges, tribes, feasts, Paul's journeys, weights and measures, the Gospels side by side, and seven family trees
 - **Where the copies differ**: the end of Mark, the woman caught in adultery and the other places the oldest manuscripts differ
 - **Every word**: a strip across the whole Bible on each Hebrew and Greek word page, lit where the word is used
 - **Your Bible at a glance**: every chapter as a square, lit as you read it
 - **Learn Hebrew and Greek**: both alphabets, and flashcards for the 120 words each language uses most
+- **Josephus**: his Antiquities, Jewish War, Against Apion and Life, in 32 books numbered as he numbered them, with the translator's notes linked to the Bible passages they name
 
 ## The books
 
-200 in the download, and you can [browse every one on the website](https://ghostkrampus.github.io/Gecko-Bible/library.html). Some old books survive in more than one version, and those are listed separately.
+200 in the download today and 232 in the next update, and you can [browse every one on the website](https://ghostkrampus.github.io/Gecko-Bible/library.html). Some old books survive in more than one version, and those are listed separately.
 
 | Shelf | Books |
 |---|---:|
 | Old Testament | 39 |
 | New Testament | 27 |
 | Apocrypha | 15 |
-| 1 Enoch, Jubilees and 2 Enoch | 3 |
+| 1 Enoch, Jubilees, 2 Enoch and 3 Enoch | 4 |
+| Twelve Patriarchs | 12 |
 | Apostolic Fathers | 15 |
-| Other gospel writings (sayings, infancy, passion, fragments) | 35 |
-| Acts, letters and apocalypses | 33 |
+| Other gospel writings (sayings, infancy, passion, fragments) | 36 |
+| Acts, letters and apocalypses | 38 |
 | Psalms, odes and oracles | 14 |
+| Josephus (next update) | 32 |
 
 Which books count as Scripture depends on who you ask, and the app says so for each one. Counted the way the app lists them:
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.0 (2026-12-08)
+- Josephus: 32 new books on a new shelf. The Antiquities of the Jews (its preface and all twenty books), the Jewish War (its preface and all seven books), Against Apion (two books) and his Life, in William Whiston's English of 1737. He was a Jewish priest and army commander who wrote in Rome after the war, and he is the main source for Jewish history between the Old and New Testaments and the fall of Jerusalem. Each book of Josephus is a book of the library, and chapters and sections are numbered as he numbered them, so the well-known passages such as Antiquities 18.3.3 and 20.9.1 are where a citation says they are.
+- Whiston's own notes are kept, 862 of them, set under the section they belong to. The Bible passages they name are linked, so Matthew 24:21 now shows the note in the Jewish War that cites it. Every book has a date, a short note and a book guide.
+- The library now holds 232 books.
+
 ## 0.31.0 (2026-12-08)
 - Every word: each Hebrew and Greek word page now has a strip across the whole Bible, from Genesis to Revelation, with a thin bar for every chapter. A chapter where the word is used is lit, brighter the more it is used. Touch the strip to read that chapter, or choose one of the books that use the word most to list just its verses.
 - Your Bible at a glance: a new page in Mine that draws every chapter of every book as a small square, lit as you read it, with a count for each book and each shelf. Chapters count when you read them in the reader or tick a reading plan day. Show the 66 books or every book in the library, and touch a square to read that chapter.

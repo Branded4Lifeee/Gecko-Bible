@@ -177,6 +177,22 @@ Notes:
 - Meqabyan 1 to 3: a 2015 blog translation was offered, but it has no licence and a translator known only by initials; it is not in the app. Vermes and Martínez (Dead Sea Scrolls translations) and high-resolution scroll images are also not in the app until the owner documents permission.
 - Slips fixed by hand are in tool/scan_fixes.py. Words the app's own text never uses were read one by one; what is left is names, Hebrew and Aramaic words, and archaic spellings kept as printed.
 
+## Josephus (content added in 0.32.0)
+
+Downloaded 2026-12-08 in `dl/src/josephus/` (the folder `tool/build_writings.py` reads as `josephus/`). Read by tool/import_josephus.py. The files are kept exactly as downloaded.
+
+| File | From | What it is | Used for | sha256 |
+|---|---|---|---|---|
+| josephus/antiquities.txt | https://www.gutenberg.org/cache/epub/2848/pg2848.txt | Antiquities of the Jews, translated by William Whiston (1737); Project Gutenberg eBook 2848, produced by David Reed and David Widger | AJ00 to AJ20 | bb2e32da8ba3adc109b7694e6a8f2f11570462af2bedd55798da70b754c6e440 |
+| josephus/wars.txt | https://www.gutenberg.org/cache/epub/2850/pg2850.txt | The Wars of the Jews, translated by William Whiston; Project Gutenberg eBook 2850 | BJ00 to BJ07 | 9a72663aefa6b22bb4398d5f878bb027c6b6de839e7cbe744a34240505fd8d20 |
+| josephus/apion.txt | https://www.gutenberg.org/cache/epub/2849/pg2849.txt | Against Apion, translated by William Whiston; Project Gutenberg eBook 2849 | AP01, AP02 | b6791c018b1033eaf74e49303b071c53f674f392c51b97bc60ec9f7ab68f91d8 |
+| josephus/life.txt | https://www.gutenberg.org/cache/epub/2846/pg2846.txt | The Life of Flavius Josephus, translated by William Whiston; Project Gutenberg eBook 2846 | VITA | 7c4408526f781f67bf2c6a0af43e0b207d6aaeddb1051636b3cb4186d02c2894 |
+
+Notes:
+- Whiston's translation was published in 1737 and he died in 1752, so it is public domain everywhere. The Project Gutenberg texts are credited by their ebook numbers on the Credits page. The Gutenberg header and licence are not part of the app text.
+- The Gutenberg texts print the translator's notes as footnotes, with a bare number in the text. The parser takes a number as a marker only when it follows on from the last marker in that book, so real numbers in the text stay. Notes whose marker is missing in the source: Jewish War 2 note 24 and Life note 27 are left out; Against Apion 2 note 11 is placed with the marker before it. Against Apion 1 note 1 (on the title) is placed on section 1.
+- Printed oddities kept as the source has them: "4.24" in Jewish War 2.16.3, "A.D. 03" in Antiquities 20.11.3 (probably a misprint for 93), and Antiquities 2.6 jumps from section 8 to 10 because the source has no section 9.
+
 ## The Syriac New Testament (content added in 0.26.0)
 
 Downloaded in `dl/peshitta/` on 2026-12-07. Read by tool/build_peshitta.py (needs `pip install pysword`), which writes assets/peshitta.db.gz.

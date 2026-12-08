@@ -215,7 +215,7 @@ class BibleRepository {
   static const translationsVersion = 1;
 
   /// Bump when either bundled database changes so devices unpack the new copy.
-  static const contentVersion = 11;
+  static const contentVersion = 12;
 
   final Database _db;
   final List<Book> books;

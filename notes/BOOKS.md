@@ -1,6 +1,6 @@
 # Books: what is in and what is missing
 
-186 books: 39 Old Testament, 27 New Testament, 15 Apocrypha, 1 Enoch, Jubilees and the 103 below.
+232 books: 39 Old Testament, 27 New Testament, 15 Apocrypha, 1 Enoch, Jubilees and the 149 below.
 
 ## New Testament-era writings in the app
 
@@ -114,6 +114,12 @@ included in more than one form.
 - The twelve Testaments of the Twelve Patriarchs (Charles 1908, as reprinted 1917), 3 Enoch (Odeberg 1928) and the
   Acts of Andrew, Gregory of Tours's summary with the quoted pieces and the Martyrdom (James 1924). Read from
   the scans and the typed copy the owner supplied; checksums and licence reasoning are in SOURCES.lock.md.
+
+### Added in 0.32.0 (32 entries)
+- Josephus in William Whiston's English (1737), from Project Gutenberg: Antiquities of the Jews (preface and 20 books),
+  Jewish War (preface and 7 books), Against Apion (2 books) and the Life. Each book of Josephus is one book of the
+  library, numbered as he numbered it (book, chapter, section). Whiston's notes are kept. Sources and checksums
+  are in SOURCES.lock.md.
 
 ### Added from the source report (20 entries)
 - Epistle of the Apostles, 3 Corinthians, Acts of John

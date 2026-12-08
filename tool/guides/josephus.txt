@@ -1,0 +1,223 @@
+AJ00
+who: Flavius Josephus (about AD 37 to about 100), a priest from Jerusalem who lived in Rome after the war. He finished the Antiquities about AD 93, in Greek. The English is William Whiston's translation of 1737.
+about: The opening of the Antiquities. Josephus says why people write history and why he chose this subject, thanks the patron who kept him going, and tells how the Law was first put into Greek for a king of Egypt. He ends by explaining why a book of history begins with so much about God and Moses.
+parts: 1 Why people write history | 2 Why this subject, and who urged it | 3 The Law put into Greek | 4 Moses and the nature of God
+verses: 1 | 3
+watch: He says he will give the history as it stands in the Hebrew Scriptures, but he often retells and adds. Compare him with the Bible passage as you read.
+
+AJ01
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Josephus retells Genesis for a Greek and Roman reader, from the six days of creation through Adam, Noah, Abraham, Isaac and Jacob up to Isaac's death. He fills the story out with explanations, names and traditions that are not in the Bible.
+parts: 1-2 Creation and the first families | 3-6 The Flood and the nations | 7-17 Abraham | 18-22 Isaac, Jacob and Esau
+verses: 1:1 | 3:2 | 4:1 | 19:2
+watch: He tells the Tower of Babel as one man's act of defiance, and gives Abraham a gift for teaching the Egyptians. Notice where he adds or leaves out.
+
+AJ02
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: From the death of Isaac to the crossing of the sea. Jacob's sons, Joseph sold into Egypt and raised to power, the long slavery of the Hebrews, the birth and flight of Moses, the burning bush, the ten plagues and the escape through the sea.
+parts: 1-8 Joseph and his brothers | 9 The Hebrews in Egypt | 10-11 Moses grows up | 12-14 The bush and the plagues | 15-16 Leaving Egypt
+verses: 2:1 | 10:1 | 12:1 | 16:1
+watch: He adds a war with Ethiopia to the story of Moses as an Egyptian prince, a tale found nowhere in the Bible.
+
+AJ03
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: The Hebrews at Sinai. Moses receives the Law, builds the tabernacle, and sets up the priesthood with its robes, sacrifices, feasts and rules of purity. Josephus describes each in detail, as a priest who knew the temple. The book ends as the people refuse to enter the land.
+parts: 1-4 Journey to Sinai and the first judges | 5 The Law given | 6-7 The tabernacle and the priests' clothing | 8-12 Priesthood, sacrifices, festivals and laws | 13-15 From Sinai to the spies
+verses: 5:1 | 6:1 | 7:1
+watch: His descriptions of the tabernacle and the high priest's clothing come from someone who had seen the temple's service, so they matter for the history of worship.
+
+AJ04
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Thirty-eight years in the wilderness. Korah's revolt, the death of Aaron, the first victories east of the Jordan, and Balaam's attempt to curse Israel. The book closes with a long chapter of laws and Moses' last speeches, and tells how he disappeared from among men.
+parts: 1-3 Revolt and Aaron's priesthood | 4 Years in the wilderness | 5 Sihon and Og | 6 Balaam | 7 War on Midian | 8 The laws and the end of Moses
+verses: 2:1 | 6:2 | 8:48
+watch: Chapter 8 is Josephus's summary of the Law, which he calls the polity Moses left. It shows how he presented Judaism to outsiders.
+
+AJ05
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Joshua leads the conquest of Canaan and divides the land. Then come the judges, from Othniel to Samson, the story of Ruth, and Eli and the birth of Samuel.
+parts: 1 Joshua and the conquest | 2-8 The judges | 9 Ruth | 10-11 Samuel and Eli
+verses: 1:1 | 8:4 | 9:2
+watch: Josephus keeps the Bible's pattern of Israel sinning and being rescued, and he gives the years each judge ruled.
+
+AJ06
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: The ark among the Philistines, the prophet Samuel, and the people's demand for a king. Saul is chosen, wins and then disobeys, and David is anointed, kills Goliath, and flees from Saul's jealousy. The book ends with Saul's last battle.
+parts: 1-3 The ark and Samuel | 4-7 Saul becomes king | 8-9 David anointed and Goliath | 10-13 Saul hunts David | 14 Saul's last days
+verses: 4:1 | 9:1 | 14:2
+watch: He tells Saul's visit to the woman at Endor at length, and he speaks warmly of Saul's courage in his last battle.
+
+AJ07
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: The reign of David. He wins the kingdom, takes Jerusalem, brings in the ark and defeats his enemies. Then Bathsheba, Absalom's revolt, the census and the plague, and finally the choice of Solomon.
+parts: 1-3 David becomes king | 4-6 Jerusalem, the ark and the wars | 7 Bathsheba | 8-11 Absalom | 12-13 Famine and the census | 14-15 Solomon chosen
+verses: 3:1 | 7:1 | 13:1
+watch: Josephus tells the story of Bathsheba and Uriah in full, including Nathan's parable of the poor man's lamb.
+
+AJ08
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Solomon's reign: his wisdom and wealth, and the building of the temple. After him the kingdom splits under Rehoboam and Jeroboam. The last chapters bring in Ahab, Jezebel and the prophet Elijah.
+parts: 1-2 Solomon's rise and wisdom | 3-4 The temple | 5-7 The palace, wealth and fall | 8-12 The kingdom divided | 13-15 Ahab and Elijah
+verses: 2:5 | 3:1 | 13:2
+watch: His description of the temple is detailed and differs from 1 Kings 6 and 7 in some details. Whiston's notes point out many of them.
+
+AJ09
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: From Jehoshaphat to the fall of the northern kingdom. The prophets Elijah and Elisha, the revolt of Jehu, Queen Athaliah, Jonah, the later kings, and the Assyrian conquest of Samaria and the exile of the ten tribes.
+parts: 1-5 Jehoshaphat, Elijah and Elisha | 6-8 Jehu and Athaliah | 9-13 The later kings | 14 The fall of Samaria
+verses: 6:1 | 10:2 | 14:1
+watch: He gives Jonah a short, matter-of-fact telling in a chapter about King Jeroboam.
+
+AJ10
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Hezekiah and the Assyrian threat, then Manasseh and Josiah, and the end of Judah. Babylon takes Jerusalem and the temple is burned. The book then turns to Daniel at the Babylonian court, and the end of Babylon.
+parts: 1-2 Hezekiah and Sennacherib | 3-5 Manasseh and Josiah | 6-9 Fall of Jerusalem | 10 Daniel | 11 The end of Babylon
+verses: 1:1 | 8:5 | 10:1
+watch: At the burning of the temple he states how many years it had stood, 470 years, 6 months and 10 days after it was built (8:5).
+
+AJ11
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Cyrus lets the Jews go home, and the temple is rebuilt. Then Ezra, Nehemiah and Esther, followed by troubles with the Samaritans, and Alexander the Great's meeting with the Jewish high priest.
+parts: 1-4 Return and the second temple | 5 Ezra and Nehemiah | 6 Esther | 7 A priestly murder | 8 Samaritans and Alexander
+verses: 1:1 | 6:1 | 8:5
+watch: The meeting between Alexander and the high priest at Jerusalem is told only here, and many historians doubt it.
+
+AJ12
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Jerusalem under the Greek kings of Egypt and Syria. The Law is translated into Greek under Ptolemy, Antiochus Epiphanes forbids Jewish practice, and Mattathias and his sons begin the Maccabean revolt. It ends with the death of Judas.
+parts: 1-4 Under the Ptolemies | 5-6 Antiochus Epiphanes | 7-9 Judas wins the temple back | 10-11 Bacchides and the death of Judas
+verses: 2:1 | 6:2 | 7:7
+watch: Chapter 2 tells the story of the seventy-two translators of the Greek Bible. The rededication of the temple, the Feast of Lights, comes near the end of chapter 7.
+
+AJ13
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: The Hasmonean family after Judas: Jonathan, Simon, John Hyrcanus, Aristobulus, Alexander Jannaeus and Queen Alexandra. Wars with the Syrian kings, the rise of the Pharisees and Sadducees, and civil strife among the Jews themselves.
+parts: 1-7 Jonathan and Simon | 8-10 John Hyrcanus | 11-15 Aristobulus and Alexander Jannaeus | 16 Queen Alexandra
+verses: 5:9 | 10:5 | 14:2
+watch: This is where the Pharisees and Sadducees first show up in Josephus, as parties at court.
+
+AJ14
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Two brothers, Hyrcanus and Aristobulus, fight over the crown, and Rome steps in. Pompey takes Jerusalem, Caesar rises, and Antipater's son Herod grows powerful until the Romans make him king.
+parts: 1-2 The brothers at war | 3-4 Pompey takes Jerusalem | 5-9 Gabinius, Crassus and Caesar | 10 Decrees for the Jews | 11-16 Herod's rise
+verses: 4:4 | 10:1 | 16:4
+watch: Chapter 10 collects Roman decrees that protected Jewish rights, and shows how Jewish communities in the empire lived.
+
+AJ15
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: The reign of Herod the Great: his killing of rivals, including his wife Mariamne, his friendship with Antony and then Augustus, a famine, and his building of cities and of the new temple at Jerusalem.
+parts: 1-7 Murders in Herod's court | 8-10 Plots and famine | 11 The rebuilt temple
+verses: 3:3 | 7:4 | 11:1
+watch: Herod is shown as both a brilliant builder and a ruthless ruler. Chapter 11 describes the temple in the form Jesus knew.
+
+AJ16
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Herod's family falls apart. His sons Alexander and Aristobulus are accused by relatives and their brother Antipater, and Herod brings them to trial. Rome's help is sought and the sons are condemned.
+parts: 1-4 The sons accused | 5-6 Games and Jewish rights | 7-9 More plots | 10-11 The trial and condemnation
+verses: 1:1 | 6:2 | 11:6
+watch: Everything here is family politics, and many of the relatives share names, so keep track of who is who.
+
+AJ17
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: The last years of Herod. Antipater's plot and death, Herod's fatal illness and burial, then riots in Jerusalem, and Archelaus sailing to Rome. Archelaus rules for a time and is finally banished.
+parts: 1-5 Antipater's plot | 6-8 Herod's illness and death | 9-11 Archelaus and Rome | 12-13 A false Alexander and banishment
+verses: 6:1 | 8:1 | 10:10
+watch: This is the period of Jesus' birth. The golden eagle on the temple gate, the revolts after Herod's death and the crucifixions ordered by Varus all happen here.
+
+AJ18
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Judea under Roman governors. The census under Quirinius, the three Jewish sects, Pilate and the troubles he caused, the passages about Jesus and about John the Baptist, Herod Antipas, King Agrippa, and the order to set up the emperor's statue in the temple.
+parts: 1-2 Census, sects and governors | 3-4 Pilate | 5 Antipas and John the Baptist | 6-7 Agrippa | 8 The statue of Caligula | 9 Jews in Babylon
+verses: 1:1 | 3:3 | 5:2
+watch: The short passage about Jesus in chapter 3 is much discussed, since some scholars think it was added to or changed by later Christian hands. The passage about John the Baptist in 5.2 is not disputed in the same way.
+
+AJ19
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: The murder of the emperor Caligula, the Senate and the soldiers disagreeing, and Claudius made emperor. King Agrippa helps Claudius, rules Judea and dies suddenly at Caesarea.
+parts: 1 The murder of Caligula | 2-3 Claudius made emperor | 4-7 Agrippa's reign | 8 Agrippa's death | 9 After Agrippa
+verses: 1:1 | 4:1 | 8:2
+watch: The death of Agrippa in section 8 can be compared with Acts 12:19-23.
+
+AJ20
+who: Flavius Josephus, writing in Greek at Rome about AD 93. English by William Whiston (1737).
+about: Governors from Fadus to Florus. The royal family of Adiabene turns to Judaism, Theudas and other leaders stir the people, famine strikes, and the death of James the brother of Jesus is recorded. The book ends with the road to the war and a list of high priests.
+parts: 1 A quarrel and the high priest's robes | 2-4 Adiabene | 5-7 Governors and unrest | 8-9 Nero and James | 10 The high priests | 11 The road to war
+verses: 2:1 | 5:1 | 9:1
+watch: Chapter 5 mentions Theudas, a name also in Acts 5:36, and chapter 9 mentions James, the brother of the one called Christ.
+
+BJ00
+who: Flavius Josephus, writing in Greek at Rome about AD 75 to 79. English by William Whiston (1737). An earlier version in his own language is lost.
+about: Josephus explains why he is writing about the war: other writers flatter the Romans or hate the Jews, and he was there. He gives a short list of what the seven books will cover, from Antiochus to the triumph in Rome.
+parts: 1-5 Why he writes | 6-11 What the books cover | 12 Seven books
+verses: 1 | 4 | 12
+watch: Josephus fought on the Jewish side before he surrendered, and then wrote under Roman patronage. Keep this in mind as you read.
+
+BJ01
+who: Flavius Josephus, writing in Greek at Rome about AD 75 to 79. English by William Whiston (1737).
+about: A fast history from Antiochus Epiphanes and the Maccabees through the Hasmonean rulers and Pompey, then the long reign of Herod the Great, with his building and his family troubles, up to his death.
+parts: 1-6 The Maccabees and the Hasmoneans | 7-10 Pompey and Caesar | 11-20 Herod's rise | 21 Herod's buildings | 22-33 Family troubles and death
+verses: 1:1 | 7:6 | 33:9
+watch: This book covers some of the same ground as Antiquities 12 to 17, often with different details.
+
+BJ02
+who: Flavius Josephus, writing in Greek at Rome about AD 75 to 79. English by William Whiston (1737).
+about: From Archelaus to the outbreak of the war: Roman governors and their misrule, the three Jewish sects, Pilate, Caligula's statue, and Agrippa. Then the revolt begins and Josephus is put in command in Galilee.
+parts: 1-7 After Herod | 8 Sects | 9-13 Governors and Agrippa | 14-17 The war begins | 18-22 Slaughters and Josephus in Galilee
+verses: 8:2 | 17:1 | 20:4
+watch: Chapter 8 is one of the main ancient accounts of the Essenes, and it also describes the Pharisees and Sadducees.
+
+BJ03
+who: Flavius Josephus, writing in Greek at Rome about AD 75 to 79. English by William Whiston (1737).
+about: Vespasian takes command in Galilee. A description of the land and of the Roman army, the siege of Jotapata, and Josephus, who led its defense, hiding in a cave and surrendering. He tells Vespasian he will be emperor.
+parts: 1-4 Vespasian arrives | 5 The Roman army | 6-7 Jotapata | 8 Josephus surrenders | 9-10 Joppa and Tarichea
+verses: 5:1 | 7:1 | 8:9
+watch: Josephus tells his own surrender and what he said to Vespasian here. Read it next to his Life.
+
+BJ04
+who: Flavius Josephus, writing in Greek at Rome about AD 75 to 79. English by William Whiston (1737).
+about: The siege of Gamala, John of Gischala fleeing to Jerusalem, and the Zealots seizing the temple with the help of the Idumeans. Rome's own civil war follows and ends with Vespasian proclaimed emperor.
+parts: 1-2 Gamala and Gischala | 3-7 Zealots and Idumeans | 8-9 Vespasian waits | 10-11 Vespasian made emperor
+verses: 1:1 | 5:2 | 10:4
+watch: The killing of the high priest Ananus and the violence inside Jerusalem show a city destroying itself before the Romans arrive.
+
+BJ05
+who: Flavius Josephus, writing in Greek at Rome about AD 75 to 79. English by William Whiston (1737).
+about: Titus besieges Jerusalem while the factions fight inside. Josephus describes the city and its temple, then the Romans breaking through the walls while famine spreads.
+parts: 1-3 Titus arrives | 4 The city described | 5 The temple described | 6-9 The walls fall | 10-13 Famine and slaughter
+verses: 4:1 | 5:1 | 10:3
+watch: Chapters 4 and 5 describe Jerusalem and its temple as an eyewitness saw them, which makes them useful for the New Testament world.
+
+BJ06
+who: Flavius Josephus, writing in Greek at Rome about AD 75 to 79. English by William Whiston (1737).
+about: The last of Jerusalem. The tower of Antonia is taken, the temple is set on fire, the Romans bring their standards into the temple court, and the upper city falls.
+parts: 1-3 The tower of Antonia | 4 The temple burns | 5-7 After the fire | 8-9 The upper city and the captives | 10 Five times taken
+verses: 4:5 | 5:3 | 9:3
+watch: Josephus says Titus tried to save the temple. Other ancient writers tell the story differently.
+
+BJ07
+who: Flavius Josephus, writing in Greek at Rome about AD 75 to 79. English by William Whiston (1737).
+about: After the fall of Jerusalem. The city is leveled, Titus and Vespasian celebrate a triumph at Rome, the last fortresses fall, and the Sicarii die at Masada. The book closes with unrest among Jews in Egypt and Cyrene.
+parts: 1-4 Jerusalem leveled and the triumph | 5-7 Syria and the last fortresses | 8-9 Masada | 10-11 Egypt and Cyrene
+verses: 1:1 | 5:5 | 9:1
+watch: The story of Masada is told only here. Eleazar's two speeches, on why death is better than slavery, are probably Josephus's own composition, as was usual in ancient history.
+
+AP01
+who: Flavius Josephus, writing in Greek at Rome about AD 94 to 100. English by William Whiston (1737).
+about: Josephus defends the antiquity of the Jews against writers who said they were a recent people. He shows how much careful record-keeping the Jews did, and quotes Egyptian, Phoenician and Babylonian writers who mention them. Then he answers Manetho, Cheremon and Lysimachus on the Exodus.
+parts: 1-12 Why the Jews' records can be trusted | 13-24 Foreign writers who mention the Jews | 25-35 Manetho, Cheremon and Lysimachus
+verses: 8 | 15 | 25
+watch: Section 8 is a famous description of the Jewish sacred books, which he counts as twenty-two. The first book is not really against Apion, despite its traditional title.
+
+AP02
+who: Flavius Josephus, writing in Greek at Rome about AD 94 to 100. English by William Whiston (1737).
+about: A reply to Apion of Alexandria and others who attacked the Jews, followed by a long description of the Law and of Jewish life, which he argues is better than the laws of the Greeks.
+parts: 1-14 Answering Apion | 15-17 The charges against Moses | 18-31 The Law described | 32-42 Reply to Greek critics
+verses: 1 | 17 | 42
+watch: Section 17 is where Josephus calls the Jewish government a theocracy, with God as the ruler. It is one of the first uses of the word.
+
+VITA
+who: Flavius Josephus, writing in Greek at Rome about AD 94 to 100. English by William Whiston (1737). Added to the end of the Antiquities.
+about: Josephus's own account of his family, his education and his visit to Rome. Most of it is about his time as commander in Galilee at the start of the war, where he faced the rival John of Gischala and delegates sent from Jerusalem. The last sections tell of his life after the war.
+parts: 1-2 Family | 3-5 The visit to Rome | 6-15 Galilee in revolt | 16-64 Struggle with John and the delegates | 65 A reply to Justus | 66-73 Tiberias and Sepphoris | 74-76 After the war
+verses: 1 | 65 | 76
+watch: It was written partly to answer another historian, Justus of Tiberias, who had accused him of starting the revolt in Galilee.

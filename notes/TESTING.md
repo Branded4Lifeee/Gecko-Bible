@@ -66,6 +66,15 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Josephus (0.32.0)
+- [ ] Library: a new shelf, Josephus, at the end, holds 32 books: Antiquities (preface and Books 1 to 20), Jewish War (preface and Books 1 to 7), Against Apion 1 and 2, and The Life of Josephus. 232 books in all
+- [ ] Open Antiquities, Book 18, chapter 3, section 3 (the passage about Jesus) and chapter 5, section 2 (John the Baptist); Book 20, chapter 9, section 1 (James). Do the chapter and section numbers match a citation you know?
+- [ ] Read a few chapters of the Jewish War, Book 5 (the siege) and Book 7 (Masada). Any stray number, bracket or odd mark in the text? Note the book, chapter and section
+- [ ] Open a verse with a note (for example Antiquities, Book 1, chapter 1, section 2). Is the note under the right verse? Do Bible passages in a note open when tapped?
+- [ ] Open Matthew 24, verse 21. Does the cited-by list show a note in the Jewish War?
+- [ ] Book guides: open the guide for Antiquities, Book 18 and tap a part. Does it open the right chapter? Read two or three of the guides and say if any sentence is wrong or unclear
+- [ ] Check the dates in the timeline (Jewish War about AD 75 to 79, Antiquities about 93 to 94) and that the shelf looks right (brown leather with a scroll)
+
 ## Every word, your Bible at a glance and learning the languages (0.31.0)
 - [ ] Study, Dictionary or a tapped Greek or Hebrew word: does the word page show a strip across the whole Bible, with chapters lit where the word is used? Touch a lit place: does the reader open at that chapter?
 - [ ] On that page choose one of the book chips: does the list below show only that book's verses? "All" brings them back

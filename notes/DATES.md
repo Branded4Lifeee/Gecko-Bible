@@ -5,12 +5,12 @@ fails if a book has none. Traditional religious dating is often earlier.
 
 ## How far they have been checked
 
-Compared on 4 December 2026 (the five books added in 0.25.0, on 7 December) with the pages below. These are general reference
+Compared on 4 December 2026 (the five books added in 0.25.0, on 7 December, and the 32 books of Josephus added in 0.32.0, on 8 December) with the pages below. These are general reference
 pages, mostly Wikipedia, read as summaries of what each page states. That is a
 sanity check, not scholarly review: a knowledgeable reader should still go
 through them before the app is promoted widely.
 
-- **agrees** (128): the date shown fits what the page gives.
+- **agrees** (160): the date shown fits what the page gives.
 - **changed** (32): the date or its wording was changed to follow the page.
 - **partly** (4): the page gives only a related fact, such as the first mention.
 - **not checked** (36): no date for the work was found, or (the 14 books added in 0.28.0) no reference page has been read yet. Their dates come from the translators' introductions and general scholarly summaries as I know them, so check them first.
@@ -220,6 +220,38 @@ forms share its date. Several Wikipedia entries rest on one scholar's view.
 | TBEN | Testament of Benjamin | About 190–100 BC, with later Christian additions | not checked |  |
 | ENOC3 | 3 Enoch (Hebrew Book of Enoch) | About AD 450–850; debated | not checked |  |
 | AANDJ | Acts of Andrew (Gregory of Tours) | The lost Acts about AD 150–260; this summary about AD 590 | not checked |  |
+| AJ00 | Antiquities, Preface | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ01 | Antiquities, Book 1 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ02 | Antiquities, Book 2 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ03 | Antiquities, Book 3 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ04 | Antiquities, Book 4 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ05 | Antiquities, Book 5 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ06 | Antiquities, Book 6 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ07 | Antiquities, Book 7 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ08 | Antiquities, Book 8 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ09 | Antiquities, Book 9 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ10 | Antiquities, Book 10 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ11 | Antiquities, Book 11 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ12 | Antiquities, Book 12 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ13 | Antiquities, Book 13 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ14 | Antiquities, Book 14 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ15 | Antiquities, Book 15 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ16 | Antiquities, Book 16 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ17 | Antiquities, Book 17 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ18 | Antiquities, Book 18 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ19 | Antiquities, Book 19 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| AJ20 | Antiquities, Book 20 | About AD 93–94, in Greek | agrees | <https://en.wikipedia.org/wiki/Josephus> and <https://www.britannica.com/question/What-did-Flavius-Josephus-write> |
+| BJ00 | Jewish War, Preface | About AD 75–79; an earlier Aramaic version is lost | agrees | <https://en.wikipedia.org/wiki/Josephus> |
+| BJ01 | Jewish War, Book 1 | About AD 75–79; an earlier Aramaic version is lost | agrees | <https://en.wikipedia.org/wiki/Josephus> |
+| BJ02 | Jewish War, Book 2 | About AD 75–79; an earlier Aramaic version is lost | agrees | <https://en.wikipedia.org/wiki/Josephus> |
+| BJ03 | Jewish War, Book 3 | About AD 75–79; an earlier Aramaic version is lost | agrees | <https://en.wikipedia.org/wiki/Josephus> |
+| BJ04 | Jewish War, Book 4 | About AD 75–79; an earlier Aramaic version is lost | agrees | <https://en.wikipedia.org/wiki/Josephus> |
+| BJ05 | Jewish War, Book 5 | About AD 75–79; an earlier Aramaic version is lost | agrees | <https://en.wikipedia.org/wiki/Josephus> |
+| BJ06 | Jewish War, Book 6 | About AD 75–79; an earlier Aramaic version is lost | agrees | <https://en.wikipedia.org/wiki/Josephus> |
+| BJ07 | Jewish War, Book 7 | About AD 75–79; an earlier Aramaic version is lost | agrees | <https://en.wikipedia.org/wiki/Josephus> |
+| AP01 | Against Apion, Book 1 | About AD 94–100, after the Antiquities | agrees | <https://en.wikipedia.org/wiki/Josephus> |
+| AP02 | Against Apion, Book 2 | About AD 94–100, after the Antiquities | agrees | <https://en.wikipedia.org/wiki/Josephus> |
+| VITA | The Life of Josephus | About AD 94–100, added to the Antiquities | agrees | <https://en.wikipedia.org/wiki/Josephus> |
 
 Only books have dates. People, places and individual events do not: no dated
 source for them is bundled yet.

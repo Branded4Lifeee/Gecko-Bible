@@ -167,6 +167,10 @@ class AboutScreen extends StatelessWidget {
       'Translated by M. R. James, The Apocryphal New Testament (1924). Public domain. Read from a scan of the printed book and corrected by hand; margin labels and footnotes removed.',
     ),
     (
+      'Josephus',
+      "Translated by William Whiston (1737). Public domain. Text from Project Gutenberg eBooks 2846, 2848, 2849 and 2850, produced by David Reed and David Widger; the translator's notes are kept and their Bible references linked.",
+    ),
+    (
       'Syriac New Testament (Peshitta)',
       'The Peshitta as printed by the British and Foreign Bible Society in 1905, public domain, from the CrossWire Bible Society (courtesy John Richards). The English beside it is James Murdock\'s translation of the Syriac (1852), public domain. The Syriac letters are set in Noto Sans Syriac, SIL Open Font License.',
     ),

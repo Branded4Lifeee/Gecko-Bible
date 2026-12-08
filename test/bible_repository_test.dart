@@ -29,7 +29,7 @@ void main() {
   });
 
   test('merges in the New Testament-era books with their introductions', () {
-    expect(repository.books.length, 200);
+    expect(repository.books.length, 232);
     expect(repository.book(id('Gospel of Thomas')).canons, isEmpty);
     expect(repository.book(id('Genesis')).canons, 'JPCOE');
     expect(repository.books.every((book) => book.intro.isNotEmpty), isTrue);

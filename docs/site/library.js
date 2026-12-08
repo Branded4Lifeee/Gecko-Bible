@@ -21,6 +21,7 @@
     ["Other gospel writings", "#d4707a", ["Sayings & Gnostic", "Infancy & Mary", "Passion & Pilate", "Fragment Gospels"], "Gospels and sayings outside the four, with the stories of Jesus’s birth, trial and death as these books tell them."],
     ["Acts, letters and apocalypses", "#7d8fd6", ["Acts", "Letters", "Apocalypses"], "Acts of the apostles, letters and visions that did not join the New Testament."],
     ["Psalms and oracles", "#a784c9", ["Psalms & Odes", "Sibylline Oracles"], "Songs, and oracles spoken in the name of the Sibyl."],
+    ["Josephus", "#c7b26b", ["Josephus"], "The histories of the Jewish priest and general Josephus, in Whiston’s English: the Antiquities, the Jewish War, Against Apion and his Life."],
   ];
   const after = (a, b) => {
     const x = a.split(".").map(Number), y = b.split(".").map(Number);

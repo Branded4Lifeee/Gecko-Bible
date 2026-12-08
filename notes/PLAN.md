@@ -220,6 +220,7 @@ Versions are the latest on pub.dev on 2026-12-04. Confirm each package's license
 - The website already lists these, tagged Next update until the version is published.
 
 ### 0.24: Greek words, word audio, listening in the original, Aramaic
+- Done in 0.32.0: Josephus in Whiston's English (the Antiquities, the Jewish War, Against Apion and the Life) as 32 books, with Whiston's notes and their Bible links, 232 books in all.
 - Done in 0.28.0: the twelve Testaments of the Twelve Patriarchs (Charles), 3 Enoch (Odeberg) and Gregory of Tours's Acts of Andrew (James), 200 books in all. The website and its meta tags follow the published version by themselves (see HANDOFF, 0.29.0); when it is published, change 181 to 200 in the README and the store listing.
 - Done in 0.27.0: the rest of the prayer book (see 0.23 above).
 - Done in 0.26.0: the Syriac New Testament (Peshitta) with Murdock's English, from the Aramaic page.
