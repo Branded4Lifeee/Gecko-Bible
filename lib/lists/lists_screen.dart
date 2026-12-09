@@ -264,6 +264,7 @@ class ListsScreen extends StatelessWidget {
                   context,
                   repository: repository,
                   userData: userData,
+                  settings: settings,
                 ),
               ),
             ],

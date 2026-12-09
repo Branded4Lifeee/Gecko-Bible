@@ -159,7 +159,7 @@ Added in versions 0.30 to 0.33. The [website](https://ghostkrampus.github.io/Gec
 
 ## In the next update
 
-Seventeen things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
+Nineteen things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
 
 - **Feasts and seasons**: the coming church and Jewish feasts, with the date, a few plain sentences and readings
 - **Told again**: 30 stories told more than once, in the Bible, in other books and by Josephus, opened beside each other
@@ -172,6 +172,8 @@ Seventeen things are finished and waiting to be published. The [website](https:/
 - **Find books by meaning**: search suggests books close in meaning to what you type
 - **Ready-made studies**: ten studies on the website, to add with a code
 - **Booklet**: a study as half-size pages to print and fold
+- **57 reading plans**: every Gospel, the letters, the prophets, the books left out, and The Birth, Death and Resurrection of Jesus (Luke, a chapter a day)
+- **Send a plan**: share a reading plan as words, a file or a one-line code, and open one someone sent
 - **New name and icon**: the Branded 4 Life Study Bible, with a tree of life icon; it updates over Gecko Bible and keeps your notes
 - **Woodsy**: a rustic look in bark brown and birch cream, with a slab typeface; widgets and shared pictures follow it
 - **Reading focus**: a switch that shows just the words

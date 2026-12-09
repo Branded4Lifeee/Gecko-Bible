@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../data/bible_repository.dart';
 import '../data/study_share.dart';
 import '../data/user_data.dart';
+import '../settings.dart';
 import '../device/device.dart';
 import 'study_pdf.dart';
 
@@ -79,14 +80,14 @@ Future<void> showShareStudy(
           await device.shareFile('$name.json', 'application/json');
         }, 'The phone could not send the file.'),
       ),
-    if (device != null)
+    if (device != null && study.kind != StudyKind.plan)
       (
         Icons.picture_as_pdf,
         'Send as a PDF',
         'To print, or to read on any phone or computer',
         () => sendPdf(booklet: false),
       ),
-    if (device != null)
+    if (device != null && study.kind != StudyKind.plan)
       (
         Icons.menu_book,
         'Send as a booklet',
@@ -140,9 +141,13 @@ Future<void> showShareStudy(
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(switch (study.entries.length) {
-              1 => '1 place',
-              final count => '$count places',
+            child: Text(switch (study.kind) {
+              StudyKind.plan =>
+                '${study.entries.length} chapters over ${study.days} days',
+              _ => switch (study.entries.length) {
+                1 => '1 place',
+                final count => '$count places',
+              },
             }, style: TextStyle(color: Theme.of(sheet).colorScheme.outline)),
           ),
           for (final (icon, title, about, act) in ways)
@@ -168,6 +173,7 @@ Future<void> showOpenStudy(
   BuildContext context, {
   required BibleRepository repository,
   required UserData userData,
+  required Settings settings,
 }) {
   final messenger = ScaffoldMessenger.of(context);
   final device = DeviceScope.of(context);
@@ -210,7 +216,9 @@ Future<void> showOpenStudy(
       ),
     );
     if (sure != true) return;
-    final added = addStudy(userData, study);
+    final added = study.kind == StudyKind.plan
+        ? addPlan(settings, study)
+        : addStudy(userData, study);
     say(_done(study, added));
   }
 
@@ -225,7 +233,7 @@ Future<void> showOpenStudy(
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
           child: Text(
-            'Open a study someone sent',
+            'Open a study or plan someone sent',
             style: Theme.of(sheet).textTheme.titleMedium,
           ),
         ),
@@ -276,6 +284,11 @@ String _about(UserData userData, Study study, int skipped) {
         '"${study.title}". Verses where you already wrote a note keep your '
         'note.',
       );
+    case StudyKind.plan:
+      lines.add(
+        'A reading plan of ${study.entries.length} chapters over ${study.days} '
+        'days. It is added to your plans and shown on Today.',
+      );
   }
   if (skipped > 0) {
     lines.add(
@@ -298,5 +311,9 @@ String _done(Study study, StudyAdded added) {
           ? 'Added $many to the folder "${added.where}". '
                 '${added.kept} kept your own notes.'
           : 'Added $many to the folder "${added.where}".',
+    StudyKind.plan =>
+      added.added == 0
+          ? 'You already have "${added.where}". It is on Today.'
+          : '"${added.where}" is added and shown on Today.',
   };
 }

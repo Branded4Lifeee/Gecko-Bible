@@ -77,6 +77,7 @@ class _MarksScreenState extends State<MarksScreen> {
                 context,
                 repository: widget.repository,
                 userData: widget.userData,
+                settings: widget.settings,
               );
             }
           },

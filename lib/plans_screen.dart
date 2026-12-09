@@ -5,11 +5,14 @@ import 'package:flutter/services.dart';
 
 import 'data/bible_repository.dart';
 import 'data/reading_plan.dart';
+import 'data/study_share.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
 import 'library/bookshelf_screen.dart';
 import 'plans/plan_builder.dart';
 import 'settings.dart';
+import 'study/book_guide_screen.dart';
+import 'study/share_study.dart';
 import 'ui/panels.dart';
 import 'ui/gallery.dart';
 
@@ -115,6 +118,17 @@ class PlansScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
+                icon: const Icon(Icons.download),
+                label: const Text('Open a plan someone sent'),
+                onPressed: () => showOpenStudy(
+                  context,
+                  repository: repository,
+                  userData: userData,
+                  settings: settings,
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
                 icon: const Icon(Icons.shelves),
                 label: const Text('Your bookshelf'),
                 onPressed: () => _go(
@@ -134,9 +148,10 @@ class PlansScreen extends StatelessWidget {
                 const SectionLabel('On Today'),
                 for (final plan in followed) card(plan),
               ],
-              if (others.isNotEmpty) ...[
-                const SectionLabel('More plans'),
-                for (final plan in others) card(plan),
+              for (final group in {for (final plan in others) plan.group}) ...[
+                SectionLabel(group.isEmpty ? 'Your plans' : group),
+                for (final plan in others)
+                  if (plan.group == group) card(plan),
               ],
             ],
           );
@@ -369,6 +384,14 @@ class _PlanScreenState extends State<_PlanScreen> {
           'Take off Today': () => settings.unfollow(plan.key)
         else
           'Show on Today': () => settings.activePlan = plan.key,
+        'Share plan': () => showShareStudy(
+          context,
+          repository: widget.repository,
+          study: Study.fromPlan(
+            plan,
+            plan.chapters ?? [for (final day in schedule) ...day],
+          ),
+        ),
         if (plan.isOwn)
           'Delete plan': () async {
             final sure = await showDialog<bool>(
@@ -607,7 +630,25 @@ class _PlanScreenState extends State<_PlanScreen> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.info_outline, size: 18),
+                    label: Text(
+                      'About ${widget.repository.book(schedule[day].first.book).name}',
+                    ),
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => BookGuideScreen(
+                          repository: widget.repository,
+                          book: widget.repository.book(
+                            schedule[day].first.book,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 done
                     ? OutlinedButton(
                         onPressed: mark,

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.0 (2026-12-09)
+- 57 reading plans, up from 10, in groups: the life of Jesus, the letters, law and history, wisdom and poetry, the prophets, the books most Bibles leave out, and the whole Bible. New ones include The Birth, Death and Resurrection of Jesus (Luke, a chapter a day for 24 days), the last week of Jesus, the cross and the empty tomb in all four Gospels, the Sermon on the Mount, Acts, Romans, Revelation, Isaiah, Proverbs, 1 Maccabees, 1 Enoch and Jubilees.
+- Send a plan: from a plan's menu choose Share plan, as words, a file or a one-line code. Anyone can open it from Plans, Open a plan someone sent, or from the same button on the lists and notes pages. Your own plans keep their length when sent; a ready-made plan is simply followed.
+- Each day of a plan has an About button for the book it is in.
 ## 0.36.0 (2026-12-09)
 - New name: the app is now the Branded 4 Life Study Bible. It updates over Gecko Bible, so your notes, highlights, plans and learned verses are kept. On the home screen it is called Branded 4 Life.
 - New icon: a tree of life, its crown above and its roots below inside a ring, burned into dark wood. The home screen widgets are unchanged, including the one with the gold cross.

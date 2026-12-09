@@ -66,6 +66,12 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Plans (0.37.0)
+- [ ] Plans page: are the plans under headings, with Your plans last? Is The Birth, Death and Resurrection of Jesus listed under Start here, 24 days?
+- [ ] Open a plan, pick a day: do the reading chips and the About button show? Does About open the book's guide?
+- [ ] Plan menu, Share plan: send a code to another phone and use Open a plan someone sent there. Does it appear on Today? Send it again: does it say it is already there?
+- [ ] Make your own plan, share it, open it elsewhere: does it keep its length?
+
 ## The new name, icon and Woodsy (0.36.0)
 - [ ] Update over the installed Gecko Bible: does it install over it, keep notes, highlights, plans and learned verses, and now show the tree of life icon and the name Branded 4 Life?
 - [ ] The splash screen and the home screen icon in a round, a squircle and a square launcher: is the whole tree inside the shape?

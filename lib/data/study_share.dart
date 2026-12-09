@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../settings.dart';
 import 'bible_repository.dart';
+import 'reading_plan.dart';
 import 'user_data.dart';
 
-/// What a shared study holds: a reading list or a folder of notes.
-enum StudyKind { list, notes }
+/// What a shared study holds: a reading list, a folder of notes or a reading
+/// plan.
+enum StudyKind { list, notes, plan }
 
 /// One place in a study, with the reader's note and highlight if it has any.
 /// A [chapter] of 0 is a whole book and a [verse] of 0 a whole chapter.
@@ -32,11 +35,31 @@ class StudyEntry {
 
 /// Something one reader sends to another.
 class Study {
-  const Study(this.kind, this.title, this.entries);
+  const Study(
+    this.kind,
+    this.title,
+    this.entries, {
+    this.days = 0,
+    this.planKey,
+  });
 
   final StudyKind kind;
   final String title;
   final List<StudyEntry> entries;
+
+  /// For a plan, how many days it takes, and the key of the ready-made plan it
+  /// was shared from, if any.
+  final int days;
+  final String? planKey;
+
+  /// A reading plan: its chapters in order, and how many days they take.
+  factory Study.fromPlan(ReadingPlan plan, List<Passage> chapters) => Study(
+    StudyKind.plan,
+    plan.title,
+    [for (final each in chapters) StudyEntry(each.book, each.chapter, 0)],
+    days: plan.days,
+    planKey: plan.isOwn ? null : plan.key,
+  );
 
   /// A study of a reading list.
   factory Study.fromList(String title, List<ListItem> items) => Study(
@@ -76,6 +99,11 @@ String studyFile(BibleRepository repository, Study study) {
     'geckoStudy': 1,
     'kind': study.kind.name,
     'title': study.title,
+    if (study.kind == StudyKind.plan)
+      'plan': {
+        'days': study.days,
+        if (study.planKey != null) 'key': study.planKey,
+      },
     'entries': [
       for (final entry in study.entries)
         [
@@ -106,6 +134,17 @@ String studyFileName(String title) {
 /// The study as plain words to send to anyone, with verses written out.
 String studyText(BibleRepository repository, Study study) {
   final parts = <String>[study.title];
+  if (study.kind == StudyKind.plan) {
+    final days = ReadingPlan.own('share', study.title, [
+      for (final each in study.entries) Passage(each.book, each.chapter),
+    ], study.days).schedule(repository.books, repository.chapterLengths);
+    return [
+      study.title,
+      for (final (index, day) in days.indexed)
+        'Day ${index + 1}: ${day.map((each) => '${repository.book(each.book).name} ${each.chapter}').join(', ')}',
+      'Open it in the Branded 4 Life Study Bible: Plans, Open a plan someone sent.',
+    ].join('\n');
+  }
   for (final entry in study.entries) {
     final name = studyEntryName(repository, entry);
     final words = entry.verse != 0 ? repository.verseText(entry.start) : '';
@@ -195,7 +234,7 @@ String studyEntryName(BibleRepository repository, StudyEntry entry) {
       // A newer version may have books this one lacks, or a longer book.
       if (book == null ||
           chapter > book.chapters ||
-          (kind == StudyKind.notes && chapter == 0)) {
+          (kind != StudyKind.list && chapter == 0)) {
         skipped++;
         continue;
       }
@@ -212,6 +251,15 @@ String studyEntryName(BibleRepository repository, StudyEntry entry) {
       notStudy();
     }
   }
+  var days = 0;
+  String? planKey;
+  if (kind == StudyKind.plan) {
+    final plan = data['plan'];
+    if (plan is! Map || plan['days'] is! int || entries.isEmpty) notStudy();
+    days = (plan['days'] as int).clamp(1, entries.length);
+    final key = plan['key'];
+    if (key is String && key.length <= 40) planKey = key;
+  }
   final name = title.trim();
   return (
     study: Study(
@@ -222,9 +270,45 @@ String studyEntryName(BibleRepository repository, StudyEntry entry) {
           ? name.substring(0, _longestTitle)
           : name,
       entries,
+      days: days,
+      planKey: planKey,
     ),
     skipped: skipped,
   );
+}
+
+/// Adds a plan to the reader's plans and starts following it. A ready-made plan
+/// this version has is followed as it is; any other becomes one of the reader's
+/// own, unless they already have one just like it.
+StudyAdded addPlan(Settings settings, Study study) {
+  final known = settings.plans
+      .where((each) => !each.isOwn && each.key == study.planKey)
+      .firstOrNull;
+  if (known != null) {
+    final had = settings.follows(known.key);
+    settings.activePlan = known.key;
+    return (added: had ? 0 : 1, kept: had ? 1 : 0, where: known.title);
+  }
+  final chapters = [
+    for (final each in study.entries) Passage(each.book, each.chapter),
+  ];
+  bool same(ReadingPlan plan) =>
+      plan.title == study.title &&
+      plan.days == study.days &&
+      plan.chapters!.length == chapters.length &&
+      [
+        for (final (i, each) in plan.chapters!.indexed)
+          each.book == chapters[i].book && each.chapter == chapters[i].chapter,
+      ].every((match) => match);
+  final copy = settings.ownPlans.where(same).firstOrNull;
+  if (copy != null) {
+    settings.activePlan = copy.key;
+    return (added: 0, kept: 1, where: copy.title);
+  }
+  final key = 'own.${DateTime.now().microsecondsSinceEpoch}';
+  settings.saveOwnPlan(ReadingPlan.own(key, study.title, chapters, study.days));
+  settings.activePlan = key;
+  return (added: 1, kept: 0, where: study.title);
 }
 
 /// Adds a study to what the reader has. A list joins the list of the same name
@@ -271,5 +355,7 @@ StudyAdded addStudy(UserData userData, Study study) {
         added++;
       }
       return (added: added, kept: kept, where: study.title);
+    case StudyKind.plan:
+      throw ArgumentError('A plan is added with addPlan');
   }
 }
