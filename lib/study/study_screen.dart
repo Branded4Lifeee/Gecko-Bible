@@ -164,6 +164,8 @@ class _StudyScreenState extends State<StudyScreen> {
               userData: userData,
               passage: passage,
               quote: '${verse.english}\n— $reference',
+              original: verse.original,
+              language: verse.language,
             ),
             ListenableBuilder(
               listenable: userData,

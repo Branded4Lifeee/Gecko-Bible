@@ -66,6 +66,17 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Sharing, finding, languages and pictures (0.33.0)
+- [ ] Lists: open a list, choose Share. Try "Send as text", "Save a study file", "Make a PDF" and "Copy a study code". Does each hand something to the phone's share sheet or the clipboard?
+- [ ] Send the file or the code to yourself (or another phone with the app), then Lists, "Open a study someone sent": does it say what it holds and ask before adding? Add it twice: does the second time say nothing new was added?
+- [ ] Notes and highlights, share icon: "Share my notes" and "Share" for a single folder. Open the PDF: are the verses, your notes and the highlight colours on the page, and does a long study run to more pages cleanly?
+- [ ] Search: type "I feel afraid", "forgiving an enemy", "the greatest commandment". Does a "Close in meaning" section appear, and are the verses sensible? Type a reference ("John 3:16") and a plain word: do they still work as before?
+- [ ] Reading display sheet, "Another translation": choose Spanish, German, French, Italian and Vietnamese in turn. Under John 3:16, Psalm 23:1 and Psalm 51:1 (French: the first verse is "O Dieu! Aie pitié de moi") is each verse under the right one? Do accents and Vietnamese marks show properly?
+- [ ] With a language chosen, open Exodus 8 in French and Numbers 12 in Spanish: nothing is shown under the verses of those chapters, which is intended
+- [ ] Settings of the widget looks (Mine): choose the Doré engraving look for the verse widget, then open a verse and choose "Share as a picture": does it open in the engraving look, in your light, sepia or dark appearance? Try the other three looks on the screen. Does the Hebrew or Greek line show under the verse? Share it: does it arrive as a picture?
+- [ ] Do that again with the manuscript page look and the original words look. Is the first letter of the page look in gold, and is the original large in the words look?
+- [ ] On a tablet, or a phone turned on its side, open a chapter and tap a verse: does the study panel open beside the chapter, and does the chapter stay a comfortable width? On a phone held upright it should still open from below
+
 ## Josephus (0.32.0)
 - [ ] Library: a new shelf, Josephus, at the end, holds 32 books: Antiquities (preface and Books 1 to 20), Jewish War (preface and Books 1 to 7), Against Apion 1 and 2, and The Life of Josephus. 232 books in all
 - [ ] Open Antiquities, Book 18, chapter 3, section 3 (the passage about Jesus) and chapter 5, section 2 (John the Baptist); Book 20, chapter 9, section 1 (James). Do the chapter and section numbers match a citation you know?

@@ -8,6 +8,7 @@ import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/device/device.dart';
 import 'package:gecko_bible/settings.dart';
+import 'package:gecko_bible/home_widgets/widget_look.dart';
 import 'package:gecko_bible/study/verse_picture.dart';
 import 'package:gecko_bible/ui/backdrop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -202,11 +203,15 @@ void main() {
         ),
       ),
     );
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Share'));
-      await Future<void>.delayed(const Duration(seconds: 2));
-    });
-    await tester.pumpAndSettle();
+    await tester.tap(find.text('Share'));
+    // The picture is made by work the test clock cannot move on: give the real
+    // clock time, and the screen a frame, until the phone has been asked.
+    for (var i = 0; i < 100 && sent.isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+    }
     final file = File('${folder.path}/share/verse.png');
     expect(file.readAsBytesSync().sublist(1, 4), 'PNG'.codeUnits);
     expect(sent.single.method, 'sharePicture');
@@ -218,7 +223,7 @@ void main() {
     final bytes = await versePicture(
       verse: longest,
       reference: 'Esther 8:9',
-      look: PictureLook.parchment,
+      look: WidgetLook.page,
     );
     expect(bytes.length, greaterThan(10000));
   });

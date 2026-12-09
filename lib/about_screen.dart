@@ -15,6 +15,10 @@ class AboutScreen extends StatelessWidget {
       'Old and New Testament, shown beside the main text. Public domain. ebible.org',
     ),
     (
+      'Bibles in other languages',
+      'Shown beside the main text, from ebible.org, all public domain: Spanish, Reina-Valera 1909; German, Luther 1912; French, Louis Segond 1910; Italian, Riveduta 1927; Vietnamese, William Cadman (1923 to 1925). They follow the main text\'s verse numbers; a chapter they number another way is left out rather than shown under the wrong verses.',
+    ),
+    (
       'World English Bible',
       'Apocrypha. Public domain. "World English Bible" is a trademark of eBible.org.',
     ),
@@ -173,6 +177,14 @@ class AboutScreen extends StatelessWidget {
     (
       'Syriac New Testament (Peshitta)',
       'The Peshitta as printed by the British and Foreign Bible Society in 1905, public domain, from the CrossWire Bible Society (courtesy John Richards). The English beside it is James Murdock\'s translation of the Syriac (1852), public domain. The Syriac letters are set in Noto Sans Syriac, SIL Open Font License.',
+    ),
+    (
+      'Search by meaning',
+      'The word vectors are potion-base-8M from the Model2Vec project (MinishLab), MIT license, github.com/MinishLab/model2vec. It was made from BAAI bge-base-en-v1.5, MIT license. The index of verses was made from the texts in this app, and every search is worked out on the phone.',
+    ),
+    (
+      'PDF files',
+      'Made with the pdf package for Dart and Flutter (David PHAM-VAN), Apache License 2.0, with the fonts above.',
     ),
     (
       'Paragraph numbers',

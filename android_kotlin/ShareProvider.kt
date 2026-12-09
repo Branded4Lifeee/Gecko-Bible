@@ -32,7 +32,12 @@ class ShareProvider : ContentProvider() {
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
-    override fun getType(uri: Uri): String = "image/png"
+    override fun getType(uri: Uri): String =
+        when (uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase()) {
+            "pdf" -> "application/pdf"
+            "json" -> "application/json"
+            else -> "image/png"
+        }
 
     override fun query(
         uri: Uri,
@@ -47,7 +52,8 @@ class ShareProvider : ContentProvider() {
         cursor.addRow(
             columns.map { column ->
                 when (column) {
-                    OpenableColumns.DISPLAY_NAME -> "Gecko Bible verse.png"
+                    OpenableColumns.DISPLAY_NAME ->
+                        if (file.extension.equals("png", true)) "Gecko Bible verse.png" else file.name
                     OpenableColumns.SIZE -> file.length()
                     else -> null
                 }

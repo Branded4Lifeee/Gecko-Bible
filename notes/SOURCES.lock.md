@@ -81,6 +81,20 @@ Downloaded 2026-12-05 with the owner's go-ahead. Folder names are those `tool/bu
 | eng-kjv2006/ | https://ebible.org/Scriptures/eng-kjv2006_usfm.zip | b6faa67117ccaba49df9e7df224a553f11758ae7c5d58f0f7979e2b73ac4480b |
 | eng-asv/ | https://ebible.org/Scriptures/eng-asv_usfm.zip | 00b7b6c76cb1eb67b22ca51bd5ac13c2df526c13e1c38e78b862a7a2367f7071 |
 
+### Added for translations version 2 (content in 0.33.0)
+
+Downloaded 2026-12-08 from eBible, each listed there as public domain (translators: Reina and Valera; Luther; Louis Segond; the Bible Society in Italy's revision of Diodati, published 1927; William Cadman). The five are held to the main text's verse numbers by `aligned` in `tool/build_translations.py`: a Psalm numbered with its title as verse 1 (or 1 and 2) is moved back to English numbering, and a chapter that still does not match is left out (Spanish 12 chapters, French 44, the others none). The English two are unchanged: eBible regenerates its zips, so the two English checksums above differ from a fresh download, but the rows built from them are identical.
+
+| Folder | From | sha256 of the zip |
+|---|---|---|
+| spaRV1909/ | https://ebible.org/Scriptures/spaRV1909_usfm.zip | 25da82e20aafba5a1c4e7bc3ab4805e098a72fcbe2ded4c05dc17539c9e7dfc1 |
+| deu1912/ | https://ebible.org/Scriptures/deu1912_usfm.zip | 997fd53b2730a873d13f441730784bbac8d70d49ef4acf75d4c1cbefa613668b |
+| fraLSG/ | https://ebible.org/Scriptures/fraLSG_usfm.zip | 8099c448e9595dca7271ac6ec808bd19156b5a31e252bf753293a0e5d4ac1f3e |
+| ita1927/ | https://ebible.org/Scriptures/ita1927_usfm.zip | 88d745322dee1a05796749f4da3821fed9ec8aa739d2b657569fd62d5e2075aa |
+| vie1934/ | https://ebible.org/Scriptures/vie1934_usfm.zip | 54cb1cb46ec9bce7b86506ac151014da488303e1d5ee0bf84b4482a2b58e7fc2 |
+
+Looked at and not added: Russian Synodal and the Latin Vulgate (their Psalms are numbered as the Septuagint's, so most Psalms would sit under the wrong verses), Arabic, Chinese and Korean (right-to-left and wide-script layout needs checking on a phone first), and a Portuguese draft that eBible still marks as under review. The app's own screens stay in English.
+
 ## Held back in the United Kingdom
 
 Only the King James, "for now while permission is sought" (owner's decision, 2026-12-05). Its rights there are vested in the Crown, and Cambridge University Press administers them as patentee ([Cambridge notice](https://assets.cambridge.org/97805211/63347/copyright/9780521163347_copyright_info.pdf)); ask its Permissions Manager. The list is `ukHeldTranslations` in `lib/data/region.dart`. The lock hides it in the app; the text is still inside the app file and in this repository.
@@ -176,6 +190,22 @@ Notes:
 - The Acts of Andrew was also cross-checked against two independent Tesseract readings of the page images, rendered locally from the supplied PDF; 350 phrase fixes were accepted only where both readings agreed and the replacement is a word the app's text already uses. Names and daggers were checked by eye against cropped page images.
 - Meqabyan 1 to 3: a 2015 blog translation was offered, but it has no licence and a translator known only by initials; it is not in the app. Vermes and Martínez (Dead Sea Scrolls translations) and high-resolution scroll images are also not in the app until the owner documents permission.
 - Slips fixed by hand are in tool/scan_fixes.py. Words the app's own text never uses were read one by one; what is left is names, Hebrew and Aramaic words, and archaic spellings kept as printed.
+
+## Search by meaning (content added in 0.33.0)
+
+Downloaded 2026-12-08 from Hugging Face into `dl/src/potion/` (the folder `tool/build_meaning.py` reads as `potion/`). Files are kept as downloaded.
+
+| File | From | sha256 |
+|---|---|---|
+| potion/config.json | https://huggingface.co/minishlab/potion-base-8M/resolve/main/config.json | 2a6ac0e9aaa356a68a5688070db78fc3a464fefe85d2f06a1905ce3718687553 |
+| potion/model.safetensors | https://huggingface.co/minishlab/potion-base-8M/resolve/main/model.safetensors | f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2 |
+| potion/tokenizer.json | https://huggingface.co/minishlab/potion-base-8M/resolve/main/tokenizer.json | e67e803f624fb4d67dea1c730d06e1067e1b14d830e2c2202569e3ef0f70bb50 |
+| potion/README.md | https://huggingface.co/minishlab/potion-base-8M/resolve/main/README.md | de8ec91bf63c5f4c0e20751c227b2d049953e1cab5f8d5d44211c59a44795bdd |
+
+Notes:
+- minishlab/potion-base-8M is MIT licensed (the model card says `license: mit`). It is a distilled copy of BAAI/bge-base-en-v1.5 (MIT), trained with Tokenlearn on the C4 sample the card names. The model is a table of 29,528 word pieces by 256 numbers; a phrase is the average of its pieces.
+- assets/meaning.bin is made from it by `python3 tool/build_meaning.py <sources>` (needs numpy, safetensors and tokenizers): every verse of every book in the merged library, 52,628 in all, is averaged, cut to 128 numbers and stored as bytes (10.7 MB). The word table is cut the same way. Verses are the app's English text; psalm titles and unnumbered headings are left out.
+- `python3 tool/make_meaning_fixture.py <sources>` writes test/fixtures/meaning.json, which test/meaning_test.dart holds the Dart word splitter and search to. Rebuild meaning.bin whenever books are added or their text changes, then the fixture.
 
 ## Josephus (content added in 0.32.0)
 

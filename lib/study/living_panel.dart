@@ -87,6 +87,12 @@ class _LivingPanelState extends State<LivingPanel> {
     if (picked != null && mounted) widget.onGo(picked);
   }
 
+  /// The verse as the database holds it, with its original where there is one.
+  Verse? _verse() => repository
+      .chapter(widget.passage)
+      .where((verse) => verse.number == widget.passage.verse)
+      .firstOrNull;
+
   String _quote() {
     final passage = widget.passage;
     return '${repository.verseText(passage)}\n— '
@@ -183,6 +189,8 @@ class _LivingPanelState extends State<LivingPanel> {
             userData: widget.userData,
             passage: widget.passage,
             quote: _quote(),
+            original: _verse()?.original,
+            language: _verse()?.language,
           ),
         ),
       ],

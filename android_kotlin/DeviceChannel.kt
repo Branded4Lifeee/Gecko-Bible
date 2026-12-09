@@ -37,6 +37,11 @@ class DeviceChannel(private val activity: Activity) : MethodChannel.MethodCallHa
             }
             "region" -> result.success(region())
             "sharePicture" -> sharePicture(call.argument<String>("name"), result)
+            "shareFile" -> shareFile(
+                call.argument<String>("name"),
+                call.argument<String>("type"),
+                result,
+            )
             "save" -> {
                 val create = Intent(Intent.ACTION_CREATE_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE)
@@ -92,6 +97,26 @@ class DeviceChannel(private val activity: Activity) : MethodChannel.MethodCallHa
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         // Carries the permission through the list of apps.
         send.clipData = ClipData.newUri(activity.contentResolver, "Verse", uri)
+        val chooser = Intent.createChooser(send, null)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        activity.startActivity(chooser)
+        result.success(null)
+    }
+
+    // A study file or a PDF left in the same folder as the verse pictures.
+    private fun shareFile(name: String?, type: String?, result: MethodChannel.Result) {
+        if (name == null || type == null ||
+            !java.io.File(ShareProvider.folder(activity), name).isFile
+        ) {
+            result.error("file", "No file to send", null)
+            return
+        }
+        val uri = ShareProvider.address(activity, name)
+        val send = Intent(Intent.ACTION_SEND)
+            .setType(type)
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        send.clipData = ClipData.newUri(activity.contentResolver, name, uri)
         val chooser = Intent.createChooser(send, null)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         activity.startActivity(chooser)

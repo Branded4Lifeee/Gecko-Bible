@@ -2,6 +2,7 @@
 """The pictures on the home screen widgets.
 
     python3 tool/make_widget_art.py      # rewrites android_res/drawable-nodpi/
+                                         # and assets/widget_looks/piece_*.webp
 
 The "art" look is cut from the app's icon artwork; the "engraving" look from
 Doré engravings that ship inside the app (assets/art/hero/). Needs Pillow and
@@ -15,6 +16,9 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "android_res/drawable-nodpi"
+# The few pictures that the shared verse picture draws again in the app itself.
+PIECES = ROOT / "assets/widget_looks"
+SHARED = {"art_cross": "cross", "engraving_verse": "engraving", "initial": "initial"}
 SOURCE = ROOT / "tool/icon/source.png"
 ENGRAVINGS = ROOT / "assets/art/hero"
 
@@ -37,6 +41,8 @@ def ramp(length, start, end):
 
 def save(image, name):
     image.save(OUT / f"gw_{name}.webp", quality=84, method=6)
+    if name in SHARED:
+        image.save(PIECES / f"piece_{SHARED[name]}.webp", quality=84, method=6)
 
 
 def cut(source, box, name, *, right=None, left=None, top=None):

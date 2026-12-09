@@ -60,6 +60,16 @@ class ReaderScreen extends StatefulWidget {
 }
 
 class ReaderScreenState extends State<ReaderScreen> {
+  /// From this width the study of the tapped verse stays open beside the
+  /// chapter, as on a tablet held wide. Narrower, it unfolds under the verse.
+  static const twoPanes = 900.0;
+
+  /// The widest the text is set, so that lines stay easy to follow.
+  static const _widest = 720.0;
+
+  /// The width the study panel takes beside the text.
+  static const _sideWidth = 420.0;
+
   late Passage passage;
   late List<Verse> verses;
 
@@ -365,53 +375,145 @@ class ReaderScreenState extends State<ReaderScreen> {
           TourTarget(id: 'more', child: _menu()),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (settings.showMap)
-            ChapterMap(
-              places: places,
-              inView: inView,
-              onOpen: _openName,
-              onClose: () => _showMap(false),
-            ),
-          if (_trail.isNotEmpty) _wayBack(),
-          Expanded(
-            key: pageKey,
-            child: TourTarget(
-              id: 'page',
-              // The first reports the size of a page, the second its scrolling.
-              child: NotificationListener<ScrollMetricsNotification>(
-                onNotification: (n) => _scrolled(n.metrics, n.depth),
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (n) {
-                    _look();
-                    return _scrolled(n.metrics, n.depth);
+      body: _arranged(context),
+    );
+  }
+
+  /// The chapter, with the study of a verse beside it where there is room.
+  Widget _arranged(BuildContext context) {
+    final chapter = _chapter(context);
+    if (MediaQuery.sizeOf(context).width < twoPanes) return chapter;
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: chapter),
+        VerticalDivider(width: 1, color: scheme.outlineVariant),
+        SizedBox(
+          width: _sideWidth,
+          child: ColoredBox(
+            color: scheme.surfaceContainerLowest,
+            child: _side(context),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The study of the verse that was tapped, or a word on how to open it.
+  Widget _side(BuildContext context) {
+    final theme = Theme.of(context);
+    final number = unfolded;
+    if (number == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.touch_app_outlined,
+                size: 40,
+                color: theme.colorScheme.outline,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Tap a verse',
+                style: theme.textTheme.titleMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Its words, notes, links and commentary open here, beside '
+                'the chapter.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final book = widget.repository.book(passage.book).name;
+    return ListView(
+      key: const ValueKey('study-pane'),
+      padding: EdgeInsets.fromLTRB(
+        12,
+        12,
+        12,
+        MediaQuery.paddingOf(context).bottom + 16,
+      ),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+          child: Text(
+            '$book ${passage.chapter}:$number',
+            style: galleryTitle(context, 20),
+          ),
+        ),
+        // The same panel as under a verse, kept as the reader moves between
+        // verses so that the chosen layer stays.
+        ListenableBuilder(
+          listenable: widget.userData,
+          builder: (context, _) => LivingPanel(
+            repository: widget.repository,
+            passage: Passage(passage.book, passage.chapter, number),
+            userData: widget.userData,
+            onGo: follow,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _chapter(BuildContext context) {
+    final settings = widget.settings;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (settings.showMap)
+          ChapterMap(
+            places: places,
+            inView: inView,
+            onOpen: _openName,
+            onClose: () => _showMap(false),
+          ),
+        if (_trail.isNotEmpty) _wayBack(),
+        Expanded(
+          key: pageKey,
+          child: TourTarget(
+            id: 'page',
+            // The first reports the size of a page, the second its scrolling.
+            child: NotificationListener<ScrollMetricsNotification>(
+              onNotification: (n) => _scrolled(n.metrics, n.depth),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (n) {
+                  _look();
+                  return _scrolled(n.metrics, n.depth);
+                },
+                child: GestureDetector(
+                  onHorizontalDragEnd: (details) {
+                    final speed = details.primaryVelocity ?? 0;
+                    if (speed.abs() < 300) return;
+                    final next = widget.repository.adjacent(
+                      passage,
+                      speed < 0 ? 1 : -1,
+                    );
+                    if (next != null) open(next);
                   },
-                  child: GestureDetector(
-                    onHorizontalDragEnd: (details) {
-                      final speed = details.primaryVelocity ?? 0;
-                      if (speed.abs() < 300) return;
-                      final next = widget.repository.adjacent(
-                        passage,
-                        speed < 0 ? 1 : -1,
-                      );
-                      if (next != null) open(next);
-                    },
-                    child: ListenableBuilder(
-                      listenable: Listenable.merge([
-                        widget.userData,
-                        widget.player,
-                      ]),
-                      builder: (context, _) => _page(context),
-                    ),
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([
+                      widget.userData,
+                      widget.player,
+                    ]),
+                    builder: (context, _) => _page(context),
                   ),
                 ),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -485,6 +587,7 @@ class ReaderScreenState extends State<ReaderScreen> {
   Widget _page(BuildContext context) {
     final settings = widget.settings;
     final art = _art();
+    final sideBySide = MediaQuery.sizeOf(context).width >= twoPanes;
     // After the text is laid out, see what is on screen.
     WidgetsBinding.instance.addPostFrameCallback((_) => _look());
     final marks = widget.userData.chapter(passage);
@@ -525,84 +628,91 @@ class ReaderScreenState extends State<ReaderScreen> {
         padding: EdgeInsets.only(
           bottom: MediaQuery.paddingOf(context).bottom + 16,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _heading(context),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (index, verse) in verses.indexed) ...[
-                    for (final placed in art[index] ?? const <PlacedArt>[])
-                      ArtBlock(
-                        repository: widget.repository,
-                        art: placed.art,
-                        onGo: follow,
-                        // The map takes the room a large picture would.
-                        compact: settings.showMap,
-                      ),
-                    _marked(
-                      index,
-                      VerseTile(
-                        key: verseKeys[index],
-                        verse: verse,
-                        textSize: settings.textSize,
-                        showOriginal: settings.showOriginal,
-                        highlighted: _reading
-                            ? index == widget.player.current
-                            : verse.number == passage.verse,
-                        mark: marks[verse.number] ?? const Mark(),
-                        beside: other[verse.number],
-                        besideName: beside?.short ?? '',
-                        setting: layout.of(verse.ord),
-                        inLines: layout.inLines,
-                        numberChars: numberChars,
-                        showNotes: settings.showNotes,
-                        notesOpen: notesOpen.contains(verse.ord),
-                        onNotes: () => setState(
-                          () => notesOpen.contains(verse.ord)
-                              ? notesOpen.remove(verse.ord)
-                              : notesOpen.add(verse.ord),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _widest),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _heading(context),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (index, verse) in verses.indexed) ...[
+                        for (final placed in art[index] ?? const <PlacedArt>[])
+                          ArtBlock(
+                            repository: widget.repository,
+                            art: placed.art,
+                            onGo: follow,
+                            // The map takes the room a large picture would.
+                            compact: settings.showMap,
+                          ),
+                        _marked(
+                          index,
+                          VerseTile(
+                            key: verseKeys[index],
+                            verse: verse,
+                            textSize: settings.textSize,
+                            showOriginal: settings.showOriginal,
+                            highlighted: _reading
+                                ? index == widget.player.current
+                                : verse.number == passage.verse ||
+                                      (sideBySide && verse.number == unfolded),
+                            mark: marks[verse.number] ?? const Mark(),
+                            beside: other[verse.number],
+                            besideName: beside?.short ?? '',
+                            setting: layout.of(verse.ord),
+                            inLines: layout.inLines,
+                            numberChars: numberChars,
+                            showNotes: settings.showNotes,
+                            notesOpen: notesOpen.contains(verse.ord),
+                            onNotes: () => setState(
+                              () => notesOpen.contains(verse.ord)
+                                  ? notesOpen.remove(verse.ord)
+                                  : notesOpen.add(verse.ord),
+                            ),
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(
+                                () => unfolded = unfolded == verse.number
+                                    ? null
+                                    : verse.number,
+                              );
+                            },
+                            panel: unfolded == verse.number && !sideBySide
+                                ? LivingPanel(
+                                    repository: widget.repository,
+                                    passage: Passage(
+                                      passage.book,
+                                      passage.chapter,
+                                      verse.number,
+                                    ),
+                                    userData: widget.userData,
+                                    onGo: follow,
+                                  )
+                                : null,
+                          ),
                         ),
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(
-                            () => unfolded = unfolded == verse.number
-                                ? null
-                                : verse.number,
-                          );
-                        },
-                        panel: unfolded == verse.number
-                            ? LivingPanel(
-                                repository: widget.repository,
-                                passage: Passage(
-                                  passage.book,
-                                  passage.chapter,
-                                  verse.number,
-                                ),
-                                userData: widget.userData,
-                                onGo: follow,
-                              )
-                            : null,
-                      ),
-                    ),
-                    for (final number in skipped[index] ?? const <int>[])
-                      OmittedNote(
-                        key: ValueKey('skipped.$number'),
-                        number: number,
-                        found: widget.repository.omittedText(
-                          Passage(passage.book, passage.chapter, number),
-                        ),
-                        textSize: settings.textSize,
-                      ),
-                  ],
-                ],
-              ),
+                        for (final number in skipped[index] ?? const <int>[])
+                          OmittedNote(
+                            key: ValueKey('skipped.$number'),
+                            number: number,
+                            found: widget.repository.omittedText(
+                              Passage(passage.book, passage.chapter, number),
+                            ),
+                            textSize: settings.textSize,
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+                _chapterBar(),
+              ],
             ),
-            _chapterBar(),
-          ],
+          ),
         ),
       ),
     );

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
+import '../data/study_share.dart';
 import '../data/user_data.dart';
-import '../device/device.dart';
 import '../settings.dart';
+import '../study/share_study.dart';
 import '../ui/panels.dart';
 import '../plans/plan_builder.dart';
 import '../ui/gallery.dart';
@@ -255,6 +256,16 @@ class ListsScreen extends StatelessWidget {
                   if (name != null) userData.createList(name);
                 },
               ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.download),
+                label: const Text('Open a study someone sent'),
+                onPressed: () => showOpenStudy(
+                  context,
+                  repository: repository,
+                  userData: userData,
+                ),
+              ),
             ],
           );
         },
@@ -316,15 +327,18 @@ class ListScreen extends StatelessWidget {
   );
 
   Widget _menu(BuildContext context, String name, List<ListItem> items) {
-    final device = DeviceScope.of(context);
     final chapters = listChapters(repository, items);
     final choices = <String, Future<void> Function()>{
       'Rename': () async {
         final next = await askName(context, 'Rename list', name: name);
         if (next != null) userData.renameList(list, next);
       },
-      if (items.isNotEmpty && device != null)
-        'Share': () => device.share(listText(repository, name, items)),
+      if (items.isNotEmpty)
+        'Share': () => showShareStudy(
+          context,
+          repository: repository,
+          study: Study.fromList(name, items),
+        ),
       if (chapters.isNotEmpty)
         'Make a plan': () async {
           await Navigator.of(context).push<void>(

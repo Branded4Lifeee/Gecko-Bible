@@ -141,7 +141,7 @@ All 216,365 cross-references, drawn at once: the line is the Bible from Genesis 
 
 ## In the next update
 
-Eight things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
+Thirteen things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
 
 - **Book guides**: all 232 books, each with who wrote it, an outline you can tap, verses to know and one thing to look for
 - **The Old Testament in the New**: 274 quotations and 146 echoes, found by comparing the texts word for word
@@ -151,6 +151,11 @@ Eight things are finished and waiting to be published. The [website](https://gho
 - **Your Bible at a glance**: every chapter as a square, lit as you read it
 - **Learn Hebrew and Greek**: both alphabets, and flashcards for the 120 words each language uses most
 - **Josephus**: his Antiquities, Jewish War, Against Apion and Life, in 32 books numbered as he numbered them, with the translator's notes linked to the Bible passages they name
+- **Share a study**: a reading list or your notes as text, a file, a PDF or a one-line code, and a way to open one someone sent
+- **Find by meaning**: search that finds verses close in meaning to what you type, on your phone
+- **Bibles in other languages**: Spanish, German, French, Italian and Vietnamese, public domain, beside the main text
+- **Pictures like your widget**: a verse shared as a picture comes out in the look you chose for the verse widget
+- **Two panes on a tablet**: a verse's study panel opens beside the chapter on a wide screen
 
 ## The books
 

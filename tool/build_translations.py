@@ -1,10 +1,15 @@
-"""Build assets/translations.db.gz, the older English translations that can be
-read beside the main text.
+"""Build assets/translations.db.gz, the older English translations and the
+public-domain Bibles in other languages that can be read beside the main text.
 
 Usage: python3 tool/build_translations.py <sources-dir>
-The directory holds eng-kjv2006/ and eng-asv/, the unzipped eBible USFM files.
-Prints where their verse numbers differ from the main text's. Standard library
-only.
+The directory holds the unzipped eBible USFM files, one folder for each edition
+named in EDITIONS below. Prints where their verse numbers differ from the main
+text's. Standard library only.
+
+The English ones are kept whole, because the King James fills in the verses the
+main text skips. The others must line up with the main text, whose verse
+numbers are the English ones: a chapter that does not is left out (see
+`aligned`) rather than shown under the wrong verses.
 """
 
 import gzip
@@ -19,8 +24,35 @@ from build_db import BOOKS, parse_usfm
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# (code in the app, folder). Only the Old and New Testament are taken.
-EDITIONS = (("kjv", "eng-kjv2006"), ("asv", "eng-asv"))
+# (code in the app, folder, held to the main text's verse numbers). Only the Old
+# and New Testament are taken.
+EDITIONS = (
+    ("kjv", "eng-kjv2006", False),
+    ("asv", "eng-asv", False),
+    ("spanish", "spaRV1909", True),
+    ("german", "deu1912", True),
+    ("french", "fraLSG", True),
+    ("italian", "ita1927", True),
+    ("vietnamese", "vie1934", True),
+)
+
+
+def aligned(book, found, wanted):
+    """The verses of a chapter in the main text's numbering, or None.
+
+    [found] is the edition's verse numbers and texts, [wanted] the main text's
+    numbers. Where the edition counts a Psalm's title as one or two verses, as
+    the Hebrew does, every number is moved back. A chapter that still has some
+    verse the main text has missing, or runs on past where the main text ends,
+    is numbered another way, and is dropped.
+    """
+    most = max(wanted) if wanted else 0
+    over = max(found) - most if found else 0
+    if book == "PSA" and over in (1, 2) and min(found) == 1:
+        found = {n - over: t for n, t in found.items() if n > over}
+    if not wanted <= set(found) or (found and max(found) > most):
+        return None
+    return found
 
 
 def main(sources):
@@ -35,9 +67,9 @@ def main(sources):
             "number INTEGER, text TEXT, "
             "PRIMARY KEY(code, book, chapter, number)) WITHOUT ROWID"
         )
-        for code, folder in EDITIONS:
+        for code, folder, held in EDITIONS:
             count = 0
-            missing, extra = [], []
+            missing, extra, dropped = [], [], []
             for book_id, (usfm, _, section, _) in enumerate(BOOKS, 1):
                 if section == "Apocrypha":
                     continue
@@ -49,13 +81,9 @@ def main(sources):
                         number = int(re.match(r"\d+", label).group())
                         # Paragraph marks belong to the printed page.
                         text = " ".join(text.replace("¶", " ").split())
-                        if text:
+                        # Psalm titles are not wanted in another language.
+                        if text and (number or not held):
                             found[number] = f"{found.get(number, '')} {text}".strip()
-                    db.executemany(
-                        "INSERT INTO verse VALUES(?,?,?,?,?)",
-                        [(code, book_id, chapter, n, t) for n, t in found.items()],
-                    )
-                    count += len(found)
                     wanted = {
                         int(re.match(r"\d+", label).group())
                         for (label,) in theirs.execute(
@@ -63,9 +91,22 @@ def main(sources):
                             (book_id, chapter),
                         )
                     }
+                    if held:
+                        wanted.discard(0)
+                        found = aligned(usfm, found, wanted)
+                        if found is None:
+                            dropped.append((usfm, chapter))
+                            continue
+                    db.executemany(
+                        "INSERT INTO verse VALUES(?,?,?,?,?)",
+                        [(code, book_id, chapter, n, t) for n, t in found.items()],
+                    )
+                    count += len(found)
                     missing += [(usfm, chapter, n) for n in sorted(wanted - set(found))]
                     extra += [(usfm, chapter, n) for n in sorted(set(found) - wanted)]
             print(f"{code}: {count} verses")
+            if held:
+                print(f"  chapters left out: {len(dropped)} {dropped[:12]}")
             print(f"  in the main text only: {len(missing)} {missing[:12]}")
             print(f"  in this one only: {len(extra)} {extra[:24]}")
         db.commit()

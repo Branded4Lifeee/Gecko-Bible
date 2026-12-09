@@ -6,6 +6,7 @@ import 'data/user_data.dart';
 import 'device/device.dart';
 import 'home_widgets/home_widgets.dart';
 import 'settings.dart';
+import 'settings_scope.dart';
 import 'shell.dart';
 import 'stories/picture_store.dart';
 import 'theme.dart';
@@ -64,8 +65,10 @@ class GeckoBibleApp extends StatelessWidget {
         listenable: settings,
         builder: (context, _) => MaterialApp(
           // Above every page, so that art anywhere finds its downloads.
-          builder: (context, child) =>
-              Pictures(store: pictureStore, child: child!),
+          builder: (context, child) => SettingsScope(
+            settings: settings,
+            child: Pictures(store: pictureStore, child: child!),
+          ),
           debugShowCheckedModeBanner: false,
           title: 'Gecko Bible',
           themeMode: switch (settings.appearance) {

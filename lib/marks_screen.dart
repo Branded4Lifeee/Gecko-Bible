@@ -4,12 +4,14 @@ import 'ui/gallery.dart';
 
 import 'data/backup_actions.dart';
 import 'data/bible_repository.dart';
+import 'data/study_share.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
 import 'settings.dart';
 import 'study/mark_bar.dart';
 import 'study/paths_content.dart';
 import 'study/paths_screen.dart';
+import 'study/share_study.dart';
 import 'ui/panels.dart';
 
 /// Every highlight, bookmark, note and study answer. Pops with the chosen
@@ -60,6 +62,40 @@ class _MarksScreenState extends State<MarksScreen> {
       title: 'Notes and highlights',
       art: heroArt(44),
       actions: [
+        PopupMenuButton<String>(
+          tooltip: 'Share notes',
+          icon: const Icon(Icons.ios_share),
+          onSelected: (choice) {
+            if (choice == 'share') {
+              showShareStudy(
+                context,
+                repository: widget.repository,
+                study: Study.fromMarks(folder ?? 'My notes', marks),
+              );
+            } else {
+              showOpenStudy(
+                context,
+                repository: widget.repository,
+                userData: widget.userData,
+              );
+            }
+          },
+          itemBuilder: (_) => [
+            if (marks.any(
+              (each) => each.$2.note.isNotEmpty || each.$2.highlight != null,
+            ))
+              PopupMenuItem(
+                value: 'share',
+                child: Text(
+                  folder == null ? 'Share my notes' : 'Share "$folder"',
+                ),
+              ),
+            const PopupMenuItem(
+              value: 'open',
+              child: Text('Open a study someone sent'),
+            ),
+          ],
+        ),
         PopupMenuButton<BackupWay>(
           tooltip: 'Back up and restore',
           icon: const Icon(Icons.settings_backup_restore),

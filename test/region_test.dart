@@ -46,7 +46,10 @@ void main() {
 
     repository.inUk = true;
 
-    expect(repository.translations, [Translation.asv]);
+    expect(repository.translations, [
+      for (final each in Translation.values)
+        if (each != Translation.kjv) each,
+    ]);
     expect(repository.translated(Translation.kjv, john), isEmpty);
     expect(repository.translated(Translation.asv, john), isNotEmpty);
     // Every book and the main text are there as anywhere else.

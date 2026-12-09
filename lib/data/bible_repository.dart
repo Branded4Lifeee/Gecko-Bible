@@ -155,10 +155,17 @@ class CrossReference {
   final String preview;
 }
 
-/// An older English translation that can be read beside the main text.
+/// A translation that can be read beside the main text: an older English one,
+/// or a public-domain Bible in another language. The language ones follow the
+/// main text's verse numbers; chapters numbered another way are left out.
 enum Translation {
   kjv('KJV', 'King James'),
-  asv('ASV', 'American Standard');
+  asv('ASV', 'American Standard'),
+  spanish('RV 1909', 'Spanish: Reina-Valera 1909'),
+  german('Luther 1912', 'German: Luther 1912'),
+  french('LSG 1910', 'French: Louis Segond 1910'),
+  italian('Riveduta 1927', 'Italian: Riveduta 1927'),
+  vietnamese('Vietnamese', 'Vietnamese: Cadman');
 
   const Translation(this.short, this.title);
 
@@ -212,7 +219,7 @@ class BibleRepository {
   static const topicsVersion = 1;
 
   /// Bump when translations.db.gz changes.
-  static const translationsVersion = 1;
+  static const translationsVersion = 2;
 
   /// Bump when either bundled database changes so devices unpack the new copy.
   static const contentVersion = 12;

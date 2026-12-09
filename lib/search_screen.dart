@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'compare/compare_screen.dart';
 import 'compare/parallels.dart';
 import 'data/bible_repository.dart';
+import 'data/meaning.dart';
 import 'data/study_repository.dart';
 import 'data/user_data.dart';
 import 'guide/guide_content.dart';
@@ -17,10 +18,18 @@ import 'ui/urgent_help.dart';
 /// stories told twice, dictionary entries, the reader's notes and verses.
 /// Pops with the chosen [Passage]. Nothing typed here is saved or sent.
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key, required this.repository, this.userData});
+  const SearchScreen({
+    super.key,
+    required this.repository,
+    this.userData,
+    this.meaning = MeaningIndex.shared,
+  });
 
   final BibleRepository repository;
   final UserData? userData;
+
+  /// How the verses closest in meaning are found. Null where they cannot be.
+  final Future<MeaningIndex?> Function() meaning;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -56,6 +65,9 @@ class _SearchScreenState extends State<SearchScreen> {
   var entries = <DictionaryEntry>[];
   var notes = <(Passage, Mark)>[];
 
+  /// Verses whose meaning is close to what was typed.
+  var nearby = <MeaningHit>[];
+
   /// Null until the verses have been searched for this query.
   List<SearchResult>? verses;
   var total = 0;
@@ -76,6 +88,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final long = query.length >= 3;
     expanded.clear();
     verses = null;
+    nearby = [];
     goTo = repository.reference(query);
     urgent = needsUrgentHelp(query);
     moods = matchFeelings(query);
@@ -121,12 +134,42 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
+  /// Finds the verses closest in meaning, which takes a moment the first time
+  /// while the file is read. A phrase in quotes is looked for as it is, so is
+  /// not looked for by meaning.
+  Future<void> _findMeaning() async {
+    final asked = query;
+    if (asked.length < 3 || goTo != null || asked.contains('"')) return;
+    final index = await widget.meaning();
+    if (index == null || !mounted || asked != query) return;
+    setState(() {
+      nearby = index.find(
+        asked,
+        limit: 12,
+        allow: switch (scope) {
+          'All' => null,
+          _ => {
+            for (final book in repository.books)
+              if (switch (scope) {
+                'Later writings' => !_main.contains(book.section),
+                _ => book.section == scope,
+              })
+                book.id,
+          }.contains,
+        },
+      );
+    });
+  }
+
   void _typed(String text) {
     pause?.cancel();
     setState(() => _look(text));
     // Searching every verse waits until the typing stops.
     if (query.length >= 3 && goTo == null) {
-      pause = Timer(const Duration(milliseconds: 400), _findVerses);
+      pause = Timer(const Duration(milliseconds: 400), () {
+        _findVerses();
+        _findMeaning();
+      });
     }
   }
 
@@ -138,7 +181,10 @@ class _SearchScreenState extends State<SearchScreen> {
       return;
     }
     setState(() => _look(text));
-    if (query.isNotEmpty) _findVerses();
+    if (query.isNotEmpty) {
+      _findVerses();
+      _findMeaning();
+    }
   }
 
   void _go(Passage passage) => Navigator.of(context).pop(passage);
@@ -226,6 +272,23 @@ class _SearchScreenState extends State<SearchScreen> {
             () => _go(repository.reference(reference)!),
           ),
       ]),
+    ..._group('Close in meaning', [
+      // A verse that has the words is already listed with the verses.
+      for (final hit in nearby.where(
+        (hit) => !(verses ?? const <SearchResult>[]).any(
+          (found) =>
+              found.target.book == hit.passage.book &&
+              found.target.chapter == hit.passage.chapter &&
+              found.target.verse == hit.passage.verse,
+        ),
+      ))
+        _row(
+          _reference(hit.passage),
+          repository.verseText(hit.passage),
+          Icons.psychology_alt_outlined,
+          () => _go(hit.passage),
+        ),
+    ]),
     ..._group('People and places', [
       for (final (name, uses) in names)
         _row(
@@ -337,6 +400,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   onSelected: (_) {
                     scope = each;
                     _findVerses();
+                    _findMeaning();
                   },
                 ),
               ),
@@ -373,8 +437,9 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       const SizedBox(height: 20),
       const Text(
-        'Type a reference, a name, a word or how you feel. Put a phrase in '
-        '"quotes" to keep it together.',
+        'Type a reference, a name, a word or how you feel. Or say what is on '
+        'your mind in your own words, and the verses closest in meaning come '
+        'up. Put a phrase in "quotes" to keep it together.',
       ),
     ],
   );

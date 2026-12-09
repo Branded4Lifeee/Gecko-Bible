@@ -22,6 +22,11 @@ class Device {
   Future<void> sharePicture(String name) =>
       channel.invokeMethod<void>('sharePicture', {'name': name});
 
+  /// Opens the phone's list of apps to send the file of that [name] in the
+  /// app's share folder to. [type] is its kind, such as application/pdf.
+  Future<void> shareFile(String name, String type) =>
+      channel.invokeMethod<void>('shareFile', {'name': name, 'type': type});
+
   /// Asks where to keep a new file and writes it. False if the reader backed
   /// out.
   Future<bool> saveFile(String name, String text) async =>

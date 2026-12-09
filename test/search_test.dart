@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
+import 'package:gecko_bible/data/meaning.dart';
 import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/search_screen.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -9,10 +13,20 @@ import 'test_repository.dart';
 
 void main() {
   late BibleRepository repository;
-  setUpAll(() => repository = openTestRepository());
+  late MeaningIndex? meaning;
+  setUpAll(() async {
+    repository = openTestRepository();
+    meaning = await MeaningIndex.load(
+      (path) async => ByteData.sublistView(File(path).readAsBytesSync()),
+    );
+  });
   tearDownAll(() => repository.close());
 
-  Future<void> pump(WidgetTester tester, [UserData? userData]) async {
+  Future<void> pump(
+    WidgetTester tester, [
+    UserData? userData,
+    Future<MeaningIndex?> Function()? find,
+  ]) async {
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -21,6 +35,7 @@ void main() {
         home: SearchScreen(
           repository: repository,
           userData: userData ?? UserData(sqlite3.openInMemory()),
+          meaning: find ?? () async => meaning,
         ),
       ),
     );
@@ -66,5 +81,85 @@ void main() {
     await type(tester, 'Enoch');
     expect(find.widgetWithText(ActionChip, '1 Enoch'), findsOneWidget);
     expect(find.text('Told side by side'), findsNothing);
+  });
+
+  testWidgets('what is on a person\'s mind finds verses close in meaning', (
+    tester,
+  ) async {
+    await pump(tester);
+    await type(tester, 'I am afraid about tomorrow');
+    expect(find.text('Close in meaning'), findsOneWidget);
+    expect(find.text('Matthew 6:34'), findsOneWidget);
+    // A tap goes to the verse.
+    await tester.tap(find.text('Matthew 6:34'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
+    'a verse that has the words is listed once, not again by meaning',
+    (tester) async {
+      await pump(tester);
+      await type(tester, 'Jesus wept');
+      expect(find.text('John 11:35'), findsOneWidget);
+    },
+  );
+
+  testWidgets('words that mean nothing here find nothing by meaning', (
+    tester,
+  ) async {
+    await pump(tester);
+    await type(tester, 'asdfgh qwerty zxcv');
+    expect(find.text('Close in meaning'), findsNothing);
+  });
+
+  testWidgets(
+    'a phrase in quotes and a reference are not looked up by meaning',
+    (tester) async {
+      await pump(tester);
+      await type(tester, '"in the beginning"');
+      expect(find.text('Close in meaning'), findsNothing);
+      await type(tester, 'John 3:16');
+      expect(find.text('Close in meaning'), findsNothing);
+    },
+  );
+
+  testWidgets('the shelf chosen limits what is found by meaning', (
+    tester,
+  ) async {
+    await pump(tester);
+    await type(tester, 'how to pray');
+    expect(find.text('Close in meaning'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Old Testament'));
+    await tester.pumpAndSettle();
+    // Every reference listed under it is in the Old Testament.
+    final old = {
+      for (final book in repository.books)
+        if (book.section == 'Old Testament') book.name,
+    };
+    final shown = tester
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((tile) => tile.title)
+        .whereType<Text>()
+        .map((text) => text.data ?? '')
+        .where((name) => RegExp(r'^[\w ]+ \d+:\d+$').hasMatch(name))
+        .toList();
+    expect(shown, isNotEmpty);
+    expect(
+      shown.every(
+        (name) => old.contains(name.replaceFirst(RegExp(r' \d+:\d+$'), '')),
+      ),
+      isTrue,
+      reason: shown.join(', '),
+    );
+  });
+
+  testWidgets('where the file cannot be read, search still works', (
+    tester,
+  ) async {
+    await pump(tester, null, () async => null);
+    await type(tester, 'anxious');
+    expect(find.text('If you feel anxious'), findsOneWidget);
+    expect(find.text('Close in meaning'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }

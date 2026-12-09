@@ -23,10 +23,16 @@ class MarkBar extends StatelessWidget {
     required this.userData,
     required this.passage,
     required this.quote,
+    this.original,
+    this.language,
   });
 
   final UserData userData;
   final Passage passage;
+
+  /// The verse in Hebrew, Aramaic or Greek, drawn on its picture.
+  final String? original;
+  final OriginalLanguage? language;
 
   /// The verse with its reference, as copied or shared.
   final String quote;
@@ -144,6 +150,8 @@ class MarkBar extends StatelessWidget {
                         builder: (_) => VersePictureScreen(
                           verse: verse,
                           reference: reference,
+                          original: original,
+                          language: language,
                           device: device,
                         ),
                       ),
