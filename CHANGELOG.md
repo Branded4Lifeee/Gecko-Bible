@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.35.0 (2026-12-09)
+- Reading focus: a switch at the top of the reading display sheet shows just the words. The original-language line, the other translation, the engravings, the footnote marks, the notes about skipped verses and the map all step aside. Your other choices are kept and come back when you turn it off.
+- Atlas in motion: Study, Maps has a new "Atlas in motion" page. A slider and a play button carry you through the Bible, and each place appears on the map at the verse that first names it, with the newest one named and a tap to open it. About 900 places, all offline.
+- Verse to learn widget: a fourth home screen widget shows a verse you are learning by heart, the ones due today first, in the same four looks as the verse of the day. A button steps to the next verse, the corner says how many are due, and a tap opens Learn by heart. Add it from Mine, Home screen widgets.
+- Find people, places and words by meaning: search now also suggests people, places and dictionary entries close in meaning to what you type, such as a king who built the temple. They are worked out on your phone the first time you search, which takes about a second, and nothing you type leaves it.
+
 ## 0.34.0 (2026-12-09)
 - Feasts and seasons: a new page in Study lists the coming feasts of the church year (Advent, Christmas, Epiphany, Ash Wednesday, Palm Sunday, Maundy Thursday, Good Friday, Easter, Ascension, Pentecost, Trinity Sunday) and of the Jewish year (Purim, Passover, Shavuot, Rosh Hashanah, Yom Kippur, Sukkot, Hanukkah), with the date, a few plain sentences about each and readings you can open. Today shows the next one when it is within two weeks. Jewish dates come from the fixed Hebrew calendar and begin at sundown the evening before; Easter is the Western date.
 - Told again: a new page in Study gathers 30 stories and passages that are told more than once: in the Bible (David's census in Samuel and Chronicles, Hezekiah and the Assyrians, Psalm 18 and 2 Samuel 22), in books left out of it (the Flood in Jubilees and 1 Enoch) and by Josephus (the census under Quirinius, John the Baptist, Theudas, the death of Herod Agrippa, the burning of the temple). Each opens beside its other tellings, and a tap switches the lower pane between them.

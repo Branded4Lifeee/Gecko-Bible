@@ -4,13 +4,14 @@ import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
 import '../data/reading_plan.dart';
+import '../data/user_data.dart';
 import '../plans_screen.dart';
 import '../settings.dart';
 import 'daily_verses.dart';
 import 'widget_look.dart';
 
 /// What a tap on a home screen widget asks the app to show.
-enum WidgetOpen { passage, resume, today }
+enum WidgetOpen { passage, resume, today, memory }
 
 class WidgetTarget {
   const WidgetTarget(this.open, [this.passage]);
@@ -132,6 +133,47 @@ List<Map<String, Object>> verseCards(BibleRepository repository) {
   ];
 }
 
+/// How many verses being learned are handed over, the soonest due first.
+const _memoryVerses = 12;
+
+/// The verses being learned by heart, each as the verse widget draws a verse.
+/// [due] is the day each comes round, as a [dayNumber].
+List<Map<String, Object>> memoryCards(
+  BibleRepository repository,
+  UserData userData,
+) {
+  final cards = <Map<String, Object>>[];
+  for (final memory in userData.memories()) {
+    final passage = memory.passage;
+    final verse = passage.verse;
+    if (verse == null) continue;
+    final text = repository.verseText(passage).trim();
+    if (text.isEmpty) continue;
+    final shown = standAlone(text);
+    final (:initial, :rest) = illuminate(shown);
+    cards.add({
+      'ref':
+          '${repository.book(passage.book).name} '
+          '${passage.chapter}:$verse',
+      'text': shown,
+      'initial': initial,
+      'rest': rest,
+      'original': _original(
+        repository,
+        Passage(passage.book, passage.chapter),
+        verse,
+        verse,
+      ),
+      'book': passage.book,
+      'chapter': passage.chapter,
+      'verse': verse,
+      'due': memory.due,
+    });
+    if (cards.length == _memoryVerses) break;
+  }
+  return cards;
+}
+
 Map<String, Object> _resumeCard(BibleRepository repository, Settings settings) {
   final passage = settings.lastPassage;
   final book = repository.book(passage.book);
@@ -226,12 +268,15 @@ Map<String, Object> _dayCard(
 /// widgets never read the database; they show what was last handed over.
 /// Talks to android_kotlin/MainActivity.kt and Widgets.kt.
 class HomeWidgets {
-  HomeWidgets(this.repository, this.settings);
+  HomeWidgets(this.repository, this.settings, {this.userData});
 
   static const channel = MethodChannel('gecko/widgets');
 
   final BibleRepository repository;
   final Settings settings;
+
+  /// Where the verses being learned are kept; without it none are shown.
+  final UserData? userData;
 
   late final _verses = verseCards(repository);
   String? _sent;
@@ -245,6 +290,7 @@ class HomeWidgets {
     'verses': _verses,
     'resume': _resumeCard(repository, settings),
     'plan': _planCard(repository, settings),
+    'memory': userData == null ? const [] : memoryCards(repository, userData!),
   };
 
   /// Cheap to call often: nothing is sent unless something changed.

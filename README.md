@@ -118,7 +118,7 @@ Five tabs along the bottom: **Today**, **Read**, **Study**, **Library** and **Mi
 ### Keep what matters
 - Highlights, bookmarks and notes in folders, with a backup you can save and restore
 - Share any verse as words or as a picture
-- Three home screen widgets (verse of the day, continue reading, today's reading), each in four looks: book art, a manuscript page, original-language words or a Doré engraving
+- Four home screen widgets (verse of the day, continue reading, today's reading, a verse to learn), each in four looks: book art, a manuscript page, original-language words or a Doré engraving
 - **Offline downloads:** one page for the pictures and voices you want on your phone, with what each one takes up
 
 <p align="center">
@@ -159,7 +159,7 @@ Added in versions 0.30 to 0.33. The [website](https://ghostkrampus.github.io/Gec
 
 ## In the next update
 
-Eleven things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
+Fifteen things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
 
 - **Feasts and seasons**: the coming church and Jewish feasts, with the date, a few plain sentences and readings
 - **Told again**: 30 stories told more than once, in the Bible, in other books and by Josephus, opened beside each other
@@ -172,6 +172,10 @@ Eleven things are finished and waiting to be published. The [website](https://gh
 - **Find books by meaning**: search suggests books close in meaning to what you type
 - **Ready-made studies**: ten studies on the website, to add with a code
 - **Booklet**: a study as half-size pages to print and fold
+- **Reading focus**: a switch that shows just the words
+- **Atlas in motion**: the Bible's places appearing on a map, in the order they are first named
+- **Verse to learn widget**: a fourth home screen widget for the verse you are learning by heart
+- **Find people, places and words by meaning**: search suggests names and dictionary entries close in meaning
 
 ## The books
 

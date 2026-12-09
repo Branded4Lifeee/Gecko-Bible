@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/data/meaning.dart';
+import 'package:gecko_bible/data/study_repository.dart';
 
 import 'test_repository.dart';
 
@@ -134,5 +135,50 @@ void main() {
     expect(first('a letter about a runaway slave'), 'Philemon');
     // A phrase with no meaning here finds nothing.
     expect(index.rankDocs('zzzqqq', docs), isEmpty);
+  });
+
+  test('people, places and dictionary entries are found by meaning', () async {
+    final items = <Object>[
+      ...repository.allNames(),
+      ...repository.study.dictionary('', limit: 100000),
+    ];
+    expect(items.length, greaterThan(8000));
+    final watch = Stopwatch()..start();
+    final docs = await index.embedAllInSteps([
+      for (final item in items)
+        switch (item) {
+          Name(:final name, :final summary) => '$name. $summary',
+          DictionaryEntry(:final term, :final body) =>
+            '$term. ${body.length > 260 ? body.substring(0, 260) : body}',
+          _ => '',
+        },
+    ]);
+    // Even without the phone's speed up this is a few seconds at most.
+    expect(watch.elapsed.inSeconds, lessThan(30));
+    // Something close to "a ruler who built a temple" is a king or a builder.
+    final found = index.rankDocs(
+      'the king who built the temple',
+      docs,
+      limit: 5,
+      least: 0.3,
+    );
+    expect(found, isNotEmpty);
+    final text = [
+      for (final (row, _) in found)
+        switch (items[row]) {
+          Name(:final name, :final summary) => '$name $summary',
+          DictionaryEntry(:final term, :final body) => '$term $body',
+          _ => '',
+        },
+    ].join(' ').toLowerCase();
+    expect(text, anyOf(contains('temple'), contains('king')));
+    // Working in steps gives what working all at once gives.
+    final few = [for (final item in items.take(50)) '$item'];
+    final once = index.embedAll(few);
+    final steps = await index.embedAllInSteps(few, step: 7);
+    expect(steps.weights, once.weights);
+    expect(steps.vectors, once.vectors);
+    // ignore: avoid_print
+    print('embedded ${items.length} in ${watch.elapsedMilliseconds} ms');
   });
 }

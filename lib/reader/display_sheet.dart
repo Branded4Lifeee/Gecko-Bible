@@ -24,6 +24,15 @@ class DisplaySheet extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           SwitchListTile(
+            title: const Text('Reading focus'),
+            subtitle: const Text(
+              'Just the words: no original language, other translation, '
+              'art, footnote marks or map',
+            ),
+            value: settings.focusReading,
+            onChanged: (value) => settings.focusReading = value,
+          ),
+          SwitchListTile(
             title: const Text('Original language'),
             subtitle: const Text('Hebrew, Aramaic or Greek under each verse'),
             value: settings.showOriginal,

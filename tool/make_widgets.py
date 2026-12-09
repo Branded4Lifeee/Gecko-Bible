@@ -113,7 +113,11 @@ KINDS = {
     "verse": ("Verse of the day", "A new verse each day", "VerseWidget"),
     "continue": ("Continue reading", "Return to where you left off", "ContinueWidget"),
     "plan": ("Today's reading", "The next day of your reading plan", "PlanWidget"),
+    "memory": ("Verse to learn", "A verse you are learning by heart", "MemoryWidget"),
 }
+
+# A widget laid out like another: the verse to learn is drawn as a verse.
+SHAPE = {"memory": "verse"}
 
 OPEN_FIRST = "Open Gecko Bible to fill this in"
 
@@ -761,7 +765,7 @@ class Theme:
 
 def layout(theme, look, kind, words, preview=False):
     parts = Theme(theme, words, preview)
-    children = getattr(parts, f"{look}_{kind}")()
+    children = getattr(parts, f"{look}_{SHAPE.get(kind, kind)}")()
     rows = "\n\n".join(indent(child, 4) for child in children)
     return f"""<FrameLayout {ANDROID}
     android:id="@android:id/background"
@@ -817,6 +821,7 @@ EMPTY = {
     "continue": {"gw_title": "Gecko Bible", "gw_detail": "@string/gw_open_first"},
     "plan": {"gw_title": "Gecko Bible", "gw_detail": "@string/gw_open_first",
              "gw_readings": ""},
+    "memory": {"gw_text": "@string/gw_open_first"},
 }
 
 
@@ -833,6 +838,8 @@ def empty(look, kind):
 SAMPLE = {
     "verse": {"gw_text": "@string/gw_sample_verse", "gw_ref": "Psalm 119:105",
               "gw_original": "@string/gw_sample_original"},
+    "memory": {"gw_text": "@string/gw_sample_verse", "gw_ref": "Psalm 119:105  \u00b7  due today",
+               "gw_original": "@string/gw_sample_original"},
     "continue": {"gw_title": "John", "gw_detail": "Chapter 3 of 21",
                  "gw_number": "3", "percent": 14},
     "plan": {"gw_title": "John in 21 days", "gw_detail": "Day 3 of 21",
@@ -933,7 +940,7 @@ def resources():
 
 def receiver(kind, name):
     actions = ["android.appwidget.action.APPWIDGET_UPDATE"]
-    if kind == "verse":
+    if kind in ("verse", "memory"):
         # A changed clock can change which day's verse is due.
         actions += ["android.intent.action.TIME_SET",
                     "android.intent.action.TIMEZONE_CHANGED"]

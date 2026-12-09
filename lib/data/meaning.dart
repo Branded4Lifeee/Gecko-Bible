@@ -181,17 +181,40 @@ class MeaningIndex {
   /// Works out the phrase of each of [texts], to be searched with [rankDocs].
   /// This is quick enough to do on the phone for a few hundred paragraphs.
   MeaningDocs embedAll(List<String> texts) {
-    final vectors = Int8List(texts.length * dims);
-    final weights = List<double>.filled(texts.length, 0);
-    for (final (row, text) in texts.indexed) {
-      final made = _phrase(text);
+    final docs = MeaningDocs._(
+      Int8List(texts.length * dims),
+      List<double>.filled(texts.length, 0),
+    );
+    _embedRows(texts, docs, 0, texts.length);
+    return docs;
+  }
+
+  /// Like [embedAll] for thousands of paragraphs: it works in steps and lets
+  /// the screen draw between them, so typing is never held up.
+  Future<MeaningDocs> embedAllInSteps(
+    List<String> texts, {
+    int step = 300,
+  }) async {
+    final docs = MeaningDocs._(
+      Int8List(texts.length * dims),
+      List<double>.filled(texts.length, 0),
+    );
+    for (var from = 0; from < texts.length; from += step) {
+      _embedRows(texts, docs, from, min(from + step, texts.length));
+      await Future<void>.delayed(Duration.zero);
+    }
+    return docs;
+  }
+
+  void _embedRows(List<String> texts, MeaningDocs docs, int from, int to) {
+    for (var row = from; row < to; row++) {
+      final made = _phrase(texts[row]);
       if (made == null) continue;
-      weights[row] = made.$2;
+      docs.weights[row] = made.$2;
       for (var d = 0; d < dims; d++) {
-        vectors[row * dims + d] = made.$1[d];
+        docs.vectors[row * dims + d] = made.$1[d];
       }
     }
-    return MeaningDocs._(vectors, weights);
   }
 
   /// The places in [docs] closest in meaning to [query] as (row, closeness),

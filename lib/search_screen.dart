@@ -72,6 +72,12 @@ class _SearchScreenState extends State<SearchScreen> {
   var nearbyBooks = <Book>[];
   MeaningDocs? _bookDocs;
 
+  /// People, places and dictionary entries worked out by meaning, the first
+  /// time they are needed. The list holds each [Name] or [DictionaryEntry] in
+  /// the same order as the paragraphs.
+  Future<(MeaningDocs, List<Object>)>? _entryDocs;
+  var nearbyEntries = <Object>[];
+
   /// Null until the verses have been searched for this query.
   List<SearchResult>? verses;
   var total = 0;
@@ -93,6 +99,7 @@ class _SearchScreenState extends State<SearchScreen> {
     expanded.clear();
     verses = null;
     nearby = [];
+    nearbyEntries = [];
     goTo = repository.reference(query);
     urgent = needsUrgentHelp(query);
     moods = matchFeelings(query);
@@ -172,6 +179,51 @@ class _SearchScreenState extends State<SearchScreen> {
           }.contains,
         },
       );
+    });
+    await _findEntries(index);
+  }
+
+  Future<(MeaningDocs, List<Object>)> _embedEntries(MeaningIndex index) async {
+    final items = <Object>[
+      ...repository.allNames(),
+      ...repository.study.dictionary('', limit: 100000),
+    ];
+    final texts = [
+      for (final item in items)
+        switch (item) {
+          Name(:final name, :final summary) =>
+            '${name.replaceAll('_', ' ')}. $summary',
+          DictionaryEntry(:final term, :final body) =>
+            '$term. ${body.length > 260 ? body.substring(0, 260) : body}',
+          _ => '',
+        },
+    ];
+    return (await index.embedAllInSteps(texts), items);
+  }
+
+  /// Adds the people, places and dictionary entries closest in meaning to the
+  /// words typed, once they have been worked out.
+  Future<void> _findEntries(MeaningIndex index) async {
+    final asked = query;
+    final (docs, items) = await (_entryDocs ??= _embedEntries(index));
+    if (!mounted || asked != query || scope != 'All') return;
+    setState(() {
+      nearbyEntries = [
+        for (final (row, _) in index.rankDocs(
+          asked,
+          docs,
+          limit: 6,
+          least: 0.5,
+        ))
+          if (!switch (items[row]) {
+            final Name name => names.any((each) => each.$1.id == name.id),
+            final DictionaryEntry entry => entries.any(
+              (each) => each.term == entry.term && each.source == entry.source,
+            ),
+            _ => false,
+          })
+            items[row],
+      ].take(4).toList();
     });
   }
 
@@ -317,6 +369,28 @@ class _SearchScreenState extends State<SearchScreen> {
         ],
       ),
     ],
+    ..._group('Names and entries close in meaning', [
+      for (final item in nearbyEntries)
+        switch (item) {
+          final Name name => _row(
+            name.name.replaceAll('_', ' '),
+            name.summary,
+            switch (name.kind) {
+              'Person' => Icons.person_outline,
+              'Place' => Icons.place_outlined,
+              _ => Icons.label_outline,
+            },
+            () => _visit(NameScreen(repository: repository, name: name)),
+          ),
+          final DictionaryEntry entry => _row(
+            '${entry.term}  ·  ${entry.source}',
+            entry.body,
+            Icons.menu_book_outlined,
+            () => _visit(DictionaryEntryScreen(entry: entry)),
+          ),
+          _ => const SizedBox.shrink(),
+        },
+    ]),
     ..._group('People and places', [
       for (final (name, uses) in names)
         _row(

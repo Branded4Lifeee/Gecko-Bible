@@ -24,6 +24,7 @@ import 'settings.dart';
 import 'stories/picture_store.dart';
 import 'stories/stories_screen.dart';
 import 'stories/story_data.dart';
+import 'memory/memory_screen.dart';
 import 'study/study_home.dart';
 import 'today/today_screen.dart';
 import 'tour/tour_overlay.dart';
@@ -212,6 +213,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (widget.showTour && !widget.settings.tourSeen) _tour = 0;
     WidgetsBinding.instance.addObserver(this);
     widget.settings.addListener(_syncWidgets);
+    widget.userData.addListener(_syncWidgets);
     player.addListener(_readingChanged);
     radio?.addListener(_radioChanged);
     klove.addListener(_kloveChanged);
@@ -239,6 +241,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void dispose() {
     widget.settings.removeListener(_syncWidgets);
+    widget.userData.removeListener(_syncWidgets);
     WidgetsBinding.instance.removeObserver(this);
     player.removeListener(_readingChanged);
     klove.removeListener(_kloveChanged);
@@ -344,6 +347,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         _show(_reader);
       case WidgetOpen.today:
         _show(_today);
+      case WidgetOpen.memory:
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => MemoryScreen(
+              repository: widget.repository,
+              userData: widget.userData,
+            ),
+          ),
+        );
     }
   }
 

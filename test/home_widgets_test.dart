@@ -116,6 +116,39 @@ void main() {
     ));
   });
 
+  test('the verses being learned are handed over soonest due first', () async {
+    final settings = await newSettings();
+    final userData = UserData(sqlite3.openInMemory());
+    final widgets = HomeWidgets(repository, settings, userData: userData);
+    // Nothing is learned yet, and without a store of them nothing is sent.
+    expect(widgets.content()['memory'], isEmpty);
+    expect(HomeWidgets(repository, settings).content()['memory'], isEmpty);
+
+    final day = DateTime(2026, 12, 8);
+    userData.learn(const Passage(58, 3, 16), now: day);
+    userData.learn(
+      const Passage(19, 23, 1),
+      now: day.add(const Duration(days: 2)),
+    );
+    final cards = widgets.content()['memory']! as List;
+    expect(cards, hasLength(2));
+    final first = cards.first as Map;
+    expect(first['ref'], 'John 3:16');
+    expect(first['text'], contains('For God so loved the world'));
+    expect(first['book'], 58);
+    expect(first['chapter'], 3);
+    expect(first['verse'], 16);
+    // The day it is due is a plain day number, as the widget compares it.
+    expect(first['due'], dayNumber(day));
+    expect((cards.last as Map)['due'], dayNumber(day) + 2);
+    expect((first['initial'] as String) + (first['rest'] as String), isNot(''));
+    // Only so many go to the widget.
+    for (var verse = 1; verse <= 20; verse++) {
+      userData.learn(Passage(19, 119, verse), now: day);
+    }
+    expect(widgets.content()['memory']! as List, hasLength(12));
+  });
+
   test('each widget keeps its own look and the words it needs', () async {
     final settings = await newSettings();
     final widgets = HomeWidgets(repository, settings);
@@ -123,6 +156,7 @@ void main() {
       'verse': 'art',
       'continue': 'art',
       'plan': 'art',
+      'memory': 'art',
     });
     settings.setWidgetLook(WidgetKind.resume, WidgetLook.words);
     settings.rememberPassage(const Passage(1, 1));
@@ -219,14 +253,15 @@ void main() {
       );
     }
 
-    Future<Settings> open(WidgetTester tester) async {
+    Future<Settings> open(WidgetTester tester, [UserData? kept]) async {
       final settings = await newSettings();
+      final userData = kept ?? UserData(sqlite3.openInMemory());
       await tester.pumpWidget(
         GeckoBibleApp(
           repository: repository,
           settings: settings,
-          userData: UserData(sqlite3.openInMemory()),
-          homeWidgets: HomeWidgets(repository, settings),
+          userData: userData,
+          homeWidgets: HomeWidgets(repository, settings, userData: userData),
         ),
       );
       await tester.pumpAndSettle();
@@ -272,6 +307,24 @@ void main() {
       native(tester);
       await open(tester);
       expect(find.widgetWithText(TextButton, 'John 3'), findsOneWidget);
+    });
+
+    testWidgets('a verse to learn is handed over and its tap opens practice', (
+      tester,
+    ) async {
+      launch = null;
+      native(tester);
+      final userData = UserData(sqlite3.openInMemory());
+      await open(tester, userData);
+      expect(sent.last['memory'], isEmpty);
+
+      // Learning a verse brings it to the widget without leaving the app.
+      userData.learn(const Passage(58, 3, 16));
+      await tester.pumpAndSettle();
+      expect((sent.last['memory'] as List).single['ref'], 'John 3:16');
+
+      await tapped(tester, {'open': 'memory'});
+      expect(find.text('Learn by heart'), findsWidgets);
     });
 
     testWidgets('taps while running close other pages first', (tester) async {
@@ -429,8 +482,8 @@ void main() {
 
     test('layouts use only what a widget may hold', () {
       final layouts = files.keys.where((path) => path.startsWith('layout/'));
-      // Three widgets in four looks and four themes, and the three previews.
-      expect(layouts, hasLength(51));
+      // Four widgets in four looks and four themes, and the four previews.
+      expect(layouts, hasLength(68));
       for (final path in layouts) {
         final tags = RegExp(r'<([A-Za-z][\w.]*)').allMatches(xml(path));
         expect(
@@ -478,11 +531,16 @@ void main() {
       }
       // The names Android is told about exist as classes and files.
       final script = File('tool/make_widgets.py').readAsStringSync();
-      for (final name in ['VerseWidget', 'ContinueWidget', 'PlanWidget']) {
+      for (final name in [
+        'VerseWidget',
+        'ContinueWidget',
+        'PlanWidget',
+        'MemoryWidget',
+      ]) {
         expect(kotlin, contains('class $name : GeckoWidget()'));
         expect(script, contains('"$name"'));
       }
-      for (final kind in ['verse', 'continue', 'plan']) {
+      for (final kind in ['verse', 'continue', 'plan', 'memory']) {
         expect(files, contains('xml/gw_${kind}_info.xml'));
       }
     });

@@ -17,13 +17,14 @@ import org.json.JSONObject
 import java.util.Calendar
 import java.util.TimeZone
 
-/** Shared by the three home screen widgets. */
+/** Shared by the four home screen widgets. */
 abstract class GeckoWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             Widgets.REFRESH, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED ->
                 Widgets.refresh(context)
             Widgets.ANOTHER -> Widgets.another(context)
+            Widgets.ANOTHER_MEMORY -> Widgets.anotherMemory(context)
             Widgets.MARK -> Widgets.mark(
                 context,
                 intent.getStringExtra(Widgets.EXTRA_PLAN),
@@ -49,6 +50,8 @@ class VerseWidget : GeckoWidget()
 class ContinueWidget : GeckoWidget()
 
 class PlanWidget : GeckoWidget()
+
+class MemoryWidget : GeckoWidget()
 
 /** The next unread day of the plan, counting days ticked on the widget. */
 class PlanNow(
@@ -79,6 +82,7 @@ object Widgets {
     const val REFRESH = "io.github.ghostkrampus.gecko_bible.REFRESH_WIDGETS"
     const val ANOTHER = "io.github.ghostkrampus.gecko_bible.ANOTHER_VERSE"
     const val MARK = "io.github.ghostkrampus.gecko_bible.MARK_READ"
+    const val ANOTHER_MEMORY = "io.github.ghostkrampus.gecko_bible.ANOTHER_MEMORY"
 
     private const val STORE = "gecko_widgets"
     private const val KEY = "content"
@@ -90,6 +94,7 @@ object Widgets {
         VERSE("verse", VerseWidget::class.java),
         RESUME("continue", ContinueWidget::class.java),
         PLAN("plan", PlanWidget::class.java),
+        MEMORY("memory", MemoryWidget::class.java),
     }
 
     /** A widget's size in portrait, in dp. */
@@ -121,7 +126,10 @@ object Widgets {
                 val size = Size(if (width > 0) width else 320, if (height > 0) height else 170)
                 manager.updateAppWidget(id, draw(context, kind, content, size))
             }
-            if (kind == Kind.VERSE && ids.isNotEmpty()) refreshAtMidnight(context)
+            // A new day brings a new verse, and verses to practise.
+            if ((kind == Kind.VERSE || kind == Kind.MEMORY) && ids.isNotEmpty()) {
+                refreshAtMidnight(context)
+            }
         }
     }
 
@@ -153,6 +161,62 @@ object Widgets {
         val list = content?.optJSONArray("verses") ?: return null
         if (list.length() == 0) return null
         return list.optJSONObject(((today() + shift) % list.length()).toInt())
+    }
+
+    // The verse to learn
+
+    /** How far "another verse" has stepped on among the verses to learn. */
+    private fun memoryShift(context: Context): Int {
+        val stored = store(context)
+        return if (stored.getLong("memoryDay", -1) == today()) stored.getInt("memoryShift", 0) else 0
+    }
+
+    fun anotherMemory(context: Context) {
+        val next = memoryShift(context) + 1
+        store(context).edit().putLong("memoryDay", today()).putInt("memoryShift", next).apply()
+        refresh(context)
+    }
+
+    /** The verses to practise today, or all of those being learned when none is due. */
+    private fun memoryPool(content: JSONObject?): List<JSONObject> {
+        val list = content?.optJSONArray("memory") ?: return emptyList()
+        val all = (0 until list.length()).mapNotNull { list.optJSONObject(it) }
+        val due = all.filter { it.optLong("due") <= today() }
+        return due.ifEmpty { all }
+    }
+
+    private fun drawMemory(
+        context: Context,
+        views: RemoteViews,
+        look: String,
+        content: JSONObject?,
+        size: Size,
+    ) {
+        val pool = memoryPool(content)
+        if (pool.isEmpty()) {
+            // Nothing is being learned yet: say how to start, with no verse buttons.
+            val invitation = JSONObject()
+                .put("text", "Choose a verse to learn by heart, and it will wait here for you.")
+                .put("ref", "Learn by heart")
+            drawVerse(context, views, look, invitation, size)
+            views.setViewVisibility(R.id.gw_share, View.GONE)
+            views.setViewVisibility(R.id.gw_another, View.GONE)
+            return
+        }
+        val dueCount = (content?.optJSONArray("memory")?.let { list ->
+            (0 until list.length()).count { (list.optJSONObject(it)?.optLong("due") ?: Long.MAX_VALUE) <= today() }
+        }) ?: 0
+        val card = pool[(memoryShift(context) % pool.size)]
+        val caption = if (dueCount > 0) "$dueCount due today" else "learning"
+        drawVerse(context, views, look, card, size, caption)
+        if (pool.size > 1) {
+            views.setOnClickPendingIntent(
+                R.id.gw_another,
+                broadcast(context, 23, MemoryWidget::class.java, ANOTHER_MEMORY),
+            )
+        } else {
+            views.setViewVisibility(R.id.gw_another, View.GONE)
+        }
     }
 
     // The plan
@@ -219,6 +283,11 @@ object Widgets {
         var open = "today"
         var target: JSONObject? = null
         when (kind) {
+            Kind.MEMORY -> {
+                // A tap goes to practising, not to the verse.
+                open = "memory"
+                drawMemory(context, views, look, content, size)
+            }
             Kind.VERSE -> {
                 val verse = verse(content, shift(context))
                 if (verse != null) {
@@ -263,7 +332,15 @@ object Widgets {
     private fun sp(views: RemoteViews, id: Int, size: Float) =
         views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, size)
 
-    private fun drawVerse(context: Context, views: RemoteViews, look: String, verse: JSONObject, size: Size) {
+    private fun drawVerse(
+        context: Context,
+        views: RemoteViews,
+        look: String,
+        verse: JSONObject,
+        size: Size,
+        /** A few words after the reference, such as how many verses are due. */
+        caption: String = "",
+    ) {
         val text = verse.optString("text")
         val long = text.length > 140
         val ref = verse.optString("ref")
@@ -285,7 +362,10 @@ object Widgets {
         } else {
             views.setTextViewText(R.id.gw_text, text)
         }
-        views.setTextViewText(R.id.gw_ref, if (look == "page") "❦  $ref  ❦" else ref)
+        views.setTextViewText(
+            R.id.gw_ref,
+            if (look == "page") "❦  $ref  ❦" else if (caption.isEmpty()) ref else "$ref  ·  $caption",
+        )
         views.setTextViewText(R.id.gw_original, original)
         show(views, R.id.gw_original, originalShown)
         show(views, R.id.gw_rule, originalShown)

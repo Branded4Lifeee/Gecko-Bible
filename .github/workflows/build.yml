@@ -66,7 +66,7 @@ jobs:
       # App icon, opening screen and home screen widgets.
       - run: cp -r android_res/. android/app/src/main/res/
       - run: python3 tool/make_widgets.py manifest android/app/src/main/AndroidManifest.xml
-      - run: grep -c 'android.appwidget.provider' android/app/src/main/AndroidManifest.xml | grep -qx 3
+      - run: grep -c 'android.appwidget.provider' android/app/src/main/AndroidManifest.xml | grep -qx 4
       # Phones are ARM. Leaving out the x86 copy makes the download much smaller.
       - run: printf '\nandroid {\n    packaging {\n        jniLibs {\n            excludes += "lib/x86_64/**"\n        }\n    }\n}\n' >> android/app/build.gradle.kts
       - run: flutter pub get

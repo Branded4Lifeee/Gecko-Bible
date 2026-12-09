@@ -19,4 +19,6 @@
     <string name="gw_continue_description">Return to where you left off</string>
     <string name="gw_plan_name">Today\'s reading</string>
     <string name="gw_plan_description">The next day of your reading plan</string>
+    <string name="gw_memory_name">Verse to learn</string>
+    <string name="gw_memory_description">A verse you are learning by heart</string>
 </resources>

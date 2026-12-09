@@ -52,6 +52,22 @@ internal fun widgetLayout(kind: String, look: String, theme: String): Int =
         "plan_engraving_light" -> R.layout.gw_plan_engraving_light
         "plan_engraving_sepia" -> R.layout.gw_plan_engraving_sepia
         "plan_engraving_system" -> R.layout.gw_plan_engraving_system
+        "memory_art_dark" -> R.layout.gw_memory_art_dark
+        "memory_art_light" -> R.layout.gw_memory_art_light
+        "memory_art_sepia" -> R.layout.gw_memory_art_sepia
+        "memory_art_system" -> R.layout.gw_memory_art_system
+        "memory_page_dark" -> R.layout.gw_memory_page_dark
+        "memory_page_light" -> R.layout.gw_memory_page_light
+        "memory_page_sepia" -> R.layout.gw_memory_page_sepia
+        "memory_page_system" -> R.layout.gw_memory_page_system
+        "memory_words_dark" -> R.layout.gw_memory_words_dark
+        "memory_words_light" -> R.layout.gw_memory_words_light
+        "memory_words_sepia" -> R.layout.gw_memory_words_sepia
+        "memory_words_system" -> R.layout.gw_memory_words_system
+        "memory_engraving_dark" -> R.layout.gw_memory_engraving_dark
+        "memory_engraving_light" -> R.layout.gw_memory_engraving_light
+        "memory_engraving_sepia" -> R.layout.gw_memory_engraving_sepia
+        "memory_engraving_system" -> R.layout.gw_memory_engraving_system
         else -> when (kind) {
             "continue" -> R.layout.gw_continue_art_dark
             "plan" -> R.layout.gw_plan_art_dark

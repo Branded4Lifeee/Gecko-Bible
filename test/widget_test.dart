@@ -92,6 +92,26 @@ void main() {
     expect(original, findsOneWidget);
   });
 
+  testWidgets('reading focus shows only the words', (tester) async {
+    final settings = await pump(tester);
+    final original = find.text(
+      repository.chapter(const Passage(1, 1)).first.original!,
+    );
+    expect(original, findsOneWidget);
+
+    settings.focusReading = true;
+    await tester.pump();
+    // The original line goes, but the words stay.
+    expect(original, findsNothing);
+    expect(find.textContaining('In the beginning God created'), findsOneWidget);
+    // What was chosen before is kept and comes back.
+    expect(settings.showOriginal, isTrue);
+
+    settings.focusReading = false;
+    await tester.pump();
+    expect(original, findsOneWidget);
+  });
+
   testWidgets('next chapter is shown and remembered', (tester) async {
     final settings = await pump(tester);
     await tester.pumpAndSettle();
@@ -129,7 +149,14 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     // The verse may sit below the groups of suggestions, so scroll to it.
-    await reach(tester, find.text('John 11:35'));
+    await tester.scrollUntilVisible(
+      find.text('John 11:35'),
+      300,
+      // The first is the list; a row of chips further down scrolls sideways.
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('John 11:35'));
+    await tester.pumpAndSettle();
     expect(find.text('John 11'), findsOneWidget);
   });
 

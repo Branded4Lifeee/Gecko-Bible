@@ -207,7 +207,7 @@ class ReaderScreenState extends State<ReaderScreen> {
 
   /// Works out which verses are on screen, or takes the unfolded one.
   void _look() {
-    if (!mounted || !widget.settings.showMap) return;
+    if (!mounted || !widget.settings.showMap || _focus) return;
     final seen = <int>{};
     final page = pageKey.currentContext?.findRenderObject() as RenderBox?;
     if (unfolded != null) {
@@ -228,6 +228,9 @@ class ReaderScreenState extends State<ReaderScreen> {
     if (!setEquals(seen, inView.value)) inView.value = seen;
   }
 
+  /// Whether only the words are shown; see [Settings.focusReading].
+  bool get _focus => widget.settings.focusReading;
+
   void _showMap(bool show) => setState(() => widget.settings.showMap = show);
 
   Future<void> _openName(Name name) =>
@@ -236,7 +239,7 @@ class ReaderScreenState extends State<ReaderScreen> {
   /// Engravings of this chapter, each by the place in [verses] it goes above.
   Map<int, List<PlacedArt>> _art() {
     final found = <int, List<PlacedArt>>{};
-    if (!widget.settings.showArt) return found;
+    if (!widget.settings.showArt || _focus) return found;
     for (final each in artIn(
       widget.repository,
       passage.book,
@@ -471,7 +474,7 @@ class ReaderScreenState extends State<ReaderScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (settings.showMap)
+        if (settings.showMap && !_focus)
           ChapterMap(
             places: places,
             inView: inView,
@@ -595,7 +598,8 @@ class ReaderScreenState extends State<ReaderScreen> {
       2,
       (most, verse) => verse.label.length > most ? verse.label.length : most,
     );
-    final beside = widget.repository.translations.contains(settings.beside)
+    final beside =
+        !_focus && widget.repository.translations.contains(settings.beside)
         ? settings.beside
         : null;
     final other = beside == null
@@ -648,7 +652,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                             art: placed.art,
                             onGo: follow,
                             // The map takes the room a large picture would.
-                            compact: settings.showMap,
+                            compact: settings.showMap && !_focus,
                           ),
                         _marked(
                           index,
@@ -656,7 +660,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                             key: verseKeys[index],
                             verse: verse,
                             textSize: settings.textSize,
-                            showOriginal: settings.showOriginal,
+                            showOriginal: settings.showOriginal && !_focus,
                             highlighted: _reading
                                 ? index == widget.player.current
                                 : verse.number == passage.verse ||
@@ -667,7 +671,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                             setting: layout.of(verse.ord),
                             inLines: layout.inLines,
                             numberChars: numberChars,
-                            showNotes: settings.showNotes,
+                            showNotes: settings.showNotes && !_focus,
                             notesOpen: notesOpen.contains(verse.ord),
                             onNotes: () => setState(
                               () => notesOpen.contains(verse.ord)
@@ -696,7 +700,10 @@ class ReaderScreenState extends State<ReaderScreen> {
                                 : null,
                           ),
                         ),
-                        for (final number in skipped[index] ?? const <int>[])
+                        for (final number
+                            in _focus
+                                ? const <int>[]
+                                : skipped[index] ?? const <int>[])
                           OmittedNote(
                             key: ValueKey('skipped.$number'),
                             number: number,
@@ -762,7 +769,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                 Text(book.section, style: theme.textTheme.titleLarge),
                 const SizedBox(height: 2),
                 Text(book.date, style: quiet),
-                if (places.isNotEmpty && !widget.settings.showMap)
+                if (places.isNotEmpty && !widget.settings.showMap && !_focus)
                   TextButton.icon(
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     icon: const Icon(Icons.map_outlined, size: 18),

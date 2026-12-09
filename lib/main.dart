@@ -47,7 +47,7 @@ Future<void> main() async {
             ? (PictureStore(folder: getApplicationSupportDirectory)..scan())
             : null,
         homeWidgets: Platform.isAndroid
-            ? HomeWidgets(repository, settings)
+            ? HomeWidgets(repository, settings, userData: userData)
             : null,
         // Published builds are for Android only.
         updates: Platform.isAndroid

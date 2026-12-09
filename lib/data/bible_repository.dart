@@ -559,6 +559,32 @@ class BibleRepository {
       (_name(row), row['uses'] as int),
   ];
 
+  /// Every person and place, for searching what they are by meaning.
+  List<Name> allNames() => [
+    for (final row in _query('SELECT * FROM name ORDER BY id', [])) _name(row),
+  ];
+
+  /// Every place that can be put on a map with the verse of the Bible that
+  /// first names it, in the order they are first named.
+  List<(Name, Passage)> placeDebuts() => [
+    for (final row in _query(
+      'SELECT name.*, MIN(mention.book * 1000000 + mention.chapter * 1000 '
+      '+ mention.verse) AS first FROM name '
+      'JOIN mention ON mention.name = name.id '
+      'WHERE name.latitude IS NOT NULL AND mention.book <= 83 '
+      'GROUP BY name.id ORDER BY first, name.name',
+      [],
+    ))
+      (
+        _name(row),
+        Passage(
+          (row['first'] as int) ~/ 1000000,
+          (row['first'] as int) % 1000000 ~/ 1000,
+          (row['first'] as int) % 1000,
+        ),
+      ),
+  ];
+
   /// People and places whose name starts with [text]: an exact name first,
   /// then the most often mentioned. The number is how many verses name them.
   List<(Name, int)> namesLike(String text, {int limit = 20}) {

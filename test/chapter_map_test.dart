@@ -48,6 +48,13 @@ void main() {
     await goTo(tester, 'Read');
     expect(find.byType(ChapterMap), findsNothing);
 
+    // Reading focus keeps the map out of the way, then gives it back.
+    settings.focusReading = true;
+    await tester.pumpAndSettle();
+    expect(find.textContaining('places on the map'), findsNothing);
+    settings.focusReading = false;
+    await tester.pumpAndSettle();
+
     await tester.tap(find.textContaining('places on the map'));
     await tester.pumpAndSettle();
     expect(settings.showMap, isTrue);

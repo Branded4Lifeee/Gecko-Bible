@@ -66,6 +66,13 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Focus, atlas, a verse to learn and names by meaning (0.35.0)
+- [ ] Reading display sheet, "Reading focus": does the chapter show just the words (no Hebrew or Greek line, other translation, engravings, small footnote letters or map button)? Turn it off: does everything you had chosen come back?
+- [ ] Study, Maps, "Atlas in motion": press play. Do places appear across the map one after another, the newest with its name? Drag the slider back and forth, then tap the name card: does the place open?
+- [ ] Learn by heart: start learning two verses. Add the new widget "Verse to learn" to the home screen (Mine, Home screen widgets, Learn). Does it show a verse and "N due today"? Does the arrow button show the other one? Does a tap open Learn by heart?
+- [ ] With no verse being learned, does the widget say how to start, with no buttons? Try all four looks and the light, sepia and dark appearances
+- [ ] Search: type "the king who built the temple", then "a woman who was a prophet". Is there a "Names and entries close in meaning" section with sensible people, places or dictionary entries? Is typing still smooth the first time (about a second of work in the background)?
+
 ## Feasts, retellings and reading comfort (0.34.0)
 - [ ] Study, Feasts and seasons: does it list the next feasts with the right dates? Check two you know (Easter and Hanukkah this year or next). Touch Jewish: only Jewish ones? Open one: does a reading open the right chapter in the reader?
 - [ ] Today: within two weeks of a feast, does a row name it with the date and "in N days"?
@@ -198,7 +205,7 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Does K-LOVE play, and does it carry on after pressing Back?
 
 ## Home screen
-- [ ] Add each of the three widgets and tap it
+- [ ] Add each of the four widgets and tap it
 - [ ] Do the words fit? Does the verse change the next day?
 
 ## Keeping your things

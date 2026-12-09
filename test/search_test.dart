@@ -115,6 +115,20 @@ void main() {
     expect(find.text('Books close in meaning'), findsNothing);
   });
 
+  testWidgets('people, places and dictionary entries are found by meaning', (
+    tester,
+  ) async {
+    await pump(tester);
+    await type(tester, 'the king who built the temple');
+    // The first search works the entries out, which takes a few moments.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Names and entries close in meaning'), findsOneWidget);
+    await type(tester, 'asdfgh qwerty zxcv');
+    await tester.pumpAndSettle();
+    expect(find.text('Names and entries close in meaning'), findsNothing);
+  });
+
   testWidgets('words that mean nothing here find nothing by meaning', (
     tester,
   ) async {

@@ -45,6 +45,12 @@ class Settings extends ChangeNotifier {
   /// Whether the map of the chapter's places is docked above the text.
   bool get showMap => _store.getBool('showMap') ?? false;
 
+  /// Whether the reader shows only the words: no original-language line, no
+  /// other translation, no engravings, no footnote marks and no map.
+  bool get focusReading => _store.getBool('focusReading') ?? false;
+
+  set focusReading(bool value) => _save(_store.setBool('focusReading', value));
+
   /// Whether engravings stand beside the scripture they picture.
   bool get showArt => _store.getBool('showArt') ?? true;
 
