@@ -1,7 +1,7 @@
 name: gecko_bible
 description: English study Bible with original-language subtext.
 publish_to: none
-version: 0.33.0+37
+version: 0.34.0+38
 
 environment:
   sdk: ^3.8.0
@@ -56,12 +56,23 @@ flutter:
     - assets/fonts/Spectral-OFL.txt
     - assets/fonts/NotoSerifHebrew-OFL.txt
     - assets/fonts/GeckoMarks-OFL.txt
+    - assets/fonts/AtkinsonHyperlegible-OFL.txt
   fonts:
     - family: Spectral
       fonts:
         - asset: assets/fonts/Spectral-Regular.ttf
         - asset: assets/fonts/Spectral-SemiBold.ttf
           weight: 600
+    - family: AtkinsonHyperlegible
+      fonts:
+        - asset: assets/fonts/AtkinsonHyperlegible-Regular.ttf
+        - asset: assets/fonts/AtkinsonHyperlegible-Italic.ttf
+          style: italic
+        - asset: assets/fonts/AtkinsonHyperlegible-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/AtkinsonHyperlegible-BoldItalic.ttf
+          weight: 700
+          style: italic
     - family: NotoSerifHebrew
       fonts:
         - asset: assets/fonts/NotoSerifHebrew.ttf

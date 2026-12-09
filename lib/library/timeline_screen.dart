@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 
 import '../data/bible_repository.dart';
 import '../data/sections.dart';
+import '../data/user_data.dart';
 import '../ui/gallery.dart';
 
 /// Where each period ends, and its name.
@@ -30,9 +31,12 @@ double _along(num year) => ((year - _start) / (_end - _start)).clamp(0.0, 1.0);
 /// shows when the writing happened; touching it jumps there. Pops with a
 /// [Passage].
 class TimelineScreen extends StatefulWidget {
-  const TimelineScreen({super.key, required this.repository});
+  const TimelineScreen({super.key, required this.repository, this.userData});
 
   final BibleRepository repository;
+
+  /// Where a reading list in this order is kept, if the screen may make one.
+  final UserData? userData;
 
   @override
   State<TimelineScreen> createState() => _TimelineScreenState();
@@ -119,12 +123,44 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
   bool _included(Book book) => canon == null || book.inCanon(canon!);
 
+  /// Keeps the books shown, oldest first, as a reading list.
+  void _makeList() {
+    final data = widget.userData!;
+    final name = canon == null
+        ? 'In the order written'
+        : 'In the order written: ${canon!.title}';
+    final books = [
+      for (final (period, group) in groups)
+        if (period != _undated)
+          for (final book in group)
+            if (_included(book)) book,
+    ];
+    final existing = data.lists().where((list) => list.name == name);
+    final list = existing.isEmpty ? data.createList(name) : existing.first.id;
+    for (final book in books) {
+      data.addItem(list, ListItem(book.id));
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Saved ${books.length} books to your lists as “$name”.'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return GalleryScaffold(
       plain: true,
       title: 'Timeline',
+      actions: [
+        if (widget.userData != null)
+          IconButton(
+            tooltip: 'Make a reading list in this order',
+            icon: const Icon(Icons.playlist_add),
+            onPressed: _makeList,
+          ),
+      ],
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

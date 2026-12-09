@@ -66,6 +66,20 @@ Install: https://ghostkrampus.github.io/Gecko-Bible/ and tap Download. Report pr
 - [ ] Prayer book: open the Psalter by number and by day of the month, a canticle (the Song of Mary), and the collects
 - [ ] Compline and Noonday Prayer: do they read through from start to end?
 
+## Feasts, retellings and reading comfort (0.34.0)
+- [ ] Study, Feasts and seasons: does it list the next feasts with the right dates? Check two you know (Easter and Hanukkah this year or next). Touch Jewish: only Jewish ones? Open one: does a reading open the right chapter in the reader?
+- [ ] Today: within two weeks of a feast, does a row name it with the date and "in N days"?
+- [ ] Study, Told again: open "David counts the people", then touch Josephus. Does the lower pane change? Open "The temple burns" and "What Josephus wrote about Jesus". Do the passages match the title?
+- [ ] Study, Browse by kind: open Parables of Jesus and touch "The lost son". Does the reader open at Luke 15:11? Try Miracles and Questions God asks
+- [ ] Timeline, the list button at the top right: does it say it saved the books? Open Lists: is "In the order written" there with the oldest book first (Job or Genesis area before the Gospels)? Choose Old Testament only on the timeline and press it again: a second list named for it
+- [ ] Learn Hebrew and Greek: learn a few words. Open John 3:16, Words: are those words marked with a check, and does the line say how many you know?
+- [ ] Open a verse's study screen, Other translations: are the words that differ from the main text highlighted? Does turning the chip off remove the highlight? Try with the King James and the American Standard
+- [ ] Under a verse, the lightbulb button: answer one question and add it. Is it in the verse's note under a dated "Reflection" heading, after anything already there?
+- [ ] Reading display sheet: choose Easy to read. Does the chapter change typeface at once? Try Roomy and Extra roomy line spacing. Does the Hebrew or Greek line still look right? Go back to Classic
+- [ ] Search: type "love poems" and "wise sayings for daily life". Is there a "Books close in meaning" section with the Song of Songs and Proverbs? Does it stay out of the way for a plain word or a reference?
+- [ ] Lists, share a list, "Send as a booklet": open the PDF. Is there a cover, and are the pages half the size? Print two to a sheet on a printer, double-sided, and fold: do the pages come in order?
+- [ ] Website, Studies page: copy a code, open Lists, "Open a study someone sent" and paste. Does it say what it holds and add it? Try two or three of the ten
+
 ## Sharing, finding, languages and pictures (0.33.0)
 - [ ] Lists: open a list, choose Share. Try "Send as text", "Save a study file", "Make a PDF" and "Copy a study code". Does each hand something to the phone's share sheet or the clipboard?
 - [ ] Send the file or the code to yourself (or another phone with the app), then Lists, "Open a study someone sent": does it say what it holds and ask before adding? Add it twice: does the second time say nothing new was added?

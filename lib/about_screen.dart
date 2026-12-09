@@ -91,8 +91,12 @@ class AboutScreen extends StatelessWidget {
       'Matched with torchaudio (BSD license) and the wav2vec 2.0 English weights (MIT license).',
     ),
     (
+      'Hebrew calendar',
+      'The fixed rules of the Hebrew calendar as set out in Calendrical Calculations by Nachum Dershowitz and Edward Reingold; Easter by the Gregorian reckoning.',
+    ),
+    (
       'Fonts',
-      'Spectral, Noto Serif Hebrew and a few bracket marks from Cardo, SIL Open Font License 1.1.',
+      'Spectral, Noto Serif Hebrew, Atkinson Hyperlegible (Braille Institute of America) and a few bracket marks from Cardo, SIL Open Font License 1.1.',
     ),
     (
       'People and places',

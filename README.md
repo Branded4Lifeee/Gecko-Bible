@@ -157,6 +157,22 @@ Added in versions 0.30 to 0.33. The [website](https://ghostkrampus.github.io/Gec
 - **Pictures like your widget**: a verse shared as a picture comes out in the look you chose for the verse widget
 - **Two panes on a tablet**: a verse's study panel opens beside the chapter on a wide screen
 
+## In the next update
+
+Eleven things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
+
+- **Feasts and seasons**: the coming church and Jewish feasts, with the date, a few plain sentences and readings
+- **Told again**: 30 stories told more than once, in the Bible, in other books and by Josephus, opened beside each other
+- **Browse by kind**: every parable, miracle, prayer, promise and more as one list
+- **Read in the order written**: the timeline's books, oldest first, kept as a reading list
+- **Words you know**: the Hebrew and Greek words you have learned are marked under a verse
+- **Where translations differ**: the words that differ from the main text are highlighted
+- **Reflect**: three questions under a verse, with the answers added to your note
+- **Reading comfort**: an easier typeface (Atkinson Hyperlegible) and line spacing
+- **Find books by meaning**: search suggests books close in meaning to what you type
+- **Ready-made studies**: ten studies on the website, to add with a code
+- **Booklet**: a study as half-size pages to print and fold
+
 ## The books
 
 232 in the download, and you can [browse every one on the website](https://ghostkrampus.github.io/Gecko-Bible/library.html). Some old books survive in more than one version, and those are listed separately.

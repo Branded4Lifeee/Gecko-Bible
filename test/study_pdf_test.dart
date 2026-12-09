@@ -65,4 +65,35 @@ void main() {
     expect(pageFormatFor('GB'), PdfPageFormat.a4);
     expect(pageFormatFor(null), PdfPageFormat.a4);
   });
+
+  test('a booklet has half-size pages and a cover', () async {
+    final study = Study.fromMarks('Love', [
+      (const Passage(58, 3, 16), const Mark(note: 'The whole gospel')),
+    ]);
+    final sheet = await studyPdfBytes(
+      repository,
+      study,
+      fonts: await fonts(),
+      format: PdfPageFormat.letter,
+    );
+    final booklet = await studyPdfBytes(
+      repository,
+      study,
+      fonts: await fonts(),
+      format: PdfPageFormat.letter,
+      booklet: true,
+    );
+    String boxes(List<int> bytes) => RegExp(
+      r'/MediaBox\s*\[[^\]]*\]',
+    ).allMatches(String.fromCharCodes(bytes)).map((m) => m[0]).join();
+    expect(boxes(sheet), contains('612'));
+    expect(boxes(sheet), contains('792'));
+    expect(boxes(booklet), contains('396'));
+    // A cover, then the verse.
+    expect(
+      RegExp('/MediaBox').allMatches(String.fromCharCodes(booklet)).length,
+      2,
+    );
+    expect(bookletPage(PdfPageFormat.a4).width, closeTo(421, 1));
+  });
 }

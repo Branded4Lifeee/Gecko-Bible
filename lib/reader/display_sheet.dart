@@ -69,6 +69,38 @@ class DisplaySheet extends StatelessWidget {
             value: settings.autoRead,
             onChanged: (value) => settings.autoRead = value,
           ),
+          const ListTile(title: Text('Typeface')),
+          Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('Classic'),
+                selected: settings.readingFont == ReadingFont.classic,
+                onSelected: (_) => settings.readingFont = ReadingFont.classic,
+              ),
+              ChoiceChip(
+                label: const Text('Easy to read'),
+                selected: settings.readingFont == ReadingFont.clear,
+                onSelected: (_) => settings.readingFont = ReadingFont.clear,
+              ),
+            ],
+          ),
+          const ListTile(title: Text('Line spacing')),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final (label, value) in [
+                ('Standard', Settings.lineSpacings[0]),
+                ('Roomy', Settings.lineSpacings[1]),
+                ('Extra roomy', Settings.lineSpacings[2]),
+              ])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: settings.lineSpacing == value,
+                  onSelected: (_) => settings.lineSpacing = value,
+                ),
+            ],
+          ),
           const ListTile(title: Text('Text size')),
           Slider(
             min: Settings.minTextSize,

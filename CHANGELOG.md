@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.34.0 (2026-12-09)
+- Feasts and seasons: a new page in Study lists the coming feasts of the church year (Advent, Christmas, Epiphany, Ash Wednesday, Palm Sunday, Maundy Thursday, Good Friday, Easter, Ascension, Pentecost, Trinity Sunday) and of the Jewish year (Purim, Passover, Shavuot, Rosh Hashanah, Yom Kippur, Sukkot, Hanukkah), with the date, a few plain sentences about each and readings you can open. Today shows the next one when it is within two weeks. Jewish dates come from the fixed Hebrew calendar and begin at sundown the evening before; Easter is the Western date.
+- Told again: a new page in Study gathers 30 stories and passages that are told more than once: in the Bible (David's census in Samuel and Chronicles, Hezekiah and the Assyrians, Psalm 18 and 2 Samuel 22), in books left out of it (the Flood in Jubilees and 1 Enoch) and by Josephus (the census under Quirinius, John the Baptist, Theudas, the death of Herod Agrippa, the burning of the temple). Each opens beside its other tellings, and a tap switches the lower pane between them.
+- Browse by kind: every parable of Jesus, his miracles, prayers in the Bible, promises, questions God asks, the "I am" sayings, songs and covenants, each as one list that opens at the verse.
+- Read in the order written: the Timeline has a new button that keeps every book it shows, oldest first, as a reading list (it follows the filter you chose, so you can have just the Old Testament or just the Apocrypha in that order).
+- Words you know: when you open the Words of a verse, the Hebrew and Greek words you have learned in Learn Hebrew and Greek are marked with a small check, and a line says how many of the verse's words you know.
+- Where translations differ: under a verse, the words in the other translations that are not in the main text are highlighted. A chip turns it off.
+- Reflect: a new button under each verse asks three questions (what it says about God, about people, and what you will do) and adds your answers to the verse's note with the date.
+- Reading comfort: the reading display sheet now has a typeface choice, Classic or Easy to read (Atkinson Hyperlegible, made so that letters are not mistaken for one another), and a choice of line spacing.
+- Find books by meaning: search now also suggests books whose introduction is close in meaning to what you typed, such as the Song of Songs for "love poems" or Proverbs for "wise sayings for daily life".
+- Ready-made studies: the website has a new page of ten studies (Advent in seven readings, Easter morning in the four Gospels, the seven "I am" sayings, psalms for hard days, Hanukkah and more). Copy a code, then Lists, "Open a study someone sent".
+- Booklet: a study can now be sent as a booklet PDF, with half-size pages and a cover, to print two to a sheet and fold.
+
 ## 0.33.0 (2026-12-08)
 - Share a study: a reading list, all your notes, or one folder of notes can now be sent as text, as a study file, as a PDF to print, or as a one-line code to paste into a message. The other reader opens the file or pastes the code under "Open a study someone sent", is told what it holds and asked before anything is added, and places already in their lists or notes are kept as they are. Find it in Lists and in Notes and highlights.
 - Find by meaning: Search now also shows verses that are close in meaning to what you type, even when they use other words. Try "I feel afraid", "forgiving an enemy" or "the greatest commandment". It works on your phone, nothing you type leaves it, and it adds about 11 MB to the app.

@@ -238,3 +238,17 @@ Notes:
 - Slips mended in tool/build_peshitta.py: a Latin "V" for a Syriac mem in 30 verses of Hebrews 6:20 to 10:37; Mark 9:50 run into 9:49 after the printed number "50"; Murdock's dash stored as a control character (restored as an em dash); a stray dagger in Matthew 27:42; spacing inside brackets.
 - Murdock has no verse of his own at ten places (Matthew 26:30 and 26:45, Mark 4:10, 8:19, 9:31 and 11:19, Luke 18:35, Acts 19:41 and 20:17, 2 Corinthians 13:14): he reads them with the verse before. The app says so under the Syriac. Where his text carries a bracketed "(Romans 7:26)" and similar, that is how the module marks a verse the Syriac numbers differently; it is kept.
 - Not used: the Oxford Text Archive's Syriac New Testament (CC BY-NC-SA, non-commercial), the ETCBC Peshitta (Old Testament only, transliterated, CC BY-NC), Etheridge's English of 1846 (public domain, also at CrossWire, left as a possible second English), Sacred Texts' "Aramaic Bible (NT)" (its page says the date and copyright status of the text are unknown).
+
+## Reading font and calendar (content added in 0.34.0)
+
+Atkinson Hyperlegible, Braille Institute of America, SIL Open Font License 1.1. Downloaded 2026-12-09 from https://github.com/googlefonts/atkinson-hyperlegible (the `fonts/ttf` folder and `OFL.txt`); files are kept as downloaded and are in assets/fonts.
+
+| File | sha256 |
+|---|---|
+| AtkinsonHyperlegible-Regular.ttf | 7fb917c89019896d0b52ee84b7cbb3304c18cb90b19a62f5e32712bd23e97669 |
+| AtkinsonHyperlegible-Italic.ttf | 021beda4d3c6edfc78872e436d74009f9a1bcb294331908fe5747c61d3dcc514 |
+| AtkinsonHyperlegible-Bold.ttf | 5a3b0c8cc8ca545155150b4512a1fa248298df121c50d6557e651e61fbdab92f |
+| AtkinsonHyperlegible-BoldItalic.ttf | 7a46f1b0ef2f64b61065c1a6b5a11fcb9b019b44062d88ba121a083cc39e86bf |
+| AtkinsonHyperlegible-OFL.txt | f32d22b3908fcad2c86a74000614ec22e6a7f66ea7e867e616026a27aebdc143 |
+
+The feast dates are computed, not downloaded: Easter by the Gregorian reckoning, and the Jewish feasts by the fixed rules of the Hebrew calendar as set out in Calendrical Calculations (Nachum Dershowitz and Edward Reingold). test/calendar_kinds_test.dart checks them against known dates for 2024 to 2027. The passages in Told again, Browse by kind and the ready-made studies are references into the app's own books.

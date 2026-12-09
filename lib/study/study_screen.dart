@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../art/art_block.dart';
 import '../art/art_places.dart';
 import '../data/bible_repository.dart';
+import '../data/word_diff.dart';
+import '../reading_font.dart';
 import '../data/sections.dart';
 import '../data/user_data.dart';
 import '../reader/book_picker.dart';
@@ -37,6 +39,10 @@ class StudyScreen extends StatefulWidget {
 
 class _StudyScreenState extends State<StudyScreen> {
   late var passage = widget.passage;
+
+  /// Whether the words that differ from the main text are marked in the other
+  /// translations.
+  var marked = true;
 
   BibleRepository get repository => widget.repository;
   UserData get userData => widget.userData;
@@ -178,6 +184,15 @@ class _StudyScreenState extends State<StudyScreen> {
             ),
             if (translations.isNotEmpty)
               section('Other translations', [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilterChip(
+                    label: const Text('Mark where they differ'),
+                    selected: marked,
+                    onSelected: (value) => setState(() => marked = value),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 for (final (translation, text) in translations)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
@@ -190,13 +205,30 @@ class _StudyScreenState extends State<StudyScreen> {
                               color: theme.colorScheme.primary,
                             ),
                           ),
-                          TextSpan(text: text),
+                          if (marked)
+                            for (final (word, differs) in differences(
+                              verse.english,
+                              text,
+                            ))
+                              TextSpan(
+                                text: '$word ',
+                                style: differs
+                                    ? TextStyle(
+                                        backgroundColor: theme
+                                            .colorScheme
+                                            .primary
+                                            .withValues(alpha: 0.22),
+                                      )
+                                    : null,
+                              )
+                          else
+                            TextSpan(text: text),
                         ],
                       ),
-                      style: const TextStyle(
-                        fontFamily: 'Spectral',
+                      style: TextStyle(
+                        fontFamily: readingFamily(context),
                         fontSize: 17,
-                        height: 1.5,
+                        height: 1.5 * readingSpacing(context),
                       ),
                     ),
                   ),

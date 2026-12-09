@@ -130,6 +130,20 @@ class MarkBar extends StatelessWidget {
                     : userData.learn(passage),
               ),
               IconButton(
+                tooltip: 'Reflect on this verse',
+                icon: const Icon(Icons.lightbulb_outline),
+                onPressed: () async {
+                  final written = await showDialog<String>(
+                    context: context,
+                    builder: (_) => const _ReflectDialog(),
+                  );
+                  if (written != null && written.isNotEmpty) {
+                    final kept = mark.note.trim();
+                    save(note: kept.isEmpty ? written : '$kept\n\n$written');
+                  }
+                },
+              ),
+              IconButton(
                 tooltip: 'Copy verse',
                 icon: const Icon(Icons.copy),
                 onPressed: () => Clipboard.setData(ClipboardData(text: quote)),
@@ -163,6 +177,80 @@ class MarkBar extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Three questions to think a verse through. What is written is returned as
+/// text to add to the verse's note, headed by the date.
+class _ReflectDialog extends StatefulWidget {
+  const _ReflectDialog();
+
+  @override
+  State<_ReflectDialog> createState() => _ReflectDialogState();
+}
+
+class _ReflectDialogState extends State<_ReflectDialog> {
+  static const questions = [
+    'What does this say about God?',
+    'What does it say about people?',
+    'What will I do about it?',
+  ];
+  final answers = [for (final _ in questions) TextEditingController()];
+
+  @override
+  void dispose() {
+    for (final answer in answers) {
+      answer.dispose();
+    }
+    super.dispose();
+  }
+
+  String get _text {
+    final now = DateTime.now();
+    final date =
+        '${now.year}-${'${now.month}'.padLeft(2, '0')}-'
+        '${'${now.day}'.padLeft(2, '0')}';
+    final lines = [
+      for (final (index, question) in questions.indexed)
+        if (answers[index].text.trim().isNotEmpty)
+          '$question ${answers[index].text.trim()}',
+    ];
+    return lines.isEmpty ? '' : 'Reflection, $date\n${lines.join('\n')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Reflect'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (index, question) in questions.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: TextField(
+                  controller: answers[index],
+                  minLines: 1,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(labelText: question),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _text),
+          child: const Text('Add to my note'),
+        ),
+      ],
     );
   }
 }

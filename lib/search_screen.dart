@@ -68,6 +68,10 @@ class _SearchScreenState extends State<SearchScreen> {
   /// Verses whose meaning is close to what was typed.
   var nearby = <MeaningHit>[];
 
+  /// Books whose introductions are close in meaning to what was typed.
+  var nearbyBooks = <Book>[];
+  MeaningDocs? _bookDocs;
+
   /// Null until the verses have been searched for this query.
   List<SearchResult>? verses;
   var total = 0;
@@ -142,7 +146,17 @@ class _SearchScreenState extends State<SearchScreen> {
     if (asked.length < 3 || goTo != null || asked.contains('"')) return;
     final index = await widget.meaning();
     if (index == null || !mounted || asked != query) return;
+    final docs = _bookDocs ??= index.embedAll([
+      for (final book in repository.books) '${book.name}. ${book.intro}',
+    ]);
     setState(() {
+      nearbyBooks = scope != 'All'
+          ? const []
+          : [
+              for (final (row, _) in index.rankDocs(asked, docs, limit: 4))
+                if (!books.contains(repository.books[row]))
+                  repository.books[row],
+            ];
       nearby = index.find(
         asked,
         limit: 12,
@@ -289,6 +303,20 @@ class _SearchScreenState extends State<SearchScreen> {
           () => _go(hit.passage),
         ),
     ]),
+    if (nearbyBooks.isNotEmpty) ...[
+      const SectionLabel('Books close in meaning'),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final book in nearbyBooks)
+            ActionChip(
+              avatar: const Icon(Icons.menu_book_outlined, size: 18),
+              label: Text(book.name),
+              onPressed: () => _go(Passage(book.id, 1)),
+            ),
+        ],
+      ),
+    ],
     ..._group('People and places', [
       for (final (name, uses) in names)
         _row(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../compare/parallels_screen.dart';
+import '../compare/retold_screen.dart';
 import '../connect/connect_screen.dart';
 import '../connect/web_screen.dart';
 import '../data/bible_repository.dart';
@@ -14,6 +15,8 @@ import '../tour/tour_target.dart';
 import '../ui/gallery.dart';
 import 'aramaic_screen.dart';
 import 'book_guides_screen.dart';
+import 'calendar_screen.dart';
+import 'kinds_screen.dart';
 import 'charts_screen.dart';
 import 'learn_screen.dart';
 import 'dictionary_screen.dart';
@@ -66,6 +69,13 @@ class StudyHome extends StatelessWidget {
         (_) => ParallelsScreen(repository: repository),
       ),
       (
+        'retold',
+        'Told again',
+        'Stories told twice, or retold by Josephus',
+        91,
+        (_) => RetoldScreen(repository: repository),
+      ),
+      (
         'paths',
         'Study paths',
         'Guided studies, a step at a time',
@@ -103,6 +113,20 @@ class StudyHome extends StatelessWidget {
           repository: repository,
           onGo: (passage) => Navigator.of(page).pop(passage),
         ),
+      ),
+      (
+        'kinds',
+        'Browse by kind',
+        'Parables, miracles, prayers and promises',
+        75,
+        (_) => KindsScreen(repository: repository),
+      ),
+      (
+        'calendar',
+        'Feasts and seasons',
+        'Church and Jewish feasts, with readings',
+        69,
+        (_) => CalendarScreen(repository: repository),
       ),
       (
         'guides',
@@ -186,7 +210,7 @@ class StudyHome extends StatelessWidget {
         'Timeline',
         'When the books were written',
         6,
-        (_) => TimelineScreen(repository: repository),
+        (_) => TimelineScreen(repository: repository, userData: userData),
       ),
       (
         'feelings',

@@ -10,6 +10,10 @@ import 'radio/station.dart';
 
 enum Appearance { system, light, sepia, dark }
 
+/// The typeface for the text of the Bible: the app's serif, or Atkinson
+/// Hyperlegible, drawn so that letters are not mistaken for one another.
+enum ReadingFont { classic, clear }
+
 /// Reader preferences and last position, saved on the device.
 class Settings extends ChangeNotifier {
   Settings(this._store);
@@ -102,6 +106,22 @@ class Settings extends ChangeNotifier {
   String get vocabCards => _store.getString('vocabCards') ?? '';
 
   set vocabCards(String value) => _save(_store.setString('vocabCards', value));
+
+  ReadingFont get readingFont =>
+      ReadingFont.values.asNameMap()[_store.getString('readingFont')] ??
+      ReadingFont.classic;
+
+  set readingFont(ReadingFont value) =>
+      _save(_store.setString('readingFont', value.name));
+
+  /// How much farther apart than designed the lines of the Bible are set.
+  static const lineSpacings = [1.0, 1.15, 1.3];
+
+  double get lineSpacing =>
+      (_store.getDouble('lineSpacing') ?? 1).clamp(1, 1.3);
+
+  set lineSpacing(double value) =>
+      _save(_store.setDouble('lineSpacing', value));
 
   bool get keepReading => _store.getBool('keepReading') ?? true;
 

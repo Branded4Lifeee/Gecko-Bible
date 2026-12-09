@@ -128,8 +128,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Jesus wept');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('John 11:35'));
-    await tester.pumpAndSettle();
+    // The verse may sit below the groups of suggestions, so scroll to it.
+    await reach(tester, find.text('John 11:35'));
     expect(find.text('John 11'), findsOneWidget);
   });
 

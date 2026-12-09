@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/bible_repository.dart';
 import '../data/layout.dart';
 import '../data/user_data.dart';
+import '../reading_font.dart';
 import '../study/mark_bar.dart';
 
 class VerseTile extends StatelessWidget {
@@ -87,7 +88,7 @@ class VerseTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _words(theme, isTitle),
+                _words(context, theme, isTitle),
                 if (showNotes && setting.notes.isNotEmpty)
                   AnimatedSize(
                     duration: const Duration(milliseconds: 200),
@@ -150,11 +151,13 @@ class VerseTile extends StatelessWidget {
 
   /// The English: running text with the number in front, or lines of poetry
   /// with the number in a margin of its own.
-  Widget _words(ThemeData theme, bool isTitle) {
+  Widget _words(BuildContext context, ThemeData theme, bool isTitle) {
+    final family = readingFamily(context);
+    final spacing = readingSpacing(context);
     final style = TextStyle(
-      fontFamily: 'Spectral',
+      fontFamily: family,
       fontSize: textSize,
-      height: 1.55,
+      height: 1.55 * spacing,
       fontStyle: isTitle ? FontStyle.italic : null,
     );
     final text = verse.english;
@@ -193,9 +196,9 @@ class VerseTile extends StatelessWidget {
                     ? Text(
                         verse.label,
                         style: TextStyle(
-                          fontFamily: 'Spectral',
+                          fontFamily: family,
                           fontSize: textSize * 0.72,
-                          height: 1.55 / 0.72,
+                          height: 1.55 * spacing / 0.72,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       )

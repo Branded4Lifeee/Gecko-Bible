@@ -37,6 +37,23 @@ Future<void> showShareStudy(
     }
   }
 
+  Future<void> sendPdf({required bool booklet}) => guard(() async {
+    say('Making the PDF…');
+    final bytes = await studyPdfBytes(
+      repository,
+      study,
+      fonts: await fonts(),
+      format: paper,
+      booklet: booklet,
+    );
+    final file = booklet ? '$name-booklet' : name;
+    final directory = Directory('${(await folder()).path}/share');
+    await directory.create(recursive: true);
+    await File('${directory.path}/$file.pdf').writeAsBytes(bytes);
+    messenger.hideCurrentSnackBar();
+    await device!.shareFile('$file.pdf', 'application/pdf');
+  }, 'The phone could not make the PDF.');
+
   final ways = <(IconData, String, String, Future<void> Function())>[
     if (device != null)
       (
@@ -67,20 +84,14 @@ Future<void> showShareStudy(
         Icons.picture_as_pdf,
         'Send as a PDF',
         'To print, or to read on any phone or computer',
-        () => guard(() async {
-          say('Making the PDF…');
-          final bytes = await studyPdfBytes(
-            repository,
-            study,
-            fonts: await fonts(),
-            format: paper,
-          );
-          final directory = Directory('${(await folder()).path}/share');
-          await directory.create(recursive: true);
-          await File('${directory.path}/$name.pdf').writeAsBytes(bytes);
-          messenger.hideCurrentSnackBar();
-          await device.shareFile('$name.pdf', 'application/pdf');
-        }, 'The phone could not make the PDF.'),
+        () => sendPdf(booklet: false),
+      ),
+    if (device != null)
+      (
+        Icons.menu_book,
+        'Send as a booklet',
+        'Small pages: print two to a sheet, double-sided, and fold',
+        () => sendPdf(booklet: true),
       ),
     if (device != null)
       (

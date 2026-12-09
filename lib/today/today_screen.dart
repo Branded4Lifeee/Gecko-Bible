@@ -8,6 +8,7 @@ import '../art/art_places.dart';
 import '../art/art_screen.dart';
 import '../data/backup_actions.dart';
 import '../data/bible_repository.dart';
+import '../data/calendar.dart';
 import '../data/reading_plan.dart';
 import '../data/user_data.dart';
 import '../device/device.dart';
@@ -15,6 +16,7 @@ import '../memory/memory_screen.dart';
 import '../plans_screen.dart';
 import '../prayer/daily_prayer_screen.dart';
 import '../search_screen.dart';
+import '../study/calendar_screen.dart';
 import '../settings.dart';
 import '../stories/picture_store.dart';
 import '../study/paths_content.dart';
@@ -432,6 +434,26 @@ class TodayScreen extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      );
+    }
+
+    // The next feast within a fortnight, church or Jewish.
+    final coming = upcomingFeasts(time, count: 1);
+    if (coming.isNotEmpty &&
+        coming.first.date
+                .difference(DateTime.utc(time.year, time.month, time.day))
+                .inDays <=
+            14) {
+      final next = coming.first;
+      rows.add(
+        GalleryRow(
+          title: next.feast.name,
+          under:
+              '${feastDate(next.date)}, ${daysUntil(next.date, time)}. '
+              'Touch for readings.',
+          onTap: () =>
+              _open(context, CalendarScreen(repository: repository, now: now)),
         ),
       );
     }

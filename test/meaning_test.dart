@@ -120,4 +120,19 @@ void main() {
     // Slower here than on a phone, which runs compiled code.
     expect(watch.elapsedMilliseconds / 5, lessThan(400));
   });
+
+  test('books are found by what their introductions say', () {
+    final docs = index.embedAll([
+      for (final book in repository.books) '${book.name}. ${book.intro}',
+    ]);
+    String first(String query) =>
+        repository.books[index.rankDocs(query, docs).first.$1].name;
+    expect(first('wise sayings for daily life'), 'Proverbs');
+    expect(first('love poems'), 'Song');
+    expect(first('a woman who saved her people'), 'Judith');
+    expect(first('prayers and songs'), 'Psalms');
+    expect(first('a letter about a runaway slave'), 'Philemon');
+    // A phrase with no meaning here finds nothing.
+    expect(index.rankDocs('zzzqqq', docs), isEmpty);
+  });
 }

@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../art/art_block.dart';
 import '../art/art_places.dart';
 import '../data/bible_repository.dart';
+import '../data/flashcards.dart';
 import '../data/study_repository.dart';
 import '../data/tyndale.dart';
 import '../data/user_data.dart';
+import '../settings_scope.dart';
 import '../tour/tour_target.dart';
 import 'commentary_view.dart';
 import 'extras.dart';
@@ -226,7 +228,28 @@ class _LivingPanelState extends State<LivingPanel> {
       ];
     }
     final chosen = word;
+    // Words learned in Learn Hebrew and Greek are marked, and counted.
+    final saved = SettingsScope.maybeOf(context)?.vocabCards ?? '';
+    final deck = Flashcards.parse(saved);
+    bool knows(Word each) =>
+        each.strong.isNotEmpty &&
+        (deck.of(each.strong)?.box ?? 0) >= Flashcards.learnedFrom;
+    final tagged = {
+      for (final each in words)
+        if (each.strong.isNotEmpty) each.strong,
+    };
+    final known = deck.learned(tagged);
     return [
+      if (known > 0)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            known == tagged.length
+                ? 'You know every word here.'
+                : 'You know $known of ${tagged.length} words here.',
+            style: TextStyle(color: Theme.of(context).colorScheme.primary),
+          ),
+        ),
       if (chosen != null)
         ListTile(
           title: Text.rich(
@@ -300,6 +323,13 @@ class _LivingPanelState extends State<LivingPanel> {
                         textDirection: TextDirection.ltr,
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
+                      if (knows(each))
+                        Icon(
+                          Icons.check_circle,
+                          size: 12,
+                          semanticLabel: 'Known',
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                     ],
                   ),
                 ),

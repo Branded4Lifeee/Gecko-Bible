@@ -22,6 +22,7 @@ Words in a page that this script replaces:
     {{when:0.24.0}} ... {{/when}}  shown only while that version is unpublished
     {{latest}}, {{released}}       version numbers
     {{changelog}}, {{credits}}     the lists on the What's new and Sources pages
+    {{studies}}                    the ready-made studies, from tool/studies.py
     {{arcs:home}}, {{arcs:full}}   the picture of every cross-reference
 """
 
@@ -32,6 +33,9 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import studies  # noqa: E402
 
 root = Path(__file__).resolve().parent.parent
 source = root / "tool/site"
@@ -124,6 +128,7 @@ def credits():
 NAV = [
     ("features.html", "Features"),
     ("library.html", "Library"),
+    ("studies.html", "Studies"),
     ("connections.html", "Connections"),
     ("updates.html", "What’s new"),
 ]
@@ -170,6 +175,7 @@ def fill(text):
     for key, value in (("books_all", books_all), ("books_new", books_all - books_now), ("books", books_now), ("latest", latest), ("released", released)):
         text = text.replace("{{" + key + "}}", str(value))
     text = text.replace("{{changelog}}", changelog()).replace("{{credits}}", credits())
+    text = text.replace("{{studies}}", studies.cards())
     return text
 
 

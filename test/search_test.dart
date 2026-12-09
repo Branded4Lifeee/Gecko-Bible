@@ -104,6 +104,17 @@ void main() {
     },
   );
 
+  testWidgets('books are suggested by what their introductions say', (
+    tester,
+  ) async {
+    await pump(tester);
+    await type(tester, 'wise sayings for daily life');
+    expect(find.text('Books close in meaning'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Proverbs'), findsOneWidget);
+    await type(tester, 'asdfgh qwerty zxcv');
+    expect(find.text('Books close in meaning'), findsNothing);
+  });
+
   testWidgets('words that mean nothing here find nothing by meaning', (
     tester,
   ) async {

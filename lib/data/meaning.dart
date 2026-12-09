@@ -14,6 +14,17 @@ class MeaningHit {
   final double score;
 }
 
+/// Paragraphs worked out ahead of a search, one phrase each; see
+/// [MeaningIndex.embedAll].
+class MeaningDocs {
+  MeaningDocs._(this.vectors, this.weights);
+
+  final Int8List vectors;
+
+  /// What each phrase was multiplied by; 0 where it has no known word.
+  final List<double> weights;
+}
+
 /// Finds verses whose meaning is close to a few words, without the words
 /// being the same. Everything is read from assets/meaning.bin and worked out
 /// on the phone; nothing typed leaves it. See tool/build_meaning.py.
@@ -134,17 +145,12 @@ class MeaningIndex {
     return found;
   }
 
-  /// The verses closest in meaning to [query], closest first. [allow] says
-  /// which books may be used. Verses closer than [least] are the only ones
-  /// returned, so a phrase that means nothing here finds nothing.
-  List<MeaningHit> find(
-    String query, {
-    int limit = 12,
-    bool Function(int book)? allow,
-    double least = 0.45,
-  }) {
-    final ids = pieceIds(query);
-    if (ids.isEmpty) return const [];
+  /// [text] as a phrase: the average of its word pieces, made a length of one
+  /// and kept as small whole numbers so that comparing is quick, with the
+  /// number it was multiplied by. Null where no word of it is known.
+  (Int32List, double)? _phrase(String text) {
+    final ids = pieceIds(text);
+    if (ids.isEmpty) return null;
     final sum = Float64List(dims);
     for (final id in ids) {
       final from = id * dims;
@@ -156,7 +162,7 @@ class MeaningIndex {
     for (final value in sum) {
       length += value * value;
     }
-    if (length == 0) return const [];
+    if (length == 0) return null;
     // The phrase is made a length of one, then kept as small whole numbers
     // so that comparing it with each verse is quick.
     final unit = 1 / sqrt(length);
@@ -169,6 +175,62 @@ class MeaningIndex {
     for (var d = 0; d < dims; d++) {
       phrase[d] = (sum[d] * unit * weight).round();
     }
+    return (phrase, weight);
+  }
+
+  /// Works out the phrase of each of [texts], to be searched with [rankDocs].
+  /// This is quick enough to do on the phone for a few hundred paragraphs.
+  MeaningDocs embedAll(List<String> texts) {
+    final vectors = Int8List(texts.length * dims);
+    final weights = List<double>.filled(texts.length, 0);
+    for (final (row, text) in texts.indexed) {
+      final made = _phrase(text);
+      if (made == null) continue;
+      weights[row] = made.$2;
+      for (var d = 0; d < dims; d++) {
+        vectors[row * dims + d] = made.$1[d];
+      }
+    }
+    return MeaningDocs._(vectors, weights);
+  }
+
+  /// The places in [docs] closest in meaning to [query] as (row, closeness),
+  /// closest first, only those closer than [least].
+  List<(int, double)> rankDocs(
+    String query,
+    MeaningDocs docs, {
+    int limit = 5,
+    double least = 0.45,
+  }) {
+    final made = _phrase(query);
+    if (made == null) return const [];
+    final (phrase, weight) = made;
+    final found = <(int, double)>[];
+    for (var row = 0; row < docs.weights.length; row++) {
+      if (docs.weights[row] == 0) continue;
+      var dot = 0;
+      for (var d = 0; d < dims; d++) {
+        dot += phrase[d] * docs.vectors[row * dims + d];
+      }
+      final score = dot / (weight * docs.weights[row]);
+      if (score >= least) found.add((row, score));
+    }
+    found.sort((a, b) => b.$2.compareTo(a.$2));
+    return found.take(limit).toList();
+  }
+
+  /// The verses closest in meaning to [query], closest first. [allow] says
+  /// which books may be used. Verses closer than [least] are the only ones
+  /// returned, so a phrase that means nothing here finds nothing.
+  List<MeaningHit> find(
+    String query, {
+    int limit = 12,
+    bool Function(int book)? allow,
+    double least = 0.45,
+  }) {
+    final made = _phrase(query);
+    if (made == null) return const [];
+    final (phrase, weight) = made;
     // A stored verse is a length of `scale`; the phrase is `weight` times one.
     final cosine = 1 / (scale * weight);
     final book = ByteData.sublistView(_places);

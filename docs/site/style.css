@@ -569,3 +569,21 @@ h3 .soon, .bookcard h3 .soon { font-size: .72rem; }
 .web:has(.arcs[data-mode="full"]) { padding-top: 12px; }
 .log, .credit-list { max-width: var(--wide); }
 .credit-list .note { margin-top: 36px; }
+
+/* Ready-made studies */
+.how { list-style: none; padding: 0; margin: 0 0 40px; display: grid; gap: 0 40px; }
+.how li { padding: 16px 0; border-top: 1px solid var(--line); color: var(--mist); }
+.how strong { display: block; color: var(--ivory); font-size: 1.15rem; }
+.how p { margin: 4px 0 0; }
+.studies { display: grid; gap: 0 40px; margin-bottom: 40px; }
+.study { padding: 20px 0; border-top: 1px solid var(--line); color: var(--mist); }
+.study h2 { margin: 0 0 6px; font-size: 1.35rem; color: var(--ivory); }
+.study p { margin: 0 0 8px; }
+.study .places { font-size: .92rem; color: var(--gold); }
+.study .copy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0 8px; }
+.study .copied { font-size: .92rem; color: var(--gold); }
+.study .code { width: 100%; resize: none; padding: 8px 10px; font: .78rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--mist); background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; word-break: break-all; }
+@media (min-width: 900px) {
+  .how { grid-template-columns: repeat(3, 1fr); }
+  .studies { grid-template-columns: repeat(2, 1fr); }
+}

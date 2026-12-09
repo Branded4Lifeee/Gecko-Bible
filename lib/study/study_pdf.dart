@@ -50,20 +50,28 @@ const _marks = [
   PdfColor.fromInt(0xffd8336c),
 ];
 
+/// The page of a booklet: half of [sheet], so that two print on one sheet,
+/// back to back, and fold into a small book.
+PdfPageFormat bookletPage(PdfPageFormat sheet) =>
+    PdfPageFormat(sheet.height / 2, sheet.width);
+
 /// The study as a PDF to print or send. A chapter is printed in full, a verse
-/// with its note, and a whole book by its name alone.
+/// with its note, and a whole book by its name alone. As a [booklet] it is set
+/// on half-size pages with a cover.
 Future<Uint8List> studyPdfBytes(
   BibleRepository repository,
   Study study, {
   required PdfFonts fonts,
   PdfPageFormat format = PdfPageFormat.a4,
+  bool booklet = false,
 }) async {
+  final page = booklet ? bookletPage(format) : format;
   final theme = pw.ThemeData.withFont(
     base: fonts.regular,
     bold: fonts.bold,
     fontFallback: [fonts.hebrew],
   );
-  final body = pw.TextStyle(fontSize: 11, lineSpacing: 3);
+  final body = pw.TextStyle(fontSize: booklet ? 10 : 11, lineSpacing: 3);
   final document = pw.Document(
     title: study.title,
     creator: 'Gecko Bible',
@@ -121,7 +129,7 @@ Future<Uint8List> studyPdfBytes(
       color: _paper,
       border: const pw.Border(left: pw.BorderSide(color: _gold, width: 2)),
     ),
-    child: pw.Text(text, style: body.copyWith(fontSize: 10.5)),
+    child: pw.Text(text, style: body.copyWith(fontSize: booklet ? 9.5 : 10.5)),
   );
 
   final parts = <pw.Widget>[];
@@ -167,11 +175,50 @@ Future<Uint8List> studyPdfBytes(
     if (entry.note.isNotEmpty) parts.add(note(entry.note));
   }
 
+  final count = switch (study.entries.length) {
+    1 => '1 place',
+    final count => '$count places',
+  };
+  if (booklet) {
+    document.addPage(
+      pw.Page(
+        pageFormat: page,
+        margin: const pw.EdgeInsets.all(40),
+        build: (context) => pw.Center(
+          child: pw.Column(
+            mainAxisSize: pw.MainAxisSize.min,
+            children: [
+              pw.Text(
+                study.title,
+                textAlign: pw.TextAlign.center,
+                style: pw.TextStyle(
+                  font: fonts.bold,
+                  fontSize: 26,
+                  color: _lapis,
+                ),
+              ),
+              pw.SizedBox(height: 12),
+              pw.Container(height: 2, width: 56, color: _gold),
+              pw.SizedBox(height: 12),
+              pw.Text(count, style: pw.TextStyle(fontSize: 10, color: _grey)),
+              pw.SizedBox(height: 90),
+              pw.Text(
+                'Gecko Bible',
+                style: pw.TextStyle(fontSize: 9, color: _grey),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
   document.addPage(
     pw.MultiPage(
-      pageFormat: format,
-      margin: const pw.EdgeInsets.fromLTRB(54, 54, 54, 60),
-      header: (context) => context.pageNumber > 1
+      pageFormat: page,
+      margin: booklet
+          ? const pw.EdgeInsets.fromLTRB(30, 34, 30, 42)
+          : const pw.EdgeInsets.fromLTRB(54, 54, 54, 60),
+      header: (context) => booklet || context.pageNumber > 1
           ? pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 10),
               child: pw.Text(
@@ -194,17 +241,16 @@ Future<Uint8List> studyPdfBytes(
         ],
       ),
       build: (context) => [
-        pw.Text(
-          study.title,
-          style: pw.TextStyle(font: fonts.bold, fontSize: 24, color: _lapis),
-        ),
-        pw.SizedBox(height: 6),
-        pw.Container(height: 2, width: 56, color: _gold),
-        pw.SizedBox(height: 6),
-        pw.Text(switch (study.entries.length) {
-          1 => '1 place',
-          final count => '$count places',
-        }, style: pw.TextStyle(fontSize: 10, color: _grey)),
+        if (!booklet) ...[
+          pw.Text(
+            study.title,
+            style: pw.TextStyle(font: fonts.bold, fontSize: 24, color: _lapis),
+          ),
+          pw.SizedBox(height: 6),
+          pw.Container(height: 2, width: 56, color: _gold),
+          pw.SizedBox(height: 6),
+          pw.Text(count, style: pw.TextStyle(fontSize: 10, color: _grey)),
+        ],
         ...parts,
       ],
     ),
