@@ -8,7 +8,7 @@
   <a href="https://ghostkrampus.github.io/Gecko-Bible/"><img src="docs/site/img/button-website.svg" height="48" alt="Visit the website"></a>
 </p>
 
-<p align="center"><strong>200 books. Hebrew, Aramaic and Greek underneath. Study notes, dictionaries, maps, story books, Doré engravings and voices.<br>No price, no ads, no account. Works offline.</strong></p>
+<p align="center"><strong>232 books. Hebrew, Aramaic and Greek underneath. Study notes, dictionaries, maps, story books, Doré engravings and voices.<br>No price, no ads, no account. Works offline.</strong></p>
 
 <p align="center">
   <a href="#why-i-made-this">Why</a> &nbsp;&nbsp;
@@ -139,9 +139,9 @@ Five tabs along the bottom: **Today**, **Read**, **Study**, **Library** and **Mi
 
 All 216,365 cross-references, drawn at once: the line is the Bible from Genesis to Revelation, and each arc joins two verses that refer to one another. The farther apart they are, the higher the arc; where many cross, the picture glows. [The website](https://ghostkrampus.github.io/Gecko-Bible/connections.html) has it live, with a way to go through any book and chapter.
 
-## In the next update
+## Recently added
 
-Thirteen things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
+Added in versions 0.30 to 0.33. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) describes every feature, and [What's new](CHANGELOG.md) lists every version.
 
 - **Book guides**: all 232 books, each with who wrote it, an outline you can tap, verses to know and one thing to look for
 - **The Old Testament in the New**: 274 quotations and 146 echoes, found by comparing the texts word for word
@@ -159,7 +159,7 @@ Thirteen things are finished and waiting to be published. The [website](https://
 
 ## The books
 
-200 in the download today and 232 in the next update, and you can [browse every one on the website](https://ghostkrampus.github.io/Gecko-Bible/library.html). Some old books survive in more than one version, and those are listed separately.
+232 in the download, and you can [browse every one on the website](https://ghostkrampus.github.io/Gecko-Bible/library.html). Some old books survive in more than one version, and those are listed separately.
 
 | Shelf | Books |
 |---|---:|
@@ -172,7 +172,7 @@ Thirteen things are finished and waiting to be published. The [website](https://
 | Other gospel writings (sayings, infancy, passion, fragments) | 36 |
 | Acts, letters and apocalypses | 38 |
 | Psalms, odes and oracles | 14 |
-| Josephus (next update) | 32 |
+| Josephus | 32 |
 
 Which books count as Scripture depends on who you ask, and the app says so for each one. Counted the way the app lists them:
 
