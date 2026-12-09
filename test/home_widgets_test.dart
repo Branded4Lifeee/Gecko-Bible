@@ -441,12 +441,22 @@ void main() {
         'track': 0xFFC5C6D0,
       };
       final sepia = {...light, 'start': 0xFFF4ECD8, 'end': 0xFFF4ECD8};
+      // Bark, birch cream and the orange of a hot iron.
+      const woodsy = {
+        'start': 0xFF3A2B1E,
+        'end': 0xFF241A12,
+        'text': 0xFFF1E7D3,
+        'muted': 0xFFCDBD9F,
+        'accent': 0xFFE48B45,
+        'track': 0xFF55422F,
+      };
       for (final (from, theme, kept) in [
         (day, 'dark', dark),
         (night, 'system', dark),
         (day, 'light', light),
         (day, 'system', light),
         (day, 'sepia', sepia),
+        (day, 'woodsy', woodsy),
       ]) {
         for (final MapEntry(key: role, value: value) in kept.entries) {
           expect(
@@ -478,12 +488,13 @@ void main() {
         'sepia',
         appTheme(Brightness.light, paper: sepiaPaper).colorScheme,
       );
+      check(day, 'woodsy', appTheme(Brightness.dark, woodsy: true).colorScheme);
     });
 
     test('layouts use only what a widget may hold', () {
       final layouts = files.keys.where((path) => path.startsWith('layout/'));
-      // Four widgets in four looks and four themes, and the four previews.
-      expect(layouts, hasLength(68));
+      // Four widgets in four looks and five themes, and the four previews.
+      expect(layouts, hasLength(84));
       for (final path in layouts) {
         final tags = RegExp(r'<([A-Za-z][\w.]*)').allMatches(xml(path));
         expect(

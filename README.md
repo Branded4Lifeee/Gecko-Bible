@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/site/img/banner.svg" width="100%" alt="Gecko Bible. No one should have to pay to learn about God. A free study Bible for Android with the books most Bibles leave out.">
+  <img src="docs/site/img/banner.svg" width="100%" alt="Branded 4 Life Study Bible. No one should have to pay to learn about God. A free study Bible for Android with the books most Bibles leave out.">
 </p>
 
 <p align="center">
@@ -159,7 +159,7 @@ Added in versions 0.30 to 0.33. The [website](https://ghostkrampus.github.io/Gec
 
 ## In the next update
 
-Fifteen things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
+Seventeen things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
 
 - **Feasts and seasons**: the coming church and Jewish feasts, with the date, a few plain sentences and readings
 - **Told again**: 30 stories told more than once, in the Bible, in other books and by Josephus, opened beside each other
@@ -172,6 +172,8 @@ Fifteen things are finished and waiting to be published. The [website](https://g
 - **Find books by meaning**: search suggests books close in meaning to what you type
 - **Ready-made studies**: ten studies on the website, to add with a code
 - **Booklet**: a study as half-size pages to print and fold
+- **New name and icon**: the Branded 4 Life Study Bible, with a tree of life icon; it updates over Gecko Bible and keeps your notes
+- **Woodsy**: a rustic look in bark brown and birch cream, with a slab typeface; widgets and shared pictures follow it
 - **Reading focus**: a switch that shows just the words
 - **Atlas in motion**: the Bible's places appearing on a map, in the order they are first named
 - **Verse to learn widget**: a fourth home screen widget for the verse you are learning by heart
@@ -210,10 +212,10 @@ The rest are old writings that are not in any of these five Bibles. They are her
 
 For Android 7.0 or newer. About 85 MB. Not on the Google Play store.
 
-1. On your phone, tap [**Download Gecko Bible**](https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk).
+1. On your phone, tap [**Download Branded 4 Life**](https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk).
 2. Open the file when it finishes.
 3. If Android asks, allow installs from your browser.
-4. Open Gecko Bible. A short tour shows you around.
+4. Open Branded 4 Life. A short tour shows you around.
 
 [What's new](CHANGELOG.md) &nbsp;&nbsp; [All versions](https://github.com/GhostKrampus/Gecko-Bible/releases)
 
@@ -240,7 +242,7 @@ There are no ads and there is no account, and your notes are never sent to me. T
 <details>
 <summary><strong>Why does Android ask before installing it?</strong></summary>
 <br>
-Android checks with you before installing any app that does not come from the Play store. Gecko Bible is built on GitHub from the code here and signed with the same key each time, and Android refuses an update signed with a different one.
+Android checks with you before installing any app that does not come from the Play store. Branded 4 Life Study Bible is built on GitHub from the code here and signed with the same key each time, and Android refuses an update signed with a different one.
 </details>
 
 <details>
@@ -252,7 +254,7 @@ The original languages sit under the Old and New Testament. The other books are 
 <details>
 <summary><strong>Is there an iPhone version?</strong></summary>
 <br>
-No. Gecko Bible is for Android.
+No. Branded 4 Life Study Bible is for Android.
 </details>
 
 <details>

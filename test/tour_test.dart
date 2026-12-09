@@ -68,7 +68,7 @@ void main() {
 
   testWidgets('a newcomer is greeted once, and can skip', (tester) async {
     final settings = await open(tester);
-    expect(onCard('Welcome to Gecko Bible'), findsOneWidget);
+    expect(onCard('Welcome to Branded 4 Life'), findsOneWidget);
     await press(tester, 'Skip');
     expect(card, findsNothing);
     expect(settings.tourSeen, isTrue);
@@ -181,7 +181,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(onCard('Search everything'), findsOneWidget);
     await press(tester, 'Back');
-    expect(onCard('Welcome to Gecko Bible'), findsOneWidget);
+    expect(onCard('Welcome to Branded 4 Life'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(card, findsNothing);
@@ -197,7 +197,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(again);
     await tester.pumpAndSettle();
-    expect(onCard('Welcome to Gecko Bible'), findsOneWidget);
+    expect(onCard('Welcome to Branded 4 Life'), findsOneWidget);
     // No widgets here, so none are spoken of.
     expect(find.text('Home screen widgets'), findsNothing);
   });

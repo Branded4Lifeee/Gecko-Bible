@@ -115,7 +115,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       settings: widget.settings,
       directory:
           widget.radioDirectory ??
-          RadioDirectory(agent: 'GeckoBible/$appVersion'),
+          RadioDirectory(agent: 'Branded4Life/$appVersion'),
       blocked: () => widget.repository.inUk,
       beforePlay: player.stop,
     ),

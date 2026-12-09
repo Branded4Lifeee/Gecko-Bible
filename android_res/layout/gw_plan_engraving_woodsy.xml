@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_widgets.py -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/gw_bg_engraving_woodsy">
+
+    <ImageView
+        android:id="@+id/gw_art"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:src="@drawable/gw_engraving_plan"
+        android:adjustViewBounds="true"
+        android:layout_gravity="right"
+        android:scaleType="fitEnd"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/gw_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="18dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:gravity="center_vertical"
+        android:paddingRight="106dp">
+
+        <TextView
+            android:id="@+id/gw_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/spectral_regular"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/gw_woodsy_eng_muted"
+            android:textSize="13sp"
+            android:text="Branded 4 Life" />
+
+        <TextView
+            android:id="@+id/gw_readings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/spectral_semibold"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/gw_woodsy_eng_text"
+            android:textSize="26sp" />
+
+        <TextView
+            android:id="@+id/gw_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/spectral_regular"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/gw_woodsy_eng_muted"
+            android:textSize="12sp"
+            android:text="@string/gw_open_first" />
+
+        <ProgressBar
+            style="?android:attr/progressBarStyleHorizontal"
+            android:id="@+id/gw_bar"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:max="100"
+            android:maxHeight="4dp"
+            android:minHeight="4dp"
+            android:progress="0"
+            android:progressDrawable="@drawable/gw_eng_bar_woodsy"
+            android:layout_marginTop="6dp" />
+
+        <TextView
+            android:id="@+id/gw_mark"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/spectral_semibold"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/gw_woodsy_eng_on"
+            android:textSize="13sp"
+            android:text="@string/gw_mark_read"
+            android:background="@drawable/gw_eng_pill_woodsy"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:visibility="gone"
+            android:layout_marginTop="8dp" />
+    </LinearLayout>
+</FrameLayout>

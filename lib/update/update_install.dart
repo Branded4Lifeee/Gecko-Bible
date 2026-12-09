@@ -69,7 +69,7 @@ class UpdateInstall extends ChangeNotifier {
       Directory('${(await folder()).path}/updates');
 
   Future<File> _fileFor(Update update) async =>
-      File('${(await _updates()).path}/gecko-bible-${update.build}.apk');
+      File('${(await _updates()).path}/branded-4-life-${update.build}.apk');
 
   /// Picks up a download finished earlier, and removes ones no longer needed.
   Future<void> restore(Update? latest) async {
@@ -208,7 +208,7 @@ class UpdateInstall extends ChangeNotifier {
       } else if (await installer.install(apk.path) == 'permission') {
         stage = Stage.ready;
         problem =
-            'Allow installs from Gecko Bible, come back, then tap '
+            'Allow installs from Branded 4 Life, come back, then tap '
             'Install.';
       } else {
         stage = Stage.installing;

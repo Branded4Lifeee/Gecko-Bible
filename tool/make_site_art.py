@@ -10,6 +10,7 @@ their words are drawn as outlines. Needs fontTools and Pillow.
 import base64
 import io
 import random
+import sys
 from pathlib import Path
 
 from fontTools import subset
@@ -48,22 +49,20 @@ def small_hero():
 
 def icons():
     """The app icon in the sizes browsers and phones ask for."""
-    source = Image.open(root / "tool/icon/source.png").convert("RGB")
+    sys.path.insert(0, str(root / "tool"))
+    import brand
+
+    big = brand.icon(1024)
+    square = brand.icon(1024, rounded=False)
 
     def sized(size, rounded):
-        picture = source.resize((size, size), Image.LANCZOS)
-        if rounded:
-            mask = Image.new("L", (size * 4, size * 4), 0)
-            ImageDraw.Draw(mask).rounded_rectangle((0, 0, size * 4 - 1, size * 4 - 1), size, fill=255)
-            picture = picture.convert("RGBA")
-            picture.putalpha(mask.resize((size, size), Image.LANCZOS))
-        return picture
+        return (big if rounded else square).resize((size, size), Image.LANCZOS)
 
     sized(48, True).save(images / "favicon.png", optimize=True)
     sized(96, True).save(images / "icon-96.webp", quality=90, method=6)
     sized(180, False).save(images / "apple-touch-icon.png", optimize=True)
-    sized(192, True).quantize(256, method=Image.FASTOCTREE).save(images / "icon.png", optimize=True)
-    sized(512, False).quantize(256, method=Image.MEDIANCUT).save(images / "icon-512.png", optimize=True)
+    sized(192, True).save(images / "icon.png", optimize=True)
+    sized(512, False).save(images / "icon-512.png", optimize=True)
 
 
 class Type:
@@ -129,7 +128,7 @@ def banner():
             f'r="{chance.uniform(1.1, 3.2):.1f}" fill="{chance.choice((EMBER, EMBER, GOLD, "#ffd078"))}" '
             f'style="animation-duration:{seconds:.1f}s;animation-delay:{-chance.uniform(0, seconds):.1f}s"/>'
         )
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {wide} {tall}" width="{wide}" height="{tall}" role="img" aria-label="Gecko Bible. No one should have to pay to learn about God.">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {wide} {tall}" width="{wide}" height="{tall}" role="img" aria-label="Branded 4 Life Study Bible. No one should have to pay to learn about God.">
 <style>
 .word {{ animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }}
 @keyframes rise {{ from {{ opacity: 0; transform: translateY(22px); }} }}
@@ -159,8 +158,8 @@ def banner():
 {"".join(words)}
 <g class="late">
 <rect x="66" y="344" width="9" height="9" fill="{GOLD}" transform="rotate(45 70.5 348.5)"/>
-{plain.draw("Gecko Bible is a free study Bible for Android", 92, 358, 30, MIST)}
-{plain.draw("with the books most Bibles leave out.", 92, 398, 30, MIST)}
+{plain.draw("Branded 4 Life Study Bible is a free study Bible", 92, 358, 30, MIST)}
+{plain.draw("for Android, with the books most Bibles leave out.", 92, 398, 30, MIST)}
 </g>
 </g>
 </svg>

@@ -68,7 +68,7 @@ void main() {
     expect(install.stage, Stage.ready);
     expect(install.problem, isNull);
     expect(progress.last, apk.length);
-    expect(files(), ['gecko-bible-20.apk']);
+    expect(files(), ['branded-4-life-20.apk']);
 
     await install.install();
     expect(install.stage, Stage.installing);

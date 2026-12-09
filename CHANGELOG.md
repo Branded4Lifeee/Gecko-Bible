@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.0 (2026-12-09)
+- New name: the app is now the Branded 4 Life Study Bible. It updates over Gecko Bible, so your notes, highlights, plans and learned verses are kept. On the home screen it is called Branded 4 Life.
+- New icon: a tree of life, its crown above and its roots below inside a ring, burned into dark wood. The home screen widgets are unchanged, including the one with the gold cross.
+- Woodsy: a new look beside the others, in the display sheet's appearance choices. Bark brown pages, birch cream words, the orange of a hot iron and moss green, a sturdy slab typeface for headings (Zilla Slab), squarer corners and the faint grain of old boards. Home screen widgets and shared verse pictures follow it, and every other look is left exactly as it was.
+- Backups are now saved as branded-4-life-backup files. Backups made before still restore.
+
 ## 0.35.0 (2026-12-09)
 - Reading focus: a switch at the top of the reading display sheet shows just the words. The original-language line, the other translation, the engravings, the footnote marks, the notes about skipped verses and the map all step aside. Your other choices are kept and come back when you turn it off.
 - Atlas in motion: Study, Maps has a new "Atlas in motion" page. A slider and a play button carry you through the Bible, and each place appears on the map at the verse that first names it, with the newest one named and a tap to open it. About 900 places, all offline.

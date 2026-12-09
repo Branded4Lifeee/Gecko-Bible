@@ -7,7 +7,8 @@ import '../settings.dart';
 enum PictureTheme {
   dark,
   light,
-  sepia;
+  sepia,
+  woodsy;
 
   /// The scheme for the app's appearance, where the phone is [platform].
   static PictureTheme of(Appearance appearance, Brightness platform) =>
@@ -15,6 +16,7 @@ enum PictureTheme {
         Appearance.dark => dark,
         Appearance.light => light,
         Appearance.sepia => sepia,
+        Appearance.woodsy => woodsy,
         Appearance.system => platform == Brightness.dark ? dark : light,
       };
 }
@@ -52,6 +54,7 @@ class PicturePalette {
     PictureTheme.dark => dark,
     PictureTheme.light => light,
     PictureTheme.sepia => sepia,
+    PictureTheme.woodsy => woodsy,
   };
 
   static const dark = PicturePalette({
@@ -73,6 +76,27 @@ class PicturePalette {
     'eng_text': Color(0xFFF4F0E4),
     'eng_muted': Color(0xFFA7B1D3),
     'eng_accent': Color(0xFFE2B65C),
+  });
+
+  static const woodsy = PicturePalette({
+    'start': Color(0xFF3A2B1E),
+    'end': Color(0xFF241A12),
+    'edge': Color(0x59E48B45),
+    'text': Color(0xFFF1E7D3),
+    'muted': Color(0xFFCDBD9F),
+    'accent': Color(0xFFE48B45),
+    'rubric': Color(0xFFE48B45),
+    'frame': Color(0xFFB9743A),
+    'initial': Color(0xFF241A12),
+    'gold': Color(0xFFF2B676),
+    'stonestart': Color(0xFF2B241C),
+    'stoneend': Color(0xFF15110D),
+    'glow': Color(0x33E48B45),
+    'eng_page': Color(0xFF1B1510),
+    'eng_rule': Color(0xFF4A3A2A),
+    'eng_text': Color(0xFFF1E7D3),
+    'eng_muted': Color(0xFFBFAE92),
+    'eng_accent': Color(0xFFE48B45),
   });
 
   static const light = PicturePalette({

@@ -278,7 +278,7 @@ class _UpdateSheetState extends State<UpdateSheet> {
                   ),
                   Text(
                     'Android asks you to confirm, and the first time to allow '
-                    'installs from Gecko Bible. Your notes stay.',
+                    'installs from Branded 4 Life. Your notes stay.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall,
                   ),

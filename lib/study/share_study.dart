@@ -69,7 +69,7 @@ Future<void> showShareStudy(
       (
         Icons.attach_file,
         'Send as a study file',
-        'Another Gecko Bible can open it and add it',
+        'Another Branded 4 Life Study Bible can open it and add it',
         () => guard(() async {
           final directory = Directory('${(await folder()).path}/share');
           await directory.create(recursive: true);
@@ -187,7 +187,7 @@ Future<void> showOpenStudy(
     try {
       found = readStudy(repository, text);
     } on FormatException {
-      say('That is not a Gecko Bible study.');
+      say('That is not a Branded 4 Life study.');
       return;
     }
     if (!context.mounted) return;

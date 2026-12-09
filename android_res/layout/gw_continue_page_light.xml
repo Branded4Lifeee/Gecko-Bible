@@ -80,7 +80,7 @@
             android:maxLines="2"
             android:textColor="@color/gw_light_text"
             android:textSize="28sp"
-            android:text="Gecko Bible" />
+            android:text="Branded 4 Life" />
 
         <TextView
             android:id="@+id/gw_detail"

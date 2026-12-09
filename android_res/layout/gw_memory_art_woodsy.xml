@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_widgets.py -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/gw_bg_art_woodsy">
+
+    <ImageView
+        android:id="@+id/gw_art"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:src="@drawable/gw_art_cross"
+        android:adjustViewBounds="true"
+        android:scaleType="fitStart"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/gw_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="144dp"
+        android:paddingTop="14dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:id="@+id/gw_text"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:fontFamily="@font/spectral_regular"
+            android:ellipsize="end"
+            android:maxLines="5"
+            android:textColor="@color/gw_woodsy_text"
+            android:textSize="16sp"
+            android:text="@string/gw_open_first"
+            android:layout_weight="1"
+            android:gravity="center_vertical" />
+
+        <TextView
+            android:id="@+id/gw_original"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/gw_woodsy_muted"
+            android:textSize="12sp"
+            android:layout_marginTop="4dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="6dp">
+
+            <TextView
+                android:id="@+id/gw_ref"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/spectral_semibold"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/gw_woodsy_accent"
+                android:textSize="14sp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/gw_share"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:src="@drawable/gw_ic_share_woodsy"
+                android:contentDescription="@string/gw_share_label"
+                android:importantForAccessibility="yes"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:background="@drawable/gw_chip_woodsy"
+                android:visibility="invisible" />
+
+            <ImageView
+                android:id="@+id/gw_another"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:src="@drawable/gw_ic_next_woodsy"
+                android:contentDescription="@string/gw_another_label"
+                android:importantForAccessibility="yes"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:background="@drawable/gw_chip_woodsy"
+                android:visibility="invisible"
+                android:layout_marginStart="8dp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

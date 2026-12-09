@@ -10,8 +10,8 @@ import 'update/updates.dart';
 const sourceAddress = 'https://github.com/GhostKrampus/Gecko-Bible';
 
 /// Keep both in step with the version in pubspec.yaml.
-const appVersion = '0.35.0';
-const appBuild = 39;
+const appVersion = '0.36.0';
+const appBuild = 40;
 
 /// Who made the app and where its source is.
 class AppInfoScreen extends StatelessWidget {
@@ -33,8 +33,14 @@ class AppInfoScreen extends StatelessWidget {
           MediaQuery.paddingOf(context).bottom + 24,
         ),
         children: [
+          Center(
+            child: ExcludeSemantics(
+              child: Image.asset('assets/brand/mark.webp', height: 132),
+            ),
+          ),
+          const SizedBox(height: 8),
           Text(
-            'Gecko Bible',
+            'Branded 4 Life Study Bible',
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineMedium?.copyWith(
               fontFamily: 'Spectral',

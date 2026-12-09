@@ -4,7 +4,7 @@
     python3 tool/make_widgets.py                  # rewrites android_res/
     python3 tool/make_widgets.py manifest <path>  # adds the receivers (CI)
 
-There are three widgets, each in four looks and four themes:
+There are four widgets, each in four looks and five themes:
 
     art        the app's icon artwork, the look a new widget starts with
     page       an illuminated manuscript page
@@ -65,6 +65,33 @@ DARK = {
     # Round buttons lying on the picture.
     "eng_glass": "#CC111936",
 }
+# The woodsy look: dark bark, birch cream and the orange of a hot iron.
+WOODSY = {
+    **DARK,
+    "start": "#FF3A2B1E",
+    "end": "#FF241A12",
+    "edge": "#59E48B45",
+    "text": "#FFF1E7D3",
+    "muted": "#FFCDBD9F",
+    "accent": "#FFE48B45",
+    "track": "#FF55422F",
+    "on": "#FF1B1510",
+    "grow": "#FFA3B87A",
+    "rubric": "#FFE48B45",
+    "frame": "#FFB9743A",
+    "initial": "#FF241A12",
+    "gold": "#FFF2B676",
+    "stonestart": "#FF2B241C",
+    "stoneend": "#FF15110D",
+    "glow": "#33E48B45",
+    "eng_page": "#FF1B1510",
+    "eng_rule": "#FF4A3A2A",
+    "eng_text": "#FFF1E7D3",
+    "eng_muted": "#FFBFAE92",
+    "eng_accent": "#FFE48B45",
+    "eng_on": "#FF1B1510",
+    "eng_glass": "#CC2A2018",
+}
 LIGHT = {
     "start": "#FFDDE1F9",
     "end": "#FFF4F3FA",
@@ -105,7 +132,7 @@ SEPIA = {
 }
 
 # "system" is light by day and dark by night.
-THEMES = ("dark", "light", "sepia", "system")
+THEMES = ("dark", "light", "sepia", "system", "woodsy")
 LOOKS = ("art", "page", "words", "engraving")
 
 # kind: (name in the widget list, description, receiver class)
@@ -119,7 +146,7 @@ KINDS = {
 # A widget laid out like another: the verse to learn is drawn as a verse.
 SHAPE = {"memory": "verse"}
 
-OPEN_FIRST = "Open Gecko Bible to fill this in"
+OPEN_FIRST = "Open Branded 4 Life to fill this in"
 
 
 def write(path, body):
@@ -818,8 +845,8 @@ def string(value):
 # What shows before the app has handed anything over, by element.
 EMPTY = {
     "verse": {"gw_text": "@string/gw_open_first"},
-    "continue": {"gw_title": "Gecko Bible", "gw_detail": "@string/gw_open_first"},
-    "plan": {"gw_title": "Gecko Bible", "gw_detail": "@string/gw_open_first",
+    "continue": {"gw_title": "Branded 4 Life", "gw_detail": "@string/gw_open_first"},
+    "plan": {"gw_title": "Branded 4 Life", "gw_detail": "@string/gw_open_first",
              "gw_readings": ""},
     "memory": {"gw_text": "@string/gw_open_first"},
 }
@@ -829,9 +856,9 @@ def empty(look, kind):
     words = dict(EMPTY[kind])
     if look == "words" and kind == "continue":
         # Its detail sits beside the title, with no room for a sentence.
-        words = {"gw_title": "Gecko Bible", "gw_text": "@string/gw_open_first"}
+        words = {"gw_title": "Branded 4 Life", "gw_text": "@string/gw_open_first"}
     if look == "words" and kind == "plan":
-        words = {"gw_title": "@string/gw_open_first", "gw_readings": "Gecko Bible"}
+        words = {"gw_title": "@string/gw_open_first", "gw_readings": "Branded 4 Life"}
     return words
 
 
@@ -876,7 +903,7 @@ def resources():
     for old in (RES / "drawable").glob("gw_*.xml"):
         old.unlink()
 
-    day = {"dark": DARK, "light": LIGHT, "sepia": SEPIA, "system": LIGHT}
+    day = {"dark": DARK, "light": LIGHT, "sepia": SEPIA, "system": LIGHT, "woodsy": WOODSY}
     write("values/gw_colors.xml", colours(day))
     write("values-night/gw_colors.xml", colours({"system": DARK}))
 

@@ -418,7 +418,7 @@ object Playback {
     }
 
     private fun sessionFor(context: Context): MediaSession =
-        session ?: MediaSession(context.applicationContext, "Gecko Bible").also {
+        session ?: MediaSession(context.applicationContext, "Branded 4 Life").also {
             it.setCallback(object : MediaSession.Callback() {
                 override fun onPlay() {
                     onCommand?.invoke("play")

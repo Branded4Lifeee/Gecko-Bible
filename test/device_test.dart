@@ -164,7 +164,7 @@ void main() {
       await choose('Save a backup file');
       expect(find.text('Backup saved.'), findsOneWidget);
       final name = (calls.single.arguments as Map)['name'] as String;
-      expect(name, matches(r'^gecko-bible-backup-\d{4}-\d\d-\d\d\.json$'));
+      expect(name, matches(r'^branded-4-life-backup-\d{4}-\d\d-\d\d\.json$'));
 
       data.save(verse, const Mark());
       tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))

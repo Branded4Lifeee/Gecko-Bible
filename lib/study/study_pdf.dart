@@ -74,7 +74,7 @@ Future<Uint8List> studyPdfBytes(
   final body = pw.TextStyle(fontSize: booklet ? 10 : 11, lineSpacing: 3);
   final document = pw.Document(
     title: study.title,
-    creator: 'Gecko Bible',
+    creator: 'Branded 4 Life Study Bible',
     theme: theme,
   );
 
@@ -203,7 +203,7 @@ Future<Uint8List> studyPdfBytes(
               pw.Text(count, style: pw.TextStyle(fontSize: 10, color: _grey)),
               pw.SizedBox(height: 90),
               pw.Text(
-                'Gecko Bible',
+                'Branded 4 Life',
                 style: pw.TextStyle(fontSize: 9, color: _grey),
               ),
             ],
@@ -231,7 +231,7 @@ Future<Uint8List> studyPdfBytes(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text(
-            'Gecko Bible',
+            'Branded 4 Life Study Bible',
             style: pw.TextStyle(fontSize: 8.5, color: _grey),
           ),
           pw.Text(

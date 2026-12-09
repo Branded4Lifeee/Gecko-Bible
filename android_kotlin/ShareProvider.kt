@@ -53,7 +53,7 @@ class ShareProvider : ContentProvider() {
             columns.map { column ->
                 when (column) {
                     OpenableColumns.DISPLAY_NAME ->
-                        if (file.extension.equals("png", true)) "Gecko Bible verse.png" else file.name
+                        if (file.extension.equals("png", true)) "Branded 4 Life verse.png" else file.name
                     OpenableColumns.SIZE -> file.length()
                     else -> null
                 }

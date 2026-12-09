@@ -7,7 +7,7 @@ import 'station.dart';
 /// volunteers. It is only asked when the radio is opened or a station chosen.
 class RadioDirectory {
   RadioDirectory({
-    this.agent = 'GeckoBible',
+    this.agent = 'Branded4Life',
     Future<String> Function(Uri address)? get,
     Future<List<String>> Function()? servers,
   }) : _given = get,

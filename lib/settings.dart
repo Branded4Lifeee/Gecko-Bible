@@ -8,7 +8,7 @@ import 'data/reading_plan.dart';
 import 'home_widgets/widget_look.dart';
 import 'radio/station.dart';
 
-enum Appearance { system, light, sepia, dark }
+enum Appearance { system, light, sepia, dark, woodsy }
 
 /// The typeface for the text of the Bible: the app's serif, or Atkinson
 /// Hyperlegible, drawn so that letters are not mistaken for one another.

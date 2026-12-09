@@ -10,6 +10,7 @@ import 'settings_scope.dart';
 import 'shell.dart';
 import 'stories/picture_store.dart';
 import 'theme.dart';
+import 'ui/wood_grain.dart';
 import 'update/updates.dart';
 import 'voice/audio.dart';
 import 'voice/speech.dart';
@@ -67,20 +68,29 @@ class GeckoBibleApp extends StatelessWidget {
           // Above every page, so that art anywhere finds its downloads.
           builder: (context, child) => SettingsScope(
             settings: settings,
-            child: Pictures(store: pictureStore, child: child!),
+            child: Pictures(
+              store: pictureStore,
+              child: WoodGrain(
+                on: settings.appearance == Appearance.woodsy,
+                child: child!,
+              ),
+            ),
           ),
           debugShowCheckedModeBanner: false,
-          title: 'Gecko Bible',
+          title: 'Branded 4 Life Study Bible',
           themeMode: switch (settings.appearance) {
             Appearance.system => ThemeMode.system,
-            Appearance.dark => ThemeMode.dark,
+            Appearance.dark || Appearance.woodsy => ThemeMode.dark,
             Appearance.light || Appearance.sepia => ThemeMode.light,
           },
           theme: appTheme(
             Brightness.light,
             paper: settings.appearance == Appearance.sepia ? sepiaPaper : null,
           ),
-          darkTheme: appTheme(Brightness.dark),
+          darkTheme: appTheme(
+            Brightness.dark,
+            woodsy: settings.appearance == Appearance.woodsy,
+          ),
           home: Shell(
             repository: repository,
             settings: settings,

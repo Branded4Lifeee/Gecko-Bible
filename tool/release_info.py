@@ -2,7 +2,7 @@
 
     python3 tool/release_info.py v0.14.0 <out-dir>
 
-<out-dir> already holds gecko-bible.apk. Adds update.json, which installed apps
+<out-dir> already holds branded-4-life.apk. Adds update.json, which installed apps
 read to learn of a newer version and to check their download, and notes.md,
 the text of the release page. Fails if the tag, pubspec.yaml and CHANGELOG.md
 do not agree.
@@ -29,18 +29,18 @@ def main(tag, folder):
         sys.exit(f"CHANGELOG.md must start with the changes in {version}")
 
     out = Path(folder)
-    apk = (out / "gecko-bible.apk").read_bytes()
+    apk = (out / "branded-4-life.apk").read_bytes()
     (out / "update.json").write_text(json.dumps({
         "version": version,
         "build": int(build),
-        "apk": f"{REPOSITORY}/releases/download/{tag}/gecko-bible.apk",
+        "apk": f"{REPOSITORY}/releases/download/{tag}/branded-4-life.apk",
         "size": len(apk),
         "sha256": hashlib.sha256(apk).hexdigest(),
         "changelog": changelog,
     }, ensure_ascii=False), encoding="utf-8")
     (out / "notes.md").write_text(
         f"{newest[2].strip()}\n\n"
-        "**To install:** download `gecko-bible.apk` below on an Android phone "
+        "**To install:** download `branded-4-life.apk` below on an Android phone "
         "and open it. Installing over an earlier published version keeps your "
         "notes.\n\n"
         f"[Full changelog]({REPOSITORY}/blob/{tag}/CHANGELOG.md)\n",

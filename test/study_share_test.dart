@@ -498,7 +498,7 @@ void main() {
       expect(find.text('Open a study file'), findsNothing);
       await tester.tap(find.text('Paste a study code'));
       await tester.pumpAndSettle();
-      expect(find.text('That is not a Gecko Bible study.'), findsOneWidget);
+      expect(find.text('That is not a Branded 4 Life study.'), findsOneWidget);
       expect(data.lists(), isEmpty);
     });
 

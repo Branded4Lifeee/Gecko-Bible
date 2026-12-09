@@ -416,7 +416,7 @@ class _Drawing {
 
   void _app(Color colour) {
     final name = _painter(
-      'Gecko Bible',
+      'Branded 4 Life',
       30,
       colour.withValues(alpha: 0.8),
       pictureSize.width,

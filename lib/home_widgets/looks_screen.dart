@@ -8,7 +8,7 @@ import '../ui/gallery.dart';
 
 const _howToAdd =
     'You can also press and hold an empty spot on your home screen, choose '
-    'Widgets, then Gecko Bible.';
+    'Widgets, then Branded 4 Life.';
 
 /// Chooses how each home screen widget looks, and adds one.
 class WidgetLooksScreen extends StatefulWidget {

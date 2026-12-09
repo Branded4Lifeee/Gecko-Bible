@@ -32,7 +32,7 @@ typedef Restored = ({int marks, int plans, int lists});
 /// changing anything if the text is not a backup.
 Restored restoreBackup(String text, UserData userData, Settings settings) {
   final data = jsonDecode(text);
-  if (data is! Map) throw const FormatException('Not a Gecko Bible backup');
+  if (data is! Map) throw const FormatException('Not a Branded 4 Life backup');
   // The plans are checked before anything is changed.
   Never damaged() => throw const FormatException('Damaged backup');
   final own = <ReadingPlan>[];

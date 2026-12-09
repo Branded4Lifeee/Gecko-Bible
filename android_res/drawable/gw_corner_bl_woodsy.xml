@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tool/make_widgets.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+    <group android:scaleY="-1" android:translateY="28">
+        <path
+            android:pathData="M2,26V9Q2,2 9,2H26M7,20Q7,7 20,7M9,9L14,14"
+            android:strokeColor="@color/gw_woodsy_frame"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M12.6,15a2.4,2.4 0,1 0,4.8,0a2.4,2.4 0,1 0,-4.8,0z"
+            android:fillColor="@color/gw_woodsy_frame" />
+    </group>
+</vector>

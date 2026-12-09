@@ -251,4 +251,16 @@ Atkinson Hyperlegible, Braille Institute of America, SIL Open Font License 1.1. 
 | AtkinsonHyperlegible-BoldItalic.ttf | 7a46f1b0ef2f64b61065c1a6b5a11fcb9b019b44062d88ba121a083cc39e86bf |
 | AtkinsonHyperlegible-OFL.txt | f32d22b3908fcad2c86a74000614ec22e6a7f66ea7e867e616026a27aebdc143 |
 
+## Woodsy headings and the brand mark (0.36.0)
+
+Zilla Slab, Mozilla Foundation, SIL Open Font License 1.1. Downloaded 2026-12-09 from https://github.com/google/fonts (`ofl/zillaslab`: ZillaSlab-Regular.ttf, ZillaSlab-SemiBold.ttf and OFL.txt), then cut down to Latin, Latin Extended, combining marks and punctuation with `pyftsubset` (no hinting, kerning and ligature features kept) so each file is about 58 KB. The files in assets/fonts are the cut-down ones.
+
+| File | sha256 |
+|---|---|
+| ZillaSlab-Regular.ttf | b399715586d2f909895c7fd16d93abeb134b1d335e44f86eafe71322071414a1 |
+| ZillaSlab-SemiBold.ttf | fcdf23498f5730039053fdf237feeee00bdfdd8252330fc7ab172f531a3e1d99 |
+| ZillaSlab-OFL.txt | 240b385d3ec8c8d5c1d4af2bbba6ac72bac0309a80c1a8ff112c168643cc6811 |
+
+The tree of life icon is drawn by tool/brand.py (no outside artwork). tool/icon/source.png, the burning Bible with the gold cross, is still used for the widgets' Icon artwork look and the website cover.
+
 The feast dates are computed, not downloaded: Easter by the Gregorian reckoning, and the Jewish feasts by the fixed rules of the Hebrew calendar as set out in Calendrical Calculations (Nachum Dershowitz and Edward Reingold). test/calendar_kinds_test.dart checks them against known dates for 2024 to 2027. The passages in Told again, Browse by kind and the ready-made studies are references into the app's own books.

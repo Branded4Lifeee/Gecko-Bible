@@ -60,7 +60,7 @@ List<TourStep> tourSteps({
   bool downloads = true,
 }) => [
   const TourStep(
-    'Welcome to Gecko Bible',
+    'Welcome to Branded 4 Life',
     'A short tour shows you everything the app can do, using the app itself. '
         'It takes about two minutes, and you can leave it at any point.',
     tab: TourTab.today,

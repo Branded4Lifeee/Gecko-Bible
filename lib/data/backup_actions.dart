@@ -48,7 +48,7 @@ Future<void> runBackup(
       case BackupWay.save:
         final day = (now ?? DateTime.now()).toIso8601String().substring(0, 10);
         if (await device!.saveFile(
-          'gecko-bible-backup-$day.json',
+          'branded-4-life-backup-$day.json',
           makeBackup(userData, settings),
         )) {
           saved();
@@ -64,8 +64,8 @@ Future<void> runBackup(
   } on FormatException {
     say(
       how == BackupWay.open
-          ? 'That file is not a Gecko Bible backup.'
-          : 'Copy a Gecko Bible backup first, then restore.',
+          ? 'That file is not a Branded 4 Life backup.'
+          : 'Copy a Branded 4 Life backup first, then restore.',
     );
   } on PlatformException {
     say('The phone could not use that file.');

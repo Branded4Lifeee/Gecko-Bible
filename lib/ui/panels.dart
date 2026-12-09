@@ -26,7 +26,7 @@ class SectionLabel extends StatelessWidget {
                 text,
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.primary,
-                  fontFamily: serif,
+                  fontFamily: headingFont(context),
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),

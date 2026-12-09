@@ -29,8 +29,8 @@ jobs:
           flutter-version: '3.50.1'
       # Generates the android/ folder; existing source files are kept.
       - run: flutter create --platforms=android --project-name gecko_bible --org io.github.ghostkrampus .
-      - run: sed -i 's/android:label="gecko_bible"/android:label="Gecko Bible"/' android/app/src/main/AndroidManifest.xml
-      - run: grep -q 'android:label="Gecko Bible"' android/app/src/main/AndroidManifest.xml
+      - run: sed -i 's/android:label="gecko_bible"/android:label="Branded 4 Life"/' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'android:label="Branded 4 Life"' android/app/src/main/AndroidManifest.xml
       # Lets read-aloud find the phone's voice and links open the browser.
       - run: sed -i 's#<queries>#<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>#' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'TTS_SERVICE' android/app/src/main/AndroidManifest.xml
@@ -126,9 +126,9 @@ jobs:
           version=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' pubspec.yaml)
           tag="v$version"
           if [ "$GITHUB_REF_TYPE" = tag ]; then tag="$GITHUB_REF_NAME"; fi
-          mv out/app-release.apk out/gecko-bible.apk
+          mv out/app-release.apk out/branded-4-life.apk
           python3 tool/release_info.py "$tag" out
-          gh release create "$tag" out/gecko-bible.apk out/update.json --target "$GITHUB_SHA" --latest --title "Gecko Bible $version" --notes-file out/notes.md
+          gh release create "$tag" out/branded-4-life.apk out/update.json --target "$GITHUB_SHA" --latest --title "Branded 4 Life Study Bible $version" --notes-file out/notes.md
         env:
           GH_TOKEN: ${{ github.token }}
 

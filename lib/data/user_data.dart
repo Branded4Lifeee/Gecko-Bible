@@ -456,7 +456,7 @@ class UserData extends ChangeNotifier {
   ({int marks, int lists}) restore(String text) {
     final data = jsonDecode(text);
     if (data is! Map || data['geckoBible'] != 1 || data['marks'] is! List) {
-      throw const FormatException('Not a Gecko Bible backup');
+      throw const FormatException('Not a Branded 4 Life backup');
     }
     // Everything is checked before anything is changed.
     Never damaged() => throw const FormatException('Damaged backup');

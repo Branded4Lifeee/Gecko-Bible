@@ -54,7 +54,7 @@
                 android:maxLines="1"
                 android:textColor="@color/gw_system_text"
                 android:textSize="22sp"
-                android:text="Gecko Bible"
+                android:text="Branded 4 Life"
                 android:layout_weight="1" />
 
             <TextView

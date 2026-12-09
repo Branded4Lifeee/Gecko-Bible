@@ -96,7 +96,7 @@ class AboutScreen extends StatelessWidget {
     ),
     (
       'Fonts',
-      'Spectral, Noto Serif Hebrew, Atkinson Hyperlegible (Braille Institute of America) and a few bracket marks from Cardo, SIL Open Font License 1.1.',
+      'Spectral, Noto Serif Hebrew, Atkinson Hyperlegible (Braille Institute of America), Zilla Slab (Mozilla Foundation) and a few bracket marks from Cardo, SIL Open Font License 1.1.',
     ),
     (
       'People and places',

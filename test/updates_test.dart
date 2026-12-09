@@ -158,7 +158,7 @@ void main() {
     final folder = Directory.systemTemp.createTempSync('release');
     addTearDown(() => folder.deleteSync(recursive: true));
     final apk = utf8.encode('not really an APK');
-    File('${folder.path}/gecko-bible.apk').writeAsBytesSync(apk);
+    File('${folder.path}/branded-4-life.apk').writeAsBytesSync(apk);
     final run = Process.runSync(
       'python3',
       ['tool/release_info.py', 'v$appVersion', folder.path],

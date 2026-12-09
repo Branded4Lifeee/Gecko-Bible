@@ -3,7 +3,7 @@
 <resources>
     <string name="gw_no_plan">No reading plan yet</string>
     <string name="gw_no_plan_detail">Tap to choose one</string>
-    <string name="gw_open_first">Open Gecko Bible to fill this in</string>
+    <string name="gw_open_first">Open Branded 4 Life to fill this in</string>
     <string name="gw_continue_reading">Continue reading</string>
     <string name="gw_mark_read">✓  Mark read</string>
     <string name="gw_share_label">Share this verse</string>

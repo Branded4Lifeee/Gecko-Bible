@@ -15,19 +15,68 @@ abstract final class Lapis {
   static const mist = Color(0xFFA7B1D3);
 }
 
+/// Every colour of the woodsy look: bark, birch and the glow of a hot iron.
+abstract final class Woodsy {
+  /// The page behind everything.
+  static const bark = Color(0xFF1B1510);
+
+  /// The bar along the foot.
+  static const bar = Color(0xFF14100C);
+  static const raised = Color(0xFF2A2018);
+  static const high = Color(0xFF3A2D21);
+  static const line = Color(0xFF4A3A2A);
+  static const outline = Color(0xFF8A7459);
+
+  /// The accent: a branding iron just out of the fire.
+  static const ember = Color(0xFFE48B45);
+  static const birch = Color(0xFFF1E7D3);
+  static const sawdust = Color(0xFFBFAE92);
+  static const moss = Color(0xFFA3B87A);
+
+  /// Rivers and lakes on a map.
+  static const creek = Color(0xFF86A8A0);
+}
+
+/// The font of headings in the woodsy look: a sturdy slab serif.
+const woodsyHeadings = 'ZillaSlab';
+
 /// The page colour of the sepia look.
 const sepiaPaper = Color(0xFFF4ECD8);
 
 /// The font of headings and of scripture.
 const serif = 'Spectral';
 
-ThemeData appTheme(Brightness brightness, {Color? paper}) {
+/// The font of headings in the look being shown.
+String headingFont(BuildContext context) =>
+    Theme.of(context).textTheme.displaySmall?.fontFamily ?? serif;
+
+ThemeData appTheme(Brightness brightness, {Color? paper, bool woodsy = false}) {
+  if (woodsy) brightness = Brightness.dark;
   var scheme = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF2B4A9B),
+    seedColor: woodsy ? const Color(0xFF5A7247) : const Color(0xFF2B4A9B),
     brightness: brightness,
     surface: paper,
   );
-  if (brightness == Brightness.dark) {
+  if (woodsy) {
+    scheme = scheme.copyWith(
+      primary: Woodsy.ember,
+      onPrimary: Woodsy.bark,
+      secondary: Woodsy.moss,
+      onSecondary: Woodsy.bark,
+      tertiary: Woodsy.creek,
+      secondaryContainer: Woodsy.high,
+      onSecondaryContainer: Woodsy.ember,
+      surface: Woodsy.bark,
+      onSurface: Woodsy.birch,
+      onSurfaceVariant: Woodsy.sawdust,
+      surfaceContainerLowest: Woodsy.bar,
+      surfaceContainerLow: Woodsy.raised,
+      surfaceContainer: Woodsy.raised,
+      surfaceContainerHigh: Woodsy.high,
+      outline: Woodsy.outline,
+      outlineVariant: Woodsy.line,
+    );
+  } else if (brightness == Brightness.dark) {
     scheme = scheme.copyWith(
       primary: Lapis.gold,
       onPrimary: Lapis.deep,
@@ -61,7 +110,7 @@ ThemeData appTheme(Brightness brightness, {Color? paper}) {
 
   TextStyle heading(double size, [FontWeight weight = FontWeight.w600]) =>
       TextStyle(
-        fontFamily: serif,
+        fontFamily: woodsy ? woodsyHeadings : serif,
         fontFamilyFallback: const ['GeckoMarks'],
         fontSize: size,
         fontWeight: weight,
@@ -69,7 +118,12 @@ ThemeData appTheme(Brightness brightness, {Color? paper}) {
         color: scheme.onSurface,
       );
 
-  final hairline = BorderSide(color: scheme.outlineVariant, width: 0.8);
+  final hairline = BorderSide(
+    color: scheme.outlineVariant,
+    width: woodsy ? 1.2 : 0.8,
+  );
+  // Squarer corners, like cut boards, in the woodsy look.
+  final corner = woodsy ? 5.0 : 8.0;
   final base = ThemeData(brightness: brightness, colorScheme: scheme);
 
   return ThemeData(
@@ -107,24 +161,36 @@ ThemeData appTheme(Brightness brightness, {Color? paper}) {
     chipTheme: ChipThemeData(
       backgroundColor: Colors.transparent,
       side: hairline,
-      shape: const StadiumBorder(),
+      shape: woodsy
+          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))
+          : const StadiumBorder(),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
       color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(corner),
+      ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: scheme.surfaceContainerLow,
       surfaceTintColor: Colors.transparent,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(woodsy ? 12 : 22),
+        ),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: scheme.surfaceContainerLow,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: heading(22),
+      shape: woodsy
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: hairline,
+            )
+          : null,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       linearMinHeight: 2,

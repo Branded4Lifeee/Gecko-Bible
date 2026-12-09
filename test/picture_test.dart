@@ -49,6 +49,8 @@ void main() {
       PictureTheme.light: light,
       // Sepia is the light colours with a few of its own.
       PictureTheme.sepia: {...light, ...colours('SEPIA')},
+      // Woodsy is the dark colours with its own browns and orange.
+      PictureTheme.woodsy: {...colours('DARK'), ...colours('WOODSY')},
     };
     for (final MapEntry(key: theme, value: roles) in expected.entries) {
       final palette = PicturePalette.of(theme).colours;
@@ -63,6 +65,7 @@ void main() {
     expect(pick(Appearance.dark, Brightness.light), PictureTheme.dark);
     expect(pick(Appearance.light, Brightness.dark), PictureTheme.light);
     expect(pick(Appearance.sepia, Brightness.dark), PictureTheme.sepia);
+    expect(pick(Appearance.woodsy, Brightness.light), PictureTheme.woodsy);
     expect(pick(Appearance.system, Brightness.dark), PictureTheme.dark);
     expect(pick(Appearance.system, Brightness.light), PictureTheme.light);
   });
@@ -88,7 +91,7 @@ void main() {
         }
       }
     }
-    expect(seen, hasLength(24));
+    expect(seen, hasLength(32));
   });
 
   test('a very long verse and its original still fit every look', () async {

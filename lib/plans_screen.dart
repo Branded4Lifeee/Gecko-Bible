@@ -233,7 +233,7 @@ class _Reminder extends StatelessWidget {
       if (minutes != null && !await device.allowNotifications()) {
         messenger.showSnackBar(
           SnackBar(
-            content: const Text('Notifications are off for Gecko Bible.'),
+            content: const Text('Notifications are off for Branded 4 Life.'),
             action: SnackBarAction(
               label: 'Settings',
               onPressed: device.openNotificationSettings,
