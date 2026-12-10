@@ -210,6 +210,13 @@
     else if (e.key === 'ArrowLeft') move(prev, 'prev');
   }
 
+  // The page moves with a swipe, and a moved element holds anything fixed
+  // inside it, so the verse tools are kept at the end of the page instead.
+  function toBody(node: HTMLElement) {
+    document.body.appendChild(node);
+    return { destroy: () => node.remove() };
+  }
+
   // Swipe: the page follows the finger, then either goes or springs back.
   let dx = $state(0);
   let dragging = $state(false);
@@ -348,6 +355,7 @@
     {#if selected !== null && verses[selected] && shown}
       {@const v = verses[selected]}
       {@const b = books.find((x) => x.id === shown!.book)}
+      <div class="portal" use:toBody>
       <MarkBar
         book={shown.book}
         chapter={shown.chapter}
@@ -360,6 +368,7 @@
           studying = true;
         }}
       />
+      </div>
     {/if}
 
     {#if studied && shown}
