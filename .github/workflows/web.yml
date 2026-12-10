@@ -41,6 +41,8 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - name: Export the data from the app's databases
+        run: python3 ../tool/build_web_data.py
       - name: Check types
         run: npm run check && npx tsc -p worker/tsconfig.json
       - name: Test

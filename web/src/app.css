@@ -48,3 +48,24 @@ body {
 }
 
 ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* Turning the page: the old chapter slides away, the new one comes in from
+   the side it was pulled from. Picking from the list cross-fades and rises. */
+::view-transition-old(chapter),
+::view-transition-new(chapter) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+}
+html[data-move='next']::view-transition-old(chapter) { animation-name: out-left; }
+html[data-move='next']::view-transition-new(chapter) { animation-name: in-right; }
+html[data-move='prev']::view-transition-old(chapter) { animation-name: out-right; }
+html[data-move='prev']::view-transition-new(chapter) { animation-name: in-left; }
+html[data-move='pick']::view-transition-old(chapter) { animation-name: sink; }
+html[data-move='pick']::view-transition-new(chapter) { animation-name: lift; }
+
+@keyframes out-left { to { transform: translateX(-28%) scale(0.96); opacity: 0; filter: blur(4px); } }
+@keyframes in-right { from { transform: translateX(28%) scale(0.98); opacity: 0; } }
+@keyframes out-right { to { transform: translateX(28%) scale(0.96); opacity: 0; filter: blur(4px); } }
+@keyframes in-left { from { transform: translateX(-28%) scale(0.98); opacity: 0; } }
+@keyframes sink { to { transform: scale(0.94); opacity: 0; filter: blur(6px); } }
+@keyframes lift { from { transform: translateY(40px); opacity: 0; } }
