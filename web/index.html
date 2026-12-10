@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#090e22" />
+    <meta name="description" content="A free study Bible in your browser: 232 books, the original languages, notes that stay on your device." />
+    <title>Branded 4 Life Study Bible</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/Spectral-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <script>
+      // Apply the saved look before the first paint, so there is no flash.
+      try {
+        const t = localStorage.getItem('b4l.theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
