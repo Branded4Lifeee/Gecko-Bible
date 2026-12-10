@@ -3,7 +3,7 @@
     python3 tool/make_arcs.py
 
 reads the xref table of assets/bible.db.gz and writes assets/arcs.bin.gz (the
-app) and docs/site/arcs.bin.gz (the website). The two are the same bytes.
+app).
 
 Inside the gzip: the letters GBA1, the length of the header as a 32-bit
 number, the header (JSON: the books in reading order with the first place of
@@ -76,6 +76,5 @@ body += struct.pack(f"<{len(links)}H", *(a for a, _, _ in links))
 body += struct.pack(f"<{len(links)}H", *(b for _, b, _ in links))
 body += bytes(w for _, _, w in links)
 packed = gzip.compress(bytes(body), 9, mtime=0)
-for target in (root / "assets/arcs.bin.gz", root / "docs/site/arcs.bin.gz"):
-    target.write_bytes(packed)
+(root / "assets/arcs.bin.gz").write_bytes(packed)
 print(f"{len(links)} links over {total} verses in {len(header_books)} books: {len(packed) / 1e6:.2f} MB")

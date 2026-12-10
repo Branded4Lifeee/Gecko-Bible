@@ -29,13 +29,6 @@ void main() {
     expect(data.links, greaterThan(216000));
   });
 
-  test('the website carries the same file', () {
-    expect(
-      File('docs/site/arcs.bin.gz').readAsBytesSync(),
-      File('assets/arcs.bin.gz').readAsBytesSync(),
-    );
-  });
-
   test('every link starts and ends on the line, in order', () {
     expect(data.books, hasLength(66));
     expect(data.books.first.code, 'GEN');

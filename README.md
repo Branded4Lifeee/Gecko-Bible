@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/site/img/banner.svg" width="100%" alt="Branded 4 Life Study Bible. No one should have to pay to learn about God. A free study Bible for Android with the books most Bibles leave out.">
+  <img src="archive/website/site/img/banner.svg" width="100%" alt="Branded 4 Life Study Bible. No one should have to pay to learn about God. A free study Bible for Android with the books most Bibles leave out.">
 </p>
 
 <p align="center">
-  <a href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk"><img src="docs/site/img/button-download.svg" height="48" alt="Download for Android"></a>
+  <a href="https://github.com/GhostKrampus/Gecko-Bible/releases/latest/download/gecko-bible.apk"><img src="archive/website/site/img/button-download.svg" height="48" alt="Download for Android"></a>
   &nbsp;
-  <a href="https://ghostkrampus.github.io/Gecko-Bible/"><img src="docs/site/img/button-website.svg" height="48" alt="Visit the website"></a>
+  <a href="https://branded4life.net/"><img src="archive/website/site/img/button-website.svg" height="48" alt="Visit the website"></a>
 </p>
 
 <p align="center"><strong>232 books. Hebrew, Aramaic and Greek underneath. Study notes, dictionaries, maps, story books, Doré engravings and voices.<br>No price, no ads, no account. Works offline.</strong></p>
@@ -41,30 +41,30 @@ If you know someone who has wanted to learn more and hit a price, send them here
 ## A look inside
 
 <p align="center">
-  <img src="docs/site/img/screen-today.webp" width="170" alt="Today: pick up where you left off">
-  <img src="docs/site/img/screen-read.webp" width="170" alt="Read: an engraving beside the verses it pictures, with the Hebrew underneath">
-  <img src="docs/site/img/screen-verse.webp" width="170" alt="Open a verse: words, links and notes">
-  <img src="docs/site/img/screen-listen.webp" width="170" alt="Listen: letters light as they are said">
+  <img src="archive/website/site/img/screen-today.webp" width="170" alt="Today: pick up where you left off">
+  <img src="archive/website/site/img/screen-read.webp" width="170" alt="Read: an engraving beside the verses it pictures, with the Hebrew underneath">
+  <img src="archive/website/site/img/screen-verse.webp" width="170" alt="Open a verse: words, links and notes">
+  <img src="archive/website/site/img/screen-listen.webp" width="170" alt="Listen: letters light as they are said">
   <br>
-  <img src="docs/site/img/screen-map.webp" width="170" alt="Map: the places on the page">
-  <img src="docs/site/img/screen-library.webp" width="170" alt="Library: story books and every book">
-  <img src="docs/site/img/screen-storybooks.webp" width="170" alt="A story book: its stories, each with a picture">
-  <img src="docs/site/img/screen-story.webp" width="170" alt="A story, one picture and a few words at a time">
+  <img src="archive/website/site/img/screen-map.webp" width="170" alt="Map: the places on the page">
+  <img src="archive/website/site/img/screen-library.webp" width="170" alt="Library: story books and every book">
+  <img src="archive/website/site/img/screen-storybooks.webp" width="170" alt="A story book: its stories, each with a picture">
+  <img src="archive/website/site/img/screen-story.webp" width="170" alt="A story, one picture and a few words at a time">
   <br>
-  <img src="docs/site/img/screen-art.webp" width="170" alt="An engraving by Gustave Doré, full screen">
-  <img src="docs/site/img/screen-study.webp" width="170" alt="Study: every way of digging deeper">
-  <img src="docs/site/img/screen-connect.webp" width="170" alt="Connect: follow one verse to the next">
-  <img src="docs/site/img/screen-feeling.webp" width="170" alt="How are you? Verses for what you are going through">
+  <img src="archive/website/site/img/screen-art.webp" width="170" alt="An engraving by Gustave Doré, full screen">
+  <img src="archive/website/site/img/screen-study.webp" width="170" alt="Study: every way of digging deeper">
+  <img src="archive/website/site/img/screen-connect.webp" width="170" alt="Connect: follow one verse to the next">
+  <img src="archive/website/site/img/screen-feeling.webp" width="170" alt="How are you? Verses for what you are going through">
   <br>
-  <img src="docs/site/img/screen-search.webp" width="170" alt="One search: everything at once">
-  <img src="docs/site/img/screen-timeline.webp" width="170" alt="Timeline: about when each was written">
-  <img src="docs/site/img/screen-sidebyside.webp" width="170" alt="Side by side: one story, several tellings">
-  <img src="docs/site/img/screen-plans.webp" width="170" alt="Plans: nothing to fall behind on">
+  <img src="archive/website/site/img/screen-search.webp" width="170" alt="One search: everything at once">
+  <img src="archive/website/site/img/screen-timeline.webp" width="170" alt="Timeline: about when each was written">
+  <img src="archive/website/site/img/screen-sidebyside.webp" width="170" alt="Side by side: one story, several tellings">
+  <img src="archive/website/site/img/screen-plans.webp" width="170" alt="Plans: nothing to fall behind on">
   <br>
-  <img src="docs/site/img/screen-paths.webp" width="170" alt="Study paths: short readings in order">
-  <img src="docs/site/img/screen-step.webp" width="170" alt="Each step: read, think, look closer">
-  <img src="docs/site/img/screen-shelf.webp" width="170" alt="Bookshelf: see what you have read">
-  <img src="docs/site/img/screen-offline.webp" width="170" alt="Offline downloads: pictures and voices kept on your phone">
+  <img src="archive/website/site/img/screen-paths.webp" width="170" alt="Study paths: short readings in order">
+  <img src="archive/website/site/img/screen-step.webp" width="170" alt="Each step: read, think, look closer">
+  <img src="archive/website/site/img/screen-shelf.webp" width="170" alt="Bookshelf: see what you have read">
+  <img src="archive/website/site/img/screen-offline.webp" width="170" alt="Offline downloads: pictures and voices kept on your phone">
 </p>
 
 Five tabs along the bottom: **Today**, **Read**, **Study**, **Library** and **Mine**.
@@ -122,26 +122,26 @@ Five tabs along the bottom: **Today**, **Read**, **Study**, **Library** and **Mi
 - **Offline downloads:** one page for the pictures and voices you want on your phone, with what each one takes up
 
 <p align="center">
-  <img src="docs/site/img/verse_art.webp" width="32%" alt="Verse of the day widget">
-  <img src="docs/site/img/continue_page.webp" width="32%" alt="Continue reading widget">
-  <img src="docs/site/img/plan_words.webp" width="32%" alt="Today's reading widget">
+  <img src="archive/website/site/img/verse_art.webp" width="32%" alt="Verse of the day widget">
+  <img src="archive/website/site/img/continue_page.webp" width="32%" alt="Continue reading widget">
+  <img src="archive/website/site/img/plan_words.webp" width="32%" alt="Today's reading widget">
   <br>
-  <img src="docs/site/img/verse_engraving.webp" width="32%" alt="Verse of the day widget with a Doré engraving">
-  <img src="docs/site/img/continue_engraving.webp" width="32%" alt="Continue reading widget with a Doré engraving">
-  <img src="docs/site/img/plan_engraving.webp" width="32%" alt="Today's reading widget with a Doré engraving">
+  <img src="archive/website/site/img/verse_engraving.webp" width="32%" alt="Verse of the day widget with a Doré engraving">
+  <img src="archive/website/site/img/continue_engraving.webp" width="32%" alt="Continue reading widget with a Doré engraving">
+  <img src="archive/website/site/img/plan_engraving.webp" width="32%" alt="Today's reading widget with a Doré engraving">
 </p>
 
 ## Every connection
 
 <p align="center">
-  <a href="https://ghostkrampus.github.io/Gecko-Bible/connections.html"><img src="docs/site/img/arcs.webp" width="100%" alt="Arcs joining every pair of verses that refer to one another, from Genesis on the left to Revelation on the right"></a>
+  <a href="https://branded4life.net/connections.html"><img src="archive/website/site/img/arcs.webp" width="100%" alt="Arcs joining every pair of verses that refer to one another, from Genesis on the left to Revelation on the right"></a>
 </p>
 
-All 216,365 cross-references, drawn at once: the line is the Bible from Genesis to Revelation, and each arc joins two verses that refer to one another. The farther apart they are, the higher the arc; where many cross, the picture glows. [The website](https://ghostkrampus.github.io/Gecko-Bible/connections.html) has it live, with a way to go through any book and chapter.
+All 216,365 cross-references, drawn at once: the line is the Bible from Genesis to Revelation, and each arc joins two verses that refer to one another. The farther apart they are, the higher the arc; where many cross, the picture glows. [The website](https://branded4life.net/connections.html) has it live, with a way to go through any book and chapter.
 
 ## Recently added
 
-Added in versions 0.30 to 0.33. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) describes every feature, and [What's new](CHANGELOG.md) lists every version.
+Added in versions 0.30 to 0.33. The [website](https://branded4life.net/features.html) describes every feature, and [What's new](CHANGELOG.md) lists every version.
 
 - **Book guides**: all 232 books, each with who wrote it, an outline you can tap, verses to know and one thing to look for
 - **The Old Testament in the New**: 274 quotations and 146 echoes, found by comparing the texts word for word
@@ -159,7 +159,7 @@ Added in versions 0.30 to 0.33. The [website](https://ghostkrampus.github.io/Gec
 
 ## In the next update
 
-Nineteen things are finished and waiting to be published. The [website](https://ghostkrampus.github.io/Gecko-Bible/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
+Nineteen things are finished and waiting to be published. The [website](https://branded4life.net/features.html) marks them "Next update", and [What's new](CHANGELOG.md) lists every version.
 
 - **Feasts and seasons**: the coming church and Jewish feasts, with the date, a few plain sentences and readings
 - **Told again**: 30 stories told more than once, in the Bible, in other books and by Josephus, opened beside each other
@@ -183,7 +183,7 @@ Nineteen things are finished and waiting to be published. The [website](https://
 
 ## The books
 
-232 in the download, and you can [browse every one on the website](https://ghostkrampus.github.io/Gecko-Bible/library.html). Some old books survive in more than one version, and those are listed separately.
+232 in the download, and you can [browse every one on the website](https://branded4life.net/library.html). Some old books survive in more than one version, and those are listed separately.
 
 | Shelf | Books |
 |---|---:|
@@ -238,7 +238,7 @@ Yes. Reading, the study tools, maps, your notes and your phone's own voice all w
 <details>
 <summary><strong>What about my privacy?</strong></summary>
 <br>
-There are no ads and there is no account, and your notes are never sent to me. The app goes online only to look for a new version, which you can turn off, to fetch a voice or pictures you ask for, to play radio and to open links you tap. The <a href="https://ghostkrampus.github.io/Gecko-Bible/privacy.html">privacy page</a> says what each of those can see.
+There are no ads and there is no account, and your notes are never sent to me. The app goes online only to look for a new version, which you can turn off, to fetch a voice or pictures you ask for, to play radio and to open links you tap. The <a href="https://branded4life.net/privacy.html">privacy page</a> says what each of those can see.
 </details>
 
 <details>
