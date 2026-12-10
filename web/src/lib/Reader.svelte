@@ -4,6 +4,7 @@
   import { lines, letter, indent } from './layout';
   import ArtBlock from './ArtBlock.svelte';
   import MarkBar from './MarkBar.svelte';
+  import StudyPanel from './StudyPanel.svelte';
   import { chapterMarks, onChange, markRead, markUnread, isRead, type Mark } from './user/store';
   import { saving } from './user/status.svelte';
   import { onMount } from 'svelte';
@@ -27,6 +28,8 @@
   let marks: Map<number, Mark> = $state(new Map());
   let selected: number | null = $state(null);
   let read = $state(false);
+  let studying = $state(false);
+  let studied: { verse: number; label: string; lang: Verse['lang'] } | null = $state(null);
 
   // Marks and progress of the chapter on show, kept fresh when they change here or in another tab.
   async function refreshMarks() {
@@ -80,6 +83,19 @@
     void saving(read ? markRead(shown.book, shown.chapter) : markUnread(shown.book, shown.chapter));
   }
 
+  // Scrolls to a verse asked for (from a cross-reference, a word's uses, a
+  // search) and lights it for a moment.
+  function bringIntoView(n: number) {
+    requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(`.verse[data-v="${n}"]`);
+      if (!el) return;
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      el.classList.remove('flash');
+      void el.offsetWidth;
+      el.classList.add('flash');
+    });
+  }
+
   function pick(e: MouseEvent, i: number) {
     if ((e.target as HTMLElement).closest('button, a')) return;
     if (getSelection()?.toString()) return; // Selecting words, not the verse.
@@ -127,7 +143,8 @@
                   : '';
           const moved = !shown || shown.book !== want.book || shown.chapter !== want.chapter;
           shown = want;
-          if (moved) scrollTo({ top: 0, behavior: 'instant' });
+          if (moved && !want.verse) scrollTo({ top: 0, behavior: 'instant' });
+          if (want.verse) bringIntoView(want.verse);
         };
         const moving = shown && (shown.book !== want.book || shown.chapter !== want.chapter);
         if (moving && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -267,6 +284,7 @@
           class:poem
           class:picked={selected === i}
           data-h={m?.highlight ?? undefined}
+          data-v={number(v)}
           onclick={(e) => pick(e, i)}
         >
           {#if m && (m.bookmarked || m.note) && !focus}
@@ -337,6 +355,27 @@
         title="{b?.name} {shown.chapter}:{v.label}"
         text={v.english}
         onclose={() => (selected = null)}
+        onstudy={() => {
+          studied = { verse: number(v), label: v.label, lang: v.lang };
+          studying = true;
+        }}
+      />
+    {/if}
+
+    {#if studied && shown}
+      <StudyPanel
+        bind:open={studying}
+        {books}
+        book={shown.book}
+        chapter={shown.chapter}
+        verse={studied.verse}
+        label={studied.label}
+        lang={studied.lang}
+        go={(p) => {
+          selected = null;
+          document.documentElement.dataset.move = 'pick';
+          go(p, 'pick');
+        }}
       />
     {/if}
 
@@ -440,6 +479,16 @@
   .verse[data-h='1'] > .line span { background: rgb(102 187 106 / 0.4); }
   .verse[data-h='2'] > .line span { background: rgb(66 165 245 / 0.4); }
   .verse[data-h='3'] > .line span { background: rgb(236 64 122 / 0.4); }
+  .verse:global(.flash) {
+    animation: flash 2.2s var(--ease-out);
+  }
+  @keyframes flash {
+    0%,
+    30% {
+      background: color-mix(in srgb, var(--accent) 24%, transparent);
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+  }
   .verse.picked {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
     background: color-mix(in srgb, var(--accent) 8%, transparent);

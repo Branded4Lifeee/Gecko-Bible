@@ -12,6 +12,14 @@ every build and never edited by hand. Layout:
   art.json                    Doré's engravings with their place (from lib/art/art_content.dart)
   art/<thumb|hero>/<n>.webp   the engravings themselves (copied from assets/art)
   omitted.json                verses the main text skips: {book: {chapter: {verse: peshitta english}}}
+  words/<book>.json           original words by chapter, then verse: {verse: [[text, translit, gloss, strong, morph]...]}
+  xref/<book>.json            cross-references by chapter: {verse: [[book, chapter, verse, end, votes]...]} strongest first (30 at most),
+                              and printed links of the other writings {verse or -1: [[book, chapter, verse, end, loose]...]} under "l"
+  mh/<book>.json, jfb/<book>.json   commentary by chapter: [[from verse, text]...]
+  names/<book>.json           people and places named, by chapter: {verse: [name id...]}, "g" for guesses
+  names.json                  every person and place: [id, name, kind, summary, latitude, longitude]
+  lex/<H|G><n>.json           lexicon in shards of 500 numbers: {strong: [lemma, translit, gloss, definition]}
+  occ/<H|G><n>.json           verses using each word, same shards: {strong: ["book.chapter.verse"...]}
   tr/<code>/<book>.json       another translation, by chapter: [[number, text], ...]
   kjv/<book>.json             the King James, kept apart so the server can hold it back in the UK
   manifest.json               counts and sizes, read by the site and checked by the tests
@@ -53,6 +61,87 @@ def write(out, rel, data):
     return os.path.getsize(path)
 
 
+def shard(strong):
+    """'H7225G' -> 'H14': lexicon and word-use files hold 500 numbers each."""
+    m = re.match(r'([HG])(\d+)', strong or '')
+    return f'{m.group(1)}{int(m.group(2)) // 500}' if m else None
+
+
+def export_study(db, out, books, sizes):
+    def put(rel, data):
+        if data:
+            sizes[rel] = write(out, rel, data)
+
+    for book in books:
+        b = book['id']
+        words = {}
+        for c, v, text, translit, gloss, strong, morph in db.execute(
+            'SELECT chapter, verse, text, translit, gloss, strong, morph FROM main.word '
+            'WHERE book = ? ORDER BY chapter, verse, pos', (b,)
+        ):
+            words.setdefault(str(c), {}).setdefault(str(v), []).append([text, translit, gloss, strong, morph])
+        put(f'words/{b}.json', words)
+
+        xref = {}
+        for c, v, tb, tc, tv, te, votes in db.execute(
+            'SELECT chapter, verse, to_book, to_chapter, to_verse, to_end, votes FROM main.xref '
+            'WHERE book = ? ORDER BY chapter, verse, votes DESC', (b,)
+        ):
+            here = xref.setdefault(str(c), {}).setdefault(str(v), [])
+            if len(here) < 30:
+                here.append([tb, tc, tv, te, votes])
+        for c, v, tb, tc, tv, te, loose in db.execute(
+            'SELECT chapter, verse, to_book, to_chapter, to_verse, to_end, loose FROM w.link '
+            'WHERE book = ? ORDER BY chapter, verse, loose, to_book, to_chapter, to_verse', (b,)
+        ):
+            here = xref.setdefault(str(c), {}).setdefault('l', {}).setdefault(str(v), [])
+            if [tb, tc, tv, te, loose] not in here:
+                here.append([tb, tc, tv, te, loose])
+        put(f'xref/{b}.json', xref)
+
+        for name, table in (('mh', 'main.commentary'), ('jfb', 's.jfb')):
+            notes = {}
+            for c, v, body in db.execute(
+                f'SELECT chapter, verse, body FROM {table} WHERE book = ? ORDER BY chapter, verse', (b,)
+            ):
+                notes.setdefault(str(c), []).append([v, body])
+            put(f'{name}/{b}.json', notes)
+
+        names = {}
+        for c, v, n in db.execute(
+            'SELECT DISTINCT chapter, verse, name FROM w.mention WHERE book = ? ORDER BY chapter, verse, name', (b,)
+        ):
+            names.setdefault(str(c), {}).setdefault(str(v), []).append(n)
+        for c, v, n in db.execute(
+            'SELECT DISTINCT chapter, verse, name FROM w.guess WHERE book = ? ORDER BY chapter, verse, name', (b,)
+        ):
+            names.setdefault(str(c), {}).setdefault('g', {}).setdefault(str(v), []).append(n)
+        put(f'names/{b}.json', names)
+
+    sizes['names.json'] = write(out, 'names.json', [list(r) for r in db.execute(
+        'SELECT id, name, kind, summary, latitude, longitude FROM w.name ORDER BY id')])
+
+    lex = {}
+    for strong, lemma, translit, gloss, definition in db.execute(
+        'SELECT strong, lemma, translit, gloss, definition FROM main.lexicon'
+    ):
+        k = shard(strong)
+        if k:
+            lex.setdefault(k, {})[strong] = [lemma, translit, gloss, definition]
+    for k, v in lex.items():
+        put(f'lex/{k}.json', v)
+
+    occ = {}
+    for strong, b, c, v in db.execute(
+        'SELECT DISTINCT strong, book, chapter, verse FROM main.word ORDER BY book, chapter, verse'
+    ):
+        k = shard(strong)
+        if k:
+            occ.setdefault(k, {}).setdefault(strong, []).append(f'{b}.{c}.{v}')
+    for k, v in occ.items():
+        put(f'occ/{k}.json', v)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'web', 'public', 'data')
     if os.path.isdir(out):
@@ -67,6 +156,7 @@ def main():
         db.execute('ATTACH DATABASE ? AS t', (unpack('translations.db.gz', tmp),))
         db.execute('ATTACH DATABASE ? AS l', (unpack('layout.db.gz', tmp),))
         db.execute('ATTACH DATABASE ? AS p', (unpack('peshitta.db.gz', tmp),))
+        db.execute('ATTACH DATABASE ? AS s', (unpack('study.db.gz', tmp),))
 
         # As lib/data/merge_writings.dart: the writings database carries the
         # extra books and newer copies of a few main ones.
@@ -153,6 +243,7 @@ def main():
             translations[code] = {'books': have, 'held': code in HELD}
 
         write(out, 'books.json', books)
+        export_study(db, out, books, sizes)
         by_name = {b['name'].lower(): b for b in books}
         by_code = {b['code']: b for b in books}
 

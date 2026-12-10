@@ -136,3 +136,120 @@ export function warm(book: number) {
 export function direction(lang: Lang): 'rtl' | 'ltr' {
   return lang === 'he' || lang === 'arc' ? 'rtl' : 'ltr';
 }
+
+// The study layers (tool/build_web_data.py), each loaded when a verse is studied.
+
+export interface Word {
+  text: string;
+  translit: string;
+  gloss: string;
+  strong: string;
+  morph: string;
+}
+
+export interface CrossRef {
+  book: number;
+  chapter: number;
+  verse: number;
+  end: number | null;
+  /** Printed by an editor rather than voted; loose means a mention in a note. */
+  loose?: boolean;
+}
+
+export interface Name {
+  id: number;
+  name: string;
+  kind: string;
+  summary: string;
+  lat: number | null;
+  lon: number | null;
+}
+
+export interface LexiconEntry {
+  strong: string;
+  lemma: string;
+  translit: string;
+  gloss: string;
+  definition: string;
+}
+
+const optional = <T>(p: Promise<T>, empty: T) => p.catch(() => empty);
+
+export async function words(book: number, chapter: number, verse: number): Promise<Word[]> {
+  const all = await optional(load<Record<string, Record<string, string[][]>>>(`words/${book}.json`), {});
+  return (all[chapter]?.[verse] ?? []).map(([text, translit, gloss, strong, morph]) => ({ text, translit, gloss, strong, morph }));
+}
+
+export async function crossRefs(book: number, chapter: number, verse: number): Promise<CrossRef[]> {
+  type Raw = [number, number, number, number | null, number];
+  const all = await optional(load<Record<string, Record<string, Raw[]> & { l?: Record<string, Raw[]> }>>(`xref/${book}.json`), {});
+  const here = all[chapter];
+  if (!here) return [];
+  const voted = ((here[verse] as Raw[] | undefined) ?? []).map(([b, c, v, e]) => ({ book: b, chapter: c, verse: v, end: e }));
+  const printed = [...(here.l?.[verse] ?? []), ...(here.l?.['-1'] ?? [])].map(([b, c, v, e, loose]) => ({ book: b, chapter: c, verse: v, end: e, loose: !!loose }));
+  const seen = new Set<string>();
+  return [...voted, ...printed].filter((r) => {
+    const k = `${r.book}.${r.chapter}.${r.verse}.${r.end}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+/** The comment covering a verse: the nearest one starting at or before it. */
+export async function commentary(source: 'mh' | 'jfb', book: number, chapter: number, verse: number): Promise<string | null> {
+  const all = await optional(load<Record<string, [number, string][]>>(`${source}/${book}.json`), {});
+  let found: string | null = null;
+  for (const [from, body] of all[chapter] ?? []) if (from <= verse) found = body;
+  return found;
+}
+
+let nameList: Promise<Map<number, Name>> | null = null;
+function allNames() {
+  nameList ??= load<[number, string, string, string, number | null, number | null][]>('names.json').then(
+    (rows) => new Map(rows.map(([id, name, kind, summary, lat, lon]) => [id, { id, name, kind, summary, lat, lon }])),
+  );
+  return nameList;
+}
+
+/** People and places named in a verse, then those only guessed at. */
+export async function namesIn(book: number, chapter: number, verse: number): Promise<{ named: Name[]; guessed: Name[] }> {
+  const all = await optional(load<Record<string, Record<string, number[]> & { g?: Record<string, number[]> }>>(`names/${book}.json`), {});
+  const here = all[chapter];
+  if (!here) return { named: [], guessed: [] };
+  const map = await allNames();
+  const pick = (ids: number[] | undefined) => (ids ?? []).map((id) => map.get(id)).filter((n): n is Name => !!n);
+  const named = pick(here[verse] as number[] | undefined);
+  return { named, guessed: pick(here.g?.[verse]).filter((g) => !named.some((n) => n.id === g.id)) };
+}
+
+function shard(strong: string): string | null {
+  const m = /^([HG])(\d+)/.exec(strong);
+  return m ? `${m[1]}${Math.floor(Number(m[2]) / 500)}` : null;
+}
+
+export async function lexicon(strong: string): Promise<LexiconEntry | null> {
+  const k = shard(strong);
+  if (!k) return null;
+  const all = await optional(load<Record<string, [string, string, string, string]>>(`lex/${k}.json`), {});
+  const e = all[strong];
+  return e ? { strong, lemma: e[0], translit: e[1], gloss: e[2], definition: e[3] } : null;
+}
+
+/** Every verse that uses a word, in Bible order. */
+export async function occurrences(strong: string): Promise<{ book: number; chapter: number; verse: number }[]> {
+  const k = shard(strong);
+  if (!k) return [];
+  const all = await optional(load<Record<string, string[]>>(`occ/${k}.json`), {});
+  return (all[strong] ?? []).map((s) => {
+    const [book, chapter, verse] = s.split('.').map(Number);
+    return { book, chapter, verse };
+  });
+}
+
+/** The words of one verse, for previews. */
+export async function verseText(book: number, chapter: number, verse: number): Promise<string> {
+  const v = await chapter_(book, chapter);
+  return v.find((x) => parseInt(x.label, 10) === verse)?.english ?? '';
+}
+const chapter_ = (b: number, c: number) => chapter(b, c);
