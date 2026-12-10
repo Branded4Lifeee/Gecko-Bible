@@ -1,0 +1,32 @@
+{
+  // The site: the landing page at /, the study Bible at /StudyBible/, both
+  // static files from dist/, with a small Worker in front of the few paths
+  // that need a check on the server (see worker/index.ts).
+  "name": "branded-4-life",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  // branded4life.net and www point straight at this Worker. Cloudflare makes
+  // the DNS records and the certificate; there must be no other A, AAAA or
+  // CNAME record for these names.
+  "routes": [
+    { "pattern": "branded4life.net", "custom_domain": true },
+    { "pattern": "www.branded4life.net", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/StudyBible/data/kjv/*",
+      "/StudyBible/data/held/*",
+      "/StudyBible/api/*",
+      "/StudyBible/read/*",
+      "/StudyBible/mine",
+      "/StudyBible/mine/*"
+    ]
+  },
+  "observability": { "enabled": false }
+}

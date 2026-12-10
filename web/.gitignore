@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+public/fonts/
+public/brand/
+public/icons/
+public/data/

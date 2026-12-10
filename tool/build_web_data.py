@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Exports the app's databases into small files for the website.
+
+    python3 tool/build_web_data.py [out_dir]
+
+out_dir defaults to web/public/data. The files are made again from assets/ on
+every build and never edited by hand. Layout:
+
+  books.json                  every book (232) with its chapter count and guide
+  text/<book>.json            the main text, by chapter: [label, heading, english, original, lang, setting]
+                              setting is null or {g: 1 (room above), l: [[start, level]...], n: [[at, note]...]}
+  art.json                    Doré's engravings with their place (from lib/art/art_content.dart)
+  art/<thumb|hero>/<n>.webp   the engravings themselves (copied from assets/art)
+  omitted.json                verses the main text skips: {book: {chapter: {verse: peshitta english}}}
+  tr/<code>/<book>.json       another translation, by chapter: [[number, text], ...]
+  kjv/<book>.json             the King James, kept apart so the server can hold it back in the UK
+  manifest.json               counts and sizes, read by the site and checked by the tests
+
+Files are plain JSON; Cloudflare compresses them on the way out.
+"""
+
+import gzip
+import json
+import os
+import re
+import shutil
+import sqlite3
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ASSETS = os.path.join(ROOT, 'assets')
+
+# Translations held back in some countries go in their own folder, which the
+# Worker checks (web/worker/region.ts). Mirrors ukHeldTranslations in lib/data/region.dart.
+HELD = {'kjv'}
+
+LANGUAGES = {'he': 'he', 'arc': 'arc', 'el': 'el'}
+
+
+def unpack(name, tmp):
+    path = os.path.join(tmp, name.removesuffix('.gz'))
+    with gzip.open(os.path.join(ASSETS, name)) as src, open(path, 'wb') as dst:
+        shutil.copyfileobj(src, dst)
+    return path
+
+
+def write(out, rel, data):
+    path = os.path.join(out, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+    return os.path.getsize(path)
+
+
+def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'web', 'public', 'data')
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    os.makedirs(out)
+    sizes = {}
+
+    with tempfile.TemporaryDirectory() as tmp:
+        db = sqlite3.connect(unpack('bible.db.gz', tmp))
+        db.execute('ATTACH DATABASE ? AS w', (unpack('writings.db.gz', tmp),))
+        db.execute('ATTACH DATABASE ? AS g', (unpack('greek_apocrypha.db.gz', tmp),))
+        db.execute('ATTACH DATABASE ? AS t', (unpack('translations.db.gz', tmp),))
+        db.execute('ATTACH DATABASE ? AS l', (unpack('layout.db.gz', tmp),))
+        db.execute('ATTACH DATABASE ? AS p', (unpack('peshitta.db.gz', tmp),))
+
+        # As lib/data/merge_writings.dart: the writings database carries the
+        # extra books and newer copies of a few main ones.
+        db.execute(
+            'CREATE TEMP TABLE v AS '
+            'SELECT book, chapter, ord, label, heading, english, original, lang FROM main.verse '
+            'WHERE book NOT IN (SELECT DISTINCT book FROM w.verse) '
+            'UNION ALL SELECT book, chapter, ord, label, heading, english, original, lang FROM w.verse'
+        )
+        db.execute('CREATE INDEX temp.v_at ON v(book, chapter, ord)')
+
+        books = []
+        for row in db.execute(
+            'SELECT b.id, b.code, b.name, b.section, i.intro, i.canons, i.date, i.year_from, i.year_to, '
+            '(SELECT MAX(chapter) FROM v WHERE v.book = b.id) '
+            'FROM (SELECT * FROM main.book UNION ALL SELECT * FROM w.book) b '
+            'LEFT JOIN w.book_info i ON i.book = b.id ORDER BY b.id'
+        ):
+            id_, code, name, section, intro, canons, date, y0, y1, chapters = row
+            if not chapters:
+                continue
+            books.append({
+                'id': id_, 'code': code, 'name': name, 'section': section, 'chapters': chapters,
+                'intro': intro or '', 'canons': canons or '', 'date': date or '',
+                'from': y0, 'to': y1,
+            })
+
+        verse_count = 0
+        for book in books:
+            greek = {
+                (c, o): text
+                for c, o, text in db.execute(
+                    'SELECT chapter, ord, original FROM g.greek WHERE book = ?', (book['id'],))
+            }
+            settings = {}
+            for c, o, gap, lines in db.execute(
+                'SELECT chapter, ord, gap, lines FROM l.layout WHERE book = ?', (book['id'],)
+            ):
+                s_ = settings.setdefault((c, o), {})
+                if gap:
+                    s_['g'] = 1
+                if lines:
+                    s_['l'] = [[int(a), int(b)] for a, b in (x.split(':') for x in lines.split(','))]
+            for c, o, at, text in db.execute(
+                'SELECT chapter, ord, at, text FROM l.note WHERE book = ? ORDER BY chapter, ord, n',
+                (book['id'],)
+            ):
+                settings.setdefault((c, o), {}).setdefault('n', []).append([at, text])
+            chapters = [[] for _ in range(book['chapters'])]
+            for c, o, label, heading, english, original, lang in db.execute(
+                'SELECT chapter, ord, label, heading, english, original, lang FROM v '
+                'WHERE book = ? ORDER BY chapter, ord', (book['id'],)
+            ):
+                if original is None and (c, o) in greek:
+                    original, lang = greek[(c, o)], 'el'
+                chapters[c - 1].append(
+                    [label, heading, english, original, LANGUAGES.get(lang), settings.get((c, o)) or None])
+                verse_count += 1
+            sizes[f"text/{book['id']}.json"] = write(out, f"text/{book['id']}.json", chapters)
+
+        codes = [c for (c,) in db.execute('SELECT DISTINCT code FROM t.verse ORDER BY code')]
+        translations = {}
+        for code in codes:
+            have = []
+            for (book_id,) in db.execute(
+                'SELECT DISTINCT book FROM t.verse WHERE code = ? ORDER BY book', (code,)
+            ):
+                by_chapter = {}
+                for c, n, text in db.execute(
+                    'SELECT chapter, number, text FROM t.verse WHERE code = ? AND book = ? '
+                    'ORDER BY chapter, number', (code, book_id)
+                ):
+                    by_chapter.setdefault(c, []).append([n, text])
+                top = max(by_chapter)
+                data = [by_chapter.get(c, []) for c in range(1, top + 1)]
+                if code == 'kjv':
+                    rel = f'kjv/{book_id}.json'
+                elif code in HELD:
+                    rel = f'held/{code}/{book_id}.json'
+                else:
+                    rel = f'tr/{code}/{book_id}.json'
+                sizes[rel] = write(out, rel, data)
+                have.append(book_id)
+            translations[code] = {'books': have, 'held': code in HELD}
+
+        write(out, 'books.json', books)
+        by_name = {b['name'].lower(): b for b in books}
+        by_code = {b['code']: b for b in books}
+
+        # Doré's engravings, as placed in the app.
+        dart = open(os.path.join(ROOT, 'lib', 'art', 'art_content.dart'), encoding='utf-8').read()
+        heroes = {int(n) for n in re.search(r'heroNumbers = \{([^}]*)\}', dart).group(1).replace('/', ' ').split(',') if n.strip()}
+        art = []
+        for n, title, passage in re.findall(r"Engraving\((\d+), '((?:[^'\\]|\\.)*)', '([^']*)'\)", dart):
+            m = re.fullmatch(r'(.+?) (\d+):(\d+)(?:-(\d+))?', passage)
+            b = by_name.get(m.group(1).lower()) if m else None
+            if not b:
+                raise SystemExit(f'engraving {n}: no book for {passage!r}')
+            key = f'{int(n):03d}'
+            size = 'hero' if int(n) in heroes else 'thumb'
+            dst = os.path.join(out, 'art', size, f'{key}.webp')
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(os.path.join(ASSETS, 'art', size, f'{key}.webp'), dst)
+            sizes[f'art/{size}/{key}.webp'] = os.path.getsize(dst)
+            art.append({'n': int(n), 'title': title.replace("\\'", "'"), 'passage': passage, 'book': b['id'],
+                        'chapter': int(m.group(2)), 'from': int(m.group(3)),
+                        'to': int(m.group(4) or m.group(3)), 'image': f'art/{size}/{key}.webp'})
+        if len(art) != 100:
+            raise SystemExit(f'expected 100 engravings, found {len(art)}')
+        sizes['art.json'] = write(out, 'art.json', art)
+
+        # Verses the main text skips (lib/data/omitted_verses.dart), with
+        # Murdock's English of the Peshitta for where the King James is held back.
+        dart = open(os.path.join(ROOT, 'lib', 'data', 'omitted_verses.dart'), encoding='utf-8').read()
+        omitted = {}
+        for code, body in re.findall(r"'([0-9A-Z]+)': \{(.*?)\n  \}", dart, re.S):
+            b = by_code[code]
+            for chapter, nums in re.findall(r'(\d+): \[([^\]]*)\]', body):
+                for v in (int(x) for x in nums.split(',') if x.strip()):
+                    row = db.execute('SELECT english FROM p.verse WHERE book = ? AND chapter = ? AND verse = ?',
+                                     (b['id'], int(chapter), v)).fetchone()
+                    omitted.setdefault(str(b['id']), {}).setdefault(chapter, {})[str(v)] = (row[0] if row else None) or None
+        sizes['omitted.json'] = write(out, 'omitted.json', omitted)
+        manifest = {
+            'books': len(books),
+            'verses': verse_count,
+            'translations': translations,
+            'files': len(sizes) + 2,
+            'bytes': sum(sizes.values()),
+            'largest': max(sizes.items(), key=lambda kv: kv[1]),
+        }
+        write(out, 'manifest.json', manifest)
+        print(f"{manifest['books']} books, {verse_count} verses, {manifest['files']} files, "
+              f"{manifest['bytes'] / 1048576:.1f} MiB; largest {manifest['largest'][0]} "
+              f"{manifest['largest'][1] / 1024:.0f} KiB")
+
+
+if __name__ == '__main__':
+    main()
