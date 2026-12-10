@@ -24,6 +24,7 @@ every build and never edited by hand. Layout:
   search/words.json           every English word of the main text, with how many verses use it
   search/<ab>.json            verses using each word, by its first two letters: {word: [first id, gap, gap...]}
                               where an id is book * 10^7 + chapter * 10^4 + verse number
+  meaning.bin.gz              assets/meaning.bin gzipped, for finding verses by meaning (lib/data/meaning.dart)
   dict/terms.json             dictionary entries: [[term, source, shard]...]; dict/<letter>.json: {"source|term": body}
   tr/<code>/<book>.json       another translation, by chapter: [[number, text], ...]
   kjv/<book>.json             the King James, kept apart so the server can hold it back in the UK
@@ -301,6 +302,12 @@ def main():
         write(out, 'books.json', books)
         export_study(db, out, books, sizes)
         export_search(db, out, sizes)
+        # Finding by meaning: the app's file, gzipped since the site serves it as it is.
+        with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
+            packed = gzip.compress(f.read(), 9, mtime=0)
+        with open(os.path.join(out, 'meaning.bin.gz'), 'wb') as f:
+            f.write(packed)
+        sizes['meaning.bin.gz'] = len(packed)
         by_name = {b['name'].lower(): b for b in books}
         by_code = {b['code']: b for b in books}
 

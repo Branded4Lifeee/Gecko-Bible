@@ -8,7 +8,7 @@ import type { Book } from '../src/lib/data';
 
 const root = join(__dirname, '..', '..');
 const books: Book[] = JSON.parse(readFileSync(join(__dirname, '..', 'public', 'data', 'books.json'), 'utf8'));
-const codes = readFileSync(join(root, 'docs', 'studies.html'), 'utf8').match(/gecko-study:[A-Za-z0-9_=-]+/g) ?? [];
+const codes = readFileSync(join(root, 'archive', 'website', 'studies.html'), 'utf8').match(/gecko-study:[A-Za-z0-9_=-]+/g) ?? [];
 
 beforeEach(async () => {
   await store.closeForTests();

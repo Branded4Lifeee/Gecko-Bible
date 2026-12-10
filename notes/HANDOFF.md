@@ -1,5 +1,7 @@
 # Branded 4 Life Study Bible handoff (the app was called Gecko Bible until 0.36.0)
 
+> 2026-12-10: the old GitHub Pages site (docs/) and its tools are archived in archive/ (see archive/README.md). The website is now branded4life.net, built from web/. Notes below about docs/ and the site tools describe the archive.
+
 Versions 0.34.0 to 0.37.0, not yet published. 0.33.0 was published on 2026-12-09 at 01:18 UTC (v0.33.0; before it v0.29.0, v0.28.0, v0.23.0 and v0.19.0). One Publish run on the newest push builds and publishes 0.37.0 (and so everything in 0.34.0 to 0.36.0). After publishing 0.36.0 or later also change the README's two download links from `gecko-bible.apk` to `branded-4-life.apk`; the website switches by itself (build_site_pages.py `{{apk}}`) once the published version is 0.36.0 or later. After the owner publishes, run `git fetch --tags`, `python3 tool/build_site_pages.py` and `python3 tool/check_site.py`, drop the last "Next update" tags and the README's "In the next update" section (move its bullets into "Recently added") and push.
 
 ## What it is

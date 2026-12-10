@@ -16,10 +16,10 @@ const copies = [
   ['assets/fonts/AtkinsonHyperlegible-Regular.ttf', 'fonts/AtkinsonHyperlegible-Regular.ttf'],
   ['assets/fonts/NotoSerifHebrew.ttf', 'fonts/NotoSerifHebrew.ttf'],
   ['assets/brand/mark.webp', 'brand/mark.webp'],
-  ['docs/site/img/icon.png', 'icons/icon-192.png'],
-  ['docs/site/img/icon-512.png', 'icons/icon-512.png'],
-  ['docs/site/img/apple-touch-icon.png', 'icons/apple-touch-icon.png'],
-  ['docs/site/img/favicon.png', 'icons/favicon.png'],
+  ['archive/website/site/img/icon.png', 'icons/icon-192.png'],
+  ['archive/website/site/img/icon-512.png', 'icons/icon-512.png'],
+  ['archive/website/site/img/apple-touch-icon.png', 'icons/apple-touch-icon.png'],
+  ['archive/website/site/img/favicon.png', 'icons/favicon.png'],
 ];
 
 for (const [from, to] of copies) {

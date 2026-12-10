@@ -67,7 +67,7 @@ void main() {
 
   group('studies on the website', () {
     test('every code on the page opens as a study with nothing skipped', () {
-      final page = File('docs/studies.html').readAsStringSync();
+      final page = File('archive/website/studies.html').readAsStringSync();
       final codes = RegExp(r'gecko-study:[A-Za-z0-9_=-]+').allMatches(page);
       expect(codes.length, greaterThanOrEqualTo(8));
       for (final code in codes) {
