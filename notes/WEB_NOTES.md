@@ -27,6 +27,9 @@
 - Make your own plan (`PlanBuilder.svelte`, `/StudyBible/plans/new`): books or a reading list, by minutes a day, a finish date or days; saved as `ownPlans` as the app does.
 
 - Step 5 (big visual features), in `web/src/lib/visual/`: Every connection (`/connections`, arcs.bin.gz drawn in a Web Worker as the app's drawArcs, zoom 1 to 8 times, choose a book to bring its links forward), Your Bible at a glance (`/glance`, chapters read plus ticked plan days), Maps (`/maps`, `/maps/<name id>`, `/maps/atlas`: SVG from data/map.json, places from names.json, Atlas in motion), Timeline (`/timeline`, books by date with the half-century chart; can make a reading list in that order), Charts and family trees (`/charts`, `/charts/<id>`, data/charts.json). Linked from Yours. The Worker's list of app addresses is in `web/worker/routes.ts`; `tests/routes.test.ts` checks it against wrangler.jsonc. Not yet: "Every word" strips, stories told side by side, the chapter map in the reader.
+- Step 6: offline and install. `web/sw/sw.js` is a template; the Vite plugin in `web/vite.config.ts` fills in the list of app files and a version (a hash of that list) and writes `sw.js`. Pages open from the network and fall back to the cached app; data/ is served from the cache and refreshed behind (stale-while-revalidate, cache `data-1`); api/ is never cached. Every cache match passes `ignoreVary`. `web/src/lib/pwa.svelte.ts` registers it (production only), shows "A new version is ready" with Update now, offers Install where the browser allows, and downloads the offline pack (about 7 MB, every text and the small files) from Yours, Use it offline. The region answer is kept in localStorage `b4l.region` so the UK hold works offline. `web/landing/_headers`: sw.js is never cached; hashed assets are immutable for a year.
+- Sources and credits (`/StudyBible/about`) are read from lib/about_screen.dart by the build (data/credits.json, word for word), leaving out radio, K-LOVE and PDF files, which the site does not have. Privacy is at `/StudyBible/privacy`; both are linked from Yours and the landing page.
+- Speed and accessibility: the less used pages (prayer, feasts, Daily Light, paths, memory, the visual pages, about) are loaded when opened (main script 77 KB gzipped, from 94). A skip link leads to the page. axe-core finds no problems on any page in all four looks (checked with Playwright on a Pixel 7 size).
 
 ## One-time setup on a phone (owner)
 1. In the Cloudflare dashboard open Manage account > Account API tokens (or My profile > API tokens), Create token, pick the "Edit Cloudflare Workers" template, Create, and copy the token.
@@ -36,7 +39,7 @@
 
 ## Not done
 - Step 1: chapter map of places, pronunciation guides, large engravings (only 24 are large in the app; the rest come from the art download), the Peshitta as a reading text. Fonts are still TTF (convert to WOFF2 in the build). Greek uses the system serif, as the app does.
-- Steps 2 onward (see the brief's order of work).
+- Daily reminder (web push), the last item of the brief.
 
 ## To check on a phone
 - Swiping between chapters, and the page turn animation (Chrome and Safari 18+ have View Transitions; Firefox gets a plain swap).

@@ -8,6 +8,8 @@
   <a href="https://branded4life.net/"><img src="archive/website/site/img/button-website.svg" height="48" alt="Visit the website"></a>
 </p>
 
+<p align="center"><a href="https://branded4life.net/StudyBible/"><strong>Or read it in your browser</strong></a>, on any phone or computer.</p>
+
 <p align="center"><strong>232 books. Hebrew, Aramaic and Greek underneath. Study notes, dictionaries, maps, story books, Doré engravings and voices.<br>No price, no ads, no account. Works offline.</strong></p>
 
 <p align="center">
@@ -141,7 +143,11 @@ All 216,365 cross-references, drawn at once: the line is the Bible from Genesis 
 
 ## Recently added
 
-Added in versions 0.30 to 0.33. The [website](https://branded4life.net/features.html) describes every feature, and [What's new](CHANGELOG.md) lists every version.
+Added in versions 0.30 to 0.33. The [website](https://branded4life.net/features.html) describes every feature, and ### In your browser
+
+Open [**branded4life.net/StudyBible**](https://branded4life.net/StudyBible/) on any phone, tablet or computer. Nothing to install and no account: your notes, highlights and plans are kept in that browser, and backup files work with the Android app both ways. To keep it on your home screen and read with no connection, use the browser's Install or Add to Home Screen, then Yours, Use it offline.
+
+[What's new](CHANGELOG.md) lists every version.
 
 - **Book guides**: all 232 books, each with who wrote it, an outline you can tap, verses to know and one thing to look for
 - **The Old Testament in the New**: 274 quotations and 146 echoes, found by comparing the texts word for word
