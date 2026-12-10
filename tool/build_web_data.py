@@ -25,6 +25,7 @@ every build and never edited by hand. Layout:
   search/<ab>.json            verses using each word, by its first two letters: {word: [first id, gap, gap...]}
                               where an id is book * 10^7 + chapter * 10^4 + verse number
   plans.json                  the app's reading plans; lengths.json: letters in each chapter, {book: [chapter...]}
+  feasts.json                 the feasts of lib/data/calendar.dart; held/daily-light.json: Daily Light (King James)
   prayer/                     the 1979 prayer book: psalter, lectionary (Daily Office and holy days), collects, the daily offices
   meaning.bin.gz              assets/meaning.bin gzipped, for finding verses by meaning (lib/data/meaning.dart)
   dict/terms.json             dictionary entries: [[term, source, shard]...]; dict/<letter>.json: {"source|term": body}
@@ -258,6 +259,39 @@ def export_prayer(out, sizes, tmp):
     db.close()
 
 
+DART_STRING = re.compile(r"'((?:[^'\\]|\\.)*)'")
+
+
+def dart_strings(text):
+    """The string literals in some Dart source, with escapes undone."""
+    return [re.sub(r'\\(.)', r'\1', m) for m in DART_STRING.findall(text)]
+
+
+def export_feasts(out, sizes):
+    """The feasts of lib/data/calendar.dart, and Daily Light (King James words, so held back in the UK)."""
+    dart = open(os.path.join(ROOT, 'lib', 'data', 'calendar.dart'), encoding='utf-8').read()
+    body = dart[dart.index('const feasts = <Feast>['):dart.index('Feast feast(String id)')]
+    feasts = []
+    for block in re.split(r'\n  Feast\(', body)[1:]:
+        head, readings = block.split('[', 1)
+        kind = re.search(r'FeastKind\.(\w+)', head).group(1)
+        before, after = head.split(f'FeastKind.{kind}')
+        fid, name = dart_strings(before)
+        about = ''.join(dart_strings(after))
+        reads = []
+        for args in re.findall(r'Reading\(((?:[^()]|\([^()]*\))*)\)', readings):
+            parts = dart_strings(args)
+            reads.append([parts[0], parts[1] if len(parts) > 1 else parts[0]])
+        feasts.append({'id': fid, 'name': name, 'kind': kind, 'about': about, 'readings': reads})
+    if len(feasts) != 18 or not all(f['readings'] and f['about'] for f in feasts):
+        raise SystemExit(f'calendar.dart: {len(feasts)} feasts read; check the parser')
+    sizes['feasts.json'] = write(out, 'feasts.json', feasts)
+    with gzip.open(os.path.join(ASSETS, 'daily_light.json.gz')) as f:
+        light = json.load(f)
+    sizes['held/daily-light.json'] = write(out, 'held/daily-light.json', light)
+    return len(feasts)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'web', 'public', 'data')
     if os.path.isdir(out):
@@ -363,6 +397,7 @@ def main():
         export_search(db, out, sizes)
         export_plans(db, out, sizes)
         export_prayer(out, sizes, tmp)
+        export_feasts(out, sizes)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)

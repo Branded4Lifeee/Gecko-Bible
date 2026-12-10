@@ -7,6 +7,7 @@
   import type { Place } from './settings.svelte';
   import { onChange } from './user/store';
   import { saving } from './user/status.svelte';
+  import { allFeasts, upcomingFeasts, feastDate, daysUntil, todayCount, type FeastDay } from './feasts';
   import { lectionary, churchDay, appointment, officeSummary, eveningAt } from './prayer';
   import { allPlans, planDays, minutes, runs, daysRead, followed, activePlan, nextDay, setDayRead, setActive, unfollow, type Plan, type Passage } from './plans';
 
@@ -18,6 +19,9 @@
     openPlans,
     openGuide,
     openPrayer,
+    openFeasts,
+    openLight,
+    held = [],
   }: {
     books: Book[];
     last: Place;
@@ -26,6 +30,9 @@
     openPlans: (key?: string) => void;
     openGuide: () => void;
     openPrayer: () => void;
+    openFeasts: () => void;
+    openLight: () => void;
+    held?: string[];
   } = $props();
 
   /** Engravings that head Today on days whose reading has none of its own. */
@@ -46,6 +53,7 @@
   let todayMinutes = $state(0);
   let ready = $state(false);
   let prayer = $state('');
+  let feast: FeastDay | null = $state(null);
 
   const now = new Date();
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
@@ -95,6 +103,13 @@
         const a = appointment(lect, churchDay(lect, now.getFullYear(), now.getMonth() + 1, now.getDate()));
         const evening = eveningAt(now);
         prayer = `${a.title}. ${evening ? 'Evening' : 'Morning'} Prayer: ${officeSummary(evening ? a.evening : a.morning)}`;
+      })
+      .catch(() => {});
+    // The next feast within a fortnight, church or Jewish.
+    allFeasts()
+      .then((f) => {
+        const next = upcomingFeasts(f, now, 1)[0];
+        if (next && next.day - todayCount(now) <= 14) feast = next;
       })
       .catch(() => {});
     void refresh();
@@ -180,6 +195,19 @@
       <strong>Daily prayer</strong>
       <span>{prayer || 'Morning and Evening Prayer for the day'}</span>
     </button>
+    {#if feast}
+      {@const f = feast as FeastDay}
+      <button class="row" onclick={openFeasts}>
+        <strong>{f.feast.name}</strong>
+        <span>{feastDate(f.day)}, {daysUntil(f.day, now)}. Touch for readings.</span>
+      </button>
+    {/if}
+    {#if !held.includes('kjv')}
+      <button class="row" onclick={openLight}>
+        <strong>Daily Light</strong>
+        <span>{eveningAt(now) ? 'An evening reading made of verses' : 'A morning reading made of verses'}</span>
+      </button>
+    {/if}
     <button class="row" onclick={openGuide}>
       <strong>How are you?</strong>
       <span>Passages for how you feel</span>
