@@ -141,7 +141,7 @@
               <b>{entry?.gloss ?? word.gloss}</b>
             </p>
             <p class="gram">{describeGrammar(word.morph, greek)}</p>
-            {#if entry?.definition}<p class="def">{entry.definition}</p>{/if}
+            {#if entry?.definition}<p class="def">{entry.definition.replace(/^__/gm, "   ")}</p>{/if}
             {#if uses.length}
               <h4>Used in {uses.length} {uses.length === 1 ? 'verse' : 'verses'}</h4>
               <ul class="refs compact">
