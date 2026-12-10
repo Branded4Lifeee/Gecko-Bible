@@ -201,10 +201,12 @@ export async function verseTexts(ids: number[]): Promise<Map<number, string>> {
 export interface NameUse extends Name {
   uses: number;
   first: Place | null;
+  /** The first verse naming it, as a verse id: reading order. */
+  firstId: number | null;
 }
 
 let names: Promise<NameUse[]> | null = null;
-function allNames() {
+export function allNames() {
   names ??= load<[number, string, string, string, number | null, number | null, number, number | null][]>('names.json').then((rows) =>
     rows.map(([id, name, kind, summary, lat, lon, uses, first]) => ({
       id,
@@ -216,6 +218,7 @@ function allNames() {
       lon,
       uses,
       first: first ? fromId(first) : null,
+      firstId: first,
     })),
   );
   return names;

@@ -9,6 +9,7 @@
   import { saving } from './user/status.svelte';
   import { studyPaths, bookPath, findPath, readingRange, readingVerses, progress, pathSteps, activePath, setActivePath, type StudyPath, type Look } from './paths';
   import ArtBlock from './ArtBlock.svelte';
+  import { at } from './base';
   import Sheet from './Sheet.svelte';
 
   let {
@@ -250,7 +251,7 @@
         {@const lp = lookPlace}
         <p>{lp.summary}</p>
         {#if lp.lat != null && lp.lon != null}
-          <a class="link" href="https://www.openstreetmap.org/?mlat={lp.lat}&mlon={lp.lon}#map=8/{lp.lat}/{lp.lon}" target="_blank" rel="noopener">See it on a map ↗</a>
+          <a class="link" href={at(`maps/${lp.id}`)}>See it on the map</a>
         {/if}
         {#if lp.first}<button class="link" onclick={() => { sheet = false; lp.first && go(lp.first); }}>Where it is first named</button>{/if}
       {:else}

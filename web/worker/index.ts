@@ -46,6 +46,15 @@ async function apk(request: Request, env: Env): Promise<Response> {
 // served straight from the static assets, which costs nothing.
 const APP = '/StudyBible/';
 
+// The app's own addresses. Each opens the app's page, which shows the right view.
+const PAGES = ['mine', 'search', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps'];
+const NESTED = ['read', 'mine', 'plans', 'paths', 'maps'];
+export function isAppPage(path: string): boolean {
+  if (!path.startsWith(APP)) return false;
+  const rest = path.slice(APP.length);
+  return PAGES.includes(rest) || NESTED.some((p) => rest.startsWith(`${p}/`));
+}
+
 const HELD_MESSAGE =
   'This translation is not offered in the United Kingdom. The rest of the app works as usual.';
 
@@ -76,7 +85,7 @@ export default {
     if (path.startsWith(`${APP}api/`)) return new Response('Not found', { status: 404 });
 
     // The app's own addresses (a chapter, Yours) all open the app's page.
-    if (path.startsWith(`${APP}read/`) || path === `${APP}mine` || path === `${APP}search` || path === `${APP}plans` || path === `${APP}guide` || path === `${APP}prayer` || path === `${APP}feasts` || path === `${APP}light` || path === `${APP}paths` || path === `${APP}memory` || path === `${APP}connections` || path === `${APP}glance` || path.startsWith(`${APP}paths/`) || path.startsWith(`${APP}plans/`) || path.startsWith(`${APP}mine/`)) {
+    if (isAppPage(path)) {
       return env.ASSETS.fetch(new Request(new URL(APP, url), request));
     }
 

@@ -30,7 +30,7 @@
     openMemory,
     openPaths,
     openView,
-  }: { books: Book[]; go: (p: Place) => void; incoming?: string; openMemory?: () => void; openPaths?: () => void; openView?: (v: 'glance' | 'connections') => void } = $props();
+  }: { books: Book[]; go: (p: Place) => void; incoming?: string; openMemory?: () => void; openPaths?: () => void; openView?: (v: 'glance' | 'connections' | 'maps') => void } = $props();
 
   type Row = Awaited<ReturnType<typeof allMarks>>[number];
   let marks: Row[] = $state([]);
@@ -222,6 +222,7 @@
     {#if openView}
       <button onclick={() => openView('glance')}><strong>Your Bible at a glance</strong><span>Every chapter as a square, lit when read</span></button>
       <button onclick={() => openView('connections')}><strong>Every connection</strong><span>All the cross-references at once</span></button>
+      <button onclick={() => openView('maps')}><strong>Maps</strong><span>Every place, and the atlas in motion</span></button>
     {/if}
   </nav>
 
