@@ -90,6 +90,8 @@ export async function chapter(book: number, chapter: number): Promise<Verse[]> {
   }));
 }
 
+export const allEngravings = () => load<Engraving[]>('art.json');
+
 export async function engravings(book: number, chapter: number): Promise<Engraving[]> {
   const all = await load<Engraving[]>('art.json');
   return all.filter((a) => a.book === book && a.chapter === chapter);

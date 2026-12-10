@@ -1,0 +1,337 @@
+<script lang="ts">
+  // Where the site opens, as lib/today/today_screen.dart: today's reading over
+  // its picture, and under it only what is waiting for the reader.
+  import { onMount } from 'svelte';
+  import { at } from './base';
+  import { allEngravings, chapter as loadChapter, type Book, type Engraving } from './data';
+  import type { Place } from './settings.svelte';
+  import { onChange } from './user/store';
+  import { saving } from './user/status.svelte';
+  import { allPlans, planDays, minutes, runs, daysRead, followed, activePlan, nextDay, setDayRead, setActive, unfollow, type Plan, type Passage } from './plans';
+
+  let {
+    books,
+    last,
+    go,
+    resume,
+    openPlans,
+    openGuide,
+  }: { books: Book[]; last: Place; go: (p: Place) => void; resume: () => void; openPlans: (key?: string) => void; openGuide: () => void } = $props();
+
+  /** Engravings that head Today on days whose reading has none of its own. */
+  const TURNS = [57, 68, 78, 36, 91, 92, 63];
+
+  interface Row {
+    plan: Plan;
+    day: number;
+    chapters: Passage[];
+  }
+
+  let today: Row | null = $state(null);
+  let others: Row[] = $state([]);
+  let following: string[] = $state([]);
+  let firstVerse = $state('');
+  let art: Engraving | null = $state(null);
+  let pictured = $state(false);
+  let todayMinutes = $state(0);
+  let ready = $state(false);
+
+  const now = new Date();
+  const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
+  const dayNumber = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(1970, 0, 1)) / 86400000);
+  const bookName = (id: number) => books.find((b) => b.id === id)?.name ?? '';
+
+  async function refresh() {
+    const [plans, keys, active] = await Promise.all([allPlans().catch(() => [] as Plan[]), followed(), activePlan()]);
+    following = keys;
+    const rows: Row[] = [];
+    for (const key of keys) {
+      const plan = plans.find((p) => p.key === key);
+      if (!plan) continue;
+      const day = nextDay(plan, await daysRead(key));
+      rows.push({ plan, day, chapters: day < plan.days ? ((await planDays(plan, books))[day] ?? []) : [] });
+    }
+    // The plan last worked on, or else any being followed.
+    const current = rows.find((r) => r.plan.key === active) ?? rows[0];
+    const head = current && current.day < current.plan.days && current.chapters.length ? current : null;
+    today = head;
+    others = rows.filter((r) => r !== head);
+    todayMinutes = head ? await minutes(head.chapters) : 0;
+    await pickArt();
+    ready = true;
+  }
+
+  /** The art for the reading, else for where the reader is, else the day's turn. */
+  async function pickArt() {
+    const all = await allEngravings().catch(() => [] as Engraving[]);
+    const t = today as Row | null;
+    const chapters = t ? t.chapters : [last];
+    for (const c of chapters) {
+      const found = all.find((a) => a.book === c.book && a.chapter === c.chapter);
+      if (found) {
+        art = found;
+        pictured = true;
+        return;
+      }
+    }
+    art = all.find((a) => a.n === TURNS[dayNumber % TURNS.length]) ?? null;
+    pictured = false;
+  }
+
+  onMount(() => {
+    void refresh();
+    if (!today) {
+      void loadChapter(last.book, last.chapter)
+        .then((v) => (firstVerse = v.find((x) => x.label !== '0')?.english ?? ''))
+        .catch(() => {});
+    }
+    return onChange((what) => {
+      if (what === 'kv' || what === 'read') void refresh();
+    });
+  });
+
+  const todayRuns = $derived.by(() => {
+    const t = today as Row | null;
+    return t ? runs(t.chapters, books) : [];
+  });
+
+  function readToday() {
+    if (!today || !todayRuns[0]) return resume();
+    void setActive(today.plan.key);
+    go(todayRuns[0].start);
+  }
+
+  function markDay() {
+    if (!today) return;
+    const { plan, day } = today;
+    void saving(setActive(plan.key).then(() => setDayRead(plan.key, day, true)));
+  }
+
+  async function startJohn() {
+    const first = (await allPlans())[0];
+    if (first) await saving(setActive(first.key));
+  }
+</script>
+
+<div class="today">
+  <section class="hero" class:ready>
+    {#if art}
+      <img class="art" src={at(`data/${art.image}`)} alt="" decoding="async" />
+    {/if}
+    <div class="fade" aria-hidden="true"></div>
+    <p class="hello">{greeting}</p>
+    <div class="words">
+      {#if today}
+        <h1>Today:<br />{todayRuns.map((r) => r.label).join(', ')}</h1>
+        <p class="lede">Day {today.day + 1} of {today.plan.days}{todayMinutes ? `, about ${todayMinutes} min` : ''}. {today.plan.title}.</p>
+      {:else}
+        <h1>Continue in<br />{bookName(last.book)} {last.chapter}</h1>
+        <p class="lede">{firstVerse}</p>
+      {/if}
+      {#if pictured && art}<p class="pictured">Pictured: {art.title}</p>{/if}
+      <div class="buttons">
+        <button class="primary" onclick={readToday}>Read</button>
+        {#if today}<button class="plain" onclick={markDay}>✓ Mark day read</button>{/if}
+      </div>
+    </div>
+  </section>
+
+  <div class="rows">
+    {#if today}
+      <button class="row" onclick={resume}>
+        <strong>Continue in {bookName(last.book)} {last.chapter}</strong>
+        <span>Where you left off</span>
+      </button>
+    {/if}
+    {#each others as r (r.plan.key)}
+      {#if r.day >= r.plan.days}
+        <div class="row">
+          <strong>{r.plan.title}</strong>
+          <span>Finished. Every day is ticked.</span>
+          <button class="link" onclick={() => saving(unfollow(r.plan.key))}>Take off Today</button>
+        </div>
+      {:else}
+        {@const rs = runs(r.chapters, books)}
+        <button class="row" onclick={() => rs[0] && go(rs[0].start)} disabled={!rs.length}>
+          <strong>{r.plan.title}</strong>
+          <span>Day {r.day + 1} of {r.plan.days}: {rs.map((x) => x.label).join(', ')}</span>
+        </button>
+      {/if}
+    {/each}
+    <button class="row" onclick={openGuide}>
+      <strong>How are you?</strong>
+      <span>Passages for how you feel</span>
+    </button>
+    {#if ready && !following.length}
+      <div class="row">
+        <button class="bare" onclick={() => openPlans()}>
+          <strong>Read a little each day</strong>
+          <span>Plans have no dates, so you cannot fall behind.</span>
+        </button>
+        <button class="link" onclick={startJohn}>Start John</button>
+      </div>
+    {:else if ready}
+      <button class="row" onclick={() => openPlans()}><strong>Reading plans</strong></button>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .today {
+    padding-bottom: 120px;
+  }
+  .hero {
+    position: relative;
+    min-height: clamp(380px, 66vh, 680px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  .art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 22%;
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 900ms var(--ease-out), transform 2400ms var(--ease-out);
+  }
+  .ready .art {
+    opacity: 1;
+    transform: none;
+  }
+  .fade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, color-mix(in srgb, var(--base) 75%, transparent), transparent 22%),
+      linear-gradient(to top, var(--base) 8%, color-mix(in srgb, var(--base) 80%, transparent) 40%, transparent 75%);
+  }
+  .hello {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-5);
+    margin: 0;
+    font-family: Spectral, serif;
+    font-size: 1.25rem;
+  }
+  .words {
+    position: relative;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 var(--space-5) var(--space-4);
+    box-sizing: border-box;
+    animation: rise var(--dur-calm) var(--ease-out) both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  h1 {
+    font-family: var(--heading-font), serif;
+    font-size: clamp(2.2rem, 9vw, 3.2rem);
+    line-height: 1.1;
+    margin: 0 0 var(--space-3);
+  }
+  .lede {
+    font-family: Spectral, serif;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pictured {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: var(--space-1) 0 0;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    margin-top: var(--space-4);
+  }
+  .primary {
+    min-height: 48px;
+    padding: 0 var(--space-7, 32px);
+    border-radius: 999px;
+    border: none;
+    background: var(--accent);
+    color: var(--base);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .plain,
+  .link {
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: none;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .link {
+    color: var(--accent);
+    font-weight: 600;
+    justify-self: start;
+    padding: 0;
+  }
+  .rows {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 var(--space-5);
+    display: grid;
+  }
+  .row,
+  .bare {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: var(--space-4) 0;
+    border: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .bare {
+    border: none;
+    padding: 0;
+  }
+  div.row {
+    cursor: default;
+  }
+  .row strong {
+    font-family: Spectral, serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .row span {
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .art {
+      transition: none;
+      transform: none;
+    }
+    .words {
+      animation: none;
+    }
+  }
+</style>

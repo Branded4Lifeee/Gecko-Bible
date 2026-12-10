@@ -5,6 +5,7 @@
   import ArtBlock from './ArtBlock.svelte';
   import MarkBar from './MarkBar.svelte';
   import StudyPanel from './StudyPanel.svelte';
+  import { chapterRead } from './plans';
   import { chapterMarks, onChange, markRead, markUnread, isRead, type Mark } from './user/store';
   import { saving } from './user/status.svelte';
   import { onMount } from 'svelte';
@@ -74,13 +75,14 @@
   function maybeRead(at: Place) {
     if (lingered && atEnd && !read) {
       read = true;
-      void saving(markRead(at.book, at.chapter));
+      void saving(markRead(at.book, at.chapter).then(() => chapterRead(at.book, at.chapter, books).catch(() => {})));
     }
   }
   function toggleRead() {
     if (!shown) return;
     read = !read;
-    void saving(read ? markRead(shown.book, shown.chapter) : markUnread(shown.book, shown.chapter));
+    const { book, chapter } = shown;
+    void saving(read ? markRead(book, chapter).then(() => chapterRead(book, chapter, books).catch(() => {})) : markUnread(book, chapter));
   }
 
   // Scrolls to a verse asked for (from a cross-reference, a word's uses, a
