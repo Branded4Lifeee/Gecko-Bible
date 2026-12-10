@@ -25,8 +25,12 @@
       "/StudyBible/api/*",
       "/StudyBible/read/*",
       "/StudyBible/mine",
-      "/StudyBible/mine/*"
+      "/StudyBible/mine/*",
+      "/download/*"
     ]
   },
+  // Large files kept out of the static assets: the Android app, copied from
+  // each GitHub release by .github/workflows/apk-to-r2.yml.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "branded-4-life-files" }],
   "observability": { "enabled": false }
 }
