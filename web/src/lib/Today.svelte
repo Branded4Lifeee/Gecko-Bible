@@ -9,7 +9,14 @@
   import { saving } from './user/status.svelte';
   import { allPlans, planDays, minutes, runs, daysRead, followed, activePlan, nextDay, setDayRead, setActive, unfollow, type Plan, type Passage } from './plans';
 
-  let { books, last, go, resume, openPlans }: { books: Book[]; last: Place; go: (p: Place) => void; resume: () => void; openPlans: (key?: string) => void } = $props();
+  let {
+    books,
+    last,
+    go,
+    resume,
+    openPlans,
+    openGuide,
+  }: { books: Book[]; last: Place; go: (p: Place) => void; resume: () => void; openPlans: (key?: string) => void; openGuide: () => void } = $props();
 
   /** Engravings that head Today on days whose reading has none of its own. */
   const TURNS = [57, 68, 78, 36, 91, 92, 63];
@@ -151,6 +158,10 @@
         </button>
       {/if}
     {/each}
+    <button class="row" onclick={openGuide}>
+      <strong>How are you?</strong>
+      <span>Passages for how you feel</span>
+    </button>
     {#if ready && !following.length}
       <div class="row">
         <button class="bare" onclick={() => openPlans()}>

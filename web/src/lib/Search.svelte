@@ -6,7 +6,8 @@
   import { allMarks } from './user/store';
   import { reference, findVerses, verseTexts, verseId, fromId, namesLike, dictionary, entryBody, type NameUse, type Entry } from './search';
   import { meaningIndex, meaningKept, type MeaningIndex, type MeaningDocs } from './meaning';
-  import { matchFeelings, needsUrgentHelp, feelings, helplineFor, helplines, helplineDirectory, type Feeling } from './feelings';
+  import { matchFeelings, needsUrgentHelp, feelings, type Feeling } from './feelings';
+  import UrgentHelp from './UrgentHelp.svelte';
 
   let { books, go, country = null }: { books: Book[]; go: (p: Place) => void; country?: string | null } = $props();
 
@@ -38,7 +39,6 @@
   let shown = $state(PAGE);
   let texts: Map<number, string> = $state(new Map());
   let searching = $state(false);
-  let others = $state(false);
 
   // Close in meaning: the file is fetched once (about 8 MB), when asked for,
   // then used for every search after.
@@ -50,7 +50,6 @@
   let pause: ReturnType<typeof setTimeout> | undefined;
   let asked = 0;
 
-  const local = $derived(helplineFor(country) ?? helplineFor(navigator.language.split('-')[1]));
 
   onMount(() => field?.focus());
 
@@ -250,8 +249,6 @@
     return total > list.length ? `Best ${list.length} of ${rough ? 'about ' : ''}${total} verses` : verseCount(total);
   }
   const heading = $derived(headingFor(verses));
-  const tel = (n: string) => `tel:${n.replaceAll(' ', '')}`;
-  const the = (c: string) => (c.startsWith('United') ? `the ${c}` : c);
 </script>
 
 <div class="search">
@@ -283,27 +280,7 @@
       <p class="quiet">Type a reference, a name, a word or how you feel. Put a phrase in "quotes" to keep it together.</p>
     </section>
   {:else}
-    {#if urgent}
-      <section class="urgent" role="alert">
-        <p>If you might hurt yourself or you are in danger, please reach a person now. Telling someone near you helps too.</p>
-        {#if local}
-          <p>In {the(local.country)}: {local.service}</p>
-          <a class="call" href={tel(local.number)}>Call {local.number}</a>
-        {/if}
-        <p>
-          {local ? 'If you are somewhere else, or it does not connect, call your local emergency number.' : 'Call your local emergency number.'}
-        </p>
-        <button class="link" onclick={() => (others = !others)} aria-expanded={others}>Lines in other countries</button>
-        {#if others}
-          <ul class="lines">
-            <li><a href={helplineDirectory} target="_blank" rel="noopener">Another country: findahelpline.com</a></li>
-            {#each helplines as line}
-              <li><a href={tel(line.number)}>{line.country} · {line.number}</a> <small>{line.service}</small></li>
-            {/each}
-          </ul>
-        {/if}
-      </section>
-    {/if}
+    {#if urgent}<UrgentHelp {country} />{/if}
 
     {#if goTo}
       <button class="row go" onclick={() => goTo && go(goTo)}>
@@ -641,42 +618,6 @@
   .start p {
     margin-top: var(--space-5);
     line-height: 1.6;
-  }
-  .urgent {
-    margin-top: var(--space-2);
-    padding: var(--space-4) var(--space-5);
-    border-radius: var(--radius);
-    border: 1px solid var(--accent);
-    background: color-mix(in srgb, var(--accent) 14%, var(--raised));
-    line-height: 1.5;
-  }
-  .urgent p {
-    margin: 0 0 var(--space-3);
-  }
-  .call {
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 var(--space-5);
-    margin-bottom: var(--space-3);
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--base);
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .lines {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: var(--space-2);
-  }
-  .lines a {
-    color: var(--text);
-  }
-  .lines small {
-    color: var(--muted);
   }
   @media (prefers-reduced-motion: reduce) {
     h2,

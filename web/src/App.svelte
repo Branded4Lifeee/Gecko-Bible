@@ -12,6 +12,7 @@
   import Search from './lib/Search.svelte';
   import Today from './lib/Today.svelte';
   import Plans from './lib/Plans.svelte';
+  import Guide from './lib/Guide.svelte';
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
   import { startAutoFile } from './lib/user/autofile.svelte';
@@ -29,16 +30,16 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  type View = 'today' | 'read' | 'search' | 'mine' | 'plans';
+  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide';
   function viewAt(path: string): View {
     const p = local(path);
-    for (const v of ['read', 'search', 'mine', 'plans'] as const) if (p.startsWith(`/${v}`)) return v;
+    for (const v of ['read', 'search', 'mine', 'plans', 'guide'] as const) if (p.startsWith(`/${v}`)) return v;
     return 'today';
   }
   const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
   let view: View = $state(incoming ? 'mine' : viewAt(location.pathname));
   let planKey: string | null = $state(planAt(location.pathname));
-  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans' };
+  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?' };
   const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
@@ -173,7 +174,10 @@
         go={(p) => go(p, 'pick')}
         resume={() => show('read')}
         openPlans={(key) => openPlan(key ?? null)}
+        openGuide={() => show('guide')}
       />
+    {:else if view === 'guide'}
+      <Guide {books} go={(p) => go(p, 'pick')} {country} />
     {:else if view === 'plans'}
       <Plans {books} go={(p) => go(p, 'pick')} opened={planKey} onopen={openPlan} />
     {:else if view === 'search'}
@@ -185,7 +189,7 @@
 </main>
 
 <nav class="dock" aria-label="Sections">
-  <button class:on={view === 'today' || view === 'plans'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
+  <button class:on={view === 'today' || view === 'plans' || view === 'guide'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
     <span aria-hidden="true">☼</span>Today
   </button>
   <button class:on={view === 'read'} aria-current={view === 'read' ? 'page' : undefined} onclick={() => show('read')}>
