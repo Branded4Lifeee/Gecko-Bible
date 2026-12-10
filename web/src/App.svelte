@@ -23,6 +23,7 @@
   import Maps from './lib/visual/Maps.svelte';
   import Timeline from './lib/visual/Timeline.svelte';
   import Charts from './lib/visual/Charts.svelte';
+  import { pwa, applyUpdate } from './lib/pwa.svelte';
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
   import { startAutoFile } from './lib/user/autofile.svelte';
@@ -132,11 +133,19 @@
     })
     .catch(() => (failed = true));
 
+  // The last answer is kept, so the same translations are held back offline.
+  const useRegion = (r: { held?: unknown; country?: unknown } | null) => {
+    if (r && Array.isArray(r.held)) held = r.held;
+    if (r && typeof r.country === 'string') country = r.country;
+  };
+  try {
+    useRegion(JSON.parse(localStorage.getItem('b4l.region') ?? 'null'));
+  } catch {}
   fetch(at('api/region'))
     .then((r) => (r.ok ? r.json() : null))
     .then((r) => {
-      if (r && Array.isArray(r.held)) held = r.held;
-      if (r && typeof r.country === 'string') country = r.country;
+      useRegion(r);
+      if (r) localStorage.setItem('b4l.region', JSON.stringify(r));
     })
     .catch(() => {});
 
@@ -262,6 +271,13 @@
   {/if}
 </main>
 
+{#if pwa.updateReady}
+  <div class="update" role="status">
+    <span>A new version is ready.</span>
+    <button onclick={applyUpdate}>Update now</button>
+  </div>
+{/if}
+
 <nav class="dock" aria-label="Sections">
   <button class:on={view === 'today' || view === 'plans' || view === 'guide' || view === 'prayer' || view === 'feasts' || view === 'light' || view === 'paths' || view === 'memory'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
     <span aria-hidden="true">☼</span>Today
@@ -288,6 +304,41 @@
 <DisplaySheet bind:open={display} {held} />
 
 <style>
+  .update {
+    position: fixed;
+    left: 50%;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: 8px 8px 8px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--base) 92%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+    transform: translateX(-50%);
+    white-space: nowrap;
+    animation: rise-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .update button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--base);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+    }
+  }
   .bar {
     position: sticky;
     top: 0;

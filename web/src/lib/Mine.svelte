@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pwa, install, packFiles, packKept, downloadPack } from './pwa.svelte';
   // What the reader has made, and keeping it safe: backups in the Android
   // app's format, automatic snapshots, and asking the browser to keep it all.
   import { onMount } from 'svelte';
@@ -187,6 +188,20 @@
 
   const when = (at: number) =>
     new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+  // The offline pack.
+  let packed = $state(0);
+  let packing = $state(false);
+  let packDone = $state(0);
+  let packFailed = $state(0);
+  void packKept(books).then((n) => (packed = n));
+  async function pack() {
+    packing = true;
+    packDone = 0;
+    packFailed = await downloadPack(books, (d) => (packDone = d));
+    packed = await packKept(books);
+    packing = false;
+  }
 </script>
 
 <div class="mine">
@@ -227,6 +242,30 @@
       <button onclick={() => openView('charts')}><strong>Charts and family trees</strong><span>Kings, judges, journeys, family lines and more</span></button>
     {/if}
   </nav>
+
+  <section aria-labelledby="offline-title">
+    <h2 id="offline-title">Use it offline</h2>
+    {#if pwa.installed}
+      <p class="quiet">Installed. It opens from your home screen like any app.</p>
+    {:else if pwa.canInstall}
+      <button class="primary-wide" onclick={install}>Install the app</button>
+      <p class="quiet">It then opens from your home screen, full screen, and this browser keeps your notes more safely.</p>
+    {:else}
+      <p class="quiet">To install it, choose Add to Home Screen (or Install app) from the browser's menu.</p>
+    {/if}
+    {#if 'caches' in globalThis}
+      {@const all = packFiles(books).length}
+      {#if packing}
+        <div class="pack" role="progressbar" aria-valuemin="0" aria-valuemax={all} aria-valuenow={packDone} aria-label="Keeping the Bible on this device"><span style="width: {(packDone / all) * 100}%"></span></div>
+        <p class="quiet">Keeping the Bible on this device: {packDone} of {all} files.</p>
+      {:else if packed >= all}
+        <p class="quiet">The whole Bible is kept on this device, so it reads with no connection. Chapters you open are kept as you go.</p>
+      {:else}
+        <button class="secondary-wide" onclick={pack}>Keep the whole Bible on this device</button>
+        <p class="quiet">About 7 MB to download. Chapters you open are kept anyway, and the app opens with no connection.{packFailed ? ` ${packFailed} files could not be fetched; try again with a connection.` : ''}</p>
+      {/if}
+    {/if}
+  </section>
 
   <section aria-labelledby="backup-title">
     <h2 id="backup-title">Backups</h2>
@@ -595,6 +634,37 @@
     line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .primary-wide,
+  .secondary-wide {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .primary-wide {
+    border: none;
+    background: var(--accent);
+    color: var(--base);
+  }
+  .secondary-wide {
+    border: 1px solid var(--accent);
+    background: none;
+    color: var(--accent);
+  }
+  .pack {
+    height: 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--line) 70%, transparent);
+    overflow: hidden;
+  }
+  .pack span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.2s linear;
   }
   .more {
     display: grid;
