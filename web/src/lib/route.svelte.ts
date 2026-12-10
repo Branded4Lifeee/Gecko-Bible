@@ -2,9 +2,10 @@
 // opens the last place read.
 import type { Book } from './data';
 import type { Place } from './settings.svelte';
+import { at, local } from './base';
 
 export function parse(path: string, books: Book[]): Place | null {
-  const m = /^\/read\/([a-z0-9]+)\/(\d+)\/?$/i.exec(path);
+  const m = /^\/read\/([a-z0-9]+)\/(\d+)\/?$/i.exec(local(path));
   if (!m) return null;
   const book = books.find((b) => b.code.toLowerCase() === m[1].toLowerCase());
   const chapter = Number(m[2]);
@@ -14,7 +15,7 @@ export function parse(path: string, books: Book[]): Place | null {
 
 export function href(place: Place, books: Book[]): string {
   const b = books.find((x) => x.id === place.book);
-  return `/read/${(b?.code ?? 'gen').toLowerCase()}/${place.chapter}`;
+  return at(`read/${(b?.code ?? 'gen').toLowerCase()}/${place.chapter}`);
 }
 
 /** The chapter after or before [place], running on into the next or last book. */

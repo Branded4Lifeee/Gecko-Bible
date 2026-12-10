@@ -15,6 +15,7 @@ export interface Book {
 }
 
 import type { Setting } from './layout';
+import { at } from './base';
 
 export type Lang = 'he' | 'arc' | 'el' | null;
 
@@ -68,7 +69,7 @@ export class HeldError extends Error {}
 function load<T>(path: string): Promise<T> {
   let p = cache.get(path) as Promise<T> | undefined;
   if (!p) {
-    p = fetch(`/data/${path}`).then((r) => {
+    p = fetch(at(`data/${path}`)).then((r) => {
       if (r.status === 451) throw new HeldError(path);
       if (!r.ok) throw new Error(`${path}: ${r.status}`);
       return r.json() as Promise<T>;

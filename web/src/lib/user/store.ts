@@ -19,6 +19,8 @@ import {
   type OwnPlan,
 } from './backup';
 
+import type { Study } from './share';
+
 export type { Mark, OwnPlan };
 
 interface MarkRow extends Mark {
@@ -341,3 +343,73 @@ export async function forget(book: number, chapter: number, verse: number) {
 }
 
 export { MEMORY_GAPS };
+
+// Shared studies (see share.ts).
+
+
+export interface StudyAdded {
+  added: number;
+  kept: number;
+  where: string;
+}
+
+/**
+ * Adds a study to what the reader has, as addStudy and addPlan do in the app.
+ * A list joins the list of the same name or becomes a new one. Notes go in a
+ * folder of the study's name; a verse where the reader already wrote something
+ * else is left alone. A plan is followed: a ready-made one by its key, any
+ * other as one of the reader's own, unless they already have one just like it.
+ */
+export async function addStudy(study: Study): Promise<StudyAdded> {
+  if (study.kind === 'list') {
+    const existing = (await lists()).find((l) => l.name === study.title);
+    const id = existing?.id ?? (await createList(study.title));
+    const before = (await items(id)).length;
+    for (const e of study.entries) await addItem(id, e.book, e.chapter, e.verse);
+    const added = (await items(id)).length - before;
+    return { added, kept: study.entries.length - added, where: study.title };
+  }
+  if (study.kind === 'notes') {
+    let added = 0;
+    let keptCount = 0;
+    for (const e of study.entries) {
+      const mark = await getMark(e.book, e.chapter, e.verse);
+      if (mark.note && mark.note !== e.note) {
+        keptCount++;
+        continue;
+      }
+      await saveMark(e.book, e.chapter, e.verse, {
+        highlight: mark.highlight ?? e.highlight,
+        bookmarked: mark.bookmarked,
+        note: e.note || mark.note,
+        folder: mark.folder || study.title,
+      });
+      added++;
+    }
+    return { added, kept: keptCount, where: study.title };
+  }
+  // A plan.
+  const following = (await getValue<string[]>('following')) ?? [];
+  const follow = async (key: string) => {
+    if (!following.includes(key)) await setValue('following', [...following, key]);
+    await setValue('activePlan', key);
+  };
+  if (study.planKey && !study.planKey.startsWith('own.')) {
+    const had = following.includes(study.planKey);
+    await follow(study.planKey);
+    return { added: had ? 0 : 1, kept: had ? 1 : 0, where: study.title };
+  }
+  const chapters = study.entries.map((e) => [e.book, e.chapter] as [number, number]);
+  const own = (await getValue<OwnPlan[]>('ownPlans')) ?? [];
+  const copy = own.find(
+    (p) => p.title === study.title && p.days === study.days && p.chapters.length === chapters.length && p.chapters.every((c, i) => c[0] === chapters[i][0] && c[1] === chapters[i][1]),
+  );
+  if (copy) {
+    await follow(copy.key);
+    return { added: 0, kept: 1, where: copy.title };
+  }
+  const key = `own.${Date.now() * 1000}`;
+  await setValue('ownPlans', [...own, { key, title: study.title, days: study.days, chapters }]);
+  await follow(key);
+  return { added: 1, kept: 0, where: study.title };
+}

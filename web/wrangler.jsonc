@@ -1,6 +1,7 @@
 {
-  // The site: static files from dist/, with a small Worker in front of the
-  // few paths that need a check on the server (see worker/index.ts).
+  // The site: the landing page at /, the study Bible at /StudyBible/, both
+  // static files from dist/, with a small Worker in front of the few paths
+  // that need a check on the server (see worker/index.ts).
   "name": "branded-4-life",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
@@ -9,8 +10,16 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/data/kjv/*", "/data/held/*", "/api/*"]
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/StudyBible/data/kjv/*",
+      "/StudyBible/data/held/*",
+      "/StudyBible/api/*",
+      "/StudyBible/read/*",
+      "/StudyBible/mine",
+      "/StudyBible/mine/*"
+    ]
   },
   "observability": { "enabled": false }
 }

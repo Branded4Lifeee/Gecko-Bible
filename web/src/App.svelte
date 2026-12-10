@@ -7,6 +7,7 @@
   import { books as loadBooks, type Book } from './lib/data';
   import { settings, persistSettings, type Place } from './lib/settings.svelte';
   import { parse, href } from './lib/route.svelte';
+  import { at, local } from './lib/base';
   import Mine from './lib/Mine.svelte';
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
@@ -20,7 +21,11 @@
   let pickBook = $state(false);
   let display = $state(false);
   let failed = $state(false);
-  let view: 'read' | 'mine' = $state(location.pathname.startsWith('/mine') ? 'mine' : 'read');
+  // A study sent as a link: /mine#gecko-study:... (or any address with that hash).
+  const sent = decodeURIComponent(location.hash.slice(1));
+  const incoming = sent.startsWith('gecko-study:') ? sent : '';
+  if (incoming) history.replaceState(null, '', at('mine'));
+  let view: 'read' | 'mine' = $state(incoming || local(location.pathname).startsWith('/mine') ? 'mine' : 'read');
 
   // A copy of everything once a day, kept in the browser (see Yours).
   void snapshot().catch(() => {});
@@ -38,7 +43,7 @@
     document.documentElement.dataset.move = 'pick';
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
     else swap();
-    history.pushState(null, '', next === 'mine' ? '/mine' : href(place, books));
+    history.pushState(null, '', next === 'mine' ? at('mine') : href(place, books));
   }
 
   const t = $derived(themes[settings.theme]);
@@ -77,7 +82,7 @@
     })
     .catch(() => (failed = true));
 
-  fetch('/api/region')
+  fetch(at('api/region'))
     .then((r) => (r.ok ? r.json() : null))
     .then((r) => {
       if (r && Array.isArray(r.held)) held = r.held;
@@ -100,7 +105,7 @@
 
 <svelte:window
   onpopstate={() => {
-    view = location.pathname.startsWith('/mine') ? 'mine' : 'read';
+    view = local(location.pathname).startsWith('/mine') ? 'mine' : 'read';
     const p = parse(location.pathname, books);
     if (p) {
       document.documentElement.dataset.move = 'pick';
@@ -113,7 +118,7 @@
 
 <header class="bar">
   <span class="mark" class:saving={status.state === 'saving'} title={status.state === 'failed' ? 'Not saved' : 'Saved on this device'}>
-    <img src="/brand/mark.webp" alt="" width="34" height="34" />
+    <img src={at('brand/mark.webp')} alt="" width="34" height="34" />
   </span>
   <button class="place" onclick={() => (pickBook = true)} disabled={!books.length} aria-haspopup="dialog">
     {#if book}
@@ -131,7 +136,7 @@
     <p class="failed">The books could not be loaded. Check the connection and reload the page.</p>
   {:else if books.length}
     {#if view === 'mine'}
-      <Mine {books} go={(p) => go(p, 'pick')} />
+      <Mine {books} go={(p) => go(p, 'pick')} {incoming} />
     {:else}
       <Reader {books} {place} {go} {held} />
     {/if}
