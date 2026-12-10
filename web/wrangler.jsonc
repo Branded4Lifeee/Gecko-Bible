@@ -7,6 +7,13 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": true,
+  // branded4life.net and www point straight at this Worker. Cloudflare makes
+  // the DNS records and the certificate; there must be no other A, AAAA or
+  // CNAME record for these names.
+  "routes": [
+    { "pattern": "branded4life.net", "custom_domain": true },
+    { "pattern": "www.branded4life.net", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
