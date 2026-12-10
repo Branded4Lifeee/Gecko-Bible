@@ -70,7 +70,7 @@
     const url = href(place, books);
     if (location.pathname !== url) history.replaceState(null, '', url);
     document.title = `${book.name}${book.chapters > 1 ? ' ' + place.chapter : ''} · Branded 4 Life`;
-    settings.place = { ...place };
+    settings.place = { book: place.book, chapter: place.chapter };
   });
 
   loadBooks()
@@ -97,8 +97,8 @@
       history.pushState(null, '', href(p, books));
       return;
     }
-    if (p.book === place.book && p.chapter === place.chapter) return;
-    history.pushState(null, '', href(p, books));
+    if (p.book === place.book && p.chapter === place.chapter && !p.verse) return;
+    if (p.book !== place.book || p.chapter !== place.chapter) history.pushState(null, '', href(p, books));
     place = p;
   }
 </script>

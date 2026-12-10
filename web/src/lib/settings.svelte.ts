@@ -5,6 +5,8 @@ import { isThemeName, type ThemeName } from './themes';
 export interface Place {
   book: number;
   chapter: number;
+  /** A verse to bring into view, when one was asked for. */
+  verse?: number;
 }
 
 interface Stored {

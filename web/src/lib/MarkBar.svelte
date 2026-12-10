@@ -12,7 +12,8 @@
     title,
     text,
     onclose,
-  }: { book: number; chapter: number; verse: number; title: string; text: string; onclose: () => void } = $props();
+    onstudy,
+  }: { book: number; chapter: number; verse: number; title: string; text: string; onclose: () => void; onstudy: () => void } = $props();
 
   // Highlight colours as in the app (lib/study/mark_bar.dart).
   const HIGHLIGHT_NAMES = ['Yellow', 'Green', 'Blue', 'Pink'];
@@ -80,6 +81,7 @@
   </header>
   {#if ready}
     <div class="row">
+      <button class="tool study" onclick={() => { flush(); onstudy(); }}><span aria-hidden="true">✦</span> Study</button>
       <div class="colours" role="group" aria-label="Highlight">
         {#each HIGHLIGHT_NAMES as name, i}
           <button
@@ -204,6 +206,12 @@
     font: inherit;
     font-size: 0.9rem;
     cursor: pointer;
+  }
+  .tool.study {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--base);
+    font-weight: 600;
   }
   .tool.on {
     border-color: var(--accent);
