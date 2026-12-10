@@ -29,7 +29,8 @@
     incoming = '',
     openMemory,
     openPaths,
-  }: { books: Book[]; go: (p: Place) => void; incoming?: string; openMemory?: () => void; openPaths?: () => void } = $props();
+    openView,
+  }: { books: Book[]; go: (p: Place) => void; incoming?: string; openMemory?: () => void; openPaths?: () => void; openView?: (v: 'glance' | 'connections') => void } = $props();
 
   type Row = Awaited<ReturnType<typeof allMarks>>[number];
   let marks: Row[] = $state([]);
@@ -218,6 +219,10 @@
   <nav class="more" aria-label="Your study">
     {#if openMemory}<button onclick={openMemory}><strong>Learn by heart</strong><span>Verses you are learning, and practice</span></button>{/if}
     {#if openPaths}<button onclick={openPaths}><strong>Study paths</strong><span>Your progress and answers</span></button>{/if}
+    {#if openView}
+      <button onclick={() => openView('glance')}><strong>Your Bible at a glance</strong><span>Every chapter as a square, lit when read</span></button>
+      <button onclick={() => openView('connections')}><strong>Every connection</strong><span>All the cross-references at once</span></button>
+    {/if}
   </nav>
 
   <section aria-labelledby="backup-title">

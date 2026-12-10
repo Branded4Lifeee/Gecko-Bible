@@ -28,6 +28,7 @@ every build and never edited by hand. Layout:
   paths.json                  the study paths of lib/study/paths_content.dart
   feasts.json                 the feasts of lib/data/calendar.dart; held/daily-light.json: Daily Light (King James)
   prayer/                     the 1979 prayer book: psalter, lectionary (Daily Office and holy days), collects, the daily offices
+  arcs.bin.gz                 every cross-reference as arcs, assets/arcs.bin.gz as it is
   meaning.bin.gz              assets/meaning.bin gzipped, for finding verses by meaning (lib/data/meaning.dart)
   dict/terms.json             dictionary entries: [[term, source, shard]...]; dict/<letter>.json: {"source|term": body}
   tr/<code>/<book>.json       another translation, by chapter: [[number, text], ...]
@@ -478,6 +479,9 @@ def main():
         with open(os.path.join(out, 'meaning.bin.gz'), 'wb') as f:
             f.write(packed)
         sizes['meaning.bin.gz'] = len(packed)
+        # Every cross-reference as arcs (lib/connect/arc_data.dart), as the app has it.
+        shutil.copyfile(os.path.join(ASSETS, 'arcs.bin.gz'), os.path.join(out, 'arcs.bin.gz'))
+        sizes['arcs.bin.gz'] = os.path.getsize(os.path.join(out, 'arcs.bin.gz'))
         by_name = {b['name'].lower(): b for b in books}
         by_code = {b['code']: b for b in books}
 

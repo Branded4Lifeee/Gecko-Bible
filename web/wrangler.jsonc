@@ -33,6 +33,8 @@
       "/StudyBible/light",
       "/StudyBible/paths",
       "/StudyBible/memory",
+      "/StudyBible/connections",
+      "/StudyBible/glance",
       "/StudyBible/paths/*",
       "/StudyBible/plans/*",
       "/StudyBible/mine/*",
