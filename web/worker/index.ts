@@ -1,4 +1,5 @@
 import { UK_COUNTRIES, isHeld, HELD_PATHS } from './region';
+import { isAppPage } from './routes';
 
 interface Env {
   ASSETS: Fetcher;
@@ -45,15 +46,6 @@ async function apk(request: Request, env: Env): Promise<Response> {
 // listed in wrangler.jsonc's run_worker_first come here; every other file is
 // served straight from the static assets, which costs nothing.
 const APP = '/StudyBible/';
-
-// The app's own addresses. Each opens the app's page, which shows the right view.
-const PAGES = ['mine', 'search', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps'];
-const NESTED = ['read', 'mine', 'plans', 'paths', 'maps'];
-export function isAppPage(path: string): boolean {
-  if (!path.startsWith(APP)) return false;
-  const rest = path.slice(APP.length);
-  return PAGES.includes(rest) || NESTED.some((p) => rest.startsWith(`${p}/`));
-}
 
 const HELD_MESSAGE =
   'This translation is not offered in the United Kingdom. The rest of the app works as usual.';

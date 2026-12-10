@@ -35,8 +35,12 @@
     const id = list;
     if (id == null) return;
     void items(id).then((rows) => {
+      // A whole book (chapter 0) is every chapter of it; each chapter once, in the list's order.
+      const all = rows.flatMap((r) =>
+        r.chapter === 0 ? Array.from({ length: books.find((b) => b.id === r.book)?.chapters ?? 0 }, (_, i) => ({ book: r.book, chapter: i + 1 })) : [{ book: r.book, chapter: r.chapter }],
+      );
       const seen = new Set<string>();
-      listChapters = rows.filter((r) => !seen.has(`${r.book}.${r.chapter}`) && seen.add(`${r.book}.${r.chapter}`)).map((r) => ({ book: r.book, chapter: r.chapter }));
+      listChapters = all.filter((p) => !seen.has(`${p.book}.${p.chapter}`) && !!seen.add(`${p.book}.${p.chapter}`));
     });
   });
 

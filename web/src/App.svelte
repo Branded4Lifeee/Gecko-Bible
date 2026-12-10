@@ -21,6 +21,7 @@
   import Connections from './lib/visual/Connections.svelte';
   import Glance from './lib/visual/Glance.svelte';
   import Maps from './lib/visual/Maps.svelte';
+  import Timeline from './lib/visual/Timeline.svelte';
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
   import { startAutoFile } from './lib/user/autofile.svelte';
@@ -38,10 +39,10 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps';
+  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline';
   function viewAt(path: string): View {
     const p = local(path);
-    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps'] as const) if (p.startsWith(`/${v}`)) return v;
+    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline'] as const) if (p.startsWith(`/${v}`)) return v;
     return 'today';
   }
   const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
@@ -65,7 +66,7 @@
     else swap();
     history.pushState(null, '', at(key ? `maps/${encodeURIComponent(key)}` : 'maps'));
   }
-  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps' };
+  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline' };
   const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
@@ -226,6 +227,8 @@
       />
     {:else if view === 'prayer'}
       <Prayer {books} go={(p) => go(p, 'pick')} openFeasts={() => show('feasts')} />
+    {:else if view === 'timeline'}
+      <Timeline {books} go={(p) => go(p, 'pick')} />
     {:else if view === 'maps'}
       <Maps {books} go={(p) => go(p, 'pick')} opened={mapKey} onopen={openMap} />
     {:else if view === 'connections'}
@@ -262,7 +265,7 @@
   <button class:on={view === 'search'} aria-current={view === 'search' ? 'page' : undefined} onclick={() => show('search')}>
     <span aria-hidden="true">⌕</span>Search
   </button>
-  <button class:on={view === 'mine' || view === 'glance' || view === 'connections' || view === 'memory' || view === 'maps'} aria-current={view === 'mine' ? 'page' : undefined} onclick={() => show('mine')}>
+  <button class:on={view === 'mine' || view === 'glance' || view === 'connections' || view === 'memory' || view === 'maps' || view === 'timeline'} aria-current={view === 'mine' ? 'page' : undefined} onclick={() => show('mine')}>
     <span aria-hidden="true">✎</span>Yours
   </button>
   {#key status.saves}
