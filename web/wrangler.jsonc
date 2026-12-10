@@ -38,6 +38,8 @@
       "/StudyBible/maps",
       "/StudyBible/timeline",
       "/StudyBible/charts",
+      "/StudyBible/about",
+      "/StudyBible/privacy",
       "/StudyBible/charts/*",
       "/StudyBible/maps/*",
       "/StudyBible/paths/*",

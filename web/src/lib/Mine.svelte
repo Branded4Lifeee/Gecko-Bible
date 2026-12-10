@@ -31,7 +31,7 @@
     openMemory,
     openPaths,
     openView,
-  }: { books: Book[]; go: (p: Place) => void; incoming?: string; openMemory?: () => void; openPaths?: () => void; openView?: (v: 'glance' | 'connections' | 'maps' | 'timeline' | 'charts') => void } = $props();
+  }: { books: Book[]; go: (p: Place) => void; incoming?: string; openMemory?: () => void; openPaths?: () => void; openView?: (v: 'glance' | 'connections' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy') => void } = $props();
 
   type Row = Awaited<ReturnType<typeof allMarks>>[number];
   let marks: Row[] = $state([]);
@@ -412,6 +412,13 @@
       </ul>
     {/if}
   </section>
+
+  {#if openView}
+    <nav class="more" aria-label="About">
+      <button onclick={() => openView('about')}><strong>Sources and credits</strong><span>Where the texts, notes and pictures come from</span></button>
+      <button onclick={() => openView('privacy')}><strong>Privacy</strong><span>Nothing about you is collected</span></button>
+    </nav>
+  {/if}
 </div>
 
 <style>

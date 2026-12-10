@@ -16,6 +16,7 @@
   import Prayer from './lib/Prayer.svelte';
   import Feasts from './lib/Feasts.svelte';
   import DailyLight from './lib/DailyLight.svelte';
+  import About from './lib/About.svelte';
   import Paths from './lib/Paths.svelte';
   import Memory from './lib/Memory.svelte';
   import Connections from './lib/visual/Connections.svelte';
@@ -41,10 +42,10 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts';
+  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy';
   function viewAt(path: string): View {
     const p = local(path);
-    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts'] as const) if (p.startsWith(`/${v}`)) return v;
+    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts', 'about', 'privacy'] as const) if (p.startsWith(`/${v}`)) return v;
     return 'today';
   }
   const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
@@ -72,7 +73,7 @@
     else swap();
     history.pushState(null, '', at(key ? `${v}/${encodeURIComponent(key)}` : v));
   }
-  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees' };
+  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy' };
   const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
@@ -257,6 +258,8 @@
       <Paths {books} go={(p) => go(p, 'pick')} opened={pathRoute.id} step={pathRoute.step} onopen={openPath} />
     {:else if view === 'feasts'}
       <Feasts {books} go={(p) => go(p, 'pick')} />
+    {:else if view === 'about' || view === 'privacy'}
+      <About page={view} open={(p) => show(p)} />
     {:else if view === 'light' && !held.includes('kjv')}
       <DailyLight go={(p) => go(p, 'pick')} />
     {:else if view === 'guide'}

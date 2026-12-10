@@ -46,6 +46,8 @@
       a.main { background: var(--gold); border-color: var(--gold); color: var(--base); font-weight: 600; font-size: 1.15rem; }
       a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
       .small { margin-top: 40px; font-size: 0.9rem; }
+      a.plain { display: inline; min-height: 0; padding: 0; border: none; border-radius: 0; color: var(--mist); text-decoration: underline; }
+      .small + .small { margin-top: 16px; }
       @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
       @media (prefers-reduced-motion: reduce) { *, body::before { animation: none !important; } }
     </style>
@@ -60,6 +62,7 @@
         <a href="/download/android" download="branded-4-life.apk">Download the Android app</a>
       </div>
       <p class="small">No accounts, no ads, no tracking.<br />The Android app installs from the file; your phone may ask you to allow installs from your browser.</p>
+      <p class="small"><a class="plain" href="/StudyBible/privacy">Privacy</a> · <a class="plain" href="/StudyBible/about">Sources and credits</a> · <a class="plain" href="https://github.com/GhostKrampus/Gecko-Bible">Source</a></p>
     </main>
   </body>
 </html>

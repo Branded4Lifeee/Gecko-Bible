@@ -296,6 +296,24 @@ def export_feasts(out, sizes):
     return len(feasts)
 
 
+ANY_STRING = re.compile(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"")
+
+
+def export_credits(out, sizes):
+    """The sources and credits of lib/about_screen.dart, word for word."""
+    dart = open(os.path.join(ROOT, 'lib', 'about_screen.dart'), encoding='utf-8').read()
+    body = dart[dart.index('_credits = ['):dart.index('];', dart.index('_credits = ['))]
+    credits = []
+    for block in re.findall(r'\(\s*((?:\'(?:[^\'\\]|\\.)*\'|"(?:[^"\\]|\\.)*"|\s|,)+)\)', body):
+        parts = [re.sub(r'\\(.)', r'\1', a or b) for a, b in ANY_STRING.findall(block)]
+        if len(parts) == 2:
+            credits.append(parts)
+    if len(credits) < 40:
+        raise SystemExit(f'about_screen.dart: only {len(credits)} credits read; check the parser')
+    sizes['credits.json'] = write(out, 'credits.json', credits)
+    return len(credits)
+
+
 def dart_value(src):
     """Reads the Dart constants the app writes its content in: calls such as
     Name('a', b: [...]), lists, strings (adjacent ones joined) and identifiers.
@@ -475,6 +493,7 @@ def main():
         export_prayer(out, sizes, tmp)
         export_feasts(out, sizes)
         export_paths(out, sizes)
+        export_credits(out, sizes)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)

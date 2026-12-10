@@ -72,7 +72,7 @@ export async function install(): Promise<boolean> {
 // The offline pack: every book's text and the small files the pages need, kept
 // by the service worker's data cache. Chapters already read are kept anyway.
 
-const SMALL = ['books.json', 'manifest.json', 'art.json', 'omitted.json', 'names.json', 'lengths.json', 'plans.json', 'paths.json', 'feasts.json', 'charts.json', 'map.json'];
+const SMALL = ['books.json', 'manifest.json', 'art.json', 'omitted.json', 'names.json', 'lengths.json', 'plans.json', 'paths.json', 'feasts.json', 'charts.json', 'map.json', 'credits.json'];
 const PRAYER = ['psalter', 'lectionary', 'collects', 'morning-rite-one', 'morning-rite-two', 'noonday', 'evening-rite-one', 'evening-rite-two', 'compline'].map((f) => `prayer/${f}.json`);
 
 export function packFiles(books: Book[]): string[] {
