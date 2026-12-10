@@ -1,0 +1,343 @@
+// The reader's own work, kept in the browser's IndexedDB. Every change is its
+// own transaction, written at once: nothing waits in memory to be saved, and
+// two open tabs cannot overwrite each other's work, because each writes only
+// the record it changed. Other tabs hear about changes on a BroadcastChannel.
+//
+// The stores follow user.db in the Android app (lib/data/user_data.dart),
+// plus `kv` for what the app keeps in its settings (plans, learning cards)
+// and `snapshots`, the last few automatic backups.
+
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import {
+  readBackup,
+  writeBackup,
+  mergeVocab,
+  dayNumber,
+  MEMORY_GAPS,
+  type BackupData,
+  type Mark,
+  type OwnPlan,
+} from './backup';
+
+export type { Mark, OwnPlan };
+
+interface MarkRow extends Mark {
+  book: number;
+  chapter: number;
+  verse: number;
+  /** When it was last changed, for "recent". */
+  at: number;
+}
+
+interface Schema extends DBSchema {
+  marks: { key: [number, number, number]; value: MarkRow; indexes: { chapter: [number, number]; at: number } };
+  read: { key: [number, number]; value: { book: number; chapter: number; at: number } };
+  lists: { key: number; value: { id?: number; name: string } };
+  items: {
+    key: [number, number, number, number];
+    value: { list: number; pos: number; book: number; chapter: number; verse: number };
+    indexes: { list: number };
+  };
+  memory: { key: [number, number, number]; value: { book: number; chapter: number; verse: number; box: number; due: number } };
+  steps: { key: [string, number]; value: { path: string; step: number; done: boolean; answer: string } };
+  kv: { key: string; value: unknown };
+  snapshots: { key: number; value: { at: number; text: string; why: string } };
+}
+
+export const DB_NAME = 'b4l-user';
+/** Raise with a tested migration in upgrade() whenever the stores change. */
+export const DB_VERSION = 1;
+const KEEP_SNAPSHOTS = 7;
+
+let dbp: Promise<IDBPDatabase<Schema>> | null = null;
+const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('b4l-user') : null;
+const listeners = new Set<(what: string) => void>();
+
+channel?.addEventListener('message', (e) => listeners.forEach((l) => l(String(e.data))));
+
+/** Calls [fn] when anything changes, here or in another tab. Returns a stop function. */
+export function onChange(fn: (what: string) => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function changed(what: string) {
+  listeners.forEach((l) => l(what));
+  channel?.postMessage(what);
+}
+
+export function db(): Promise<IDBPDatabase<Schema>> {
+  dbp ??= openDB<Schema>(DB_NAME, DB_VERSION, {
+    upgrade(d, old) {
+      if (old < 1) {
+        const marks = d.createObjectStore('marks', { keyPath: ['book', 'chapter', 'verse'] });
+        marks.createIndex('chapter', ['book', 'chapter']);
+        marks.createIndex('at', 'at');
+        d.createObjectStore('read', { keyPath: ['book', 'chapter'] });
+        d.createObjectStore('lists', { keyPath: 'id', autoIncrement: true });
+        const items = d.createObjectStore('items', { keyPath: ['list', 'book', 'chapter', 'verse'] });
+        items.createIndex('list', 'list');
+        d.createObjectStore('memory', { keyPath: ['book', 'chapter', 'verse'] });
+        d.createObjectStore('steps', { keyPath: ['path', 'step'] });
+        d.createObjectStore('kv');
+        d.createObjectStore('snapshots', { keyPath: 'at' });
+      }
+    },
+    blocking() {
+      // A newer version of the site opened in another tab: let it upgrade.
+      void dbp?.then((d) => d.close());
+      dbp = null;
+    },
+  });
+  return dbp;
+}
+
+/** For tests: forget the open connection. */
+export async function closeForTests() {
+  if (dbp) (await dbp).close();
+  dbp = null;
+}
+
+// Marks.
+
+const empty = (m: Mark) => m.highlight === null && !m.bookmarked && !m.note.trim() && !m.folder;
+
+export const NO_MARK: Mark = { highlight: null, bookmarked: false, note: '', folder: '' };
+
+export async function chapterMarks(book: number, chapter: number): Promise<Map<number, Mark>> {
+  const rows = await (await db()).getAllFromIndex('marks', 'chapter', [book, chapter]);
+  return new Map(rows.map((r) => [r.verse, { highlight: r.highlight, bookmarked: r.bookmarked, note: r.note, folder: r.folder }]));
+}
+
+export async function getMark(book: number, chapter: number, verse: number): Promise<Mark> {
+  const r = await (await db()).get('marks', [book, chapter, verse]);
+  return r ? { highlight: r.highlight, bookmarked: r.bookmarked, note: r.note, folder: r.folder } : { ...NO_MARK };
+}
+
+export async function saveMark(book: number, chapter: number, verse: number, mark: Mark) {
+  const d = await db();
+  if (empty(mark)) await d.delete('marks', [book, chapter, verse]);
+  else await d.put('marks', { ...mark, book, chapter, verse, at: Date.now() });
+  changed('marks');
+}
+
+export async function allMarks(): Promise<MarkRow[]> {
+  return (await db()).getAll('marks');
+}
+
+// Chapters read.
+
+export async function markRead(book: number, chapter: number, at = Date.now()) {
+  await (await db()).put('read', { book, chapter, at });
+  changed('read');
+}
+
+export async function markUnread(book: number, chapter: number) {
+  await (await db()).delete('read', [book, chapter]);
+  changed('read');
+}
+
+export async function isRead(book: number, chapter: number) {
+  return !!(await (await db()).get('read', [book, chapter]));
+}
+
+export async function chaptersRead(): Promise<Map<string, number>> {
+  const rows = await (await db()).getAll('read');
+  return new Map(rows.map((r) => [`${r.book}.${r.chapter}`, r.at]));
+}
+
+// Reading lists.
+
+export async function lists(): Promise<{ id: number; name: string; size: number }[]> {
+  const d = await db();
+  const all = await d.getAll('lists');
+  return Promise.all(all.map(async (l) => ({ id: l.id!, name: l.name, size: await d.countFromIndex('items', 'list', l.id!) })));
+}
+
+export async function createList(name: string): Promise<number> {
+  const id = (await (await db()).add('lists', { name })) as number;
+  changed('lists');
+  return id;
+}
+
+export async function addItem(list: number, book: number, chapter: number, verse: number) {
+  const d = await db();
+  const tx = d.transaction('items', 'readwrite');
+  if (!(await tx.store.get([list, book, chapter, verse]))) {
+    const items = await tx.store.index('list').getAll(list);
+    const pos = items.reduce((m, i) => Math.max(m, i.pos), -1) + 1;
+    await tx.store.put({ list, pos, book, chapter, verse });
+  }
+  await tx.done;
+  changed('lists');
+}
+
+export async function items(list: number) {
+  const rows = await (await db()).getAllFromIndex('items', 'list', list);
+  return rows.sort((a, b) => a.pos - b.pos);
+}
+
+// Small values: plans, learning cards, when a backup was last saved.
+
+export async function getValue<T>(key: string): Promise<T | undefined> {
+  return (await db()).get('kv', key) as Promise<T | undefined>;
+}
+
+export async function setValue(key: string, value: unknown) {
+  await (await db()).put('kv', value, key);
+  changed('kv');
+}
+
+// Backups.
+
+/** Everything here, as the app's backup file. */
+export async function makeBackup(): Promise<string> {
+  const d = await db();
+  const [marks, read, listRows, itemRows, memory, steps, kvKeys] = await Promise.all([
+    d.getAll('marks'),
+    d.getAll('read'),
+    d.getAll('lists'),
+    d.getAll('items'),
+    d.getAll('memory'),
+    d.getAll('steps'),
+    d.getAllKeys('kv'),
+  ]);
+  const plans: Record<string, number[]> = {};
+  for (const k of kvKeys) if (k.startsWith('plan.')) plans[k.slice(5)] = ((await d.get('kv', k)) as number[]) ?? [];
+  const data: BackupData = {
+    marks: marks.map((m) => ({ book: m.book, chapter: m.chapter, verse: m.verse, mark: { highlight: m.highlight, bookmarked: m.bookmarked, note: m.note, folder: m.folder } })),
+    read: read.map((r) => [r.book, r.chapter, r.at]),
+    lists: listRows
+      .sort((a, b) => a.id! - b.id!)
+      .map((l) => ({
+        name: l.name,
+        items: itemRows
+          .filter((i) => i.list === l.id)
+          .sort((a, b) => a.pos - b.pos)
+          .map((i) => [i.book, i.chapter, i.verse] as [number, number, number]),
+      })),
+    memory: memory
+      .sort((a, b) => a.due - b.due || a.book - b.book || a.chapter - b.chapter || a.verse - b.verse)
+      .map((m) => [m.book, m.chapter, m.verse, m.box, m.due]),
+    steps: steps.sort((a, b) => a.path.localeCompare(b.path) || a.step - b.step).map((s) => [s.path, s.step, s.done, s.answer]),
+    plans,
+    ownPlans: ((await d.get('kv', 'ownPlans')) as OwnPlan[] | undefined) ?? [],
+    following: ((await d.get('kv', 'following')) as string[] | undefined) ?? [],
+    activePlan: ((await d.get('kv', 'activePlan')) as string | undefined) ?? null,
+    vocab: ((await d.get('kv', 'vocabCards')) as string | undefined) ?? '',
+  };
+  return writeBackup(data);
+}
+
+export interface Restored {
+  marks: number;
+  plans: number;
+  lists: number;
+}
+
+/**
+ * Adds what a backup holds to what is here, as the app does: marks replace
+ * those on the same verses, ticked days and list items are added, a list of
+ * the same name gains what it was missing. Checks the whole file first and
+ * writes in one transaction, so a bad file changes nothing. A snapshot of
+ * what was here is kept first.
+ */
+export async function restoreBackup(text: string): Promise<Restored> {
+  const b = readBackup(text);
+  await snapshot('Before restoring a backup', true);
+  const d = await db();
+  const tx = d.transaction(['marks', 'read', 'lists', 'items', 'memory', 'steps', 'kv'], 'readwrite');
+  const now = Date.now();
+  const marks = tx.objectStore('marks');
+  for (const { book, chapter, verse, mark } of b.marks) {
+    if (empty(mark)) await marks.delete([book, chapter, verse]);
+    else await marks.put({ ...mark, book, chapter, verse, at: now });
+  }
+  const read = tx.objectStore('read');
+  for (const [book, chapter, at] of b.read) {
+    if (!(await read.get([book, chapter]))) await read.put({ book, chapter, at });
+  }
+  const listStore = tx.objectStore('lists');
+  const itemStore = tx.objectStore('items');
+  const existing = await listStore.getAll();
+  for (const l of b.lists) {
+    const id = existing.find((e) => e.name === l.name)?.id ?? ((await listStore.add({ name: l.name })) as number);
+    if (!existing.some((e) => e.id === id)) existing.push({ id, name: l.name });
+    let pos = (await itemStore.index('list').getAll(id)).reduce((m, i) => Math.max(m, i.pos), -1);
+    for (const [book, chapter, verse] of l.items) {
+      if (!(await itemStore.get([id, book, chapter, verse]))) await itemStore.put({ list: id, pos: ++pos, book, chapter, verse });
+    }
+  }
+  const memory = tx.objectStore('memory');
+  for (const [book, chapter, verse, box, due] of b.memory) await memory.put({ book, chapter, verse, box, due });
+  const steps = tx.objectStore('steps');
+  for (const [path, step, done, answer] of b.steps) await steps.put({ path, step, done, answer });
+
+  const kv = tx.objectStore('kv');
+  const own = ((await kv.get('ownPlans')) as OwnPlan[] | undefined) ?? [];
+  for (const p of b.ownPlans) {
+    const i = own.findIndex((x) => x.key === p.key);
+    if (i >= 0) own[i] = p;
+    else own.push(p);
+  }
+  await kv.put(own, 'ownPlans');
+  let plans = 0;
+  for (const [key, days] of Object.entries(b.plans)) {
+    const have = ((await kv.get(`plan.${key}`)) as number[] | undefined) ?? [];
+    await kv.put([...new Set([...have, ...days])].sort((x, y) => x - y), `plan.${key}`);
+    plans++;
+  }
+  const following = ((await kv.get('following')) as string[] | undefined) ?? [];
+  await kv.put([...new Set([...following, ...b.following])], 'following');
+  if (b.activePlan && !(await kv.get('activePlan'))) await kv.put(b.activePlan, 'activePlan');
+  if (b.vocab) await kv.put(mergeVocab(((await kv.get('vocabCards')) as string | undefined) ?? '', b.vocab), 'vocabCards');
+  await tx.done;
+  changed('all');
+  return { marks: b.marks.length, plans, lists: b.lists.length };
+}
+
+/** How many things here would be lost with the browser's data (as `kept` in the app). */
+export async function kept(): Promise<number> {
+  const d = await db();
+  const steps = await d.getAll('steps');
+  return (await d.count('marks')) + (await d.count('items')) + (await d.count('memory')) + steps.filter((s) => s.answer).length;
+}
+
+// Snapshots: automatic backups kept inside the browser, so a bad write or a
+// bad update can be undone. One a day at most, unless [force]; the last
+// KEEP_SNAPSHOTS are kept.
+
+export async function snapshot(why = 'Daily copy', force = false) {
+  const d = await db();
+  const last = (await d.getAll('snapshots')).sort((a, b) => b.at - a.at)[0];
+  if (!force && last && dayNumber(new Date(last.at)) === dayNumber()) return;
+  if ((await kept()) === 0 && !force) return;
+  const text = await makeBackup();
+  if (last && last.text === text && !force) return;
+  await d.put('snapshots', { at: Date.now(), text, why });
+  const all = await d.getAllKeys('snapshots');
+  for (const k of all.sort((a, b) => b - a).slice(KEEP_SNAPSHOTS)) await d.delete('snapshots', k);
+}
+
+export async function snapshots() {
+  return (await (await db()).getAll('snapshots')).sort((a, b) => b.at - a.at);
+}
+
+// Verses learned by heart.
+
+export async function learn(book: number, chapter: number, verse: number) {
+  const d = await db();
+  if (!(await d.get('memory', [book, chapter, verse]))) await d.put('memory', { book, chapter, verse, box: 0, due: dayNumber() });
+  changed('memory');
+}
+
+export async function isLearning(book: number, chapter: number, verse: number) {
+  return !!(await (await db()).get('memory', [book, chapter, verse]));
+}
+
+export async function forget(book: number, chapter: number, verse: number) {
+  await (await db()).delete('memory', [book, chapter, verse]);
+  changed('memory');
+}
+
+export { MEMORY_GAPS };

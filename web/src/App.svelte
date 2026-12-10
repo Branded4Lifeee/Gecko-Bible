@@ -7,6 +7,10 @@
   import { books as loadBooks, type Book } from './lib/data';
   import { settings, persistSettings, type Place } from './lib/settings.svelte';
   import { parse, href } from './lib/route.svelte';
+  import Mine from './lib/Mine.svelte';
+  import { snapshot } from './lib/user/store';
+  import { status } from './lib/user/status.svelte';
+  import { startAutoFile } from './lib/user/autofile.svelte';
 
   persistSettings();
 
@@ -16,6 +20,26 @@
   let pickBook = $state(false);
   let display = $state(false);
   let failed = $state(false);
+  let view: 'read' | 'mine' = $state(location.pathname.startsWith('/mine') ? 'mine' : 'read');
+
+  // A copy of everything once a day, kept in the browser (see Yours).
+  void snapshot().catch(() => {});
+  void startAutoFile();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) void snapshot().catch(() => {});
+  });
+
+  function show(next: 'read' | 'mine') {
+    if (view === next) return;
+    const swap = () => {
+      view = next;
+      scrollTo({ top: 0, behavior: 'instant' });
+    };
+    document.documentElement.dataset.move = 'pick';
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
+    else swap();
+    history.pushState(null, '', next === 'mine' ? '/mine' : href(place, books));
+  }
 
   const t = $derived(themes[settings.theme]);
   const book = $derived(books.find((b) => b.id === place.book));
@@ -34,6 +58,10 @@
   // Keep the address, the title and the saved place in step with the chapter.
   $effect(() => {
     if (!books.length || !book) return;
+    if (view === 'mine') {
+      document.title = 'Yours · Branded 4 Life';
+      return;
+    }
     const url = href(place, books);
     if (location.pathname !== url) history.replaceState(null, '', url);
     document.title = `${book.name}${book.chapters > 1 ? ' ' + place.chapter : ''} · Branded 4 Life`;
@@ -58,6 +86,12 @@
 
   function go(p: Place, from?: 'next' | 'prev' | 'pick') {
     if (from === 'pick') document.documentElement.dataset.move = 'pick';
+    if (view !== 'read') {
+      view = 'read';
+      place = p;
+      history.pushState(null, '', href(p, books));
+      return;
+    }
     if (p.book === place.book && p.chapter === place.chapter) return;
     history.pushState(null, '', href(p, books));
     place = p;
@@ -66,6 +100,7 @@
 
 <svelte:window
   onpopstate={() => {
+    view = location.pathname.startsWith('/mine') ? 'mine' : 'read';
     const p = parse(location.pathname, books);
     if (p) {
       document.documentElement.dataset.move = 'pick';
@@ -77,9 +112,9 @@
 <Aurora base={t.base} glow={t.glow} />
 
 <header class="bar">
-  <a class="mark" href="/" aria-label="Branded 4 Life Study Bible">
+  <span class="mark" class:saving={status.state === 'saving'} title={status.state === 'failed' ? 'Not saved' : 'Saved on this device'}>
     <img src="/brand/mark.webp" alt="" width="34" height="34" />
-  </a>
+  </span>
   <button class="place" onclick={() => (pickBook = true)} disabled={!books.length} aria-haspopup="dialog">
     {#if book}
       {book.name}{book.chapters > 1 ? ` ${place.chapter}` : ''}
@@ -95,9 +130,27 @@
   {#if failed}
     <p class="failed">The books could not be loaded. Check the connection and reload the page.</p>
   {:else if books.length}
-    <Reader {books} {place} {go} {held} />
+    {#if view === 'mine'}
+      <Mine {books} go={(p) => go(p, 'pick')} />
+    {:else}
+      <Reader {books} {place} {go} {held} />
+    {/if}
   {/if}
 </main>
+
+<nav class="dock" aria-label="Sections">
+  <button class:on={view === 'read'} aria-current={view === 'read' ? 'page' : undefined} onclick={() => show('read')}>
+    <span aria-hidden="true">❦</span>Read
+  </button>
+  <button class:on={view === 'mine'} aria-current={view === 'mine' ? 'page' : undefined} onclick={() => show('mine')}>
+    <span aria-hidden="true">✎</span>Yours
+  </button>
+  {#key status.saves}
+    <span class="saved" class:show={status.state === 'saved'} class:failed={status.state === 'failed'} role="status">
+      {status.state === 'failed' ? 'Not saved' : 'Saved on this device'}
+    </span>
+  {/key}
+</nav>
 
 {#if books.length}
   <BookSheet bind:open={pickBook} {books} current={place} go={(p) => go(p, 'pick')} />
@@ -125,6 +178,15 @@
     place-items: center;
     width: 44px;
     height: 44px;
+  }
+  .mark.saving img {
+    animation: pulse 0.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      transform: scale(0.9);
+      opacity: 0.7;
+    }
   }
   .mark img {
     filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--glow) 40%, transparent));
@@ -162,6 +224,71 @@
     font-family: Spectral, serif;
     font-size: 1.05rem;
     cursor: pointer;
+  }
+  .dock {
+    position: fixed;
+    bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--raised) 85%, transparent);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    border: 1px solid var(--line);
+    box-shadow: 0 16px 40px -18px rgb(0 0 0 / 0.6);
+    view-transition-name: dock;
+  }
+  .dock button {
+    min-height: 44px;
+    min-width: 88px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+    border-radius: 999px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color var(--dur-quick), color var(--dur-quick);
+  }
+  .dock button.on {
+    background: var(--accent);
+    color: var(--base);
+    font-weight: 600;
+  }
+  .saved {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translate(-50%, 6px);
+    white-space: nowrap;
+    font-size: 0.8rem;
+    color: var(--muted);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms, transform 400ms var(--ease-out);
+  }
+  .saved.show {
+    animation: saved 2.4s var(--ease-out);
+  }
+  .saved.failed {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    color: #ff8a80;
+  }
+  @keyframes saved {
+    10%,
+    70% {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
   }
   .failed {
     text-align: center;
