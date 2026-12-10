@@ -9,6 +9,7 @@
   import { parse, href } from './lib/route.svelte';
   import { at, local } from './lib/base';
   import Mine from './lib/Mine.svelte';
+  import Search from './lib/Search.svelte';
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
   import { startAutoFile } from './lib/user/autofile.svelte';
@@ -18,6 +19,7 @@
   let books: Book[] = $state([]);
   let place: Place = $state({ ...settings.place });
   let held: string[] = $state([]);
+  let country: string | null = $state(null);
   let pickBook = $state(false);
   let display = $state(false);
   let failed = $state(false);
@@ -25,7 +27,9 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  let view: 'read' | 'mine' = $state(incoming || local(location.pathname).startsWith('/mine') ? 'mine' : 'read');
+  type View = 'read' | 'search' | 'mine';
+  const viewAt = (path: string): View => (local(path).startsWith('/mine') ? 'mine' : local(path).startsWith('/search') ? 'search' : 'read');
+  let view: View = $state(incoming ? 'mine' : viewAt(location.pathname));
 
   // A copy of everything once a day, kept in the browser (see Yours).
   void snapshot().catch(() => {});
@@ -34,7 +38,7 @@
     if (document.hidden) void snapshot().catch(() => {});
   });
 
-  function show(next: 'read' | 'mine') {
+  function show(next: View) {
     if (view === next) return;
     const swap = () => {
       view = next;
@@ -43,7 +47,7 @@
     document.documentElement.dataset.move = 'pick';
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
     else swap();
-    history.pushState(null, '', next === 'mine' ? at('mine') : href(place, books));
+    history.pushState(null, '', next === 'read' ? href(place, books) : at(next));
   }
 
   const t = $derived(themes[settings.theme]);
@@ -63,8 +67,8 @@
   // Keep the address, the title and the saved place in step with the chapter.
   $effect(() => {
     if (!books.length || !book) return;
-    if (view === 'mine') {
-      document.title = 'Yours · Branded 4 Life';
+    if (view !== 'read') {
+      document.title = `${view === 'mine' ? 'Yours' : 'Search'} · Branded 4 Life`;
       return;
     }
     const url = href(place, books);
@@ -86,6 +90,7 @@
     .then((r) => (r.ok ? r.json() : null))
     .then((r) => {
       if (r && Array.isArray(r.held)) held = r.held;
+      if (r && typeof r.country === 'string') country = r.country;
     })
     .catch(() => {});
 
@@ -105,7 +110,7 @@
 
 <svelte:window
   onpopstate={() => {
-    view = local(location.pathname).startsWith('/mine') ? 'mine' : 'read';
+    view = viewAt(location.pathname);
     const p = parse(location.pathname, books);
     if (p) {
       document.documentElement.dataset.move = 'pick';
@@ -137,6 +142,8 @@
   {:else if books.length}
     {#if view === 'mine'}
       <Mine {books} go={(p) => go(p, 'pick')} {incoming} />
+    {:else if view === 'search'}
+      <Search {books} go={(p) => go(p, 'pick')} {country} />
     {:else}
       <Reader {books} {place} {go} {held} />
     {/if}
@@ -146,6 +153,9 @@
 <nav class="dock" aria-label="Sections">
   <button class:on={view === 'read'} aria-current={view === 'read' ? 'page' : undefined} onclick={() => show('read')}>
     <span aria-hidden="true">❦</span>Read
+  </button>
+  <button class:on={view === 'search'} aria-current={view === 'search' ? 'page' : undefined} onclick={() => show('search')}>
+    <span aria-hidden="true">⌕</span>Search
   </button>
   <button class:on={view === 'mine'} aria-current={view === 'mine' ? 'page' : undefined} onclick={() => show('mine')}>
     <span aria-hidden="true">✎</span>Yours
@@ -249,7 +259,7 @@
   }
   .dock button {
     min-height: 44px;
-    min-width: 88px;
+    min-width: 80px;
     display: inline-flex;
     align-items: center;
     justify-content: center;

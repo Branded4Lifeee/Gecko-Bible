@@ -25,6 +25,7 @@
       "/StudyBible/api/*",
       "/StudyBible/read/*",
       "/StudyBible/mine",
+      "/StudyBible/search",
       "/StudyBible/mine/*",
       "/download/*"
     ]
