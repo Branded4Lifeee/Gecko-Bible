@@ -76,7 +76,7 @@ export default {
     if (path.startsWith(`${APP}api/`)) return new Response('Not found', { status: 404 });
 
     // The app's own addresses (a chapter, Yours) all open the app's page.
-    if (path.startsWith(`${APP}read/`) || path === `${APP}mine` || path === `${APP}search` || path.startsWith(`${APP}mine/`)) {
+    if (path.startsWith(`${APP}read/`) || path === `${APP}mine` || path === `${APP}search` || path === `${APP}plans` || path.startsWith(`${APP}plans/`) || path.startsWith(`${APP}mine/`)) {
       return env.ASSETS.fetch(new Request(new URL(APP, url), request));
     }
 

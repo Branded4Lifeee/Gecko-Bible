@@ -24,6 +24,7 @@ every build and never edited by hand. Layout:
   search/words.json           every English word of the main text, with how many verses use it
   search/<ab>.json            verses using each word, by its first two letters: {word: [first id, gap, gap...]}
                               where an id is book * 10^7 + chapter * 10^4 + verse number
+  plans.json                  the app's reading plans; lengths.json: letters in each chapter, {book: [chapter...]}
   meaning.bin.gz              assets/meaning.bin gzipped, for finding verses by meaning (lib/data/meaning.dart)
   dict/terms.json             dictionary entries: [[term, source, shard]...]; dict/<letter>.json: {"source|term": body}
   tr/<code>/<book>.json       another translation, by chapter: [[number, text], ...]
@@ -199,6 +200,35 @@ def export_search(db, out, sizes):
         sizes[f'dict/{k}.json'] = write(out, f'dict/{k}.json', v)
 
 
+def export_plans(db, out, sizes):
+    """The app's reading plans (lib/data/reading_plan.dart) and how long each chapter is."""
+    dart = open(os.path.join(ROOT, 'lib', 'data', 'reading_plan.dart'), encoding='utf-8').read()
+    cat = dart[dart.index('static const _catalogue'):dart.index('/// Plans set out by hand')]
+    plans = []
+    for gm in re.finditer(r"\(\s*'([^']+)',\s*\[(.*?)\n\s{10}\],\s*\)", cat, re.S):
+        for pm in re.finditer(r"\(\s*'([^']+)',\s*'([^']+)',\s*\[([^\]]*)\],\s*(\d+),?\s*\)", gm.group(2)):
+            runs = [[int(a), int(b)] for a, b in re.findall(r'\((\d+), (\d+)\)', pm.group(3))]
+            plans.append({'key': pm.group(1), 'title': pm.group(2), 'group': gm.group(1), 'tracks': [runs], 'days': int(pm.group(4))})
+    plans.append({'key': 'mix', 'title': 'Old and New side by side, one year', 'group': 'The whole Bible', 'tracks': [[[1, 39]], [[55, 81]]], 'days': 365})
+    if not re.search(r"'mix',\s*'Old and New side by side, one year',\s*\[\s*\[\(1, 39\)\],\s*\[\(55, 81\)\],\s*\],\s*365", dart):
+        raise SystemExit('reading_plan.dart changed: check the side by side plan')
+    mc = open(os.path.join(ROOT, 'lib', 'data', 'mccheyne_days.dart'), encoding='utf-8').read()
+    days = re.findall(r"^  '([^']+)',$", mc, re.M)
+    if len(days) != 365:
+        raise SystemExit(f'M\'Cheyne: {len(days)} days')
+    plans.append({'key': 'mccheyne', 'title': 'M’Cheyne: the Bible in a year, four chapters a day', 'group': 'The whole Bible', 'listing': days, 'days': 365})
+    listed = dart[dart.index('static const _listed'):dart.index('/// The chapters to read on each day')]
+    for gm in re.finditer(r"\(\s*'([^']+)',\s*\[(.*?)\n\s{6}\],\s*\)", listed, re.S):
+        for key, title, text in re.findall(r"\(\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',?\s*\)", gm.group(2)):
+            plans.append({'key': key, 'title': title, 'group': gm.group(1), 'listing': text.split(' / '), 'days': len(text.split(' / '))})
+    sizes['plans.json'] = write(out, 'plans.json', plans)
+    lengths = {}
+    for b, c, n in db.execute('SELECT book, chapter, SUM(LENGTH(english)) FROM v GROUP BY book, chapter ORDER BY book, chapter'):
+        lengths.setdefault(str(b), []).append(n)
+    sizes['lengths.json'] = write(out, 'lengths.json', lengths)
+    return len(plans)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'web', 'public', 'data')
     if os.path.isdir(out):
@@ -302,6 +332,7 @@ def main():
         write(out, 'books.json', books)
         export_study(db, out, books, sizes)
         export_search(db, out, sizes)
+        export_plans(db, out, sizes)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)

@@ -10,6 +10,8 @@
   import { at, local } from './lib/base';
   import Mine from './lib/Mine.svelte';
   import Search from './lib/Search.svelte';
+  import Today from './lib/Today.svelte';
+  import Plans from './lib/Plans.svelte';
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
   import { startAutoFile } from './lib/user/autofile.svelte';
@@ -27,9 +29,17 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  type View = 'read' | 'search' | 'mine';
-  const viewAt = (path: string): View => (local(path).startsWith('/mine') ? 'mine' : local(path).startsWith('/search') ? 'search' : 'read');
+  type View = 'today' | 'read' | 'search' | 'mine' | 'plans';
+  function viewAt(path: string): View {
+    const p = local(path);
+    for (const v of ['read', 'search', 'mine', 'plans'] as const) if (p.startsWith(`/${v}`)) return v;
+    return 'today';
+  }
+  const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
   let view: View = $state(incoming ? 'mine' : viewAt(location.pathname));
+  let planKey: string | null = $state(planAt(location.pathname));
+  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans' };
+  const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
   void snapshot().catch(() => {});
@@ -47,7 +57,8 @@
     document.documentElement.dataset.move = 'pick';
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
     else swap();
-    history.pushState(null, '', next === 'read' ? href(place, books) : at(next));
+    if (next !== 'plans') planKey = null;
+    history.pushState(null, '', addressOf(next));
   }
 
   const t = $derived(themes[settings.theme]);
@@ -68,7 +79,7 @@
   $effect(() => {
     if (!books.length || !book) return;
     if (view !== 'read') {
-      document.title = `${view === 'mine' ? 'Yours' : 'Search'} · Branded 4 Life`;
+      document.title = `${TITLES[view]} · Branded 4 Life`;
       return;
     }
     const url = href(place, books);
@@ -94,6 +105,18 @@
     })
     .catch(() => {});
 
+  function openPlan(key: string | null) {
+    const swap = () => {
+      view = 'plans';
+      planKey = key;
+      scrollTo({ top: 0, behavior: 'instant' });
+    };
+    document.documentElement.dataset.move = 'pick';
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
+    else swap();
+    history.pushState(null, '', at(key ? `plans/${encodeURIComponent(key)}` : 'plans'));
+  }
+
   function go(p: Place, from?: 'next' | 'prev' | 'pick') {
     if (from === 'pick') document.documentElement.dataset.move = 'pick';
     if (view !== 'read') {
@@ -111,6 +134,7 @@
 <svelte:window
   onpopstate={() => {
     view = viewAt(location.pathname);
+    planKey = planAt(location.pathname);
     const p = parse(location.pathname, books);
     if (p) {
       document.documentElement.dataset.move = 'pick';
@@ -142,6 +166,16 @@
   {:else if books.length}
     {#if view === 'mine'}
       <Mine {books} go={(p) => go(p, 'pick')} {incoming} />
+    {:else if view === 'today'}
+      <Today
+        {books}
+        last={settings.place}
+        go={(p) => go(p, 'pick')}
+        resume={() => show('read')}
+        openPlans={(key) => openPlan(key ?? null)}
+      />
+    {:else if view === 'plans'}
+      <Plans {books} go={(p) => go(p, 'pick')} opened={planKey} onopen={openPlan} />
     {:else if view === 'search'}
       <Search {books} go={(p) => go(p, 'pick')} {country} />
     {:else}
@@ -151,6 +185,9 @@
 </main>
 
 <nav class="dock" aria-label="Sections">
+  <button class:on={view === 'today' || view === 'plans'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
+    <span aria-hidden="true">☼</span>Today
+  </button>
   <button class:on={view === 'read'} aria-current={view === 'read' ? 'page' : undefined} onclick={() => show('read')}>
     <span aria-hidden="true">❦</span>Read
   </button>
@@ -258,20 +295,26 @@
     view-transition-name: dock;
   }
   .dock button {
-    min-height: 44px;
-    min-width: 80px;
+    min-height: 52px;
+    min-width: 68px;
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2);
-    padding: 0 var(--space-4);
+    gap: 0;
+    padding: 0 var(--space-3);
     border-radius: 999px;
+    font-size: 0.8rem !important;
+    line-height: 1.1;
     border: none;
     background: none;
     color: var(--muted);
     font: inherit;
     cursor: pointer;
     transition: background-color var(--dur-quick), color var(--dur-quick);
+  }
+  .dock button span {
+    font-size: 1.15rem;
   }
   .dock button.on {
     background: var(--accent);
