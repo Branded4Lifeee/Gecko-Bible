@@ -1,0 +1,64 @@
+name: Android app to the website
+
+# Copies the APK of the latest GitHub release into the website's R2 bucket, so
+# branded4life.net/download/android gives the current app directly. Runs after
+# each Build (which publishes releases), once a day, and by hand. It does
+# nothing when the bucket already holds the latest release.
+# Needs the same secrets as the Website workflow.
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+    branches: [main]
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-to-r2
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GH_TOKEN: ${{ github.token }}
+      BUCKET: branded-4-life-files
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Copy the latest release's APK if it is new
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare secrets are not set, so nothing was copied."
+            exit 0
+          fi
+          npm install --no-save --silent wrangler@4
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          asset=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '[.assets[] | select(.name | endswith(".apk"))][0].name')
+          if [ -z "$asset" ] || [ "$asset" = "null" ]; then
+            echo "::notice::Release $tag has no APK."
+            exit 0
+          fi
+          have=$(npx wrangler r2 object get "$BUCKET/android/latest.json" --remote --pipe 2>/dev/null | jq -r .tag 2>/dev/null || true)
+          if [ "$have" = "$tag" ]; then
+            echo "The website already has $tag."
+            exit 0
+          fi
+          npx wrangler r2 bucket create "$BUCKET" >/dev/null 2>&1 || true
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --output app.apk
+          size=$(stat -c %s app.apk)
+          npx wrangler r2 object put "$BUCKET/android/branded-4-life.apk" --remote --file app.apk \
+            --content-type application/vnd.android.package-archive
+          printf '{"tag":"%s","asset":"%s","size":%s,"copied":"%s"}' "$tag" "$asset" "$size" "$(date -u +%FT%TZ)" > latest.json
+          npx wrangler r2 object put "$BUCKET/android/latest.json" --remote --file latest.json --content-type application/json
+          echo "### Copied $tag ($asset, $size bytes) to the website" >> "$GITHUB_STEP_SUMMARY"

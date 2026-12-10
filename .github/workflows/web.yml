@@ -61,6 +61,8 @@ jobs:
             echo "::notice::Cloudflare secrets are not set yet, so nothing was published. See notes/WEB_NOTES.md."
             exit 0
           fi
+          # The bucket for large files (web/wrangler.jsonc) must exist before publishing.
+          npx wrangler r2 bucket create branded-4-life-files >/dev/null 2>&1 || true
           if [ "$BRANCH" = "main" ] || ! npx wrangler deployments list >/dev/null 2>&1; then
             # main, or the very first publish (a preview needs the site to exist).
             npx wrangler deploy | tee publish.log

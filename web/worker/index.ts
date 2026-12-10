@@ -2,6 +2,43 @@ import { UK_COUNTRIES, isHeld, HELD_PATHS } from './region';
 
 interface Env {
   ASSETS: Fetcher;
+  FILES: R2Bucket;
+}
+
+// The Android app in R2, kept current by .github/workflows/apk-to-r2.yml.
+const APK_KEY = 'android/branded-4-life.apk';
+const RELEASES = 'https://github.com/GhostKrampus/Gecko-Bible/releases/latest';
+
+async function apk(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405 });
+  const object =
+    request.method === 'HEAD'
+      ? await env.FILES.head(APK_KEY)
+      : await env.FILES.get(APK_KEY, { range: request.headers, onlyIf: request.headers });
+  // Not copied yet: send people to the release page instead.
+  if (!object) return Response.redirect(RELEASES, 302);
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set('content-type', 'application/vnd.android.package-archive');
+  headers.set('content-disposition', 'attachment; filename="branded-4-life.apk"');
+  headers.set('etag', object.httpEtag);
+  headers.set('accept-ranges', 'bytes');
+  headers.set('cache-control', 'public, max-age=600');
+  const body = 'body' in object ? (object as R2ObjectBody).body : null;
+  if (!body) {
+    headers.set('content-length', String(object.size));
+    return new Response(null, { status: request.method === 'HEAD' ? 200 : 304, headers });
+  }
+  const range = object.range as { offset?: number; length?: number } | undefined;
+  if (range && request.headers.has('range')) {
+    const start = range.offset ?? 0;
+    const length = range.length ?? object.size - start;
+    headers.set('content-range', `bytes ${start}-${start + length - 1}/${object.size}`);
+    headers.set('content-length', String(length));
+    return new Response(body, { status: 206, headers });
+  }
+  headers.set('content-length', String(object.size));
+  return new Response(body, { headers });
 }
 
 // The study Bible is at /StudyBible/; the landing page at /. Only the paths
@@ -17,6 +54,9 @@ export default {
     const url = new URL(request.url);
     const country = (request.cf?.country as string | undefined) ?? null;
     const path = url.pathname;
+
+    if (path === '/download/android' || path === '/download/branded-4-life.apk') return apk(request, env);
+    if (path.startsWith('/download/')) return new Response('Not found', { status: 404 });
 
     if (path === `${APP}api/region`) {
       const uk = !!country && UK_COUNTRIES.has(country.toUpperCase());
