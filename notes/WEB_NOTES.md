@@ -26,6 +26,8 @@
 - Learn by heart (`Memory.svelte`, `/StudyBible/memory`, `memory.ts`): the app's boxes and gaps (0, 1, 3, 7, 14, 30, 90 days), read, fill the gaps, then say it from memory. The order of the offered words is fixed per verse but is not the same as the app's (Dart's Random cannot be matched). Today shows the verses due; Yours links here and to study paths.
 - Make your own plan (`PlanBuilder.svelte`, `/StudyBible/plans/new`): books or a reading list, by minutes a day, a finish date or days; saved as `ownPlans` as the app does.
 
+- Step 5 (big visual features), in `web/src/lib/visual/`: Every connection (`/connections`, arcs.bin.gz drawn in a Web Worker as the app's drawArcs, zoom 1 to 8 times, choose a book to bring its links forward), Your Bible at a glance (`/glance`, chapters read plus ticked plan days), Maps (`/maps`, `/maps/<name id>`, `/maps/atlas`: SVG from data/map.json, places from names.json, Atlas in motion), Timeline (`/timeline`, books by date with the half-century chart; can make a reading list in that order), Charts and family trees (`/charts`, `/charts/<id>`, data/charts.json). Linked from Yours. The Worker's list of app addresses is in `web/worker/routes.ts`; `tests/routes.test.ts` checks it against wrangler.jsonc. Not yet: "Every word" strips, stories told side by side, the chapter map in the reader.
+
 ## One-time setup on a phone (owner)
 1. In the Cloudflare dashboard open Manage account > Account API tokens (or My profile > API tokens), Create token, pick the "Edit Cloudflare Workers" template, Create, and copy the token.
 2. Copy the Account ID from the Workers and Pages overview page (right side, or the account menu).

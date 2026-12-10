@@ -9,13 +9,13 @@ const config = readFileSync(join(__dirname, '..', 'wrangler.jsonc'), 'utf8');
 const routes = JSON.parse(/"run_worker_first":\s*(\[[^\]]*\])/.exec(config)![1]) as string[];
 
 describe('app addresses', () => {
-  const pages = ['mine', 'search', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline'];
+  const pages = ['mine', 'search', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts'];
   it('the Worker opens the app for each one, and reaches them all', () => {
     for (const p of pages) {
       expect(isAppPage(`/StudyBible/${p}`), p).toBe(true);
       expect(routes, p).toContain(`/StudyBible/${p}`);
     }
-    for (const p of ['read/jhn/3', 'plans/own.1', 'paths/new/2', 'maps/atlas', 'mine/x']) {
+    for (const p of ['read/jhn/3', 'plans/own.1', 'paths/new/2', 'maps/atlas', 'charts/kings', 'mine/x']) {
       expect(isAppPage(`/StudyBible/${p}`), p).toBe(true);
       expect(routes, p).toContain(`/StudyBible/${p.split('/')[0]}/*`);
     }

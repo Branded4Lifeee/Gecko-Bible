@@ -28,6 +28,7 @@ every build and never edited by hand. Layout:
   paths.json                  the study paths of lib/study/paths_content.dart
   feasts.json                 the feasts of lib/data/calendar.dart; held/daily-light.json: Daily Light (King James)
   prayer/                     the 1979 prayer book: psalter, lectionary (Daily Office and holy days), collects, the daily offices
+  charts.json                 family trees and tables, assets/charts.json.gz unpacked
   map.json                    coasts, rivers and lakes as [longitude, latitude, ...] lines
   arcs.bin.gz                 every cross-reference as arcs, assets/arcs.bin.gz as it is
   meaning.bin.gz              assets/meaning.bin gzipped, for finding verses by meaning (lib/data/meaning.dart)
@@ -483,6 +484,9 @@ def main():
         # Every cross-reference as arcs (lib/connect/arc_data.dart), as the app has it.
         shutil.copyfile(os.path.join(ASSETS, 'arcs.bin.gz'), os.path.join(out, 'arcs.bin.gz'))
         sizes['arcs.bin.gz'] = os.path.getsize(os.path.join(out, 'arcs.bin.gz'))
+        # Family trees and tables (lib/data/charts.dart).
+        with gzip.open(os.path.join(ASSETS, 'charts.json.gz')) as f:
+            sizes['charts.json'] = write(out, 'charts.json', json.load(f))
         # Coasts, rivers and lakes for the maps (lib/study/bible_map.dart).
         with gzip.open(os.path.join(ASSETS, 'map.json.gz')) as f:
             sizes['map.json'] = write(out, 'map.json', json.load(f))

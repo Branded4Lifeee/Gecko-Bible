@@ -37,6 +37,8 @@
       "/StudyBible/glance",
       "/StudyBible/maps",
       "/StudyBible/timeline",
+      "/StudyBible/charts",
+      "/StudyBible/charts/*",
       "/StudyBible/maps/*",
       "/StudyBible/paths/*",
       "/StudyBible/plans/*",
