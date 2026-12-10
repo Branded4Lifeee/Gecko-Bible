@@ -1,214 +1,171 @@
 <script lang="ts">
   import Aurora from './lib/Aurora.svelte';
-  import { themes, themeNames, isThemeName, type ThemeName } from './lib/themes';
+  import Reader from './lib/Reader.svelte';
+  import BookSheet from './lib/BookSheet.svelte';
+  import DisplaySheet from './lib/DisplaySheet.svelte';
+  import { themes } from './lib/themes';
+  import { books as loadBooks, type Book } from './lib/data';
+  import { settings, persistSettings, type Place } from './lib/settings.svelte';
+  import { parse, href } from './lib/route.svelte';
 
-  const saved = document.documentElement.dataset.theme;
-  let theme: ThemeName = $state(isThemeName(saved) ? saved : 'dark');
-  let showOriginal = $state(true);
-  const t = $derived(themes[theme]);
+  persistSettings();
 
+  let books: Book[] = $state([]);
+  let place: Place = $state({ ...settings.place });
+  let held: string[] = $state([]);
+  let pickBook = $state(false);
+  let display = $state(false);
+  let failed = $state(false);
+
+  const t = $derived(themes[settings.theme]);
+  const book = $derived(books.find((b) => b.id === place.book));
+
+  // Colours from the chosen look.
   $effect(() => {
     const root = document.documentElement;
-    root.dataset.theme = theme;
+    root.dataset.theme = settings.theme;
     for (const [k, v] of Object.entries(t)) {
       if (typeof v === 'string' && k !== 'label') root.style.setProperty(`--${k === 'headingFont' ? 'heading-font' : k}`, v);
     }
     root.style.colorScheme = t.dark ? 'dark' : 'light';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.base);
-    try {
-      localStorage.setItem('b4l.theme', theme);
-    } catch {}
   });
+
+  // Keep the address, the title and the saved place in step with the chapter.
+  $effect(() => {
+    if (!books.length || !book) return;
+    const url = href(place, books);
+    if (location.pathname !== url) history.replaceState(null, '', url);
+    document.title = `${book.name}${book.chapters > 1 ? ' ' + place.chapter : ''} · Branded 4 Life`;
+    settings.place = { ...place };
+  });
+
+  loadBooks()
+    .then((b) => {
+      books = b;
+      const fromUrl = parse(location.pathname, b);
+      if (fromUrl) place = fromUrl;
+      else if (!b.some((x) => x.id === place.book && place.chapter <= x.chapters)) place = { book: 1, chapter: 1 };
+    })
+    .catch(() => (failed = true));
+
+  fetch('/api/region')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((r) => {
+      if (r && Array.isArray(r.held)) held = r.held;
+    })
+    .catch(() => {});
+
+  function go(p: Place, from?: 'next' | 'prev' | 'pick') {
+    if (from === 'pick') document.documentElement.dataset.move = 'pick';
+    if (p.book === place.book && p.chapter === place.chapter) return;
+    history.pushState(null, '', href(p, books));
+    place = p;
+  }
 </script>
+
+<svelte:window
+  onpopstate={() => {
+    const p = parse(location.pathname, books);
+    if (p) {
+      document.documentElement.dataset.move = 'pick';
+      place = p;
+    }
+  }}
+/>
 
 <Aurora base={t.base} glow={t.glow} />
 
-<main>
-  <header class="rise" style="--d: 0ms">
-    <img src="/brand/mark.webp" alt="" width="88" height="88" />
-    <h1>Branded 4 Life</h1>
-    <p class="sub">Study Bible, in your browser</p>
-  </header>
-
-  <article class="page rise" style="--d: 120ms" aria-label="Genesis 1:1">
-    <p class="heading">The Creation</p>
-    <p class="verse" lang="en">
-      <sup>1</sup>In the beginning God created the heavens and the earth.
-    </p>
-    {#if showOriginal}
-      <p class="original" lang="he" dir="rtl">בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃</p>
+<header class="bar">
+  <a class="mark" href="/" aria-label="Branded 4 Life Study Bible">
+    <img src="/brand/mark.webp" alt="" width="34" height="34" />
+  </a>
+  <button class="place" onclick={() => (pickBook = true)} disabled={!books.length} aria-haspopup="dialog">
+    {#if book}
+      {book.name}{book.chapters > 1 ? ` ${place.chapter}` : ''}
+    {:else}
+      Branded 4 Life
     {/if}
-    <p class="ref">Genesis 1:1</p>
-  </article>
+    <span aria-hidden="true">▾</span>
+  </button>
+  <button class="aa" onclick={() => (display = true)} aria-label="Reading display" aria-haspopup="dialog">Aa</button>
+</header>
 
-  <section class="controls rise" style="--d: 240ms" aria-label="Look">
-    <div class="chips" role="radiogroup" aria-label="Look">
-      {#each themeNames as name}
-        <button
-          role="radio"
-          aria-checked={theme === name}
-          class:on={theme === name}
-          onclick={() => (theme = name)}
-          style="--swatch: {themes[name].base}; --swatch-glow: {themes[name].glow}"
-        >
-          <span class="swatch" aria-hidden="true"></span>{themes[name].label}
-        </button>
-      {/each}
-    </div>
-    <label class="toggle">
-      <input type="checkbox" bind:checked={showOriginal} />
-      Hebrew and Greek underneath
-    </label>
-  </section>
-
-  <p class="note rise" style="--d: 360ms">
-    Being built. All 232 books, the study panel, plans and your notes are on the way.
-    Everything you save will stay on your device.
-  </p>
+<main>
+  {#if failed}
+    <p class="failed">The books could not be loaded. Check the connection and reload the page.</p>
+  {:else if books.length}
+    <Reader {books} {place} {go} {held} />
+  {/if}
 </main>
 
+{#if books.length}
+  <BookSheet bind:open={pickBook} {books} current={place} go={(p) => go(p, 'pick')} />
+{/if}
+<DisplaySheet bind:open={display} {held} />
+
 <style>
-  main {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: max(var(--space-7), env(safe-area-inset-top)) var(--space-5) var(--space-7);
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
     display: grid;
-    gap: var(--space-6);
-  }
-
-  header {
-    text-align: center;
-  }
-  header img {
-    filter: drop-shadow(0 6px 24px color-mix(in srgb, var(--glow) 45%, transparent));
-  }
-  h1 {
-    font-family: var(--heading-font), serif;
-    font-weight: 600;
-    font-size: clamp(2.2rem, 7vw, 3.2rem);
-    letter-spacing: -0.01em;
-    margin: var(--space-3) 0 0;
-    line-height: 1.1;
-  }
-  .sub {
-    margin: var(--space-1) 0 0;
-    color: var(--muted);
-  }
-
-  .page {
-    background: color-mix(in srgb, var(--raised) 78%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: var(--space-5) var(--space-5) var(--space-4);
-    box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.5);
-  }
-  .heading {
-    margin: 0 0 var(--space-2);
-    font-family: var(--heading-font), serif;
-    font-weight: 600;
-    color: var(--accent);
-    font-size: 0.95rem;
-  }
-  .verse {
-    font-family: var(--reading-font);
-    font-size: 1.3rem;
-    line-height: 1.6;
-    margin: 0;
-  }
-  .verse sup {
-    color: var(--accent);
-    font-size: 0.6em;
-    margin-right: 0.3em;
-  }
-  .original {
-    font-family: 'Noto Serif Hebrew', serif;
-    font-size: 1.35rem;
-    line-height: 1.9;
-    color: var(--muted);
-    margin: var(--space-2) 0 0;
-    animation: fade var(--dur-calm) var(--ease-out);
-  }
-  .ref {
-    margin: var(--space-3) 0 0;
-    font-size: 0.85rem;
-    color: var(--muted);
-    text-align: right;
-  }
-
-  .controls {
-    display: grid;
-    gap: var(--space-4);
-    justify-items: center;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    justify-content: center;
-  }
-  .chips button {
-    min-height: 44px;
-    display: inline-flex;
+    grid-template-columns: 48px 1fr 48px;
     align-items: center;
     gap: var(--space-2);
+    padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-3) var(--space-2);
+    background: color-mix(in srgb, var(--base) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    view-transition-name: bar;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .mark img {
+    filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--glow) 40%, transparent));
+  }
+  .place {
+    justify-self: center;
+    min-height: 44px;
     padding: 0 var(--space-4);
     border-radius: 999px;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--raised) 70%, transparent);
+    border: 1px solid transparent;
+    background: none;
     color: var(--text);
-    font: inherit;
+    font-family: var(--heading-font), serif;
+    font-size: 1.1rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: transform var(--dur-quick) var(--ease-spring), border-color var(--dur-quick);
+    transition: border-color var(--dur-quick), background-color var(--dur-quick);
   }
-  .chips button:active {
-    transform: scale(0.94);
+  .place:hover {
+    border-color: var(--line);
+    background: var(--raised);
   }
-  .chips button.on {
-    border-color: var(--accent);
+  .place span {
+    font-size: 0.7em;
+    color: var(--accent);
+    margin-left: 0.3em;
   }
-  .swatch {
-    width: 16px;
-    height: 16px;
+  .aa {
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, var(--swatch-glow), var(--swatch) 70%);
     border: 1px solid var(--line);
-  }
-  .toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 44px;
-    color: var(--muted);
+    background: none;
+    color: var(--text);
+    font-family: Spectral, serif;
+    font-size: 1.05rem;
     cursor: pointer;
   }
-  .toggle input {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--accent);
-  }
-
-  .note {
+  .failed {
     text-align: center;
     color: var(--muted);
-    font-size: 0.95rem;
-    margin: 0;
-  }
-
-  .rise {
-    animation: rise var(--dur-calm) var(--ease-out) both;
-    animation-delay: var(--d);
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
-    }
+    padding: var(--space-7) var(--space-5);
   }
 </style>
