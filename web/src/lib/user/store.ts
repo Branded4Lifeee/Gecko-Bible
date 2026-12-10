@@ -413,3 +413,31 @@ export async function addStudy(study: Study): Promise<StudyAdded> {
   await follow(key);
   return { added: 1, kept: 0, where: study.title };
 }
+
+// Study paths: each step's done mark and written answer, under the path's id.
+
+export interface StepRow {
+  done: boolean;
+  answer: string;
+}
+
+export async function pathSteps(path: string): Promise<Map<number, StepRow>> {
+  const rows = await (await db()).getAll('steps', IDBKeyRange.bound([path, -Infinity], [path, Infinity]));
+  return new Map(rows.map((r) => [r.step, { done: r.done, answer: r.answer }]));
+}
+
+/** Changes what is given and keeps the rest. */
+export async function saveStep(path: string, step: number, change: Partial<StepRow>) {
+  const d = await db();
+  const tx = d.transaction('steps', 'readwrite');
+  const old = await tx.store.get([path, step]);
+  await tx.store.put({ path, step, done: change.done ?? old?.done ?? false, answer: change.answer ?? old?.answer ?? '' });
+  await tx.done;
+  changed('steps');
+}
+
+/** Paths with anything saved. */
+export async function startedPaths(): Promise<string[]> {
+  const rows = await (await db()).getAll('steps');
+  return [...new Set(rows.map((r) => r.path))];
+}

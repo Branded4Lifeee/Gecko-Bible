@@ -8,6 +8,7 @@
   import { onChange } from './user/store';
   import { saving } from './user/status.svelte';
   import { allFeasts, upcomingFeasts, feastDate, daysUntil, todayCount, type FeastDay } from './feasts';
+  import { studyPaths, findPath, progress, activePath, pathSteps } from './paths';
   import { lectionary, churchDay, appointment, officeSummary, eveningAt } from './prayer';
   import { allPlans, planDays, minutes, runs, daysRead, followed, activePlan, nextDay, setDayRead, setActive, unfollow, type Plan, type Passage } from './plans';
 
@@ -21,6 +22,7 @@
     openPrayer,
     openFeasts,
     openLight,
+    openPath,
     held = [],
   }: {
     books: Book[];
@@ -32,6 +34,7 @@
     openPrayer: () => void;
     openFeasts: () => void;
     openLight: () => void;
+    openPath: (id: string | null, step?: number | null) => void;
     held?: string[];
   } = $props();
 
@@ -54,6 +57,7 @@
   let ready = $state(false);
   let prayer = $state('');
   let feast: FeastDay | null = $state(null);
+  let study: { id: string; next: number; under: string } | null = $state(null);
 
   const now = new Date();
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
@@ -103,6 +107,15 @@
         const a = appointment(lect, churchDay(lect, now.getFullYear(), now.getMonth() + 1, now.getDate()));
         const evening = eveningAt(now);
         prayer = `${a.title}. ${evening ? 'Evening' : 'Morning'} Prayer: ${officeSummary(evening ? a.evening : a.morning)}`;
+      })
+      .catch(() => {});
+    // The study path being followed, unless it is finished.
+    void Promise.all([studyPaths(), activePath()])
+      .then(async ([all, id]) => {
+        const p = findPath(all, books, id);
+        if (!p) return;
+        const next = progress(await pathSteps(p.id), p).next;
+        if (next < p.steps.length) study = { id: p.id, next, under: `${p.title}: step ${next + 1} of ${p.steps.length}` };
       })
       .catch(() => {});
     // The next feast within a fortnight, church or Jewish.
@@ -191,6 +204,13 @@
         </button>
       {/if}
     {/each}
+    {#if study}
+      {@const st = study as { id: string; next: number; under: string }}
+      <button class="row" onclick={() => openPath(st.id, st.next)}>
+        <strong>Continue your study</strong>
+        <span>{st.under}</span>
+      </button>
+    {/if}
     <button class="row" onclick={openPrayer}>
       <strong>Daily prayer</strong>
       <span>{prayer || 'Morning and Evening Prayer for the day'}</span>
@@ -206,6 +226,12 @@
       <button class="row" onclick={openLight}>
         <strong>Daily Light</strong>
         <span>{eveningAt(now) ? 'An evening reading made of verses' : 'A morning reading made of verses'}</span>
+      </button>
+    {/if}
+    {#if !study}
+      <button class="row" onclick={() => openPath(null)}>
+        <strong>Study paths</strong>
+        <span>Short readings in order, each with something to think about</span>
       </button>
     {/if}
     <button class="row" onclick={openGuide}>

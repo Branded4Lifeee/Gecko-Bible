@@ -31,6 +31,8 @@
       "/StudyBible/prayer",
       "/StudyBible/feasts",
       "/StudyBible/light",
+      "/StudyBible/paths",
+      "/StudyBible/paths/*",
       "/StudyBible/plans/*",
       "/StudyBible/mine/*",
       "/download/*"

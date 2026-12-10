@@ -25,6 +25,7 @@ every build and never edited by hand. Layout:
   search/<ab>.json            verses using each word, by its first two letters: {word: [first id, gap, gap...]}
                               where an id is book * 10^7 + chapter * 10^4 + verse number
   plans.json                  the app's reading plans; lengths.json: letters in each chapter, {book: [chapter...]}
+  paths.json                  the study paths of lib/study/paths_content.dart
   feasts.json                 the feasts of lib/data/calendar.dart; held/daily-light.json: Daily Light (King James)
   prayer/                     the 1979 prayer book: psalter, lectionary (Daily Office and holy days), collects, the daily offices
   meaning.bin.gz              assets/meaning.bin gzipped, for finding verses by meaning (lib/data/meaning.dart)
@@ -292,6 +293,78 @@ def export_feasts(out, sizes):
     return len(feasts)
 
 
+def dart_value(src):
+    """Reads the Dart constants the app writes its content in: calls such as
+    Name('a', b: [...]), lists, strings (adjacent ones joined) and identifiers.
+    A call becomes {'_': name, 'args': [...], **named}."""
+    token = re.compile(r'''\s*(?://[^\n]*\n\s*)*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*|[()\[\],:])''')
+    pos = 0
+
+    def peek():
+        m = token.match(src, pos)
+        return m.group(1) if m else None
+
+    def take():
+        nonlocal pos
+        m = token.match(src, pos)
+        if not m:
+            raise SystemExit(f'cannot read Dart near {src[pos:pos + 40]!r}')
+        pos = m.end()
+        return m.group(1)
+
+    def value():
+        t = take()
+        if t[0] in '\'"':
+            parts = [t]
+            while (peek() or ' ')[0] in '\'"':
+                parts.append(take())
+            return ''.join(re.sub(r'\\(.)', r'\1', x[1:-1]) for x in parts)
+        if t == '[':
+            out = []
+            while peek() != ']':
+                out.append(value())
+                if peek() == ',':
+                    take()
+            take()
+            return out
+        if peek() == '(':
+            take()
+            call = {'_': t, 'args': []}
+            while peek() != ')':
+                if re.fullmatch(r'[A-Za-z_]\w*', peek() or '') and token.match(src, token.match(src, pos).end()) and token.match(src, token.match(src, pos).end()).group(1) == ':':
+                    name = take()
+                    take()
+                    call[name] = value()
+                else:
+                    call['args'].append(value())
+                if peek() == ',':
+                    take()
+            take()
+            return call
+        return t
+
+    return value()
+
+
+def export_paths(out, sizes):
+    """The study paths of lib/study/paths_content.dart."""
+    dart = open(os.path.join(ROOT, 'lib', 'study', 'paths_content.dart'), encoding='utf-8').read()
+    start = dart.index('const studyPaths = [') + len('const studyPaths = ')
+    raw = dart_value(dart[start:])
+    kinds = {'WordLook': 'word', 'PlaceLook': 'place', 'CompareLook': 'compare', 'VerseLook': 'verse'}
+    paths = []
+    for p in raw:
+        pid, group, title, opening, steps = p['args']
+        paths.append({'id': pid, 'group': group, 'title': title, 'opening': opening, 'steps': [
+            {'title': st['args'][0], 'read': st.get('read', []), 'note': st.get('note', ''), 'question': st.get('question', ''),
+             'looks': [[kinds[l['_']], *l['args']] for l in st.get('looks', [])]}
+            for st in steps]})
+    if len(paths) != dart.count('  StudyPath(\n') or not all(p['steps'] for p in paths):
+        raise SystemExit('paths_content.dart: check the parser')
+    sizes['paths.json'] = write(out, 'paths.json', paths)
+    return len(paths)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'web', 'public', 'data')
     if os.path.isdir(out):
@@ -398,6 +471,7 @@ def main():
         export_plans(db, out, sizes)
         export_prayer(out, sizes, tmp)
         export_feasts(out, sizes)
+        export_paths(out, sizes)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)
