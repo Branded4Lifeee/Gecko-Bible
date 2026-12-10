@@ -3,6 +3,10 @@
   import { chapter as loadChapter, translated, warm, direction, engravings, skipped as loadSkipped, TRANSLATIONS, TRANSLATION_LANG, HeldError, type Book, type Verse, type Engraving, type Skipped } from './data';
   import { lines, letter, indent } from './layout';
   import ArtBlock from './ArtBlock.svelte';
+  import MarkBar from './MarkBar.svelte';
+  import { chapterMarks, onChange, markRead, markUnread, isRead, type Mark } from './user/store';
+  import { saving } from './user/status.svelte';
+  import { onMount } from 'svelte';
   import { settings, type Place } from './settings.svelte';
   import { step } from './route.svelte';
 
@@ -20,6 +24,67 @@
   let art: Engraving[] = $state([]);
   let skips: Skipped[] = $state([]);
   let opened: Set<number> = $state(new Set());
+  let marks: Map<number, Mark> = $state(new Map());
+  let selected: number | null = $state(null);
+  let read = $state(false);
+
+  // Marks and progress of the chapter on show, kept fresh when they change here or in another tab.
+  async function refreshMarks() {
+    if (!shown) return;
+    const at = shown;
+    const [m, r] = await Promise.all([chapterMarks(at.book, at.chapter), isRead(at.book, at.chapter)]);
+    if (shown && shown.book === at.book && shown.chapter === at.chapter) {
+      marks = m;
+      read = r;
+    }
+  }
+  $effect(() => {
+    if (shown) void refreshMarks();
+  });
+  onMount(() => onChange(() => void refreshMarks()));
+
+  // A chapter counts as read once its end has been reached after a while on it.
+  let lingered = false;
+  let atEnd = false;
+  let endEl: HTMLElement | undefined = $state();
+  $effect(() => {
+    if (!shown) return;
+    const at = shown;
+    lingered = false;
+    atEnd = false;
+    const t = setTimeout(() => {
+      lingered = true;
+      maybeRead(at);
+    }, 20000);
+    return () => clearTimeout(t);
+  });
+  $effect(() => {
+    if (!endEl || !shown) return;
+    const at = shown;
+    const io = new IntersectionObserver(([e]) => {
+      atEnd = e.isIntersecting;
+      maybeRead(at);
+    });
+    io.observe(endEl);
+    return () => io.disconnect();
+  });
+  function maybeRead(at: Place) {
+    if (lingered && atEnd && !read) {
+      read = true;
+      void saving(markRead(at.book, at.chapter));
+    }
+  }
+  function toggleRead() {
+    if (!shown) return;
+    read = !read;
+    void saving(read ? markRead(shown.book, shown.chapter) : markUnread(shown.book, shown.chapter));
+  }
+
+  function pick(e: MouseEvent, i: number) {
+    if ((e.target as HTMLElement).closest('button, a')) return;
+    if (getSelection()?.toString()) return; // Selecting words, not the verse.
+    selected = selected === i ? null : i;
+  }
   let error = $state('');
 
   const book = $derived(books.find((b) => b.id === place.book)!);
@@ -50,6 +115,7 @@
           art = a;
           skips = sk;
           opened = new Set();
+          selected = null;
           other = t instanceof Map ? t : new Map();
           otherNote =
             t === 'held'
@@ -192,7 +258,22 @@
         {#if v.heading && !focus}<h2 class="heading">{v.heading}</h2>{/if}
         {@const set = lines(v.english, v.setting, showNotes)}
         {@const poem = !!v.setting?.l?.length}
-        <div class="verse" class:title={v.label === '0'} class:gap={!focus && v.setting?.g && !v.heading} class:poem>
+        {@const m = marks.get(number(v))}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <div
+          class="verse"
+          class:title={v.label === '0'}
+          class:gap={!focus && v.setting?.g && !v.heading}
+          class:poem
+          class:picked={selected === i}
+          data-h={m?.highlight ?? undefined}
+          onclick={(e) => pick(e, i)}
+        >
+          {#if m && (m.bookmarked || m.note) && !focus}
+            <span class="marks" aria-label={[m.bookmarked && 'Bookmarked', m.note && 'Has a note'].filter(Boolean).join(', ')}>
+              {#if m.bookmarked}★{/if}{#if m.note}✎{/if}
+            </span>
+          {/if}
           {#each set as line, li}
             <p
               class="line"
@@ -239,6 +320,26 @@
       {/each}
     </article>
 
+    <div class="end" bind:this={endEl}>
+      <button class="read" class:on={read} onclick={toggleRead} aria-pressed={read}>
+        <span aria-hidden="true">{read ? '✓' : '○'}</span>
+        {read ? 'Read' : 'Mark as read'}
+      </button>
+    </div>
+
+    {#if selected !== null && verses[selected] && shown}
+      {@const v = verses[selected]}
+      {@const b = books.find((x) => x.id === shown!.book)}
+      <MarkBar
+        book={shown.book}
+        chapter={shown.chapter}
+        verse={number(v)}
+        title="{b?.name} {shown.chapter}:{v.label}"
+        text={v.english}
+        onclose={() => (selected = null)}
+      />
+    {/if}
+
     <nav class="turn" aria-label="Chapters">
       <button disabled={!prev} onclick={() => move(prev, 'prev')}>
         <span aria-hidden="true">‹</span>
@@ -260,7 +361,7 @@
   .chapter {
     max-width: 720px;
     margin: 0 auto;
-    padding: var(--space-4) var(--space-5) var(--space-7);
+    padding: var(--space-4) var(--space-5) 140px;
     transform: translateX(var(--dx));
     transition: transform var(--dur-calm) var(--ease-spring);
     touch-action: pan-y;
@@ -323,6 +424,57 @@
     margin: 0 0 calc(var(--space-3) * var(--spacing));
     content-visibility: auto;
     contain-intrinsic-size: auto 4em;
+  }
+  .verse {
+    position: relative;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color var(--dur-quick), box-shadow var(--dur-quick);
+  }
+  .verse[data-h] > .line span {
+    border-radius: 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .verse[data-h='0'] > .line span { background: rgb(255 214 0 / 0.4); }
+  .verse[data-h='1'] > .line span { background: rgb(102 187 106 / 0.4); }
+  .verse[data-h='2'] > .line span { background: rgb(66 165 245 / 0.4); }
+  .verse[data-h='3'] > .line span { background: rgb(236 64 122 / 0.4); }
+  .verse.picked {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+  .marks {
+    position: absolute;
+    left: -1.3em;
+    top: 0.2em;
+    font-size: 0.6em;
+    color: var(--accent);
+    display: grid;
+    line-height: 1.4;
+  }
+  .end {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-6);
+  }
+  .read {
+    min-height: 48px;
+    padding: 0 var(--space-5);
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+    transition: color var(--dur-quick), border-color var(--dur-quick), transform var(--dur-quick) var(--ease-spring);
+  }
+  .read.on {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .read:active {
+    transform: scale(0.95);
   }
   .verse.gap {
     margin-top: calc(var(--space-5) * var(--spacing));
