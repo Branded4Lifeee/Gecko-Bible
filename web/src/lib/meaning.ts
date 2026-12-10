@@ -237,8 +237,11 @@ function* words(text: string): Generator<number[]> {
   if (word.length) yield word;
 }
 
-/** Lower case as Dart does it, which leaves İ as i with a dot above like JavaScript. */
-const dartLower = (text: string) => text.toLowerCase();
+/**
+ * Lower case as Dart does it: letter by letter, so a capital sigma at the end
+ * of a word is σ, not the ς that JavaScript's toLowerCase gives.
+ */
+const dartLower = (text: string) => Array.from(text, (ch) => ch.toLowerCase()).join('');
 
 let shared: Promise<MeaningIndex | null> | null = null;
 const KEPT = 'b4l.meaning';
@@ -250,8 +253,12 @@ export const meaningKept = () => localStorage.getItem(KEPT) === '1';
 export function meaningIndex(): Promise<MeaningIndex | null> {
   shared ??= (async () => {
     const r = await fetch(at('data/meaning.bin.gz'));
-    if (!r.ok || !r.body) throw new Error(`meaning: ${r.status}`);
-    const bytes = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    if (!r.ok) throw new Error(`meaning: ${r.status}`);
+    let bytes = new Uint8Array(await r.arrayBuffer());
+    // Unpacked here, unless the server already sent it unpacked.
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    }
     const index = MeaningIndex.read(bytes);
     localStorage.setItem(KEPT, '1');
     return index;

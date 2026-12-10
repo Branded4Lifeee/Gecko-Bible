@@ -5,6 +5,7 @@
   import type { Place } from './settings.svelte';
   import { allMarks } from './user/store';
   import { reference, findVerses, verseTexts, verseId, fromId, namesLike, dictionary, entryBody, type NameUse, type Entry } from './search';
+  import { meaningIndex, meaningKept, type MeaningIndex, type MeaningDocs } from './meaning';
   import { matchFeelings, needsUrgentHelp, feelings, helplineFor, helplines, helplineDirectory, type Feeling } from './feelings';
 
   let { books, go, country = null }: { books: Book[]; go: (p: Place) => void; country?: string | null } = $props();
@@ -38,6 +39,13 @@
   let texts: Map<number, string> = $state(new Map());
   let searching = $state(false);
   let others = $state(false);
+
+  // Close in meaning: the file is fetched once (about 8 MB), when asked for,
+  // then used for every search after.
+  let meaning: 'off' | 'loading' | 'ready' | 'failed' = $state(meaningKept() ? 'ready' : 'off');
+  let nearby: { place: Place; text: string }[] = $state([]);
+  let nearbyBooks: Book[] = $state([]);
+  let bookDocs: MeaningDocs | null = null;
 
   let pause: ReturnType<typeof setTimeout> | undefined;
   let asked = 0;
@@ -79,6 +87,8 @@
     expanded = [];
     verses = null;
     total = 0;
+    nearby = [];
+    nearbyBooks = [];
     shown = PAGE;
     goTo = reference(query, books);
     goText = '';
@@ -145,12 +155,50 @@
       rough = found.rough;
       verses = found.ids.slice(0, LIMIT);
       shown = PAGE;
+      void findMeaning(n, allowed);
       await more(n);
     } catch {
       if (n === asked) verses = [];
     } finally {
       if (n === asked) searching = false;
     }
+  }
+
+  /**
+   * The verses closest in meaning, and books whose introductions are. A
+   * phrase in quotes is looked for as it is, so not by meaning.
+   */
+  async function findMeaning(n = asked, allowed: Set<number> | null = null) {
+    const q = query;
+    if (q.length < 3 || goTo || q.includes('"') || meaning === 'off' || meaning === 'failed') return;
+    if (meaning !== 'ready') meaning = 'loading';
+    const index: MeaningIndex | null = await meaningIndex();
+    if (n !== asked) return;
+    if (!index) {
+      meaning = 'failed';
+      return;
+    }
+    meaning = 'ready';
+    bookDocs ??= index.embedAll(books.map((b) => `${b.name}. ${b.intro}`));
+    nearbyBooks = scope !== 'All' ? [] : index.rankDocs(q, bookDocs, 4).map(([row]) => books[row]).filter((b) => !foundBooks.includes(b));
+    const found = new Set(verses ?? []);
+    const hits = index
+      .find(q, 12, allowed ? (b) => allowed.has(b) : null)
+      .map((h) => ({ id: verseId(h.book, h.chapter, h.verse), place: { book: h.book, chapter: h.chapter, verse: h.verse } }))
+      // A verse that has the words is already listed with the verses.
+      .filter((h) => !found.has(h.id));
+    const t = await verseTexts(hits.map((h) => h.id));
+    if (n !== asked) return;
+    nearby = hits.map((h) => ({ place: h.place, text: t.get(h.id) ?? '' }));
+  }
+
+  function allowMeaning() {
+    meaning = 'loading';
+    const allowed =
+      scope === 'All'
+        ? null
+        : new Set(books.filter((b) => (scope === 'Later writings' ? !MAIN.includes(b.section) : b.section === scope)).map((b) => b.id));
+    void findMeaning(asked, allowed);
   }
 
   async function more(n = asked) {
@@ -285,6 +333,40 @@
         {/if}
       </div>
     {/each}
+
+    {#if nearby.length}
+      <h2>Close in meaning</h2>
+      <div class="panel">
+        {#each nearby.slice(0, few('nearby', nearby.length)) as r}
+          <button class="row" onclick={() => go(r.place)}><strong>{refName(r.place)}</strong><span>{r.text}</span></button>
+        {/each}
+        {#if few('nearby', nearby.length) < nearby.length}
+          <button class="link more" onclick={() => (expanded = [...expanded, 'nearby'])}>Show {nearby.length - 3} more</button>
+        {/if}
+      </div>
+    {/if}
+
+    {#if nearbyBooks.length}
+      <h2>Books close in meaning</h2>
+      <div class="chips">
+        {#each nearbyBooks as b}
+          <button onclick={() => go({ book: b.id, chapter: 1 })}>{b.name}</button>
+        {/each}
+      </div>
+    {/if}
+
+    {#if query.length >= 3 && !goTo && !query.includes('"') && verses !== null}
+      {#if meaning === 'off'}
+        <div class="offer">
+          <button class="link" onclick={allowMeaning}>Also find verses close in meaning</button>
+          <small>Fetches about 8 MB once, then works for every search. What you type stays on this device.</small>
+        </div>
+      {:else if meaning === 'loading'}
+        <p class="quiet">Getting verses close in meaning…</p>
+      {:else if meaning === 'failed'}
+        <p class="quiet">Verses close in meaning could not be loaded. Check the connection and search again.</p>
+      {/if}
+    {/if}
 
     {#if names.length}
       <h2>People and places</h2>
@@ -544,6 +626,16 @@
     text-align: left;
   }
   .quiet {
+    color: var(--muted);
+  }
+  .offer {
+    display: grid;
+    margin-top: var(--space-4);
+  }
+  .offer .link {
+    padding: 0;
+  }
+  .offer small {
     color: var(--muted);
   }
   .start p {
