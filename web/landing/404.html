@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Not found · Branded 4 Life</title>
+    <script>
+      // Addresses are case-sensitive; /studybible and the like go to the study Bible.
+      (function () {
+        var p = location.pathname;
+        if (/^\/studybible(\/|$)/i.test(p) && !/^\/StudyBible(\/|$)/.test(p)) {
+          location.replace('/StudyBible' + p.slice(11) + location.search + location.hash);
+        }
+      })();
+    </script>
+    <style>
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #090e22; color: #f4f0e4; font: 1.1rem/1.6 system-ui, sans-serif; text-align: center; padding: 24px; }
+      a { color: #e2b65c; }
+    </style>
+  </head>
+  <body>
+    <p>There is nothing at this address.<br /><a href="/StudyBible/">Open the Study Bible</a> or <a href="/">go to the start</a>.</p>
+  </body>
+</html>

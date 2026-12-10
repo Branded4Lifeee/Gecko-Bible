@@ -3,6 +3,7 @@
   // app's format, automatic snapshots, and asking the browser to keep it all.
   import { onMount } from 'svelte';
   import type { Book } from './data';
+  import { at } from './base';
   import type { Place } from './settings.svelte';
   import {
     allMarks,
@@ -18,9 +19,11 @@
   } from './user/store';
   import { BackupError, dayNumber } from './user/backup';
   import { status, askToKeep, saving } from './user/status.svelte';
+  import { readStudy, studyCode, entryName, StudyError, type Study } from './user/share';
+  import { addStudy, items as loadItems } from './user/store';
   import { autoFileName, autoFileSupported, chooseAutoFile, autoFileState, stopAutoFile } from './user/autofile.svelte';
 
-  let { books, go }: { books: Book[]; go: (p: Place) => void } = $props();
+  let { books, go, incoming = '' }: { books: Book[]; go: (p: Place) => void; incoming?: string } = $props();
 
   type Row = Awaited<ReturnType<typeof allMarks>>[number];
   let marks: Row[] = $state([]);
@@ -34,12 +37,80 @@
   let pasted = $state('');
   let fileInput: HTMLInputElement;
   let filter: 'all' | 'notes' | 'highlights' | 'bookmarks' = $state('all');
+  let readingLists: { id: number; name: string; size: number; items: { book: number; chapter: number; verse: number }[] }[] = $state([]);
+  let studyText = $state('');
+  let opening: { study: Study; skipped: number } | null = $state(null);
+  let studyMessage = $state('');
+  let shareMessage = $state('');
 
   async function refresh() {
     [marks, kept, snaps, backedUp] = await Promise.all([allMarks(), countKept(), loadSnapshots(), getValue<number>('backedUp')]);
     read = (await chaptersRead()).size;
-    listCount = (await loadLists()).length;
+    const ls = await loadLists();
+    listCount = ls.length;
+    readingLists = await Promise.all(ls.map(async (l) => ({ ...l, items: await loadItems(l.id) })));
   }
+
+  // A study sent as a link (#gecko-study:...) opens here.
+  onMount(() => {
+    if (incoming) {
+      studyText = incoming;
+      void look();
+    }
+  });
+
+  async function look() {
+    studyMessage = '';
+    opening = null;
+    try {
+      opening = await readStudy(books, studyText);
+    } catch (e) {
+      studyMessage = e instanceof StudyError ? 'That is not a study code or file. Check it was copied whole.' : 'The study could not be read.';
+    }
+  }
+
+  async function addIt() {
+    if (!opening) return;
+    const got = await saving(addStudy($state.snapshot(opening.study) as Study));
+    const kind = opening.study.kind;
+    studyMessage =
+      kind === 'plan'
+        ? got.added
+          ? `Now following “${got.where}”. Plans open on this site soon; it is kept and goes into backups.`
+          : `You already follow “${got.where}”.`
+        : `${kind === 'list' ? 'Added' : 'Saved'} ${many(got.added, kind === 'list' ? 'place' : 'note')} to “${got.where}”${got.kept ? `, kept ${got.kept} you already had` : ''}.`;
+    if (opening.skipped) studyMessage += ` ${many(opening.skipped, 'place')} in books this version lacks ${opening.skipped === 1 ? 'was' : 'were'} skipped.`;
+    opening = null;
+    studyText = '';
+  }
+
+  async function share(study: Study) {
+    try {
+      const code = await studyCode(books, study);
+      const text = `${study.title}\nOpen it in the Branded 4 Life Study Bible: ${location.origin}${at('mine')}#${code}`;
+      if (navigator.share) await navigator.share({ title: study.title, text });
+      else {
+        await navigator.clipboard.writeText(text);
+        shareMessage = `Copied “${study.title}”. Paste it in a message.`;
+      }
+    } catch {
+      /* Cancelled. */
+    }
+  }
+
+  function shareNotes(folder: string | null) {
+    const chosen = marks.filter((m) => (m.note || m.highlight !== null) && (folder === null || m.folder === folder));
+    void share({
+      kind: 'notes',
+      title: folder ?? 'My notes',
+      entries: chosen
+        .sort((a, b) => a.book - b.book || a.chapter - b.chapter || a.verse - b.verse)
+        .map((m) => ({ book: m.book, chapter: m.chapter, verse: m.verse, note: m.note, highlight: m.highlight })),
+      days: 0,
+      planKey: null,
+    });
+  }
+  const folders = $derived([...new Set(marks.map((m) => m.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
 
   onMount(() => {
     void refresh();
@@ -203,6 +274,53 @@
     </section>
   {/if}
 
+  <section aria-labelledby="study-title">
+    <h2 id="study-title">Open a study someone sent</h2>
+    <p class="quiet">Paste a study code or file from the app or this site: a reading list, notes or a plan.</p>
+    <textarea bind:value={studyText} rows="2" placeholder="gecko-study:…" aria-label="Study code"></textarea>
+    <button class="primary" disabled={!studyText.trim()} onclick={look}>Open</button>
+    {#if opening}
+      <div class="opening">
+        <p>
+          <b>{opening.study.title}</b>
+          <small>{opening.study.kind === 'plan' ? `A reading plan of ${many(opening.study.days, 'day')}` : opening.study.kind === 'list' ? 'A reading list' : 'Notes and highlights'} · {many(opening.study.entries.length, 'place')}</small>
+        </p>
+        <ul class="preview">
+          {#each opening.study.entries.slice(0, 6) as e}
+            <li>{entryName(books, e)}{#if e.note}<span> · {e.note}</span>{/if}</li>
+          {/each}
+          {#if opening.study.entries.length > 6}<li>and {opening.study.entries.length - 6} more</li>{/if}
+        </ul>
+        <div class="buttons">
+          <button class="primary" onclick={addIt}>{opening.study.kind === 'plan' ? 'Follow this plan' : 'Add to mine'}</button>
+          <button onclick={() => (opening = null)}>Not now</button>
+        </div>
+      </div>
+    {/if}
+    {#if studyMessage}<p class="message" role="status">{studyMessage}</p>{/if}
+  </section>
+
+  {#if readingLists.length}
+    <section aria-labelledby="lists-title">
+      <h2 id="lists-title">Reading lists</h2>
+      <ul class="lists">
+        {#each readingLists as l (l.id)}
+          <li>
+            <details>
+              <summary><b>{l.name}</b> <small>{many(l.size, 'place')}</small></summary>
+              <ul>
+                {#each l.items as it}
+                  <li><button class="link" onclick={() => go({ book: it.book, chapter: Math.max(1, it.chapter) })}>{entryName(books, it)}</button></li>
+                {/each}
+              </ul>
+              <button onclick={() => share({ kind: 'list', title: l.name, entries: l.items.map((i) => ({ ...i, note: '', highlight: null })), days: 0, planKey: null })}>Share this list</button>
+            </details>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+
   <section aria-labelledby="marks-title">
     <h2 id="marks-title">Notes and highlights</h2>
     <div class="filters" role="group" aria-label="Show">
@@ -210,6 +328,13 @@
         <button class:on={filter === k} aria-pressed={filter === k} onclick={() => (filter = k as typeof filter)}>{label}</button>
       {/each}
     </div>
+    {#if marks.some((m) => m.note || m.highlight !== null)}
+      <div class="buttons">
+        <button onclick={() => shareNotes(null)}>Share my notes</button>
+        {#each folders as f}<button onclick={() => shareNotes(f)}>Share “{f}”</button>{/each}
+      </div>
+    {/if}
+    {#if shareMessage}<p class="message" role="status">{shareMessage}</p>{/if}
     {#if shown.length === 0}
       <p class="quiet">Tap a verse while reading to highlight it, bookmark it or write a note.</p>
     {:else}
@@ -371,6 +496,41 @@
     padding: 0;
     display: grid;
     gap: var(--space-2);
+  }
+  .opening {
+    margin-top: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    animation: rise var(--dur-calm) var(--ease-spring);
+  }
+  .opening p {
+    margin: 0;
+  }
+  .opening small,
+  .lists small {
+    display: block;
+    color: var(--muted);
+  }
+  .preview {
+    color: var(--muted);
+    font-size: 0.9rem;
+    gap: var(--space-1);
+  }
+  .lists summary {
+    cursor: pointer;
+    min-height: 44px;
+    padding: var(--space-2) 0;
+  }
+  .lists ul {
+    margin: 0 0 var(--space-3);
+  }
+  .link {
+    border: none;
+    background: none;
+    padding: 0;
+    min-height: 36px;
+    color: var(--accent);
   }
   .snaps li {
     display: flex;

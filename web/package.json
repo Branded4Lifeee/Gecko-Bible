@@ -6,7 +6,7 @@
   "scripts": {
     "prepare-assets": "node scripts/copy-assets.mjs",
     "dev": "npm run prepare-assets && vite",
-    "build": "npm run prepare-assets && vite build && node scripts/check-limits.mjs",
+    "build": "npm run prepare-assets && vite build && node scripts/landing.mjs && node scripts/check-limits.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "deploy": "wrangler deploy"

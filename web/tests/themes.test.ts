@@ -17,11 +17,11 @@ describe('looks', () => {
 
 describe('United Kingdom gate', () => {
   it('holds the King James back in the UK and its dependencies', () => {
-    for (const c of ['GB', 'UK', 'GG', 'JE', 'IM', 'gb']) expect(isHeld('/data/kjv/1.json', c)).toBe(true);
+    for (const c of ['GB', 'UK', 'GG', 'JE', 'IM', 'gb']) expect(isHeld('/StudyBible/data/kjv/1.json', c)).toBe(true);
   });
   it('serves it elsewhere and leaves other files alone', () => {
-    expect(isHeld('/data/kjv/1.json', 'US')).toBe(false);
-    expect(isHeld('/data/kjv/1.json', null)).toBe(false);
-    expect(isHeld('/data/text/1.json', 'GB')).toBe(false);
+    expect(isHeld('/StudyBible/data/kjv/1.json', 'US')).toBe(false);
+    expect(isHeld('/StudyBible/data/kjv/1.json', null)).toBe(false);
+    expect(isHeld('/StudyBible/data/text/1.json', 'GB')).toBe(false);
   });
 });

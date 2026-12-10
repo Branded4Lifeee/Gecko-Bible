@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { Engraving } from './data';
+  import { at } from './base';
   let { art }: { art: Engraving } = $props();
   let big: HTMLDialogElement;
 </script>
 
 <figure class="art">
   <button onclick={() => big.showModal()} aria-label="See “{art.title}” whole">
-    <img src="/data/{art.image}" alt="" loading="lazy" decoding="async" />
+    <img src={at(`data/${art.image}`)} alt="" loading="lazy" decoding="async" />
   </button>
   <figcaption>
     <span class="title">{art.title}</span>
@@ -15,7 +16,7 @@
 </figure>
 
 <dialog bind:this={big} aria-label={art.title} onclick={() => big.close()}>
-  <img src="/data/{art.image}" alt={art.title} />
+  <img src={at(`data/${art.image}`)} alt={art.title} />
   <p>{art.title} <span>{art.passage} · Gustave Doré</span></p>
 </dialog>
 
