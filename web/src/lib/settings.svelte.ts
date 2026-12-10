@@ -20,6 +20,8 @@ interface Stored {
   translation: string | null;
   focus: boolean;
   place: Place;
+  /** Daily prayer in the traditional wording (Rite One). */
+  prayerTraditional: boolean;
 }
 
 const KEY = 'b4l.settings';
@@ -38,6 +40,7 @@ const defaults: Stored = {
   translation: null,
   focus: false,
   place: { book: 1, chapter: 1 },
+  prayerTraditional: false,
 };
 
 function read(): Stored {

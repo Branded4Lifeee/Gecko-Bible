@@ -7,6 +7,7 @@
   import type { Place } from './settings.svelte';
   import { onChange } from './user/store';
   import { saving } from './user/status.svelte';
+  import { lectionary, churchDay, appointment, officeSummary, eveningAt } from './prayer';
   import { allPlans, planDays, minutes, runs, daysRead, followed, activePlan, nextDay, setDayRead, setActive, unfollow, type Plan, type Passage } from './plans';
 
   let {
@@ -16,7 +17,16 @@
     resume,
     openPlans,
     openGuide,
-  }: { books: Book[]; last: Place; go: (p: Place) => void; resume: () => void; openPlans: (key?: string) => void; openGuide: () => void } = $props();
+    openPrayer,
+  }: {
+    books: Book[];
+    last: Place;
+    go: (p: Place) => void;
+    resume: () => void;
+    openPlans: (key?: string) => void;
+    openGuide: () => void;
+    openPrayer: () => void;
+  } = $props();
 
   /** Engravings that head Today on days whose reading has none of its own. */
   const TURNS = [57, 68, 78, 36, 91, 92, 63];
@@ -35,6 +45,7 @@
   let pictured = $state(false);
   let todayMinutes = $state(0);
   let ready = $state(false);
+  let prayer = $state('');
 
   const now = new Date();
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
@@ -79,6 +90,13 @@
   }
 
   onMount(() => {
+    lectionary()
+      .then((lect) => {
+        const a = appointment(lect, churchDay(lect, now.getFullYear(), now.getMonth() + 1, now.getDate()));
+        const evening = eveningAt(now);
+        prayer = `${a.title}. ${evening ? 'Evening' : 'Morning'} Prayer: ${officeSummary(evening ? a.evening : a.morning)}`;
+      })
+      .catch(() => {});
     void refresh();
     if (!today) {
       void loadChapter(last.book, last.chapter)
@@ -158,6 +176,10 @@
         </button>
       {/if}
     {/each}
+    <button class="row" onclick={openPrayer}>
+      <strong>Daily prayer</strong>
+      <span>{prayer || 'Morning and Evening Prayer for the day'}</span>
+    </button>
     <button class="row" onclick={openGuide}>
       <strong>How are you?</strong>
       <span>Passages for how you feel</span>

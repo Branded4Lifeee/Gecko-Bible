@@ -28,6 +28,7 @@
       "/StudyBible/search",
       "/StudyBible/plans",
       "/StudyBible/guide",
+      "/StudyBible/prayer",
       "/StudyBible/plans/*",
       "/StudyBible/mine/*",
       "/download/*"

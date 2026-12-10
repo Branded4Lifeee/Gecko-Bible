@@ -25,6 +25,7 @@ every build and never edited by hand. Layout:
   search/<ab>.json            verses using each word, by its first two letters: {word: [first id, gap, gap...]}
                               where an id is book * 10^7 + chapter * 10^4 + verse number
   plans.json                  the app's reading plans; lengths.json: letters in each chapter, {book: [chapter...]}
+  prayer/                     the 1979 prayer book: psalter, lectionary (Daily Office and holy days), collects, the daily offices
   meaning.bin.gz              assets/meaning.bin gzipped, for finding verses by meaning (lib/data/meaning.dart)
   dict/terms.json             dictionary entries: [[term, source, shard]...]; dict/<letter>.json: {"source|term": body}
   tr/<code>/<book>.json       another translation, by chapter: [[number, text], ...]
@@ -229,6 +230,34 @@ def export_plans(db, out, sizes):
     return len(plans)
 
 
+OFFICES = ['morning-rite-one', 'morning-rite-two', 'noonday', 'evening-rite-one', 'evening-rite-two', 'compline']
+
+
+def export_prayer(out, sizes, tmp):
+    """The Book of Common Prayer (1979) and the Daily Office lectionary (lib/data/prayerbook.dart)."""
+    db = sqlite3.connect(unpack('prayerbook.db.gz', tmp))
+    psalter = {}
+    for num, verse, text in db.execute('SELECT num, verse, text FROM psalm ORDER BY num, verse'):
+        psalter.setdefault(str(num), []).append([verse, text])
+    sizes['prayer/psalter.json'] = write(out, 'prayer/psalter.json', psalter)
+    lect = {
+        'dolect': {f'{y}|{w}|{d}': json.loads(data) for y, w, d, data in db.execute('SELECT year, week, day, data FROM dolect')},
+        'holyday': {day: {'title': title, 'collect': collect, 'data': json.loads(data)} for day, title, collect, data in db.execute('SELECT day, title, collect, data FROM holyday')},
+        'psalmday': {str(d): [am.split(','), pm.split(',')] for d, am, pm in db.execute('SELECT day, am, pm FROM psalmday')},
+    }
+    sizes['prayer/lectionary.json'] = write(out, 'prayer/lectionary.json', lect)
+    collects = {}
+    for rite, grp, title, text, notes in db.execute('SELECT rite, grp, title, text, notes FROM collect ORDER BY rowid'):
+        collects.setdefault(rite, {}).setdefault(grp, {})[title] = [text, notes]
+    sizes['prayer/collects.json'] = write(out, 'prayer/collects.json', collects)
+    for sid in OFFICES:
+        row = db.execute('SELECT id, kind, name, body FROM service WHERE id = ?', (sid,)).fetchone()
+        if not row:
+            raise SystemExit(f'prayer book: no service {sid}')
+        sizes[f'prayer/{sid}.json'] = write(out, f'prayer/{sid}.json', {'id': row[0], 'kind': row[1], 'name': row[2], **json.loads(row[3])})
+    db.close()
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'web', 'public', 'data')
     if os.path.isdir(out):
@@ -333,6 +362,7 @@ def main():
         export_study(db, out, books, sizes)
         export_search(db, out, sizes)
         export_plans(db, out, sizes)
+        export_prayer(out, sizes, tmp)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)
