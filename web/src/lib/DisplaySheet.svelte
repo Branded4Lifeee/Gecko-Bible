@@ -55,6 +55,16 @@
     <input type="checkbox" bind:checked={settings.showOriginal} />
   </label>
 
+  <label class="row">
+    <span>Engravings<small>Doré’s pictures beside the verses they show</small></span>
+    <input type="checkbox" bind:checked={settings.showArt} />
+  </label>
+
+  <label class="row">
+    <span>Footnotes<small>Small letters that open notes on a verse</small></span>
+    <input type="checkbox" bind:checked={settings.showNotes} />
+  </label>
+
   <h3>Another translation</h3>
   <div class="chips">
     <button class:on={settings.translation === null} aria-pressed={settings.translation === null} onclick={() => (settings.translation = null)}>None</button>

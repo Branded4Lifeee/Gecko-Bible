@@ -1,6 +1,8 @@
 <script lang="ts">
   import { flushSync } from 'svelte';
-  import { chapter as loadChapter, translated, warm, direction, TRANSLATIONS, TRANSLATION_LANG, HeldError, type Book, type Verse } from './data';
+  import { chapter as loadChapter, translated, warm, direction, engravings, skipped as loadSkipped, TRANSLATIONS, TRANSLATION_LANG, HeldError, type Book, type Verse, type Engraving, type Skipped } from './data';
+  import { lines, letter, indent } from './layout';
+  import ArtBlock from './ArtBlock.svelte';
   import { settings, type Place } from './settings.svelte';
   import { step } from './route.svelte';
 
@@ -15,6 +17,9 @@
   let other: Map<number, string> = $state(new Map());
   let otherNote = $state('');
   let shown: Place | null = $state(null);
+  let art: Engraving[] = $state([]);
+  let skips: Skipped[] = $state([]);
+  let opened: Set<number> = $state(new Set());
   let error = $state('');
 
   const book = $derived(books.find((b) => b.id === place.book)!);
@@ -32,14 +37,19 @@
     error = '';
     Promise.all([
       loadChapter(want.book, want.chapter),
+      engravings(want.book, want.chapter).catch(() => [] as Engraving[]),
+      loadSkipped(want.book, want.chapter, held.includes('kjv')).catch(() => [] as Skipped[]),
       code
         ? translated(code, want.book, want.chapter).catch((e) => (e instanceof HeldError ? 'held' : 'failed'))
         : Promise.resolve(new Map<number, string>()),
     ])
-      .then(([v, t]) => {
+      .then(([v, a, sk, t]) => {
         if (cancelled) return;
         const swap = () => {
           verses = v;
+          art = a;
+          skips = sk;
+          opened = new Set();
           other = t instanceof Map ? t : new Map();
           otherNote =
             t === 'held'
@@ -68,6 +78,39 @@
       cancelled = true;
     };
   });
+
+  // Each engraving goes above the first verse it pictures; each skipped verse
+  // number is noted after the verse before it.
+  const number = (v: Verse) => parseInt(v.label, 10);
+  const artAt = $derived.by(() => {
+    const at = new Map<number, Engraving[]>();
+    if (focus || !settings.showArt) return at;
+    for (const a of art) {
+      const i = verses.findIndex((v) => number(v) >= a.from);
+      if (i >= 0) at.set(i, [...(at.get(i) ?? []), a]);
+    }
+    return at;
+  });
+  const skipAfter = $derived.by(() => {
+    const at = new Map<number, Skipped[]>();
+    if (focus) return at;
+    for (const s of skips) {
+      let i = -1;
+      verses.forEach((v, j) => {
+        if (number(v) < s.number) i = j;
+      });
+      if (i >= 0) at.set(i, [...(at.get(i) ?? []), s]);
+    }
+    return at;
+  });
+  const showNotes = $derived(!focus && settings.showNotes);
+
+  function toggleNotes(i: number) {
+    const next = new Set(opened);
+    if (next.has(i)) next.delete(i);
+    else next.add(i);
+    opened = next;
+  }
 
   function move(to: Place | null, dir: 'next' | 'prev') {
     if (!to) return;
@@ -137,21 +180,62 @@
         <span class="book">{books.find((b) => b.id === shown!.book)?.name}</span>
         {#if (books.find((b) => b.id === shown!.book)?.chapters ?? 1) > 1}<span class="number">{shown.chapter}</span>{/if}
       </h1>
+      {#if shown.chapter === 1 && !focus}
+        {@const b = books.find((x) => x.id === shown!.book)}
+        {#if b?.intro}
+          <p class="intro">{b.intro}{#if b.date}<span>{b.date}</span>{/if}</p>
+        {/if}
+      {/if}
       {#if translation && otherNote}<p class="other-note">{otherNote}</p>{/if}
       {#each verses as v, i (i)}
+        {#each artAt.get(i) ?? [] as a (a.n)}<ArtBlock art={a} />{/each}
         {#if v.heading && !focus}<h2 class="heading">{v.heading}</h2>{/if}
-        <p class="verse" class:title={v.label === '0'}>
-          {#if v.label !== '0'}<sup>{v.label}</sup>{/if}<span lang="en">{v.english}</span>
+        {@const set = lines(v.english, v.setting, showNotes)}
+        {@const poem = !!v.setting?.l?.length}
+        <div class="verse" class:title={v.label === '0'} class:gap={!focus && v.setting?.g && !v.heading} class:poem>
+          {#each set as line, li}
+            <p
+              class="line"
+              class:right={line.level === 7}
+              class:centre={line.level === 8}
+              style:padding-left={poem ? `${indent(line.level) * 1.4 + (poem ? 1.6 : 0)}em` : undefined}
+            >
+              {#if li === 0 && v.label !== '0'}<sup class="num">{v.label}</sup>{/if}<span lang="en"
+                >{#each line.pieces as piece}{#if 'text' in piece}{piece.text}{:else}<button
+                      class="fn"
+                      aria-label="Footnote {letter(piece.note)}"
+                      aria-expanded={opened.has(i)}
+                      onclick={() => toggleNotes(i)}>{letter(piece.note)}</button
+                    >{/if}{/each}</span
+              >
+            </p>
+          {/each}
+          {#if showNotes && opened.has(i) && v.setting?.n}
+            <ol class="notes" aria-label="Footnotes">
+              {#each v.setting.n as [, note], n}
+                <li><b>{letter(n)}</b> {note}</li>
+              {/each}
+            </ol>
+          {/if}
           {#if !focus && settings.showOriginal && v.original}
-            <span class="original" class:hebrew={direction(v.lang) === 'rtl'} lang={v.lang ?? undefined} dir={direction(v.lang)}>{v.original}</span>
+            <p class="original" class:hebrew={direction(v.lang) === 'rtl'} lang={v.lang ?? undefined} dir={direction(v.lang)}>{v.original}</p>
           {/if}
-          {#if translation && other.get(Number(v.label))}
-            <span class="other" lang={TRANSLATION_LANG[translation]}>
+          {#if translation && other.get(number(v))}
+            <p class="other" lang={TRANSLATION_LANG[translation]}>
               <b>{TRANSLATIONS[translation].short}</b>
-              {other.get(Number(v.label))}
-            </span>
+              {other.get(number(v))}
+            </p>
           {/if}
-        </p>
+        </div>
+        {#each skipAfter.get(i) ?? [] as sk (sk.number)}
+          <details class="skipped">
+            <summary>Verse {sk.number} is not in the oldest manuscripts, so the main text skips it.</summary>
+            {#if sk.text}
+              <p><sup class="num">{sk.number}</sup>{sk.text}</p>
+              <p class="source">{sk.source}</p>
+            {/if}
+          </details>
+        {/each}
       {/each}
     </article>
 
@@ -206,6 +290,24 @@
     font-weight: 400;
   }
 
+  .intro {
+    text-align: center;
+    max-width: 30em;
+    margin: calc(-1 * var(--space-4)) auto var(--space-6);
+    font-family: var(--reading);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--muted);
+  }
+  .intro span {
+    display: block;
+    font-family: var(--ui-font);
+    font-style: normal;
+    font-size: 0.8rem;
+    margin-top: var(--space-2);
+    opacity: 0.85;
+  }
+
   .heading {
     font-family: var(--heading-font), serif;
     font-size: 1rem;
@@ -222,11 +324,38 @@
     content-visibility: auto;
     contain-intrinsic-size: auto 4em;
   }
+  .verse.gap {
+    margin-top: calc(var(--space-5) * var(--spacing));
+  }
   .verse.title {
     font-style: italic;
     color: var(--muted);
   }
-  sup {
+  .line {
+    margin: 0;
+  }
+  .poem .line {
+    text-indent: -1.6em;
+  }
+  .poem .line:first-child .num {
+    display: inline-block;
+    width: 1.6em;
+    text-indent: 0;
+    text-align: right;
+    padding-right: 0.5em;
+    margin: 0;
+  }
+  .line.right {
+    text-align: right;
+    font-style: italic;
+    color: var(--muted);
+  }
+  .line.centre {
+    text-align: center;
+    font-style: italic;
+    color: var(--muted);
+  }
+  .num {
     color: var(--accent);
     font-family: var(--ui-font);
     font-size: 0.55em;
@@ -235,19 +364,80 @@
     vertical-align: 0.6em;
     line-height: 0;
   }
+  .fn {
+    font: 600 0.6em/1 Spectral, serif;
+    color: var(--accent);
+    background: none;
+    border: none;
+    padding: 0 0.15em;
+    margin: 0;
+    vertical-align: 0.7em;
+    cursor: pointer;
+    position: relative;
+  }
+  .fn::after {
+    content: '';
+    position: absolute;
+    inset: -14px -10px;
+  }
+  .notes {
+    list-style: none;
+    margin: var(--space-2) 0;
+    padding: 0 0 0 var(--space-3);
+    border-left: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    font-family: var(--ui-font);
+    font-size: 0.72em;
+    line-height: 1.5;
+    color: var(--muted);
+    animation: notes-open var(--dur-calm) var(--ease-out);
+  }
+  .notes b {
+    color: var(--accent);
+    margin-right: 0.3em;
+  }
+  @keyframes notes-open {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
   .original {
     display: block;
     font-family: 'Noto Serif Hebrew', 'Times New Roman', serif;
     font-size: 0.92em;
     line-height: 1.85;
     color: var(--muted);
-    margin-top: var(--space-1);
+    margin: var(--space-1) 0 0;
   }
   .original:not(.hebrew) {
     font-family: 'Times New Roman', serif;
   }
+  .skipped {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .skipped summary {
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .skipped p {
+    font-family: var(--reading);
+    font-size: 1.05rem;
+    color: var(--text);
+    margin: var(--space-2) 0 0;
+  }
+  .skipped .source {
+    font-family: var(--ui-font);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
   .other {
     display: block;
+    margin: var(--space-1) 0 0;
     font-size: 0.85em;
     color: var(--muted);
     margin-top: var(--space-1);
