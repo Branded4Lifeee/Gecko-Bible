@@ -17,9 +17,14 @@ every build and never edited by hand. Layout:
                               and printed links of the other writings {verse or -1: [[book, chapter, verse, end, loose]...]} under "l"
   mh/<book>.json, jfb/<book>.json   commentary by chapter: [[from verse, text]...]
   names/<book>.json           people and places named, by chapter: {verse: [name id...]}, "g" for guesses
-  names.json                  every person and place: [id, name, kind, summary, latitude, longitude]
+  names.json                  every person and place: [id, name, kind, summary, latitude, longitude,
+                              verses naming them, first verse naming them as a search id (below)]
   lex/<H|G><n>.json           lexicon in shards of 500 numbers: {strong: [lemma, translit, gloss, definition]}
   occ/<H|G><n>.json           verses using each word, same shards: {strong: ["book.chapter.verse"...]}
+  search/words.json           every English word of the main text, with how many verses use it
+  search/<ab>.json            verses using each word, by its first two letters: {word: [first id, gap, gap...]}
+                              where an id is book * 10^7 + chapter * 10^4 + verse number
+  dict/terms.json             dictionary entries: [[term, source, shard]...]; dict/<letter>.json: {"source|term": body}
   tr/<code>/<book>.json       another translation, by chapter: [[number, text], ...]
   kjv/<book>.json             the King James, kept apart so the server can hold it back in the UK
   manifest.json               counts and sizes, read by the site and checked by the tests
@@ -119,7 +124,10 @@ def export_study(db, out, books, sizes):
         put(f'names/{b}.json', names)
 
     sizes['names.json'] = write(out, 'names.json', [list(r) for r in db.execute(
-        'SELECT id, name, kind, summary, latitude, longitude FROM w.name ORDER BY id')])
+        'SELECT id, name, kind, summary, latitude, longitude, '
+        '(SELECT COUNT(*) FROM w.mention m WHERE m.name = n.id), '
+        '(SELECT MIN(book * 10000000 + chapter * 10000 + verse) FROM w.mention m WHERE m.name = n.id) '
+        'FROM w.name n ORDER BY id')])
 
     lex = {}
     for strong, lemma, translit, gloss, definition in db.execute(
@@ -140,6 +148,54 @@ def export_study(db, out, books, sizes):
             occ.setdefault(k, {}).setdefault(strong, []).append(f'{b}.{c}.{v}')
     for k, v in occ.items():
         put(f'occ/{k}.json', v)
+
+
+WORD = re.compile(r"[a-z]+")
+
+
+def search_key(word):
+    k = word[:2]
+    return k if re.fullmatch(r'[a-z]{1,2}', k) else '_'
+
+
+def export_search(db, out, sizes):
+    """A word index of the main text, so search needs no server."""
+    postings = {}
+    for b, c, label, english in db.execute('SELECT book, chapter, label, english FROM v ORDER BY book, chapter, ord'):
+        m = re.match(r'\d+', label)
+        if not m:
+            continue
+        vid = b * 10**7 + c * 10**4 + int(m.group())
+        for w in set(WORD.findall(english.lower())):
+            postings.setdefault(w, []).append(vid)
+    shards = {}
+    counts = {}
+    for w, ids in postings.items():
+        ids = sorted(set(ids))
+        counts[w] = len(ids)
+        enc = [ids[0]] + [ids[i] - ids[i - 1] for i in range(1, len(ids))]
+        shards.setdefault(search_key(w), {})[w] = enc
+    sizes['search/words.json'] = write(out, 'search/words.json', counts)
+    for k, v in shards.items():
+        sizes[f'search/{k}.json'] = write(out, f'search/{k}.json', v)
+
+    terms = []
+    bodies = {}
+    for source, table in (('Easton', 'main.dictionary'), ('Smith', 's.smith')):
+        for term, body in db.execute(f'SELECT term, body FROM {table} ORDER BY term COLLATE NOCASE'):
+            first = term[:1].lower()
+            k = first if first.isalpha() and first.isascii() else '_'
+            shard = bodies.setdefault(k, {})
+            key = f'{source}|{term}'
+            if key in shard:  # the same heading twice: keep both articles under it
+                shard[key] += '\n\n' + body
+            else:
+                shard[key] = body
+                terms.append([term, source, k])
+    terms.sort(key=lambda t: (t[0].lower(), t[1]))
+    sizes['dict/terms.json'] = write(out, 'dict/terms.json', terms)
+    for k, v in bodies.items():
+        sizes[f'dict/{k}.json'] = write(out, f'dict/{k}.json', v)
 
 
 def main():
@@ -244,6 +300,7 @@ def main():
 
         write(out, 'books.json', books)
         export_study(db, out, books, sizes)
+        export_search(db, out, sizes)
         by_name = {b['name'].lower(): b for b in books}
         by_code = {b['code']: b for b in books}
 
