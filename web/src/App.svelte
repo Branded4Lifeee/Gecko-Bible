@@ -13,17 +13,6 @@
   import Today from './lib/Today.svelte';
   import Plans from './lib/Plans.svelte';
   import Guide from './lib/Guide.svelte';
-  import Prayer from './lib/Prayer.svelte';
-  import Feasts from './lib/Feasts.svelte';
-  import DailyLight from './lib/DailyLight.svelte';
-  import About from './lib/About.svelte';
-  import Paths from './lib/Paths.svelte';
-  import Memory from './lib/Memory.svelte';
-  import Connections from './lib/visual/Connections.svelte';
-  import Glance from './lib/visual/Glance.svelte';
-  import Maps from './lib/visual/Maps.svelte';
-  import Timeline from './lib/visual/Timeline.svelte';
-  import Charts from './lib/visual/Charts.svelte';
   import { pwa, applyUpdate } from './lib/pwa.svelte';
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
@@ -204,6 +193,7 @@
 
 <Aurora base={t.base} glow={t.glow} />
 
+<a class="skip" href="#main">Skip to the page</a>
 <header class="bar">
   <span class="mark" class:saving={status.state === 'saving'} title={status.state === 'failed' ? 'Not saved' : 'Saved on this device'}>
     <img src={at('brand/mark.webp')} alt="" width="34" height="34" />
@@ -219,7 +209,7 @@
   <button class="aa" onclick={() => (display = true)} aria-label="Reading display" aria-haspopup="dialog">Aa</button>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   {#if failed}
     <p class="failed">The books could not be loaded. Check the connection and reload the page.</p>
   {:else if books.length}
@@ -241,27 +231,27 @@
         {held}
       />
     {:else if view === 'prayer'}
-      <Prayer {books} go={(p) => go(p, 'pick')} openFeasts={() => show('feasts')} />
+      {#await import('./lib/Prayer.svelte') then { default: Prayer }}<Prayer {books} go={(p) => go(p, 'pick')} openFeasts={() => show('feasts')} />{/await}
     {:else if view === 'timeline'}
-      <Timeline {books} go={(p) => go(p, 'pick')} />
+      {#await import('./lib/visual/Timeline.svelte') then { default: Timeline }}<Timeline {books} go={(p) => go(p, 'pick')} />{/await}
     {:else if view === 'maps'}
-      <Maps {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('maps', k)} />
+      {#await import('./lib/visual/Maps.svelte') then { default: Maps }}<Maps {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('maps', k)} />{/await}
     {:else if view === 'charts'}
-      <Charts {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('charts', k)} />
+      {#await import('./lib/visual/Charts.svelte') then { default: Charts }}<Charts {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('charts', k)} />{/await}
     {:else if view === 'connections'}
-      <Connections {books} go={(p) => go(p, 'pick')} />
+      {#await import('./lib/visual/Connections.svelte') then { default: Connections }}<Connections {books} go={(p) => go(p, 'pick')} />{/await}
     {:else if view === 'glance'}
-      <Glance {books} go={(p) => go(p, 'pick')} />
+      {#await import('./lib/visual/Glance.svelte') then { default: Glance }}<Glance {books} go={(p) => go(p, 'pick')} />{/await}
     {:else if view === 'memory'}
-      <Memory {books} go={(p) => go(p, 'pick')} />
+      {#await import('./lib/Memory.svelte') then { default: Memory }}<Memory {books} go={(p) => go(p, 'pick')} />{/await}
     {:else if view === 'paths'}
-      <Paths {books} go={(p) => go(p, 'pick')} opened={pathRoute.id} step={pathRoute.step} onopen={openPath} />
+      {#await import('./lib/Paths.svelte') then { default: Paths }}<Paths {books} go={(p) => go(p, 'pick')} opened={pathRoute.id} step={pathRoute.step} onopen={openPath} />{/await}
     {:else if view === 'feasts'}
-      <Feasts {books} go={(p) => go(p, 'pick')} />
+      {#await import('./lib/Feasts.svelte') then { default: Feasts }}<Feasts {books} go={(p) => go(p, 'pick')} />{/await}
     {:else if view === 'about' || view === 'privacy'}
-      <About page={view} open={(p) => show(p)} />
+      {#await import('./lib/About.svelte') then { default: About }}<About page={view} open={(p) => show(p)} />{/await}
     {:else if view === 'light' && !held.includes('kjv')}
-      <DailyLight go={(p) => go(p, 'pick')} />
+      {#await import('./lib/DailyLight.svelte') then { default: DailyLight }}<DailyLight go={(p) => go(p, 'pick')} />{/await}
     {:else if view === 'guide'}
       <Guide {books} go={(p) => go(p, 'pick')} {country} />
     {:else if view === 'plans'}
@@ -307,6 +297,21 @@
 <DisplaySheet bind:open={display} {held} />
 
 <style>
+  .skip {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--base);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+  .skip:focus { transform: none; }
+  main:focus { outline: none; }
   .update {
     position: fixed;
     left: 50%;
