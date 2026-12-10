@@ -23,7 +23,13 @@
   import { addStudy, items as loadItems } from './user/store';
   import { autoFileName, autoFileSupported, chooseAutoFile, autoFileState, stopAutoFile } from './user/autofile.svelte';
 
-  let { books, go, incoming = '' }: { books: Book[]; go: (p: Place) => void; incoming?: string } = $props();
+  let {
+    books,
+    go,
+    incoming = '',
+    openMemory,
+    openPaths,
+  }: { books: Book[]; go: (p: Place) => void; incoming?: string; openMemory?: () => void; openPaths?: () => void } = $props();
 
   type Row = Awaited<ReturnType<typeof allMarks>>[number];
   let marks: Row[] = $state([]);
@@ -208,6 +214,11 @@
       {/if}
     </p>
   </section>
+
+  <nav class="more" aria-label="Your study">
+    {#if openMemory}<button onclick={openMemory}><strong>Learn by heart</strong><span>Verses you are learning, and practice</span></button>{/if}
+    {#if openPaths}<button onclick={openPaths}><strong>Study paths</strong><span>Your progress and answers</span></button>{/if}
+  </nav>
 
   <section aria-labelledby="backup-title">
     <h2 id="backup-title">Backups</h2>
@@ -576,5 +587,28 @@
     line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .more {
+    display: grid;
+    margin: var(--space-4) 0;
+  }
+  .more button {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-3) 0;
+    border: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .more strong {
+    font-family: Spectral, serif;
+    font-size: 1.1rem;
+  }
+  .more span {
+    color: var(--muted);
   }
 </style>

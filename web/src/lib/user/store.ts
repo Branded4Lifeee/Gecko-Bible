@@ -441,3 +441,24 @@ export async function startedPaths(): Promise<string[]> {
   const rows = await (await db()).getAll('steps');
   return [...new Set(rows.map((r) => r.path))];
 }
+
+export interface MemoryRow {
+  book: number;
+  chapter: number;
+  verse: number;
+  box: number;
+  due: number;
+}
+
+/** Every verse being learned, soonest due first. */
+export async function memories(): Promise<MemoryRow[]> {
+  const rows = await (await db()).getAll('memory');
+  return rows.sort((a, b) => a.due - b.due || a.book - b.book || a.chapter - b.chapter || a.verse - b.verse);
+}
+
+/** Moves a verse on after practice: further away when it was known, else back to the start. */
+export async function practised(m: MemoryRow, knew: boolean, now = new Date()) {
+  const box = knew ? Math.min(m.box + 1, MEMORY_GAPS.length - 1) : 0;
+  await (await db()).put('memory', { book: m.book, chapter: m.chapter, verse: m.verse, box, due: dayNumber(now) + MEMORY_GAPS[box] });
+  changed('memory');
+}

@@ -17,6 +17,7 @@
   import Feasts from './lib/Feasts.svelte';
   import DailyLight from './lib/DailyLight.svelte';
   import Paths from './lib/Paths.svelte';
+  import Memory from './lib/Memory.svelte';
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
   import { startAutoFile } from './lib/user/autofile.svelte';
@@ -34,10 +35,10 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths';
+  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory';
   function viewAt(path: string): View {
     const p = local(path);
-    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths'] as const) if (p.startsWith(`/${v}`)) return v;
+    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory'] as const) if (p.startsWith(`/${v}`)) return v;
     return 'today';
   }
   const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
@@ -48,7 +49,7 @@
     return { id: m ? decodeURIComponent(m[1]) : null, step: m?.[2] ? Number(m[2]) - 1 : null };
   };
   let pathRoute = $state(pathAt(location.pathname));
-  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths' };
+  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart' };
   const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
@@ -189,7 +190,7 @@
     <p class="failed">The books could not be loaded. Check the connection and reload the page.</p>
   {:else if books.length}
     {#if view === 'mine'}
-      <Mine {books} go={(p) => go(p, 'pick')} {incoming} />
+      <Mine {books} go={(p) => go(p, 'pick')} {incoming} openMemory={() => show('memory')} openPaths={() => openPath(null)} />
     {:else if view === 'today'}
       <Today
         {books}
@@ -202,10 +203,13 @@
         openFeasts={() => show('feasts')}
         openLight={() => show('light')}
         openPath={(id, step) => openPath(id, step ?? null)}
+        openMemory={() => show('memory')}
         {held}
       />
     {:else if view === 'prayer'}
       <Prayer {books} go={(p) => go(p, 'pick')} openFeasts={() => show('feasts')} />
+    {:else if view === 'memory'}
+      <Memory {books} go={(p) => go(p, 'pick')} />
     {:else if view === 'paths'}
       <Paths {books} go={(p) => go(p, 'pick')} opened={pathRoute.id} step={pathRoute.step} onopen={openPath} />
     {:else if view === 'feasts'}
@@ -225,7 +229,7 @@
 </main>
 
 <nav class="dock" aria-label="Sections">
-  <button class:on={view === 'today' || view === 'plans' || view === 'guide' || view === 'prayer' || view === 'feasts' || view === 'light' || view === 'paths'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
+  <button class:on={view === 'today' || view === 'plans' || view === 'guide' || view === 'prayer' || view === 'feasts' || view === 'light' || view === 'paths' || view === 'memory'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
     <span aria-hidden="true">☼</span>Today
   </button>
   <button class:on={view === 'read'} aria-current={view === 'read' ? 'page' : undefined} onclick={() => show('read')}>
