@@ -14,6 +14,8 @@ export interface Book {
   to: number | null;
 }
 
+import type { Setting } from './layout';
+
 export type Lang = 'he' | 'arc' | 'el' | null;
 
 export interface Verse {
@@ -22,9 +24,21 @@ export interface Verse {
   english: string;
   original: string | null;
   lang: Lang;
+  setting: Setting | null;
 }
 
-type RawVerse = [string, string | null, string, string | null, Lang];
+type RawVerse = [string, string | null, string, string | null, Lang, Setting | null];
+
+export interface Engraving {
+  n: number;
+  title: string;
+  passage: string;
+  book: number;
+  chapter: number;
+  from: number;
+  to: number;
+  image: string;
+}
 
 export interface Manifest {
   books: number;
@@ -70,9 +84,38 @@ export const manifest = () => load<Manifest>('manifest.json');
 
 export async function chapter(book: number, chapter: number): Promise<Verse[]> {
   const all = await load<RawVerse[][]>(`text/${book}.json`);
-  return (all[chapter - 1] ?? []).map(([label, heading, english, original, lang]) => ({
-    label, heading, english, original, lang,
+  return (all[chapter - 1] ?? []).map(([label, heading, english, original, lang, setting]) => ({
+    label, heading, english, original, lang, setting: setting ?? null,
   }));
+}
+
+export async function engravings(book: number, chapter: number): Promise<Engraving[]> {
+  const all = await load<Engraving[]>('art.json');
+  return all.filter((a) => a.book === book && a.chapter === chapter);
+}
+
+export interface Skipped {
+  number: number;
+  text: string | null;
+  source: string;
+}
+
+/**
+ * Verse numbers the main text skips in a chapter (oldest manuscripts lack
+ * them), read from the King James where it is offered, or else from Murdock's
+ * English of the Peshitta. As omittedText in lib/data/bible_repository.dart.
+ */
+export async function skipped(book: number, chapter: number, kjvHeld: boolean): Promise<Skipped[]> {
+  const all = await load<Record<string, Record<string, Record<string, string | null>>>>('omitted.json');
+  const here = all[book]?.[chapter];
+  if (!here) return [];
+  const kjv = kjvHeld ? new Map<number, string>() : await translated('kjv', book, chapter).catch(() => new Map<number, string>());
+  return Object.entries(here).map(([n, peshitta]) => {
+    const number = Number(n);
+    const k = kjv.get(number)?.trim();
+    if (k) return { number, text: k, source: 'King James Version' };
+    return { number, text: peshitta, source: 'Murdock’s English of the Peshitta' };
+  });
 }
 
 /** Another translation of a chapter, by verse number. Empty where it lacks the book or chapter. */

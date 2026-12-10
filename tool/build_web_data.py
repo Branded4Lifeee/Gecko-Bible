@@ -7,7 +7,11 @@ out_dir defaults to web/public/data. The files are made again from assets/ on
 every build and never edited by hand. Layout:
 
   books.json                  every book (232) with its chapter count and guide
-  text/<book>.json            the main text, by chapter: [label, heading, english, original, lang]
+  text/<book>.json            the main text, by chapter: [label, heading, english, original, lang, setting]
+                              setting is null or {g: 1 (room above), l: [[start, level]...], n: [[at, note]...]}
+  art.json                    Doré's engravings with their place (from lib/art/art_content.dart)
+  art/<thumb|hero>/<n>.webp   the engravings themselves (copied from assets/art)
+  omitted.json                verses the main text skips: {book: {chapter: {verse: peshitta english}}}
   tr/<code>/<book>.json       another translation, by chapter: [[number, text], ...]
   kjv/<book>.json             the King James, kept apart so the server can hold it back in the UK
   manifest.json               counts and sizes, read by the site and checked by the tests
@@ -18,6 +22,7 @@ Files are plain JSON; Cloudflare compresses them on the way out.
 import gzip
 import json
 import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -60,6 +65,8 @@ def main():
         db.execute('ATTACH DATABASE ? AS w', (unpack('writings.db.gz', tmp),))
         db.execute('ATTACH DATABASE ? AS g', (unpack('greek_apocrypha.db.gz', tmp),))
         db.execute('ATTACH DATABASE ? AS t', (unpack('translations.db.gz', tmp),))
+        db.execute('ATTACH DATABASE ? AS l', (unpack('layout.db.gz', tmp),))
+        db.execute('ATTACH DATABASE ? AS p', (unpack('peshitta.db.gz', tmp),))
 
         # As lib/data/merge_writings.dart: the writings database carries the
         # extra books and newer copies of a few main ones.
@@ -94,6 +101,20 @@ def main():
                 for c, o, text in db.execute(
                     'SELECT chapter, ord, original FROM g.greek WHERE book = ?', (book['id'],))
             }
+            settings = {}
+            for c, o, gap, lines in db.execute(
+                'SELECT chapter, ord, gap, lines FROM l.layout WHERE book = ?', (book['id'],)
+            ):
+                s_ = settings.setdefault((c, o), {})
+                if gap:
+                    s_['g'] = 1
+                if lines:
+                    s_['l'] = [[int(a), int(b)] for a, b in (x.split(':') for x in lines.split(','))]
+            for c, o, at, text in db.execute(
+                'SELECT chapter, ord, at, text FROM l.note WHERE book = ? ORDER BY chapter, ord, n',
+                (book['id'],)
+            ):
+                settings.setdefault((c, o), {}).setdefault('n', []).append([at, text])
             chapters = [[] for _ in range(book['chapters'])]
             for c, o, label, heading, english, original, lang in db.execute(
                 'SELECT chapter, ord, label, heading, english, original, lang FROM v '
@@ -101,7 +122,8 @@ def main():
             ):
                 if original is None and (c, o) in greek:
                     original, lang = greek[(c, o)], 'el'
-                chapters[c - 1].append([label, heading, english, original, LANGUAGES.get(lang)])
+                chapters[c - 1].append(
+                    [label, heading, english, original, LANGUAGES.get(lang), settings.get((c, o)) or None])
                 verse_count += 1
             sizes[f"text/{book['id']}.json"] = write(out, f"text/{book['id']}.json", chapters)
 
@@ -131,6 +153,43 @@ def main():
             translations[code] = {'books': have, 'held': code in HELD}
 
         write(out, 'books.json', books)
+        by_name = {b['name'].lower(): b for b in books}
+        by_code = {b['code']: b for b in books}
+
+        # Doré's engravings, as placed in the app.
+        dart = open(os.path.join(ROOT, 'lib', 'art', 'art_content.dart'), encoding='utf-8').read()
+        heroes = {int(n) for n in re.search(r'heroNumbers = \{([^}]*)\}', dart).group(1).replace('/', ' ').split(',') if n.strip()}
+        art = []
+        for n, title, passage in re.findall(r"Engraving\((\d+), '((?:[^'\\]|\\.)*)', '([^']*)'\)", dart):
+            m = re.fullmatch(r'(.+?) (\d+):(\d+)(?:-(\d+))?', passage)
+            b = by_name.get(m.group(1).lower()) if m else None
+            if not b:
+                raise SystemExit(f'engraving {n}: no book for {passage!r}')
+            key = f'{int(n):03d}'
+            size = 'hero' if int(n) in heroes else 'thumb'
+            dst = os.path.join(out, 'art', size, f'{key}.webp')
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(os.path.join(ASSETS, 'art', size, f'{key}.webp'), dst)
+            sizes[f'art/{size}/{key}.webp'] = os.path.getsize(dst)
+            art.append({'n': int(n), 'title': title.replace("\\'", "'"), 'passage': passage, 'book': b['id'],
+                        'chapter': int(m.group(2)), 'from': int(m.group(3)),
+                        'to': int(m.group(4) or m.group(3)), 'image': f'art/{size}/{key}.webp'})
+        if len(art) != 100:
+            raise SystemExit(f'expected 100 engravings, found {len(art)}')
+        sizes['art.json'] = write(out, 'art.json', art)
+
+        # Verses the main text skips (lib/data/omitted_verses.dart), with
+        # Murdock's English of the Peshitta for where the King James is held back.
+        dart = open(os.path.join(ROOT, 'lib', 'data', 'omitted_verses.dart'), encoding='utf-8').read()
+        omitted = {}
+        for code, body in re.findall(r"'([0-9A-Z]+)': \{(.*?)\n  \}", dart, re.S):
+            b = by_code[code]
+            for chapter, nums in re.findall(r'(\d+): \[([^\]]*)\]', body):
+                for v in (int(x) for x in nums.split(',') if x.strip()):
+                    row = db.execute('SELECT english FROM p.verse WHERE book = ? AND chapter = ? AND verse = ?',
+                                     (b['id'], int(chapter), v)).fetchone()
+                    omitted.setdefault(str(b['id']), {}).setdefault(chapter, {})[str(v)] = (row[0] if row else None) or None
+        sizes['omitted.json'] = write(out, 'omitted.json', omitted)
         manifest = {
             'books': len(books),
             'verses': verse_count,

@@ -13,6 +13,8 @@ interface Stored {
   lineSpacing: number;
   font: 'classic' | 'clear';
   showOriginal: boolean;
+  showArt: boolean;
+  showNotes: boolean;
   translation: string | null;
   focus: boolean;
   place: Place;
@@ -29,6 +31,8 @@ const defaults: Stored = {
   lineSpacing: 1,
   font: 'classic',
   showOriginal: true,
+  showArt: true,
+  showNotes: true,
   translation: null,
   focus: false,
   place: { book: 1, chapter: 1 },
