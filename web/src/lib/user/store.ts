@@ -8,7 +8,7 @@
 // and `snapshots`, the last few automatic backups.
 
 import { msg } from '../i18n/msg';
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb';
 import {
   readBackup,
   writeBackup,
@@ -23,6 +23,7 @@ import {
 } from './backup';
 
 import type { Study } from './share';
+import { sameWork } from './merge';
 
 export type { Mark, OwnPlan, Sermon, Prayer };
 
@@ -193,23 +194,31 @@ export async function setValue(key: string, value: unknown) {
   changed('kv');
 }
 
+/** Saves a value that is not part of the reader's work (sync's own notes), without telling anyone. */
+export async function setQuiet(key: string, value: unknown) {
+  await (await db()).put('kv', value, key);
+}
+
 // Backups.
 
-/** Everything here, as the app's backup file. */
-export async function makeBackup(): Promise<string> {
-  const d = await db();
+type AnyTx = IDBPTransaction<Schema, ('marks' | 'read' | 'lists' | 'items' | 'memory' | 'steps' | 'kv')[], IDBTransactionMode>;
+const BACKUP_STORES = ['marks', 'read', 'lists', 'items', 'memory', 'steps', 'kv'] as const;
+
+/** Everything in [tx]'s stores, as backup data. */
+async function collect(tx: AnyTx): Promise<BackupData> {
+  const kvStore = tx.objectStore('kv');
   const [marks, read, listRows, itemRows, memory, steps, kvKeys] = await Promise.all([
-    d.getAll('marks'),
-    d.getAll('read'),
-    d.getAll('lists'),
-    d.getAll('items'),
-    d.getAll('memory'),
-    d.getAll('steps'),
-    d.getAllKeys('kv'),
+    tx.objectStore('marks').getAll(),
+    tx.objectStore('read').getAll(),
+    tx.objectStore('lists').getAll(),
+    tx.objectStore('items').getAll(),
+    tx.objectStore('memory').getAll(),
+    tx.objectStore('steps').getAll(),
+    kvStore.getAllKeys(),
   ]);
   const plans: Record<string, number[]> = {};
-  for (const k of kvKeys) if (k.startsWith('plan.')) plans[k.slice(5)] = ((await d.get('kv', k)) as number[]) ?? [];
-  const data: BackupData = {
+  for (const k of kvKeys) if (k.startsWith('plan.')) plans[k.slice(5)] = ((await kvStore.get(k)) as number[]) ?? [];
+  return {
     marks: marks.map((m) => ({ book: m.book, chapter: m.chapter, verse: m.verse, mark: { highlight: m.highlight, bookmarked: m.bookmarked, note: m.note, folder: m.folder } })),
     read: read.map((r) => [r.book, r.chapter, r.at]),
     lists: listRows
@@ -226,14 +235,102 @@ export async function makeBackup(): Promise<string> {
       .map((m) => [m.book, m.chapter, m.verse, m.box, m.due]),
     steps: steps.sort((a, b) => a.path.localeCompare(b.path) || a.step - b.step).map((s) => [s.path, s.step, s.done, s.answer]),
     plans,
-    ownPlans: ((await d.get('kv', 'ownPlans')) as OwnPlan[] | undefined) ?? [],
-    following: ((await d.get('kv', 'following')) as string[] | undefined) ?? [],
-    activePlan: ((await d.get('kv', 'activePlan')) as string | undefined) ?? null,
-    vocab: ((await d.get('kv', 'vocabCards')) as string | undefined) ?? '',
-    sermons: ((await d.get('kv', 'sermons')) as Sermon[] | undefined) ?? [],
-    prayers: ((await d.get('kv', 'prayers')) as Prayer[] | undefined) ?? [],
+    ownPlans: ((await kvStore.get('ownPlans')) as OwnPlan[] | undefined) ?? [],
+    following: ((await kvStore.get('following')) as string[] | undefined) ?? [],
+    activePlan: ((await kvStore.get('activePlan')) as string | undefined) ?? null,
+    vocab: ((await kvStore.get('vocabCards')) as string | undefined) ?? '',
+    sermons: ((await kvStore.get('sermons')) as Sermon[] | undefined) ?? [],
+    prayers: ((await kvStore.get('prayers')) as Prayer[] | undefined) ?? [],
   };
+}
+
+/** Everything here, as the app's backup file. */
+export async function makeBackup(): Promise<string> {
+  const tx = (await db()).transaction([...BACKUP_STORES], 'readonly');
+  const data = await collect(tx);
+  await tx.done;
   return writeBackup(data);
+}
+
+/**
+ * For sync: replaces what is here with [merged], but only if nothing changed
+ * since [expected] was read (checked in the same transaction, so a change made
+ * while the network was busy is never overwritten). Saves [base] as the copy
+ * this device and the server now agree on. Returns false, changing nothing,
+ * when something changed meanwhile.
+ */
+export async function applySynced(expected: string, merged: BackupData, base: string): Promise<boolean> {
+  const d = await db();
+  const tx = d.transaction([...BACKUP_STORES], 'readwrite');
+  const here = await collect(tx);
+  if (writeBackup(here) !== expected) {
+    await tx.done;
+    return false;
+  }
+  const changes = !sameWork(here, merged);
+  if (changes) {
+    const now = Date.now();
+    const verse = (b: number, c: number, v: number) => `${b}.${c}.${v}`;
+    // Marks: unchanged ones keep their time.
+    const marks = tx.objectStore('marks');
+    const want = new Map(merged.marks.filter((m) => !empty(m.mark)).map((m) => [verse(m.book, m.chapter, m.verse), m]));
+    for (const row of await marks.getAll()) {
+      const w = want.get(verse(row.book, row.chapter, row.verse));
+      if (!w) await marks.delete([row.book, row.chapter, row.verse]);
+      else {
+        const same = w.mark.highlight === row.highlight && w.mark.bookmarked === row.bookmarked && w.mark.note === row.note && w.mark.folder === row.folder;
+        if (!same) await marks.put({ ...w.mark, book: w.book, chapter: w.chapter, verse: w.verse, at: now });
+        want.delete(verse(row.book, row.chapter, row.verse));
+      }
+    }
+    for (const w of want.values()) await marks.put({ ...w.mark, book: w.book, chapter: w.chapter, verse: w.verse, at: now });
+
+    const read = tx.objectStore('read');
+    await read.clear();
+    for (const [book, chapter, at] of merged.read) await read.put({ book, chapter, at });
+
+    // Lists keep their number when their name stays, so their order here stays.
+    const listStore = tx.objectStore('lists');
+    const itemStore = tx.objectStore('items');
+    const existing = (await listStore.getAll()).sort((a, b) => a.id! - b.id!);
+    const ids = new Map<string, number>();
+    for (const l of existing) {
+      if (!ids.has(l.name) && merged.lists.some((m) => m.name === l.name)) ids.set(l.name, l.id!);
+      else await listStore.delete(l.id!);
+    }
+    await itemStore.clear();
+    for (const l of merged.lists) {
+      const id = ids.get(l.name) ?? ((await listStore.add({ name: l.name })) as number);
+      ids.set(l.name, id);
+      let pos = 0;
+      for (const [book, chapter, v] of l.items) {
+        if (!(await itemStore.get([id, book, chapter, v]))) await itemStore.put({ list: id, pos: pos++, book, chapter, verse: v });
+      }
+    }
+
+    const memory = tx.objectStore('memory');
+    await memory.clear();
+    for (const [book, chapter, v, box, due] of merged.memory) await memory.put({ book, chapter, verse: v, box, due });
+    const steps = tx.objectStore('steps');
+    await steps.clear();
+    for (const [path, step, done, answer] of merged.steps) await steps.put({ path, step, done, answer });
+
+    const kv = tx.objectStore('kv');
+    for (const k of await kv.getAllKeys()) if (k.startsWith('plan.') && !(k.slice(5) in merged.plans)) await kv.put([], k);
+    for (const [k, days] of Object.entries(merged.plans)) await kv.put(days, `plan.${k}`);
+    await kv.put(merged.ownPlans, 'ownPlans');
+    await kv.put(merged.following, 'following');
+    if (merged.activePlan) await kv.put(merged.activePlan, 'activePlan');
+    else await kv.delete('activePlan');
+    if (merged.vocab) await kv.put(merged.vocab, 'vocabCards');
+    else await kv.delete('vocabCards');
+    await kv.put(merged.sermons ?? [], 'sermons');
+    await kv.put(merged.prayers ?? [], 'prayers');
+  }
+  await tx.objectStore('kv').put(base, 'sync.base');
+  await tx.done;
+  if (changes) changed('all');
+  return true;
 }
 
 export interface Restored {

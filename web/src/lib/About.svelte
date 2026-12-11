@@ -21,14 +21,25 @@
   {#if page === 'privacy'}
     <article>
       <h1>Privacy</h1>
-      <p class="lead">Branded 4 Life Study Bible has no account, no ads and no tracking. Nothing about you is collected. Your notes, highlights, searches and anything you type in the Guide are never sent anywhere.</p>
+      <p class="lead">Branded 4 Life Study Bible has no account, no ads and no tracking. Nothing about you is collected. Your notes, highlights, searches and anything you type in the Guide are never sent anywhere, unless you turn on sync, and then only in a locked form that nobody else can read.</p>
 
       <h2>What stays in your browser</h2>
       <ul>
-        <li>Your notes, highlights, bookmarks, lists, reading plans, study answers, verses you are learning and settings are kept in this browser on this device, and nowhere else.</li>
+        <li>Your notes, highlights, bookmarks, lists, reading plans, study answers, verses you are learning and settings are kept in this browser on this device. Unless you turn on sync, they are kept nowhere else.</li>
         <li>What you type in the Guide is not saved at all.</li>
         <li>A backup file is made only when you ask for one, and it goes where you put it. It is the same kind of file as the Android app's, so either can open it.</li>
         <li>A study someone sends you is read in your browser. Opening one sends nothing back.</li>
+      </ul>
+
+      <h2>Sync between devices</h2>
+      <p>Sync is off unless you turn it on, on the Yours page. When it is on:</p>
+      <ul>
+        <li>Your device makes a random sync code. Your other devices join by typing that code or opening a link that holds it. There is no account, name or email.</li>
+        <li>Before anything leaves your device, it is locked (encrypted with AES-256) with a key made from the code. The key never leaves your devices, so this site's server cannot read your notes, and neither can Cloudflare or anyone else who gets hold of the stored copy.</li>
+        <li>The server keeps the locked copy, and earlier locked copies for a while so a mistake can be undone. It also keeps a check value made from the code, so that only devices with the code can change or delete the copy. It does not record which devices use it or where they are.</li>
+        <li>What is synced: notes, highlights, bookmarks, folders, reading lists, chapters read, reading plans and your progress, study answers, verses you are learning, word cards, sermon notes and the prayer journal. Settings such as the look and text size stay on each device.</li>
+        <li>Anyone who has your sync code can see and change your synced notes, so keep it private. If the code is lost, nobody can unlock the copy, including us.</li>
+        <li>To stop, choose Turn off sync on the Yours page. Turning it off on every device deletes the copy and every earlier copy from the server straight away. Your notes stay on each device.</li>
       </ul>
 
       <h2>What the site fetches</h2>
@@ -50,7 +61,7 @@
 
       <h2>Questions</h2>
       <p>Open an issue on <a href="https://github.com/GhostKrampus/Gecko-Bible/issues" rel="noopener">GitHub</a>. Issues are public, so leave private details out.</p>
-      <p class="quiet">Last changed December 11, 2026.</p>
+      <p class="quiet">Last changed December 11, 2026, to describe sync between devices.</p>
     </article>
   {:else}
     <article>

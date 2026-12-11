@@ -2,6 +2,7 @@
   import { t, msg, lang, locale } from './i18n/index.svelte';
   import LanguagePicker from './i18n/LanguagePicker.svelte';
   import Reminder from './Reminder.svelte';
+  import SyncPanel from './SyncPanel.svelte';
   import { pwa, install, packFiles, packKept, downloadPack } from './pwa.svelte';
   // What the reader has made, and keeping it safe: backups in the Android
   // app's format, automatic snapshots, and asking the browser to keep it all.
@@ -31,10 +32,11 @@
     books,
     go,
     incoming = '',
+    syncCode = '',
     openMemory,
     openPaths,
     openView,
-  }: { books: Book[]; go: (p: Place) => void; incoming?: string; openMemory?: () => void; openPaths?: () => void; openView?: (v: 'glance' | 'connections' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy') => void } = $props();
+  }: { books: Book[]; go: (p: Place) => void; incoming?: string; syncCode?: string; openMemory?: () => void; openPaths?: () => void; openView?: (v: 'glance' | 'connections' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy') => void } = $props();
 
   type Row = Awaited<ReturnType<typeof allMarks>>[number];
   let marks: Row[] = $state([]);
@@ -291,6 +293,8 @@
       {/if}
     {/if}
   </section>
+
+  <SyncPanel joinCode={syncCode} />
 
   <section aria-labelledby="backup-title">
     <h2 id="backup-title">{t('Backups')}</h2>

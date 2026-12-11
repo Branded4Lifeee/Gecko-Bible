@@ -21,6 +21,7 @@
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
   import { startAutoFile } from './lib/user/autofile.svelte';
+  import { startSync } from './lib/user/sync.svelte';
   import { t as tr, msg } from './lib/i18n/index.svelte';
 
   persistSettings();
@@ -36,7 +37,9 @@
   // A study sent as a link: /mine#gecko-study:... (or any address with that hash).
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
-  if (incoming) history.replaceState(null, '', at('mine'));
+  // A sync link from another device: /mine#sync=CODE. The code stays after #, so it is never sent to the server.
+  const syncCode = sent.startsWith('sync=') ? sent.slice(5) : '';
+  if (incoming || syncCode) history.replaceState(null, '', at('mine'));
   type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy' | 'study' | 'kinds' | 'compare' | 'retold' | 'variants' | 'quotes' | 'guides' | 'topics' | 'dictionary' | 'articles' | 'connect' | 'learn' | 'aramaic' | 'library' | 'shelf' | 'stories' | 'prayerbook' | 'group' | 'sermons' | 'journal' | 'recap' | 'notebook' | 'radio';
   function viewAt(path: string): View {
     const p = local(path);
@@ -44,7 +47,7 @@
     return 'today';
   }
   const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
-  let view: View = $state(incoming ? 'mine' : viewAt(location.pathname));
+  let view: View = $state(incoming || syncCode ? 'mine' : viewAt(location.pathname));
   let planKey: string | null = $state(planAt(location.pathname));
   const pathAt = (path: string) => {
     const m = /^\/paths\/([^/]+)(?:\/(\d+))?/.exec(local(path));
@@ -74,6 +77,7 @@
   // A copy of everything once a day, kept in the browser (see Yours).
   void snapshot().catch(() => {});
   void startAutoFile();
+  void startSync().catch(() => {});
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) void snapshot().catch(() => {});
   });
@@ -231,7 +235,7 @@
     </div>
   {:else if books.length}
     {#if view === 'mine'}
-      <Mine {books} go={(p) => go(p, 'pick')} {incoming} openMemory={() => show('memory')} openPaths={() => openPath(null)} openView={(v) => show(v)} />
+      <Mine {books} go={(p) => go(p, 'pick')} {incoming} {syncCode} openMemory={() => show('memory')} openPaths={() => openPath(null)} openView={(v) => show(v)} />
     {:else if view === 'today'}
       <Today
         {books}
