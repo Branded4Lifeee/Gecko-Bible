@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, lang } from './i18n/index.svelte';
   // Shown wherever someone's words suggest they may be in danger, as
   // lib/ui/urgent_help.dart. The line offered follows the country the visit
   // comes from (or else the browser's language), and names it.
@@ -12,18 +13,18 @@
 </script>
 
   <section class="urgent" role="alert">
-    <p>If you might hurt yourself or you are in danger, please reach a person now. Telling someone near you helps too.</p>
+    <p>{t('If you might hurt yourself or you are in danger, please reach a person now. Telling someone near you helps too.')}</p>
     {#if local}
-      <p>In {the(local.country)}: {local.service}</p>
-      <a class="call" href={tel(local.number)}>Call {local.number}</a>
+      <p>{t('In {country}:', { country: lang.code === 'en' ? the(local.country) : local.country })} {local.service}</p>
+      <a class="call" href={tel(local.number)}>{t('Call {number}', { number: local.number })}</a>
     {/if}
     <p>
-      {local ? 'If you are somewhere else, or it does not connect, call your local emergency number.' : 'Call your local emergency number.'}
+      {local ? t('If you are somewhere else, or it does not connect, call your local emergency number.') : t('Call your local emergency number.')}
     </p>
-    <button class="link" onclick={() => (others = !others)} aria-expanded={others}>Lines in other countries</button>
+    <button class="link" onclick={() => (others = !others)} aria-expanded={others}>{t('Lines in other countries')}</button>
     {#if others}
       <ul class="lines">
-        <li><a href={helplineDirectory} target="_blank" rel="noopener">Another country: findahelpline.com</a></li>
+        <li><a href={helplineDirectory} target="_blank" rel="noopener">{t('Another country: findahelpline.com')}</a></li>
         {#each helplines as line}
           <li><a href={tel(line.number)}>{line.country} · {line.number}</a> <small>{line.service}</small></li>
         {/each}

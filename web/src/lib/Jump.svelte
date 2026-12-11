@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n/index.svelte';
   // Keyboard jump: press / (or g) anywhere, type "rom 8 28", press Enter.
   import type { Book } from './data';
   import type { Place } from './settings.svelte';
@@ -35,10 +36,10 @@
 
 {#if open}
   <div class="back" role="presentation" onclick={() => (open = false)}></div>
-  <form class="jump" role="dialog" aria-label="Go to a verse" onsubmit={submit} onkeydown={(e) => e.key === 'Escape' && (open = false)}>
-    <label for="jump-in">Go to</label>
+  <form class="jump" role="dialog" aria-label={t('Go to a verse')} onsubmit={submit} onkeydown={(e) => e.key === 'Escape' && (open = false)}>
+    <label for="jump-in">{t('Go to')}</label>
     <input id="jump-in" bind:this={input} bind:value={text} placeholder="rom 8 28" autocomplete="off" autocapitalize="off" spellcheck="false" />
-    <p aria-live="polite">{found ? `Press Enter for ${placeName(found, books)}${found.verse ? `:${found.verse}` : ''}` : text ? 'Type a book, chapter and verse' : 'A book, a chapter and a verse'}</p>
+    <p aria-live="polite">{found ? t('Press Enter for {place}', { place: `${placeName(found, books)}${found.verse ? `:${found.verse}` : ''}` }) : text ? t('Type a book, chapter and verse') : t('A book, a chapter and a verse')}</p>
   </form>
 {/if}
 

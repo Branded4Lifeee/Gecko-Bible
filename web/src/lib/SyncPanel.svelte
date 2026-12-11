@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, lang, locale } from './i18n/index.svelte';
   // Sync between devices, on the Yours page: turn it on, join with a code
   // from another device, see when it last ran, bring back an earlier copy,
   // and turn it off.
@@ -24,7 +25,7 @@
     }
   });
 
-  const when = (t: number) => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const when = (ms: number) => new Date(ms).toLocaleString(lang.code === 'en' ? undefined : locale(), { dateStyle: 'medium', timeStyle: 'short' });
 
   async function run(fn: () => Promise<unknown>) {
     busy = true;
@@ -33,7 +34,7 @@
     try {
       await fn();
     } catch (e) {
-      error = e instanceof Error && e.message ? e.message : 'That did not work. Try again.';
+      error = e instanceof Error && e.message ? t(e.message) : t('That did not work. Try again.');
     } finally {
       busy = false;
     }
@@ -47,25 +48,25 @@
     await turnOn(typed);
     typed = '';
     joining = false;
-    note = 'Joined. Everything from both devices is now on each.';
+    note = t('Joined. Everything from both devices is now on each.');
   });
 
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(syncState.code);
-      note = 'Code copied.';
+      note = t('Code copied.');
     } catch {
-      note = 'Copying was not allowed here. Write the code down instead.';
+      note = t('Copying was not allowed here. Write the code down instead.');
     }
   }
 
   async function sendLink() {
     const url = syncLink(syncState.code);
     try {
-      if (navigator.share) await navigator.share({ title: 'Branded 4 Life sync', text: 'Open this on your other device to sync your notes', url });
+      if (navigator.share) await navigator.share({ title: 'Branded 4 Life sync', text: t('Open this on your other device to sync your notes'), url });
       else {
         await navigator.clipboard.writeText(url);
-        note = 'Link copied. Open it on your other device. Anyone with this link can see your notes, so send it only to yourself.';
+        note = t('Link copied. Open it on your other device. Anyone with this link can see your notes, so send it only to yourself.');
       }
     } catch {
       /* Cancelled. */
@@ -76,78 +77,78 @@
   const restoreCopy = (at: number) =>
     run(async () => {
       const got = await saving(bringBack(at));
-      if (got) note = `Added back what that copy held: ${got.marks} notes and marks. Nothing here was removed.`;
+      if (got) note = t('Added back what that copy held: {n} notes and marks. Nothing here was removed.', { n: got.marks });
     });
 </script>
 
 <section aria-labelledby="sync-title">
-  <h2 id="sync-title">Sync between devices</h2>
+  <h2 id="sync-title">{t('Sync between devices')}</h2>
 
   {#if !syncState.code}
     <p class="quiet">
-      Keep your notes, highlights, lists, plans and answers the same on your phone and computer. There is no account: your devices share a code, and everything is locked with it before it leaves the device, so nobody else can read it, not even this site.
+      {t('Keep your notes, highlights, lists, plans and answers the same on your phone and computer. There is no account: your devices share a code, and everything is locked with it before it leaves the device, so nobody else can read it, not even this site.')}
     </p>
-    {#if syncState.message}<p class="message" role="status">{syncState.message}</p>{/if}
+    {#if syncState.message}<p class="message" role="status">{t(syncState.message)}</p>{/if}
     <div class="buttons">
-      <button class="primary" disabled={busy} onclick={start}>Turn on sync</button>
-      <button disabled={busy} onclick={() => (joining = !joining)} aria-expanded={joining}>I have a code from another device</button>
+      <button class="primary" disabled={busy} onclick={start}>{t('Turn on sync')}</button>
+      <button disabled={busy} onclick={() => (joining = !joining)} aria-expanded={joining}>{t('I have a code from another device')}</button>
     </div>
     {#if joining}
       <label class="code-entry">
-        <span>Sync code</span>
+        <span>{t('Sync code')}</span>
         <input bind:value={typed} autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" />
       </label>
-      <button class="primary" disabled={busy || !typed.trim()} onclick={join}>Join</button>
-      <p class="quiet">What is on this device is kept and joined with what is already synced.</p>
+      <button class="primary" disabled={busy || !typed.trim()} onclick={join}>{t('Join')}</button>
+      <p class="quiet">{t('What is on this device is kept and joined with what is already synced.')}</p>
     {/if}
   {:else}
     <p class="state" class:warn={syncState.state === 'failed'}>
       {#if syncState.state === 'syncing'}
-        Syncing…
+        {t('Syncing…')}
       {:else if syncState.state === 'failed' || syncState.state === 'offline'}
-        {syncState.message}
+        {t(syncState.message)}
       {:else if syncState.last}
-        <span class="dot" aria-hidden="true"></span> Synced {when(syncState.last)}.
+        <span class="dot" aria-hidden="true"></span> {t('Synced {when}.', { when: when(syncState.last) })}
       {:else}
-        Sync is on.
+        {t('Sync is on.')}
       {/if}
     </p>
     {#if syncState.joined}
       <p class="nudge">
-        {syncState.joined === 1 ? 'One note was' : `${syncState.joined} notes were`} changed on two devices before they synced. Both versions are kept, one under the other, so you can tidy them.
+        {syncState.joined === 1 ? t('One note was changed on two devices before they synced. Both versions are kept, one under the other, so you can tidy them.') : t('{n} notes were changed on two devices before they synced. Both versions are kept, one under the other, so you can tidy them.', { n: syncState.joined })}
       </p>
     {/if}
 
     <div class="buttons">
-      <button disabled={busy || syncState.state === 'syncing'} onclick={() => run(syncNow)}>Sync now</button>
-      <button onclick={() => (showCode = !showCode)} aria-expanded={showCode}>Add another device</button>
+      <button disabled={busy || syncState.state === 'syncing'} onclick={() => run(syncNow)}>{t('Sync now')}</button>
+      <button onclick={() => (showCode = !showCode)} aria-expanded={showCode}>{t('Add another device')}</button>
     </div>
 
     {#if showCode}
       <div class="pair">
-        <p class="quiet">On your other device, open Yours, choose “I have a code from another device”, and type this code:</p>
-        <p class="code" aria-label="Sync code">{syncState.code}</p>
+        <p class="quiet">{t('On your other device, open Yours, choose “I have a code from another device”, and type this code:')}</p>
+        <p class="code" aria-label={t('Sync code')}>{syncState.code}</p>
         <div class="buttons">
-          <button onclick={copyCode}>Copy the code</button>
-          <button onclick={sendLink}>Send a link to yourself</button>
+          <button onclick={copyCode}>{t('Copy the code')}</button>
+          <button onclick={sendLink}>{t('Send a link to yourself')}</button>
         </div>
-        <p class="quiet">Keep the code private. Anyone with it can see and change your notes. If you lose every device, the code and a backup file are how you get them back, so writing it down is a good idea.</p>
+        <p class="quiet">{t('Keep the code private. Anyone with it can see and change your notes. If you lose every device, the code and a backup file are how you get them back, so writing it down is a good idea.')}</p>
       </div>
     {/if}
 
     <details ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && copies === null && loadCopies()}>
-      <summary>Earlier synced copies</summary>
-      <p class="quiet">The server keeps earlier copies for a while. Bringing one back adds what it held to what is here; nothing is removed.</p>
+      <summary>{t('Earlier synced copies')}</summary>
+      <p class="quiet">{t('The server keeps earlier copies for a while. Bringing one back adds what it held to what is here; nothing is removed.')}</p>
       {#if copies === null}
-        <p class="quiet">Looking…</p>
+        <p class="quiet">{t('Looking…')}</p>
       {:else if !copies.length}
-        <p class="quiet">None yet.</p>
+        <p class="quiet">{t('None yet.')}</p>
       {:else}
         <ul class="snaps">
           {#each copies as c (c.at)}
             <li>
               <span>{when(c.at)}</span>
-              <button disabled={busy} onclick={() => restoreCopy(c.at)}>Bring back</button>
+              <button disabled={busy} onclick={() => restoreCopy(c.at)}>{t('Bring back')}</button>
             </li>
           {/each}
         </ul>
@@ -155,11 +156,11 @@
     </details>
 
     <details bind:open={confirmOff}>
-      <summary>Turn off sync</summary>
-      <p class="quiet">Your notes stay on every device either way.</p>
+      <summary>{t('Turn off sync')}</summary>
+      <p class="quiet">{t('Your notes stay on every device either way.')}</p>
       <div class="buttons">
-        <button disabled={busy} onclick={() => run(turnOffHere)}>Only on this device</button>
-        <button disabled={busy} onclick={() => run(turnOffEverywhere)}>On every device, and delete the synced copy</button>
+        <button disabled={busy} onclick={() => run(turnOffHere)}>{t('Only on this device')}</button>
+        <button disabled={busy} onclick={() => run(turnOffEverywhere)}>{t('On every device, and delete the synced copy')}</button>
       </div>
     </details>
   {/if}

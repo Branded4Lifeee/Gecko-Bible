@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n/index.svelte';
   // Choose a reading list for a book, a chapter or a verse (showAddToList in
   // lib/lists/lists_screen.dart). Chapter and verse 0 mean the whole.
   import { lists, createList, addItem } from './user/store';
@@ -29,8 +30,8 @@
     <button onclick={() => add(l.id, l.name)}>{l.name} <small>{l.size}</small></button>
   {/each}
   <form onsubmit={(e) => { e.preventDefault(); void addNew(); }}>
-    <input bind:value={name} placeholder="New list" aria-label="New list name" />
-    <button type="submit" disabled={!name.trim()}>Add</button>
+    <input bind:value={name} placeholder={t('New list')} aria-label={t('New list name')} />
+    <button type="submit" disabled={!name.trim()}>{t('Add')}</button>
   </form>
 </div>
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t, msg, lang, locale } from './i18n/index.svelte';
+  import LanguagePicker from './i18n/LanguagePicker.svelte';
   import Reminder from './Reminder.svelte';
   import SyncPanel from './SyncPanel.svelte';
   import { pwa, install, packFiles, packKept, downloadPack } from './pwa.svelte';
@@ -76,7 +78,7 @@
     try {
       opening = await readStudy(books, studyText);
     } catch (e) {
-      studyMessage = e instanceof StudyError ? 'That is not a study code or file. Check it was copied whole.' : 'The study could not be read.';
+      studyMessage = e instanceof StudyError ? t('That is not a study code or file. Check it was copied whole.') : t('The study could not be read.');
     }
   }
 
@@ -87,10 +89,10 @@
     studyMessage =
       kind === 'plan'
         ? got.added
-          ? `Now following “${got.where}”. Plans open on this site soon; it is kept and goes into backups.`
-          : `You already follow “${got.where}”.`
-        : `${kind === 'list' ? 'Added' : 'Saved'} ${many(got.added, kind === 'list' ? 'place' : 'note')} to “${got.where}”${got.kept ? `, kept ${got.kept} you already had` : ''}.`;
-    if (opening.skipped) studyMessage += ` ${many(opening.skipped, 'place')} in books this version lacks ${opening.skipped === 1 ? 'was' : 'were'} skipped.`;
+          ? t('Now following “{name}”. It is kept and goes into backups.', { name: got.where })
+          : t('You already follow “{name}”.', { name: got.where })
+        : `${kind === 'list' ? t('Added {what} to “{name}”', { what: many(got.added, 'place'), name: got.where }) : t('Saved {what} to “{name}”', { what: many(got.added, 'note'), name: got.where })}${got.kept ? t(', kept {n} you already had', { n: got.kept }) : ''}.`;
+    if (opening.skipped) studyMessage += ' ' + (opening.skipped === 1 ? t('1 place in books this version lacks was skipped.') : t('{n} places in books this version lacks were skipped.', { n: opening.skipped }));
     opening = null;
     studyText = '';
   }
@@ -98,11 +100,11 @@
   async function share(study: Study) {
     try {
       const code = await studyCode(books, study);
-      const text = `${study.title}\nOpen it in the Branded 4 Life Study Bible: ${location.origin}${at('mine')}#${code}`;
+      const text = `${study.title}\n${t('Open it in the Branded 4 Life Study Bible:')} ${location.origin}${at('mine')}#${code}`;
       if (navigator.share) await navigator.share({ title: study.title, text });
       else {
         await navigator.clipboard.writeText(text);
-        shareMessage = `Copied “${study.title}”. Paste it in a message.`;
+        shareMessage = t('Copied “{name}”. Paste it in a message.', { name: study.title });
       }
     } catch {
       /* Cancelled. */
@@ -113,7 +115,7 @@
     const chosen = marks.filter((m) => (m.note || m.highlight !== null) && (folder === null || m.folder === folder));
     void share({
       kind: 'notes',
-      title: folder ?? 'My notes',
+      title: folder ?? t('My notes'),
       entries: chosen
         .sort((a, b) => a.book - b.book || a.chapter - b.chapter || a.verse - b.verse)
         .map((m) => ({ book: m.book, chapter: m.chapter, verse: m.verse, note: m.note, highlight: m.highlight })),
@@ -142,7 +144,18 @@
   function say(text: string) {
     message = text;
   }
-  const many = (n: number, name: string) => `${n} ${name}${n === 1 ? '' : 's'}`;
+  const NOUNS: Record<string, [string, string]> = {
+    thing: [msg('1 thing'), msg('{n} things')],
+    chapter: [msg('1 chapter'), msg('{n} chapters')],
+    list: [msg('1 list'), msg('{n} lists')],
+    day: [msg('1 day'), msg('{n} days')],
+    place: [msg('1 place'), msg('{n} places')],
+    note: [msg('1 note'), msg('{n} notes')],
+    mark: [msg('1 mark'), msg('{n} marks')],
+    'reading plan': [msg('1 reading plan'), msg('{n} reading plans')],
+    'reading list': [msg('1 reading list'), msg('{n} reading lists')],
+  };
+  const many = (n: number, name: string) => t(NOUNS[name][n === 1 ? 0 : 1], { n });
 
   async function saveFile() {
     const text = await makeBackup();
@@ -154,16 +167,16 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     await saving(setValue('backedUp', dayNumber()));
-    say('Backup saved. Keep the file somewhere safe, such as your email or cloud storage.');
+    say(t('Backup saved. Keep the file somewhere safe, such as your email or cloud storage.'));
   }
 
   async function copyText() {
     try {
       await navigator.clipboard.writeText(await makeBackup());
       await saving(setValue('backedUp', dayNumber()));
-      say('Backup copied. Paste it somewhere safe, such as email.');
+      say(t('Backup copied. Paste it somewhere safe, such as email.'));
     } catch {
-      say('Copying was not allowed here. Save a backup file instead.');
+      say(t('Copying was not allowed here. Save a backup file instead.'));
     }
   }
 
@@ -171,14 +184,14 @@
     try {
       const got = await saving(restoreBackup(text));
       say(
-        `Restored ${[many(got.marks, 'mark'), got.plans > 0 && many(got.plans, 'reading plan'), got.lists > 0 && many(got.lists, 'reading list')]
-          .filter(Boolean)
-          .join(', ')}.`,
+        t('Restored {what}.', {
+          what: [many(got.marks, 'mark'), got.plans > 0 && many(got.plans, 'reading plan'), got.lists > 0 && many(got.lists, 'reading list')].filter(Boolean).join(', '),
+        }),
       );
       pasteOpen = false;
       pasted = '';
     } catch (e) {
-      say(e instanceof BackupError ? `${e.message}. Nothing was changed.` : 'The backup could not be restored. Nothing was changed.');
+      say(e instanceof BackupError ? `${t(e.message)}. ${t('Nothing was changed.')}` : t('The backup could not be restored. Nothing was changed.'));
     }
   }
 
@@ -190,7 +203,7 @@
   }
 
   const when = (at: number) =>
-    new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    new Date(at).toLocaleString(lang.code === 'en' ? undefined : locale(), { dateStyle: 'medium', timeStyle: 'short' });
 
   // The offline pack.
   let packed = $state(0);
@@ -208,70 +221,75 @@
 </script>
 
 <div class="mine">
-  <h1>Yours</h1>
+  <h1>{t('Yours')}</h1>
 
   <section class="safe" aria-labelledby="safe-title">
-    <h2 id="safe-title">Kept on this device</h2>
+    <h2 id="safe-title">{t('Kept on this device')}</h2>
     <p class="big">
-      {kept === 0 ? 'Nothing yet' : many(kept, 'thing')}
-      <small>{many(read, 'chapter')} read · {many(listCount, 'list')}</small>
+      {kept === 0 ? t('Nothing yet') : many(kept, 'thing')}
+      <small>{t('{chapters} read', { chapters: many(read, 'chapter') })} · {many(listCount, 'list')}</small>
     </p>
     <p class="state" class:warn={status.state === 'failed'}>
       {#if status.state === 'failed'}
-        The last change could not be saved. Save a backup file now.
+        {t('The last change could not be saved. Save a backup file now.')}
       {:else}
-        <span class="dot" aria-hidden="true"></span> Everything is saved on this device as you go.
+        <span class="dot" aria-hidden="true"></span> {t('Everything is saved on this device as you go.')}
       {/if}
     </p>
     <p class="quiet">
       {#if status.persisted === true}
-        This browser has agreed to keep it, even when space runs low.
+        {t('This browser has agreed to keep it, even when space runs low.')}
       {:else if status.persisted === false}
-        This browser has not promised to keep it. Install the app from the browser menu (Add to Home Screen) and keep a backup file. Safari can clear a site’s data after a few weeks without a visit unless it is on the Home Screen.
+        {t('This browser has not promised to keep it. Install the app from the browser menu (Add to Home Screen) and keep a backup file. Safari can clear a site’s data after a few weeks without a visit unless it is on the Home Screen.')}
       {:else}
-        Install the app from the browser menu and keep a backup file, so nothing is lost if the browser clears its data.
+        {t('Install the app from the browser menu and keep a backup file, so nothing is lost if the browser clears its data.')}
       {/if}
     </p>
   </section>
 
-  <nav class="more" aria-label="Your study">
-    {#if openMemory}<button onclick={openMemory}><strong>Learn by heart</strong><span>Verses you are learning, and practice</span></button>{/if}
-    {#if openPaths}<button onclick={openPaths}><strong>Study paths</strong><span>Your progress and answers</span></button>{/if}
+  <nav class="more" aria-label={t('Your study')}>
+    {#if openMemory}<button onclick={openMemory}><strong>{t('Learn by heart')}</strong><span>{t('Verses you are learning, and practice')}</span></button>{/if}
+    {#if openPaths}<button onclick={openPaths}><strong>{t('Study paths')}</strong><span>{t('Your progress and answers')}</span></button>{/if}
     {#if openView}
-      <button onclick={() => openView('glance')}><strong>Your Bible at a glance</strong><span>Every chapter as a square, lit when read</span></button>
-      <button onclick={() => openView('connections')}><strong>Every connection</strong><span>All the cross-references at once</span></button>
-      <button onclick={() => openView('maps')}><strong>Maps</strong><span>Every place, and the atlas in motion</span></button>
-      <button onclick={() => openView('timeline')}><strong>Timeline</strong><span>Every book in the order it was written</span></button>
-      <button onclick={() => openView('charts')}><strong>Charts and family trees</strong><span>Kings, judges, journeys, family lines and more</span></button>
+      <button onclick={() => openView('glance')}><strong>{t('Your Bible at a glance')}</strong><span>{t('Every chapter as a square, lit when read')}</span></button>
+      <button onclick={() => openView('connections')}><strong>{t('Every connection')}</strong><span>{t('All the cross-references at once')}</span></button>
+      <button onclick={() => openView('maps')}><strong>{t('Maps')}</strong><span>{t('Every place, and the atlas in motion')}</span></button>
+      <button onclick={() => openView('timeline')}><strong>{t('Timeline')}</strong><span>{t('Every book in the order it was written')}</span></button>
+      <button onclick={() => openView('charts')}><strong>{t('Charts and family trees')}</strong><span>{t('Kings, judges, journeys, family lines and more')}</span></button>
     {/if}
   </nav>
 
   <Reminder />
+  <section aria-labelledby="lang-title">
+    <h2 id="lang-title">{t('Language')}</h2>
+    <LanguagePicker />
+  </section>
+
   <section aria-labelledby="tour-title">
-    <h2 id="tour-title">Tour</h2>
-    <button class="tourbtn" onclick={() => { localStorage.setItem('b4l.tour', 'again'); location.assign(at('')); }}>Take the tour again</button>
+    <h2 id="tour-title">{t('Tour')}</h2>
+    <button class="tourbtn" onclick={() => { localStorage.setItem('b4l.tour', 'again'); location.assign(at('')); }}>{t('Take the tour again')}</button>
   </section>
 
   <section aria-labelledby="offline-title">
-    <h2 id="offline-title">Use it offline</h2>
+    <h2 id="offline-title">{t('Use it offline')}</h2>
     {#if pwa.installed}
-      <p class="quiet">Installed. It opens from your home screen like any app.</p>
+      <p class="quiet">{t('Installed. It opens from your home screen like any app.')}</p>
     {:else if pwa.canInstall}
-      <button class="primary-wide" onclick={install}>Install the app</button>
-      <p class="quiet">It then opens from your home screen, full screen, and this browser keeps your notes more safely.</p>
+      <button class="primary-wide" onclick={install}>{t('Install the app')}</button>
+      <p class="quiet">{t('It then opens from your home screen, full screen, and this browser keeps your notes more safely.')}</p>
     {:else}
-      <p class="quiet">To install it, choose Add to Home Screen (or Install app) from the browser's menu.</p>
+      <p class="quiet">{t('To install it, choose Add to Home Screen (or Install app) from the browser\'s menu.')}</p>
     {/if}
     {#if 'caches' in globalThis}
       {@const all = packFiles(books).length}
       {#if packing}
-        <div class="pack" role="progressbar" aria-valuemin="0" aria-valuemax={all} aria-valuenow={packDone} aria-label="Keeping the Bible on this device"><span style="width: {(packDone / all) * 100}%"></span></div>
-        <p class="quiet">Keeping the Bible on this device: {packDone} of {all} files.</p>
+        <div class="pack" role="progressbar" aria-valuemin="0" aria-valuemax={all} aria-valuenow={packDone} aria-label={t('Keeping the Bible on this device')}><span style="width: {(packDone / all) * 100}%"></span></div>
+        <p class="quiet">{t('Keeping the Bible on this device: {n} of {all} files.', { n: packDone, all })}</p>
       {:else if packed >= all}
-        <p class="quiet">The whole Bible is kept on this device, so it reads with no connection. Chapters you open are kept as you go.</p>
+        <p class="quiet">{t('The whole Bible is kept on this device, so it reads with no connection. Chapters you open are kept as you go.')}</p>
       {:else}
-        <button class="secondary-wide" onclick={pack}>Keep the whole Bible on this device</button>
-        <p class="quiet">About 7 MB to download. Chapters you open are kept anyway, and the app opens with no connection.{packFailed ? ` ${packFailed} files could not be fetched; try again with a connection.` : ''}</p>
+        <button class="secondary-wide" onclick={pack}>{t('Keep the whole Bible on this device')}</button>
+        <p class="quiet">{t('About 7 MB to download. Chapters you open are kept anyway, and the app opens with no connection.')}{packFailed ? ` ${t('{n} files could not be fetched; try again with a connection.', { n: packFailed })}` : ''}</p>
       {/if}
     {/if}
   </section>
@@ -279,50 +297,50 @@
   <SyncPanel joinCode={syncCode} />
 
   <section aria-labelledby="backup-title">
-    <h2 id="backup-title">Backups</h2>
+    <h2 id="backup-title">{t('Backups')}</h2>
     <p class="quiet">
-      Backups work with the Branded 4 Life app on Android too, both ways.
+      {t('Backups work with the Branded 4 Life app on Android too, both ways.')}
       {#if kept > 0}
         {#if daysSince === null}
-          You have not saved a backup yet.
+          {t('You have not saved a backup yet.')}
         {:else if daysSince === 0}
-          Last saved today.
+          {t('Last saved today.')}
         {:else}
-          Last saved {many(daysSince, 'day')} ago.
+          {t('Last saved {days} ago.', { days: many(daysSince, 'day') })}
         {/if}
       {/if}
     </p>
     {#if kept > 0 && (daysSince === null || daysSince >= 14)}
-      <p class="nudge">{daysSince === null ? 'Save a backup file now and then, so your work is safe.' : 'It has been a while. Save a backup file to keep your work safe.'}</p>
+      <p class="nudge">{daysSince === null ? t('Save a backup file now and then, so your work is safe.') : t('It has been a while. Save a backup file to keep your work safe.')}</p>
     {/if}
     <div class="buttons">
-      <button class="primary" onclick={saveFile}>Save a backup file</button>
-      <button onclick={() => fileInput.click()}>Restore from a file</button>
-      <button onclick={copyText}>Copy a backup as text</button>
-      <button onclick={() => (pasteOpen = !pasteOpen)} aria-expanded={pasteOpen}>Restore from copied text</button>
+      <button class="primary" onclick={saveFile}>{t('Save a backup file')}</button>
+      <button onclick={() => fileInput.click()}>{t('Restore from a file')}</button>
+      <button onclick={copyText}>{t('Copy a backup as text')}</button>
+      <button onclick={() => (pasteOpen = !pasteOpen)} aria-expanded={pasteOpen}>{t('Restore from copied text')}</button>
     </div>
     <input bind:this={fileInput} type="file" accept=".json,application/json,text/plain" hidden onchange={openFile} />
     {#if pasteOpen}
-      <textarea bind:value={pasted} rows="4" placeholder="Paste a backup here" aria-label="Backup text"></textarea>
-      <button class="primary" disabled={!pasted.trim()} onclick={() => restore(pasted)}>Restore</button>
+      <textarea bind:value={pasted} rows="4" placeholder={t('Paste a backup here')} aria-label={t('Backup text')}></textarea>
+      <button class="primary" disabled={!pasted.trim()} onclick={() => restore(pasted)}>{t('Restore')}</button>
     {/if}
     {#if message}<p class="message" role="status">{message}</p>{/if}
 
     {#if autoFileSupported()}
       <div class="auto">
-        <h3>Keep a backup file up to date</h3>
+        <h3>{t('Keep a backup file up to date')}</h3>
         {#if autoFileState.name}
           <p class="quiet">
-            Writing every change to <b>{autoFileName()}</b>.
-            {#if autoFileState.needsPermission}The browser needs your permission again.{/if}
+            {t('Writing every change to')} <b>{autoFileName()}</b>.
+            {#if autoFileState.needsPermission}{t('The browser needs your permission again.')}{/if}
           </p>
           <div class="buttons">
-            {#if autoFileState.needsPermission}<button class="primary" onclick={() => chooseAutoFile(true)}>Allow</button>{/if}
-            <button onclick={stopAutoFile}>Stop</button>
+            {#if autoFileState.needsPermission}<button class="primary" onclick={() => chooseAutoFile(true)}>{t('Allow')}</button>{/if}
+            <button onclick={stopAutoFile}>{t('Stop')}</button>
           </div>
         {:else}
-          <p class="quiet">Choose a file, and this browser keeps it up to date as you work.</p>
-          <button onclick={() => chooseAutoFile(false)}>Choose a file</button>
+          <p class="quiet">{t('Choose a file, and this browser keeps it up to date as you work.')}</p>
+          <button onclick={() => chooseAutoFile(false)}>{t('Choose a file')}</button>
         {/if}
       </div>
     {/if}
@@ -330,13 +348,13 @@
 
   {#if snaps.length}
     <section aria-labelledby="snap-title">
-      <h2 id="snap-title">Automatic copies</h2>
-      <p class="quiet">A copy is kept each day you work, and before every restore. The last seven are kept in this browser.</p>
+      <h2 id="snap-title">{t('Automatic copies')}</h2>
+      <p class="quiet">{t('A copy is kept each day you work, and before every restore. The last seven are kept in this browser.')}</p>
       <ul class="snaps">
         {#each snaps as s (s.at)}
           <li>
-            <span>{when(s.at)}<small>{s.why}</small></span>
-            <button onclick={() => restore(s.text)}>Bring back</button>
+            <span>{when(s.at)}<small>{t(s.why)}</small></span>
+            <button onclick={() => restore(s.text)}>{t('Bring back')}</button>
           </li>
         {/each}
       </ul>
@@ -344,25 +362,25 @@
   {/if}
 
   <section aria-labelledby="study-title">
-    <h2 id="study-title">Open a study someone sent</h2>
-    <p class="quiet">Paste a study code or file from the app or this site: a reading list, notes or a plan.</p>
-    <textarea bind:value={studyText} rows="2" placeholder="gecko-study:…" aria-label="Study code"></textarea>
-    <button class="primary" disabled={!studyText.trim()} onclick={look}>Open</button>
+    <h2 id="study-title">{t('Open a study someone sent')}</h2>
+    <p class="quiet">{t('Paste a study code or file from the app or this site: a reading list, notes or a plan.')}</p>
+    <textarea bind:value={studyText} rows="2" placeholder="gecko-study:…" aria-label={t('Study code')}></textarea>
+    <button class="primary" disabled={!studyText.trim()} onclick={look}>{t('Open')}</button>
     {#if opening}
       <div class="opening">
         <p>
           <b>{opening.study.title}</b>
-          <small>{opening.study.kind === 'plan' ? `A reading plan of ${many(opening.study.days, 'day')}` : opening.study.kind === 'list' ? 'A reading list' : 'Notes and highlights'} · {many(opening.study.entries.length, 'place')}</small>
+          <small>{opening.study.kind === 'plan' ? t('A reading plan of {days}', { days: many(opening.study.days, 'day') }) : opening.study.kind === 'list' ? t('A reading list') : t('Notes and highlights')} · {many(opening.study.entries.length, 'place')}</small>
         </p>
         <ul class="preview">
           {#each opening.study.entries.slice(0, 6) as e}
             <li>{entryName(books, e)}{#if e.note}<span> · {e.note}</span>{/if}</li>
           {/each}
-          {#if opening.study.entries.length > 6}<li>and {opening.study.entries.length - 6} more</li>{/if}
+          {#if opening.study.entries.length > 6}<li>{t('and {n} more', { n: opening.study.entries.length - 6 })}</li>{/if}
         </ul>
         <div class="buttons">
-          <button class="primary" onclick={addIt}>{opening.study.kind === 'plan' ? 'Follow this plan' : 'Add to mine'}</button>
-          <button onclick={() => (opening = null)}>Not now</button>
+          <button class="primary" onclick={addIt}>{opening.study.kind === 'plan' ? t('Follow this plan') : t('Add to mine')}</button>
+          <button onclick={() => (opening = null)}>{t('Not now')}</button>
         </div>
       </div>
     {/if}
@@ -371,7 +389,7 @@
 
   {#if readingLists.length}
     <section aria-labelledby="lists-title">
-      <h2 id="lists-title">Reading lists</h2>
+      <h2 id="lists-title">{t('Reading lists')}</h2>
       <ul class="lists">
         {#each readingLists as l (l.id)}
           <li>
@@ -382,7 +400,7 @@
                   <li><button class="link" onclick={() => go({ book: it.book, chapter: Math.max(1, it.chapter) })}>{entryName(books, it)}</button></li>
                 {/each}
               </ul>
-              <button onclick={() => share({ kind: 'list', title: l.name, entries: l.items.map((i) => ({ ...i, note: '', highlight: null })), days: 0, planKey: null })}>Share this list</button>
+              <button onclick={() => share({ kind: 'list', title: l.name, entries: l.items.map((i) => ({ ...i, note: '', highlight: null })), days: 0, planKey: null })}>{t('Share this list')}</button>
             </details>
           </li>
         {/each}
@@ -391,29 +409,29 @@
   {/if}
 
   <section aria-labelledby="marks-title">
-    <h2 id="marks-title">Notes and highlights</h2>
-    <div class="filters" role="group" aria-label="Show">
-      {#each [['all', 'All'], ['notes', 'Notes'], ['highlights', 'Highlights'], ['bookmarks', 'Bookmarks']] as [k, label]}
-        <button class:on={filter === k} aria-pressed={filter === k} onclick={() => (filter = k as typeof filter)}>{label}</button>
+    <h2 id="marks-title">{t('Notes and highlights')}</h2>
+    <div class="filters" role="group" aria-label={t('Show')}>
+      {#each [['all', msg('All')], ['notes', msg('Notes')], ['highlights', msg('Highlights')], ['bookmarks', msg('Bookmarks')]] as [k, label]}
+        <button class:on={filter === k} aria-pressed={filter === k} onclick={() => (filter = k as typeof filter)}>{t(label)}</button>
       {/each}
     </div>
     {#if marks.some((m) => m.note || m.highlight !== null)}
       <div class="buttons">
-        <button onclick={() => shareNotes(null)}>Share my notes</button>
-        {#each folders as f}<button onclick={() => shareNotes(f)}>Share “{f}”</button>{/each}
+        <button onclick={() => shareNotes(null)}>{t('Share my notes')}</button>
+        {#each folders as f}<button onclick={() => shareNotes(f)}>{t('Share “{name}”', { name: f })}</button>{/each}
       </div>
     {/if}
     {#if shareMessage}<p class="message" role="status">{shareMessage}</p>{/if}
     {#if shown.length === 0}
-      <p class="quiet">Tap a verse while reading to highlight it, bookmark it or write a note.</p>
+      <p class="quiet">{t('Tap a verse while reading to highlight it, bookmark it or write a note.')}</p>
     {:else}
       <ul class="marks">
         {#each shown as m (`${m.book}.${m.chapter}.${m.verse}`)}
           <li>
             <button onclick={() => go({ book: m.book, chapter: m.chapter })} data-h={m.highlight ?? undefined}>
-              <span class="ref">
+              <span class="ref" lang="en">
                 {bookName(m.book)} {m.chapter}:{m.verse}
-                {#if m.bookmarked}<span aria-label="Bookmarked">★</span>{/if}
+                {#if m.bookmarked}<span aria-label={t('Bookmarked')}>★</span>{/if}
                 {#if m.folder}<small>{m.folder}</small>{/if}
               </span>
               {#if m.note}<span class="note">{m.note}</span>{/if}
@@ -425,9 +443,9 @@
   </section>
 
   {#if openView}
-    <nav class="more" aria-label="About">
-      <button onclick={() => openView('about')}><strong>Sources and credits</strong><span>Where the texts, notes and pictures come from</span></button>
-      <button onclick={() => openView('privacy')}><strong>Privacy</strong><span>Nothing about you is collected</span></button>
+    <nav class="more" aria-label={t('About')}>
+      <button onclick={() => openView('about')}><strong>{t('Sources and credits')}</strong><span>{t('Where the texts, notes and pictures come from')}</span></button>
+      <button onclick={() => openView('privacy')}><strong>{t('Privacy')}</strong><span>{t('Nothing about you is collected')}</span></button>
     </nav>
   {/if}
 </div>

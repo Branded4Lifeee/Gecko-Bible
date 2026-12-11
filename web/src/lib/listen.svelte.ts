@@ -3,6 +3,7 @@
 // goes. One reading at a time, for the whole site.
 import { chapter as loadChapter, type Book, type Verse } from './data';
 import { at } from './base';
+import { msg, t } from './i18n/index.svelte';
 import { settings, type Place } from './settings.svelte';
 import { canSpeak, voiceFor } from './speech';
 
@@ -15,15 +16,15 @@ export interface Voice {
 }
 
 export const VOICES: Voice[] = [
-  { id: 'phone', name: 'This device', kind: 'phone', about: 'Your device reads every book, with nothing to download.' },
-  { id: 'hays', name: 'Barry Hays', kind: 'person', about: "A person's recording of the 66 books." },
-  { id: 'souer', name: 'Bob Souer', kind: 'person', about: "A person's recording of the 66 books." },
-  { id: 'gilbert', name: 'Jordan Gilbert', kind: 'person', about: "A person's recording of the 66 books." },
-  { id: 'af_heart', name: 'Hannah', kind: 'computer', about: 'A computer voice, American. Reads every book.' },
-  { id: 'af_bella', name: 'Bella', kind: 'computer', about: 'A computer voice, American. Reads every book.' },
-  { id: 'bf_emma', name: 'Emma', kind: 'computer', about: 'A computer voice, British. Reads every book.' },
+  { id: 'phone', name: msg('This device'), kind: 'phone', about: msg('Your device reads every book, with nothing to download.') },
+  { id: 'hays', name: 'Barry Hays', kind: 'person', about: msg("A person's recording of the 66 books.") },
+  { id: 'souer', name: 'Bob Souer', kind: 'person', about: msg("A person's recording of the 66 books.") },
+  { id: 'gilbert', name: 'Jordan Gilbert', kind: 'person', about: msg("A person's recording of the 66 books.") },
+  { id: 'af_heart', name: 'Hannah', kind: 'computer', about: msg('A computer voice, American. Reads every book.') },
+  { id: 'af_bella', name: 'Bella', kind: 'computer', about: msg('A computer voice, American. Reads every book.') },
+  { id: 'bf_emma', name: 'Emma', kind: 'computer', about: msg('A computer voice, British. Reads every book.') },
 ];
-const MICHAEL: Voice = { id: 'am_michael', name: 'Michael', kind: 'computer', about: 'A computer voice, American.' };
+const MICHAEL: Voice = { id: 'am_michael', name: 'Michael', kind: 'computer', about: msg('A computer voice, American.') };
 
 export const voiceById = (id: string) => VOICES.find((v) => v.id === id) ?? VOICES[0];
 
@@ -136,7 +137,7 @@ export async function play(place: Place, fromOrd?: number) {
   if (mine !== turn) return;
   const start = fromOrd ?? (place.verse ? Math.max(0, verses.findIndex((v) => parseInt(v.label) === place.verse)) : 0);
   const voice = readerFor(voiceById(settings.voice), book);
-  listen.reader = voice.name;
+  listen.reader = t(voice.name);
   if (voice.kind === 'phone') return phone(start, mine);
 
   audio ??= new Audio();
@@ -153,7 +154,7 @@ export async function play(place: Place, fromOrd?: number) {
   audio.onended = () => mine === turn && next();
   audio.onerror = () => {
     if (mine !== turn) return;
-    Object.assign(listen, { playing: false, loading: false, problem: `${voice.name}'s reading of this could not be played. Try again with a connection, or choose another voice.` });
+    Object.assign(listen, { playing: false, loading: false, problem: t('{voice}\'s reading of this could not be played. Try again with a connection, or choose another voice.', { voice: t(voice.name) }) });
   };
   audio.onplaying = () => mine === turn && (listen.loading = false);
   try {
@@ -175,7 +176,7 @@ export async function play(place: Place, fromOrd?: number) {
 
 function phone(start: number, mine: number) {
   if (!canSpeak) {
-    Object.assign(listen, { playing: false, loading: false, problem: 'This browser cannot read aloud. Choose a recorded voice instead.' });
+    Object.assign(listen, { playing: false, loading: false, problem: t('This browser cannot read aloud. Choose a recorded voice instead.') });
     return;
   }
   listen.loading = false;

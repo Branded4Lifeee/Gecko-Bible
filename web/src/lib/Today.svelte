@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, lang, locale } from './i18n/index.svelte';
   // Where the site opens, as lib/today/today_screen.dart: today's reading over
   // its picture, and under it only what is waiting for the reader.
   import { onMount } from 'svelte';
@@ -66,7 +67,14 @@
   let study: { id: string; next: number; under: string } | null = $state(null);
 
   const now = new Date();
-  const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
+  const greeting = $derived(now.getHours() < 12 ? t('Good morning') : now.getHours() < 18 ? t('Good afternoon') : t('Good evening'));
+  /** A feast's date and how far off it is, in the chosen language. */
+  const when = (day: number) => {
+    if (lang.code === 'en') return `${feastDate(day)}, ${daysUntil(day, now)}`;
+    const n = day - todayCount(now);
+    const date = new Date(day * 86400000).toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    return `${date}, ${n === 0 ? t('today') : n === 1 ? t('tomorrow') : t('in {n} days', { n })}`;
+  };
   const dayNumber = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(1970, 0, 1)) / 86400000);
   const bookName = (id: number) => books.find((b) => b.id === id)?.name ?? '';
 
@@ -112,7 +120,7 @@
       .then((lect) => {
         const a = appointment(lect, churchDay(lect, now.getFullYear(), now.getMonth() + 1, now.getDate()));
         const evening = eveningAt(now);
-        prayer = `${a.title}. ${evening ? 'Evening' : 'Morning'} Prayer: ${officeSummary(evening ? a.evening : a.morning)}`;
+        prayer = `${a.title}. ${evening ? t('Evening Prayer') : t('Morning Prayer')}: ${officeSummary(evening ? a.evening : a.morning)}`;
       })
       .catch(() => {});
     // Verses due for practice.
@@ -125,7 +133,7 @@
         const p = findPath(all, books, id);
         if (!p) return;
         const next = progress(await pathSteps(p.id), p).next;
-        if (next < p.steps.length) study = { id: p.id, next, under: `${p.title}: step ${next + 1} of ${p.steps.length}` };
+        if (next < p.steps.length) study = { id: p.id, next, under: `${p.title}: ${t('step {n} of {all}', { n: next + 1, all: p.steps.length })}` };
       })
       .catch(() => {});
     // The next feast within a fortnight, church or Jewish.
@@ -182,16 +190,16 @@
     <p class="hello">{greeting}</p>
     <div class="words">
       {#if today}
-        <h1>Today:<br />{todayRuns.map((r) => r.label).join(', ')}</h1>
-        <p class="lede">Day {today.day + 1} of {today.plan.days}{todayMinutes ? `, about ${todayMinutes} min` : ''}. {today.plan.title}.</p>
+        <h1>{t('Today:')}<br />{todayRuns.map((r) => r.label).join(', ')}</h1>
+        <p class="lede">{t('Day {n} of {all}', { n: today.day + 1, all: today.plan.days })}{todayMinutes ? `, ${t('about {n} min', { n: todayMinutes })}` : ''}. {today.plan.title}.</p>
       {:else}
-        <h1>Continue in<br />{bookName(last.book)} {last.chapter}</h1>
+        <h1>{t('Continue in')}<br />{bookName(last.book)} {last.chapter}</h1>
         <p class="lede">{firstVerse}</p>
       {/if}
-      {#if pictured && art}<p class="pictured">Pictured: {art.title}</p>{/if}
+      {#if pictured && art}<p class="pictured">{t('Pictured: {title}', { title: art.title })}</p>{/if}
       <div class="buttons">
-        <button class="primary" onclick={readToday}>Read</button>
-        {#if today}<button class="plain" onclick={markDay}>✓ Mark day read</button>{/if}
+        <button class="primary" onclick={readToday}>{t('Read')}</button>
+        {#if today}<button class="plain" onclick={markDay}>{t('✓ Mark day read')}</button>{/if}
       </div>
     </div>
   </section>
@@ -200,75 +208,75 @@
     {#if today}
       <button class="row" onclick={resume}>
         <strong>Continue in {bookName(last.book)} {last.chapter}</strong>
-        <span>Where you left off</span>
+        <span>{t('Where you left off')}</span>
       </button>
     {/if}
     {#each others as r (r.plan.key)}
       {#if r.day >= r.plan.days}
         <div class="row">
           <strong>{r.plan.title}</strong>
-          <span>Finished. Every day is ticked.</span>
-          <button class="link" onclick={() => saving(unfollow(r.plan.key))}>Take off Today</button>
+          <span>{t('Finished. Every day is ticked.')}</span>
+          <button class="link" onclick={() => saving(unfollow(r.plan.key))}>{t('Take off Today')}</button>
         </div>
       {:else}
         {@const rs = runs(r.chapters, books)}
         <button class="row" onclick={() => rs[0] && go(rs[0].start)} disabled={!rs.length}>
           <strong>{r.plan.title}</strong>
-          <span>Day {r.day + 1} of {r.plan.days}: {rs.map((x) => x.label).join(', ')}</span>
+          <span>{t('Day {n} of {all}', { n: r.day + 1, all: r.plan.days })}: {rs.map((x) => x.label).join(', ')}</span>
         </button>
       {/if}
     {/each}
     {#if practise}
       <button class="row" onclick={openMemory}>
-        <strong>{practise === 1 ? '1 verse to practice' : `${practise} verses to practice`}</strong>
-        <span>Learn by heart</span>
+        <strong>{practise === 1 ? t('1 verse to practice') : t('{n} verses to practice', { n: practise })}</strong>
+        <span>{t('Learn by heart')}</span>
       </button>
     {/if}
     {#if study}
       {@const st = study as { id: string; next: number; under: string }}
       <button class="row" onclick={() => openPath(st.id, st.next)}>
-        <strong>Continue your study</strong>
+        <strong>{t('Continue your study')}</strong>
         <span>{st.under}</span>
       </button>
     {/if}
     <button class="row" onclick={openPrayer}>
-      <strong>Daily prayer</strong>
-      <span>{prayer || 'Morning and Evening Prayer for the day'}</span>
+      <strong>{t('Daily prayer')}</strong>
+      <span>{prayer || t('Morning and Evening Prayer for the day')}</span>
     </button>
     {#if feast}
       {@const f = feast as FeastDay}
       <button class="row" onclick={openFeasts}>
         <strong>{f.feast.name}</strong>
-        <span>{feastDate(f.day)}, {daysUntil(f.day, now)}. Touch for readings.</span>
+        <span>{when(f.day)}. {t('Touch for readings.')}</span>
       </button>
     {/if}
     {#if !held.includes('kjv')}
       <button class="row" onclick={openLight}>
-        <strong>Daily Light</strong>
-        <span>{eveningAt(now) ? 'An evening reading made of verses' : 'A morning reading made of verses'}</span>
+        <strong>{t('Daily Light')}</strong>
+        <span>{eveningAt(now) ? t('An evening reading made of verses') : t('A morning reading made of verses')}</span>
       </button>
     {/if}
     {#if !study}
       <button class="row" onclick={() => openPath(null)}>
-        <strong>Study paths</strong>
-        <span>Short readings in order, each with something to think about</span>
+        <strong>{t('Study paths')}</strong>
+        <span>{t('Short readings in order, each with something to think about')}</span>
       </button>
     {/if}
     <button class="row" onclick={openGuide}>
-      <strong>How are you?</strong>
-      <span>Passages for how you feel</span>
+      <strong>{t('How are you?')}</strong>
+      <span>{t('Passages for how you feel')}</span>
     </button>
     <BackupNudge {openYours} />
     {#if ready && !following.length}
       <div class="row">
         <button class="bare" onclick={() => openPlans()}>
-          <strong>Read a little each day</strong>
-          <span>Plans have no dates, so you cannot fall behind.</span>
+          <strong>{t('Read a little each day')}</strong>
+          <span>{t('Plans have no dates, so you cannot fall behind.')}</span>
         </button>
-        <button class="link" onclick={startJohn}>Start John</button>
+        <button class="link" onclick={startJohn}>{t('Start John')}</button>
       </div>
     {:else if ready}
-      <button class="row" onclick={() => openPlans()}><strong>Reading plans</strong></button>
+      <button class="row" onclick={() => openPlans()}><strong>{t('Reading plans')}</strong></button>
     {/if}
   </div>
 </div>

@@ -8,6 +8,8 @@
 // What is locked: the app's backup text (backup.ts) inside a little JSON
 // envelope, gzipped. Any app that can read a backup can join in, given the code.
 
+import { msg } from '../i18n/msg';
+
 // Crockford's base 32: no I, L, O or U, so 1/I/L and 0/O read the same.
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const SECRET_BYTES = 15;
@@ -54,10 +56,10 @@ export function parseCode(typed: string): Uint8Array {
     .replace(/[\s-]/g, '')
     .replace(/[IL]/g, '1')
     .replace(/O/g, '0');
-  if (clean.length !== 25) throw new SyncCodeError('A sync code has 25 letters and numbers');
+  if (clean.length !== 25) throw new SyncCodeError(msg('A sync code has 25 letters and numbers'));
   const digits = [...clean].map((c) => ALPHABET.indexOf(c));
-  if (digits.some((d) => d < 0)) throw new SyncCodeError('That code has a letter that is not used in sync codes');
-  if (check(digits.slice(0, 24)) !== digits[24]) throw new SyncCodeError('That code has a mistake in it');
+  if (digits.some((d) => d < 0)) throw new SyncCodeError(msg('That code has a letter that is not used in sync codes'));
+  if (check(digits.slice(0, 24)) !== digits[24]) throw new SyncCodeError(msg('That code has a mistake in it'));
   const out = new Uint8Array(SECRET_BYTES);
   let bits = 0;
   let value = 0;
@@ -121,7 +123,7 @@ export async function lock(keys: SyncKeys, backup: string, at = Date.now()): Pro
 }
 
 export async function unlock(keys: SyncKeys, bytes: Uint8Array): Promise<Envelope> {
-  if (bytes.length < MAGIC.length + 12 + 16 || MAGIC.some((b, i) => bytes[i] !== b)) throw new SyncCodeError('The synced copy is damaged');
+  if (bytes.length < MAGIC.length + 12 + 16 || MAGIC.some((b, i) => bytes[i] !== b)) throw new SyncCodeError(msg('The synced copy is damaged'));
   const iv = bytes.slice(MAGIC.length, MAGIC.length + 12);
   let plain: Uint8Array;
   try {
@@ -129,9 +131,9 @@ export async function unlock(keys: SyncKeys, bytes: Uint8Array): Promise<Envelop
       await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(keys.id) }, keys.key, bytes.slice(MAGIC.length + 12) as BufferSource),
     );
   } catch {
-    throw new SyncCodeError('The synced copy could not be unlocked with this code');
+    throw new SyncCodeError(msg('The synced copy could not be unlocked with this code'));
   }
   const env = JSON.parse(new TextDecoder().decode(await pipe(plain, new DecompressionStream('gzip')))) as Envelope;
-  if (env.v !== 1 || typeof env.backup !== 'string') throw new SyncCodeError('The synced copy was made by a newer version. Update the app.');
+  if (env.v !== 1 || typeof env.backup !== 'string') throw new SyncCodeError(msg('The synced copy was made by a newer version. Update the app.'));
   return env;
 }

@@ -1,6 +1,7 @@
 // The design tokens. Each look is a set of values; the layout never names a
 // colour directly, so a new look (or the chosen design concept) is a change here.
 // Colours come from lib/theme.dart in the Android app.
+import { msg } from './i18n/msg';
 
 export type ThemeName = 'dark' | 'light' | 'sepia' | 'woodsy';
 
@@ -22,7 +23,7 @@ export interface Theme {
 
 export const themes: Record<ThemeName, Theme> = {
   dark: {
-    label: 'Dark',
+    label: msg('Dark'),
     base: '#090e22',
     glow: '#e2b65c',
     surface: '#0d1430',
@@ -35,7 +36,7 @@ export const themes: Record<ThemeName, Theme> = {
     dark: true,
   },
   light: {
-    label: 'Light',
+    label: msg('Light'),
     base: '#fbf9f4',
     glow: '#c9a24a',
     surface: '#f3f0e8',
@@ -48,7 +49,7 @@ export const themes: Record<ThemeName, Theme> = {
     dark: false,
   },
   sepia: {
-    label: 'Sepia',
+    label: msg('Sepia'),
     base: '#f4ecd8',
     glow: '#b98a3a',
     surface: '#ede3cb',
@@ -61,7 +62,7 @@ export const themes: Record<ThemeName, Theme> = {
     dark: false,
   },
   woodsy: {
-    label: 'Woodsy',
+    label: msg('Woodsy'),
     base: '#1b1510',
     glow: '#e48b45',
     surface: '#211a14',

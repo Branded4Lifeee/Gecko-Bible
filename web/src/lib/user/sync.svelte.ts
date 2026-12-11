@@ -6,6 +6,7 @@
 // one tab syncs at a time. With no connection it waits and tries again later:
 // everything keeps being saved on the device as usual.
 
+import { msg } from '../i18n/msg';
 import { readBackup, writeBackup, BackupError } from './backup';
 import { mergeSync, sameWork, EMPTY } from './merge';
 import { deriveKeys, lock, unlock, newCode, parseCode, formatCode, SyncCodeError, type SyncKeys } from './synccode';
@@ -46,8 +47,8 @@ async function fetchCopy(k: SyncKeys): Promise<{ text: string | null; etag: stri
   const r = await fetch(`${API()}${k.id}`, { headers: headers(k), cache: 'no-store' });
   if (r.status === 404) return { text: null, etag: null };
   if (r.status === 410) throw new Gone();
-  if (r.status === 401 || r.status === 403) throw new SyncError('This sync code is not accepted any more. Sync may have been turned off on another device.');
-  if (!r.ok) throw new SyncError('The sync server could not be reached.');
+  if (r.status === 401 || r.status === 403) throw new SyncError(msg('This sync code is not accepted any more. Sync may have been turned off on another device.'));
+  if (!r.ok) throw new SyncError(msg('The sync server could not be reached.'));
   const env = await unlock(k, new Uint8Array(await r.arrayBuffer()));
   return { text: env.backup, etag: r.headers.get('etag') };
 }
@@ -62,9 +63,9 @@ async function sendCopy(k: SyncKeys, text: string, etag: string | null): Promise
   });
   if (r.status === 412) return false;
   if (r.status === 410) throw new Gone();
-  if (r.status === 413) throw new SyncError('There is too much to sync. Save a backup file instead.');
-  if (r.status === 401 || r.status === 403) throw new SyncError('This sync code is not accepted any more. Sync may have been turned off on another device.');
-  if (!r.ok) throw new SyncError('The sync server could not be reached.');
+  if (r.status === 413) throw new SyncError(msg('There is too much to sync. Save a backup file instead.'));
+  if (r.status === 401 || r.status === 403) throw new SyncError(msg('This sync code is not accepted any more. Sync may have been turned off on another device.'));
+  if (!r.ok) throw new SyncError(msg('The sync server could not be reached.'));
   return true;
 }
 
@@ -96,7 +97,7 @@ async function syncOnce(k: SyncKeys): Promise<number> {
     // joining that change in.
     await setValue('sync.base', localText);
   }
-  throw new SyncError('Sync was busy. It will try again soon.');
+  throw new SyncError(msg('Sync was busy. It will try again soon.'));
 }
 
 async function withLock(fn: () => Promise<void>) {
@@ -130,15 +131,15 @@ export function syncNow(): Promise<void> {
       } catch (e) {
         if (e instanceof Gone) {
           await turnOffHere();
-          syncState.message = 'Sync was turned off on another device. Everything here is kept on this device.';
+          syncState.message = msg('Sync was turned off on another device. Everything here is kept on this device.');
           break;
         }
         if (!navigator.onLine || e instanceof TypeError) {
           syncState.state = 'offline';
-          syncState.message = 'No connection. Your work is saved here and syncs when you are back online.';
+          syncState.message = msg('No connection. Your work is saved here and syncs when you are back online.');
         } else {
           syncState.state = 'failed';
-          syncState.message = e instanceof SyncError || e instanceof SyncCodeError || e instanceof BackupError ? e.message : 'Sync failed. It will try again soon.';
+          syncState.message = e instanceof SyncError || e instanceof SyncCodeError || e instanceof BackupError ? e.message : msg('Sync failed. It will try again soon.');
         }
       }
     } while (again && keys);
@@ -190,10 +191,10 @@ export async function turnOn(typed?: string) {
   // Joining: check the code finds a copy before saving it, so a typo is caught.
   if (typed) {
     const r = await fetch(`${API()}${k.id}`, { method: 'HEAD', headers: headers(k), cache: 'no-store' }).catch(() => null);
-    if (!r) throw new SyncError('No connection. Connect to the internet to join.');
-    if (r.status === 410) throw new SyncError('Sync with that code was turned off. Make a new code on the other device.');
-    if (r.status === 404) throw new SyncError('Nothing is synced with that code yet. Check it, or turn sync on on the other device first.');
-    if (!r.ok) throw new SyncError('That code is not accepted.');
+    if (!r) throw new SyncError(msg('No connection. Connect to the internet to join.'));
+    if (r.status === 410) throw new SyncError(msg('Sync with that code was turned off. Make a new code on the other device.'));
+    if (r.status === 404) throw new SyncError(msg('Nothing is synced with that code yet. Check it, or turn sync on on the other device first.'));
+    if (!r.ok) throw new SyncError(msg('That code is not accepted.'));
   }
   await snapshot('Before turning sync on', true);
   // A new pairing starts from nothing agreed, so nothing here is lost.
@@ -221,7 +222,7 @@ export async function turnOffHere() {
 export async function turnOffEverywhere() {
   if (keys) {
     const r = await fetch(`${API()}${keys.id}`, { method: 'DELETE', headers: headers(keys) });
-    if (!r.ok) throw new SyncError('The copy on the server could not be deleted. Try again with a connection.');
+    if (!r.ok) throw new SyncError(msg('The copy on the server could not be deleted. Try again with a connection.'));
   }
   await turnOffHere();
 }
@@ -238,7 +239,7 @@ export async function earlierCopies(): Promise<{ at: number; size: number }[]> {
 export async function bringBack(when: number) {
   if (!keys) return null;
   const r = await fetch(`${API()}${keys.id}/old/${String(when).padStart(13, '0')}`, { headers: headers(keys), cache: 'no-store' });
-  if (!r.ok) throw new SyncError('That copy could not be fetched.');
+  if (!r.ok) throw new SyncError(msg('That copy could not be fetched.'));
   const env = await unlock(keys, new Uint8Array(await r.arrayBuffer()));
   return restoreBackup(env.backup);
 }

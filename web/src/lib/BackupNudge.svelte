@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n/index.svelte';
   // A quiet reminder on Today when notes have not been backed up for a week: one tap saves a copy.
   import { allMarks, chaptersRead, getValue, setValue, makeBackup } from './user/store';
   import { dayNumber } from './user/backup';
@@ -36,14 +37,14 @@
 </script>
 
 {#if done}
-  <p class="nudge" role="status">Backup saved. Keep the file somewhere safe, such as your email or cloud storage.</p>
+  <p class="nudge" role="status">{t('Backup saved. Keep the file somewhere safe, such as your email or cloud storage.')}</p>
 {:else if days !== null}
-  <section class="nudge" aria-label="Backup">
-    <p>{days >= 999 ? 'Your notes have not been backed up yet.' : `Your last backup was ${days} days ago.`} Your work is kept on this device, so a copy keeps it safe if the device is lost.</p>
+  <section class="nudge" aria-label={t('Backup')}>
+    <p>{days >= 999 ? t('Your notes have not been backed up yet.') : t('Your last backup was {n} days ago.', { n: days })} {t('Your work is kept on this device, so a copy keeps it safe if the device is lost.')}</p>
     <div>
-      <button class="go" onclick={now}>Back up now</button>
-      <button onclick={openYours}>Your copies</button>
-      <button onclick={later}>Later</button>
+      <button class="go" onclick={now}>{t('Back up now')}</button>
+      <button onclick={openYours}>{t('Your copies')}</button>
+      <button onclick={later}>{t('Later')}</button>
     </div>
   </section>
 {/if}

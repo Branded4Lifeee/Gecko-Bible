@@ -3,6 +3,8 @@
 // lib/data/user_data.dart), so a reader can move between the two.
 // Reading is strict: everything is checked before anything is saved.
 
+import { msg } from '../i18n/msg';
+
 export interface Mark {
   highlight: number | null;
   bookmarked: boolean;
@@ -63,7 +65,7 @@ const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInt
 const isStr = (v: unknown): v is string => typeof v === 'string';
 
 function damaged(): never {
-  throw new BackupError('Damaged backup');
+  throw new BackupError(msg('Damaged backup'));
 }
 
 function list(data: Record<string, unknown>, key: string): unknown[] {
@@ -79,11 +81,11 @@ export function readBackup(text: string): BackupData {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new BackupError('Not a Branded 4 Life backup');
+    throw new BackupError(msg('Not a Branded 4 Life backup'));
   }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new BackupError('Not a Branded 4 Life backup');
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new BackupError(msg('Not a Branded 4 Life backup'));
   const d = data as Record<string, unknown>;
-  if (d.geckoBible !== 1 || !Array.isArray(d.marks)) throw new BackupError('Not a Branded 4 Life backup');
+  if (d.geckoBible !== 1 || !Array.isArray(d.marks)) throw new BackupError(msg('Not a Branded 4 Life backup'));
 
   // Own plans first, as restoreBackup does.
   const ownPlans: OwnPlan[] = list(d, 'ownPlans').map((e) => {
