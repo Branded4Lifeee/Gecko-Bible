@@ -35,7 +35,7 @@ const SHORT_NAMES: Record<string, string> = {
 
 /** Reads a typed reference such as "John 3:16" or "1 cor 13". */
 export function reference(text: string, books: Book[]): Place | null {
-  const m = /^\s*(.*?[A-Za-z])\.?\s*(\d+)(?:\s*[:.]\s*(\d+))?\s*$/.exec(text);
+  const m = /^\s*(.*?[A-Za-z])\.?\s*(\d+)(?:(?:\s*[:.]\s*|\s+)(\d+))?\s*$/.exec(text);
   if (!m) return null;
   const plain = (s: string) => s.toLowerCase().replaceAll(' ', '');
   const typed = plain(m[1]);

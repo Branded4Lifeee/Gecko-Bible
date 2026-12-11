@@ -252,14 +252,20 @@ def export_prayer(out, sizes, tmp):
     }
     sizes['prayer/lectionary.json'] = write(out, 'prayer/lectionary.json', lect)
     collects = {}
-    for rite, grp, title, text, notes in db.execute('SELECT rite, grp, title, text, notes FROM collect ORDER BY rowid'):
+    for rite, grp, title, text, notes in db.execute('SELECT rite, grp, title, text, notes FROM collect ORDER BY rite, grp, ord'):
         collects.setdefault(rite, {}).setdefault(grp, {})[title] = [text, notes]
     sizes['prayer/collects.json'] = write(out, 'prayer/collects.json', collects)
     for sid in OFFICES:
-        row = db.execute('SELECT id, kind, name, body FROM service WHERE id = ?', (sid,)).fetchone()
-        if not row:
+        if not db.execute('SELECT 1 FROM service WHERE id = ?', (sid,)).fetchone():
             raise SystemExit(f'prayer book: no service {sid}')
-        sizes[f'prayer/{sid}.json'] = write(out, f'prayer/{sid}.json', {'id': row[0], 'kind': row[1], 'name': row[2], **json.loads(row[3])})
+    # Every service, for the prayer book to browse (lib/prayer/prayer_book_screen.dart).
+    index = {}
+    for sid, kind, name, body in db.execute('SELECT id, kind, name, body FROM service ORDER BY rowid'):
+        index.setdefault(kind, []).append([sid, name])
+        sizes[f'prayer/{sid}.json'] = write(out, f'prayer/{sid}.json', {'id': sid, 'kind': kind, 'name': name, **json.loads(body)})
+    sizes['prayer/services.json'] = write(out, 'prayer/services.json', index)
+    canticles = [[n, t, la, so, no, body.split('\n')] for n, t, la, so, no, body in db.execute('SELECT num, title, latin, source, note, body FROM canticle ORDER BY num')]
+    sizes['prayer/canticles.json'] = write(out, 'prayer/canticles.json', canticles)
     db.close()
 
 
