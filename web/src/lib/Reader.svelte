@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   import { flushSync } from 'svelte';
   import { chapter as loadChapter, translated, warm, direction, engravings, skipped as loadSkipped, TRANSLATIONS, TRANSLATION_LANG, HeldError, type Book, type Verse, type Engraving, type Skipped } from './data';
   import { lines, letter, indent } from './layout';
@@ -173,11 +174,11 @@
           other = t instanceof Map ? t : new Map();
           otherNote =
             t === 'held'
-              ? 'This translation is not offered where you are.'
+              ? tr('This translation is not offered where you are.')
               : t === 'failed'
-                ? 'The other translation could not be loaded.'
+                ? tr('The other translation could not be loaded.')
                 : code && other.size === 0
-                  ? `${TRANSLATIONS[code].title} does not have this chapter.`
+                  ? tr('{name} does not have this chapter.', { name: TRANSLATIONS[code].title })
                   : '';
           const moved = !shown || shown.book !== want.book || shown.chapter !== want.chapter;
           shown = want;
@@ -193,7 +194,7 @@
         if (prev) warm(prev.book);
       })
       .catch(() => {
-        if (!cancelled) error = 'This chapter could not be loaded. Check the connection and try again.';
+        if (!cancelled) error = tr('This chapter could not be loaded. Check the connection and try again.');
       });
     return () => {
       cancelled = true;
@@ -318,8 +319,8 @@
         {#if (books.find((b) => b.id === shown!.book)?.chapters ?? 1) > 1}<span class="number">{shown.chapter}</span>{/if}
       </h1>
       <div class="hears">
-      <button class="hear" onclick={() => shown && play(shown)}><span aria-hidden="true">▶</span> Listen</button>
-      <button class="hear" onclick={() => (presenting = true)}><span aria-hidden="true">▢</span> Present</button>
+      <button class="hear" onclick={() => shown && play(shown)}><span aria-hidden="true">▶</span> {tr('Listen')}</button>
+      <button class="hear" onclick={() => (presenting = true)}><span aria-hidden="true">▢</span> {tr('Present')}</button>
       </div>
       {#if shown.chapter === 1 && !focus}
         {@const b = books.find((x) => x.id === shown!.book)}
@@ -348,7 +349,7 @@
           onclick={(e) => pick(e, i)}
         >
           {#if m && (m.bookmarked || m.note) && !focus}
-            <span class="marks" aria-label={[m.bookmarked && 'Bookmarked', m.note && 'Has a note'].filter(Boolean).join(', ')}>
+            <span class="marks" aria-label={[m.bookmarked && tr('Bookmarked'), m.note && tr('Has a note')].filter(Boolean).join(', ')}>
               {#if m.bookmarked}★{/if}{#if m.note}✎{/if}
             </span>
           {/if}
@@ -370,7 +371,7 @@
             </p>
           {/each}
           {#if showNotes && opened.has(i) && v.setting?.n}
-            <ol class="notes" aria-label="Footnotes">
+            <ol class="notes" aria-label={tr('Footnotes')}>
               {#each v.setting.n as [, note], n}
                 <li><b>{letter(n)}</b> {note}</li>
               {/each}
@@ -388,7 +389,7 @@
         </div>
         {#each skipAfter.get(i) ?? [] as sk (sk.number)}
           <details class="skipped">
-            <summary>Verse {sk.number} is not in the oldest manuscripts, so the main text skips it.</summary>
+            <summary>{tr('Verse {n} is not in the oldest manuscripts, so the main text skips it.', { n: sk.number })}</summary>
             {#if sk.text}
               <p><sup class="num">{sk.number}</sup>{sk.text}</p>
               <p class="source">{sk.source}</p>
@@ -400,11 +401,11 @@
 
     <div class="end" bind:this={endEl}>
       <button class="read listen" onclick={() => shown && play(shown, selected ?? undefined)}>
-        <span aria-hidden="true">▶</span> Listen
+        <span aria-hidden="true">▶</span> {tr('Listen')}
       </button>
       <button class="read" class:on={read} onclick={toggleRead} aria-pressed={read}>
         <span aria-hidden="true">{read ? '✓' : '○'}</span>
-        {read ? 'Read' : 'Mark as read'}
+        {read ? tr('Read') : tr('Mark as read')}
       </button>
     </div>
 
@@ -446,7 +447,7 @@
       />
     {/if}
 
-    <nav class="turn" aria-label="Chapters">
+    <nav class="turn" aria-label={tr('Chapters')}>
       <button disabled={!prev} onclick={() => move(prev, 'prev')}>
         <span aria-hidden="true">‹</span>
         {prev ? `${books.find((b) => b.id === prev.book)?.name} ${prev.chapter}` : ''}
@@ -457,7 +458,7 @@
       </button>
     </nav>
   {:else}
-    <div class="loading" aria-label="Loading {book?.name} {place.chapter}">
+    <div class="loading" aria-label={tr('Loading {place}', { place: `${book?.name} ${place.chapter}` })}>
       {#each { length: 8 } as _, i}<span style="--w: {100 - ((i * 37) % 30)}%"></span>{/each}
     </div>
   {/if}

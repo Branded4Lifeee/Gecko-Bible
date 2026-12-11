@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n/index.svelte';
   import { settings } from './settings.svelte';
   // Highlight, bookmark, note and learn one verse. Every change is saved at
   // once; a note is saved a moment after typing stops, and on leaving.
@@ -28,7 +29,7 @@
   let myLists: { id: number; name: string; size: number }[] = $state([]);
   let newList = $state('');
   let added = $state('');
-  const QUESTIONS = ['What does this say about God?', 'What does it say about people?', 'What will I do about it?'];
+  const QUESTIONS = $derived([t('What does this say about God?'), t('What does it say about people?'), t('What will I do about it?')]);
   let answers = $state(['', '', '']);
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -138,12 +139,12 @@
 <section class="bar" aria-label="Mark {title}">
   <header>
     <strong>{title}</strong>
-    <button class="close" onclick={() => { flush(); onclose(); }} aria-label="Close">×</button>
+    <button class="close" onclick={() => { flush(); onclose(); }} aria-label={t('Close')}>×</button>
   </header>
   {#if ready}
     <div class="row">
-      <button class="tool study" onclick={() => { flush(); onstudy(); }}><span aria-hidden="true">✦</span> Study</button>
-      <div class="colours" role="group" aria-label="Highlight">
+      <button class="tool study" onclick={() => { flush(); onstudy(); }}><span aria-hidden="true">✦</span> {t('Study')}</button>
+      <div class="colours" role="group" aria-label={t('Highlight')}>
         {#each HIGHLIGHT_NAMES as name, i}
           <button
             class="dot h{i}"
@@ -155,19 +156,19 @@
         {/each}
       </div>
       <button class="tool" class:on={mark.bookmarked} aria-pressed={mark.bookmarked} onclick={() => store({ ...mark, bookmarked: !mark.bookmarked })}>
-        <span aria-hidden="true">{mark.bookmarked ? '★' : '☆'}</span> Bookmark
+        <span aria-hidden="true">{mark.bookmarked ? '★' : '☆'}</span> {t('Bookmark')}
       </button>
       <button class="tool" class:on={noteOpen} aria-expanded={noteOpen} onclick={() => (noteOpen = !noteOpen)}>
-        <span aria-hidden="true">✎</span> Note
+        <span aria-hidden="true">✎</span> {t('Note')}
       </button>
       <button class="tool" class:on={learning} aria-pressed={learning} onclick={toggleLearn}>
-        <span aria-hidden="true">♡</span> Learn
+        <span aria-hidden="true">♡</span> {t('Learn')}
       </button>
-      <button class="tool" class:on={panel === 'list'} aria-expanded={panel === 'list'} onclick={openLists}><span aria-hidden="true">≡</span> List</button>
-      <button class="tool" class:on={panel === 'reflect'} aria-expanded={panel === 'reflect'} onclick={() => (panel = panel === 'reflect' ? null : 'reflect')}><span aria-hidden="true">✧</span> Reflect</button>
+      <button class="tool" class:on={panel === 'list'} aria-expanded={panel === 'list'} onclick={openLists}><span aria-hidden="true">≡</span> {t('List')}</button>
+      <button class="tool" class:on={panel === 'reflect'} aria-expanded={panel === 'reflect'} onclick={() => (panel = panel === 'reflect' ? null : 'reflect')}><span aria-hidden="true">✧</span> {t('Reflect')}</button>
       <button class="tool" onclick={copy}><span aria-hidden="true">⧉</span> {copied ? 'Copied' : 'Copy'}</button>
       <button class="tool" disabled={drawing} onclick={picture}><span aria-hidden="true">▣</span> {drawing ? 'Drawing…' : 'Picture'}</button>
-      {#if canShare}<button class="tool" onclick={share}><span aria-hidden="true">↗</span> Share</button>{/if}
+      {#if canShare}<button class="tool" onclick={share}><span aria-hidden="true">↗</span> {t('Share')}</button>{/if}
     </div>
     {#if panel === 'list'}
       <div class="panel">
@@ -176,8 +177,8 @@
           <button class="pick" onclick={() => addTo(l.id, l.name)}>{l.name} <small>{l.size}</small></button>
         {/each}
         <form class="new" onsubmit={(e) => { e.preventDefault(); void addToNew(); }}>
-          <input bind:value={newList} placeholder="New list" aria-label="New list name" />
-          <button type="submit" disabled={!newList.trim()}>Add</button>
+          <input bind:value={newList} placeholder={t('New list')} aria-label={t('New list name')} />
+          <button type="submit" disabled={!newList.trim()}>{t('Add')}</button>
         </form>
       </div>
     {:else if panel === 'reflect'}
@@ -186,14 +187,14 @@
           <label class="q">{q}<textarea rows="2" bind:value={answers[i]}></textarea></label>
         {/each}
         <div class="actions">
-          <button onclick={() => (panel = null)}>Cancel</button>
-          <button class="primary" onclick={reflect}>Add to my note</button>
+          <button onclick={() => (panel = null)}>{t('Cancel')}</button>
+          <button class="primary" onclick={reflect}>{t('Add to my note')}</button>
         </div>
       </div>
     {/if}
     {#if noteOpen}
       <textarea
-        placeholder="Write a note on this verse"
+        placeholder={t('Write a note on this verse')}
         value={mark.note}
         oninput={(e) => typed(e.currentTarget.value)}
         onblur={flush}
@@ -202,11 +203,11 @@
       ></textarea>
       <input
         class="folder"
-        placeholder="Folder (optional)"
+        placeholder={t('Folder (optional)')}
         value={mark.folder}
         oninput={(e) => typed(mark.note, e.currentTarget.value)}
         onblur={flush}
-        aria-label="Folder"
+        aria-label={t('Folder')}
       />
     {/if}
   {/if}

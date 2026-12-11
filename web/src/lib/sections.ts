@@ -1,6 +1,7 @@
 // Words about the collections and the dates (lib/data/sections.dart, and
 // acceptance() in lib/reader/book_picker.dart).
 import type { Book } from './data';
+import { msg } from './i18n/msg';
 
 export const SECTION_NOTES: Record<string, string> = {
   "Old Testament": "The Hebrew Scriptures: law, history, poetry and prophets. Jews and all Christian churches share these books, though they order them differently.",
@@ -21,19 +22,23 @@ export const SECTION_NOTES: Record<string, string> = {
   "Josephus": "The histories of Flavius Josephus, a Jewish priest and general who wrote in Rome in the first century AD: the Jewish War, the Antiquities of the Jews, Against Apion and his Life. They are the main source for Jewish history between the Old and New Testaments and the fall of Jerusalem. Not Scripture. Numbered as he numbered them, so 18.3.3 means book 18, chapter 3, section 3.",
 };
 
-export const DATE_NOTE =
-  'Dates are estimates of when a book was written, not of the events in it. Scholars disagree about many, and religious traditions often date them earlier.';
+/** The collections' names, for t() in other languages. */
+export const SECTION_NAMES = [msg('Old Testament'), msg('Apocrypha'), msg('New Testament'), msg('Other writings'), msg('Apostolic Fathers'), msg('Sayings & Gnostic'), msg('Infancy & Mary'), msg('Passion & Pilate'), msg('Acts'), msg('Letters'), msg('Apocalypses'), msg('Fragment Gospels'), msg('Psalms & Odes'), msg('Sibylline Oracles'), msg('Twelve Patriarchs'), msg('Josephus')];
+
+export const DATE_NOTE = msg(
+  'Dates are estimates of when a book was written, not of the events in it. Scholars disagree about many, and religious traditions often date them earlier.',
+);
 
 /** Where the links in the ancient writings come from. */
 export const EDITOR_LINK_NOTE =
   'These links follow references printed by translators and editors. They show what they compared, not proof that one text quotes another.';
 
-const CANONS: [string, string][] = [['J', 'Jewish'], ['P', 'Protestant'], ['C', 'Catholic'], ['O', 'Orthodox'], ['E', 'Ethiopian']];
+const CANONS: [string, string][] = [['J', msg('Jewish')], ['P', msg('Protestant')], ['C', msg('Catholic')], ['O', msg('Orthodox')], ['E', msg('Ethiopian')]];
 
 /** Which of the five canons include a book, as a sentence. */
-export function acceptance(book: Book): string {
-  const included = CANONS.filter(([letter]) => book.canons?.includes(letter)).map(([, title]) => title);
+export function acceptance(book: Book, t: (text: string, vars?: Record<string, string>) => string = (x, v) => (v ? x.replace('{list}', v.list) : x)): string {
+  const included = CANONS.filter(([letter]) => book.canons?.includes(letter)).map(([, title]) => t(title));
   return included.length
-    ? `In the canon: ${included.join(', ')}.`
-    : 'Not in the Jewish, Protestant, Catholic, Orthodox or Ethiopian canon.';
+    ? t(msg('In the canon: {list}.'), { list: included.join(', ') })
+    : t(msg('Not in the Jewish, Protestant, Catholic, Orthodox or Ethiopian canon.'));
 }

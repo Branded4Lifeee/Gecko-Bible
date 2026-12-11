@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr, msg } from './i18n/index.svelte';
   // One search for everything, as lib/search_screen.dart. Nothing typed here is saved or sent.
   import { onMount } from 'svelte';
   import type { Book } from './data';
@@ -15,7 +16,7 @@
   const PAGE = 25;
   const SUGGESTIONS = ['John 3:16', 'Bethlehem', 'anxious', 'living water', 'Enoch', 'baptism'];
   const MAIN = ['Old Testament', 'New Testament', 'Apocrypha'];
-  const SCOPES = ['All', ...MAIN, 'Later writings'];
+  const SCOPES = [msg('All'), ...MAIN, msg('Later writings')];
 
   let field: HTMLInputElement | undefined = $state();
   let typed = $state('');
@@ -222,7 +223,7 @@
       return;
     }
     open = { ...open, [k]: '…' };
-    open = { ...open, [k]: await entryBody(e).catch(() => 'This entry could not be loaded.') };
+    open = { ...open, [k]: await entryBody(e).catch(() => tr('This entry could not be loaded.')) };
   }
 
   /** The verse with the searched words picked out, starting near the first of them. */
@@ -243,10 +244,10 @@
   }
 
   const few = (title: string, length: number, n = 3) => (expanded.includes(title) || length <= n + 1 ? length : n);
-  const verseCount = (n: number) => `${n} ${n === 1 ? 'verse' : 'verses'}`;
+  const verseCount = (n: number) => (n === 1 ? tr('1 verse') : tr('{n} verses', { n }));
   function headingFor(list: number[] | null) {
-    if (list === null) return 'Verses';
-    return total > list.length ? `Best ${list.length} of ${rough ? 'about ' : ''}${total} verses` : verseCount(total);
+    if (list === null) return tr('Verses');
+    return total > list.length ? rough ? tr('Best {n} of about {all} verses', { n: list.length, all: total }) : tr('Best {n} of {all} verses', { n: list.length, all: total }) : verseCount(total);
   }
   const heading = $derived(headingFor(verses));
 </script>
@@ -259,38 +260,38 @@
       oninput={typing}
       type="search"
       enterkeyhint="search"
-      placeholder="Verse, name, word or feeling"
-      aria-label="Search"
+      placeholder={tr('Verse, name, word or feeling')}
+      aria-label={tr('Search')}
       autocomplete="off"
       spellcheck="false"
     />
     {#if typed}
-      <button type="button" class="clear" aria-label="Clear" onclick={() => pick('')}>✕</button>
+      <button type="button" class="clear" aria-label={tr('Clear')} onclick={() => pick('')}>✕</button>
     {/if}
   </form>
 
   {#if !query}
     <section class="start">
-      <h2>Try</h2>
+      <h2>{tr('Try')}</h2>
       <div class="chips">
         {#each SUGGESTIONS as s}
           <button onclick={() => pick(s)}>{s}</button>
         {/each}
       </div>
-      <p class="quiet">Type a reference, a name, a word or how you feel. Put a phrase in "quotes" to keep it together.</p>
+      <p class="quiet">{tr('Type a reference, a name, a word or how you feel. Put a phrase in "quotes" to keep it together.')}</p>
     </section>
   {:else}
     {#if urgent}<UrgentHelp {country} />{/if}
 
     {#if goTo}
       <button class="row go" onclick={() => goTo && go(goTo)}>
-        <strong>Go to {refName(goTo)}</strong>
+        <strong>{tr('Go to {place}', { place: refName(goTo) })}</strong>
         <span>{goText}</span>
       </button>
     {/if}
 
     {#if foundBooks.length}
-      <h2>Books</h2>
+      <h2>{tr('Books')}</h2>
       <div class="chips">
         {#each foundBooks.slice(0, 12) as b}
           <button onclick={() => go({ book: b.id, chapter: 1 })}>{b.name}</button>
@@ -306,25 +307,25 @@
           <button class="row" onclick={() => go(r.place)}><strong>{r.ref}</strong><span>{r.text}</span></button>
         {/each}
         {#if few(title, m.rows.length) < m.rows.length}
-          <button class="link more" onclick={() => (expanded = [...expanded, title])}>Show {m.rows.length - 3} more</button>
+          <button class="link more" onclick={() => (expanded = [...expanded, title])}>{tr('Show {n} more', { n: m.rows.length - 3 })}</button>
         {/if}
       </div>
     {/each}
 
     {#if nearby.length}
-      <h2>Close in meaning</h2>
+      <h2>{tr('Close in meaning')}</h2>
       <div class="panel">
         {#each nearby.slice(0, few('nearby', nearby.length)) as r}
           <button class="row" onclick={() => go(r.place)}><strong>{refName(r.place)}</strong><span>{r.text}</span></button>
         {/each}
         {#if few('nearby', nearby.length) < nearby.length}
-          <button class="link more" onclick={() => (expanded = [...expanded, 'nearby'])}>Show {nearby.length - 3} more</button>
+          <button class="link more" onclick={() => (expanded = [...expanded, 'nearby'])}>{tr('Show {n} more', { n: nearby.length - 3 })}</button>
         {/if}
       </div>
     {/if}
 
     {#if nearbyBooks.length}
-      <h2>Books close in meaning</h2>
+      <h2>{tr('Books close in meaning')}</h2>
       <div class="chips">
         {#each nearbyBooks as b}
           <button onclick={() => go({ book: b.id, chapter: 1 })}>{b.name}</button>
@@ -335,18 +336,18 @@
     {#if query.length >= 3 && !goTo && !query.includes('"') && verses !== null}
       {#if meaning === 'off'}
         <div class="offer">
-          <button class="link" onclick={allowMeaning}>Also find verses close in meaning</button>
-          <small>Fetches about 8 MB once, then works for every search. What you type stays on this device.</small>
+          <button class="link" onclick={allowMeaning}>{tr('Also find verses close in meaning')}</button>
+          <small>{tr('Fetches about 8 MB once, then works for every search. What you type stays on this device.')}</small>
         </div>
       {:else if meaning === 'loading'}
-        <p class="quiet">Getting verses close in meaning…</p>
+        <p class="quiet">{tr('Getting verses close in meaning…')}</p>
       {:else if meaning === 'failed'}
-        <p class="quiet">Verses close in meaning could not be loaded. Check the connection and search again.</p>
+        <p class="quiet">{tr('Verses close in meaning could not be loaded. Check the connection and search again.')}</p>
       {/if}
     {/if}
 
     {#if names.length}
-      <h2>People and places</h2>
+      <h2>{tr('People and places')}</h2>
       <div class="panel">
         {#each names.slice(0, few('names', names.length)) as n}
           <button class="row" onclick={() => n.first && go(n.first)} disabled={!n.first}>
@@ -355,25 +356,25 @@
           </button>
         {/each}
         {#if few('names', names.length) < names.length}
-          <button class="link more" onclick={() => (expanded = [...expanded, 'names'])}>Show {names.length - 3} more</button>
+          <button class="link more" onclick={() => (expanded = [...expanded, 'names'])}>{tr('Show {n} more', { n: names.length - 3 })}</button>
         {/if}
       </div>
     {/if}
 
     {#if notes.length}
-      <h2>Your notes</h2>
+      <h2>{tr('Your notes')}</h2>
       <div class="panel">
         {#each notes.slice(0, few('notes', notes.length)) as n}
           <button class="row" onclick={() => go(n.place)}><strong>{refName(n.place)}</strong><span>{n.note}</span></button>
         {/each}
         {#if few('notes', notes.length) < notes.length}
-          <button class="link more" onclick={() => (expanded = [...expanded, 'notes'])}>Show {notes.length - 3} more</button>
+          <button class="link more" onclick={() => (expanded = [...expanded, 'notes'])}>{tr('Show {n} more', { n: notes.length - 3 })}</button>
         {/if}
       </div>
     {/if}
 
     {#if entries.length}
-      <h2>Dictionary</h2>
+      <h2>{tr('Dictionary')}</h2>
       <div class="panel">
         {#each entries.slice(0, few('dict', entries.length, 2)) as e (e.source + e.term)}
           {@const k = `${e.source}|${e.term}`}
@@ -383,22 +384,22 @@
           {#if open[k] !== undefined}<p class="body">{open[k]}</p>{/if}
         {/each}
         {#if few('dict', entries.length, 2) < entries.length}
-          <button class="link more" onclick={() => (expanded = [...expanded, 'dict'])}>Show {entries.length - 2} more</button>
+          <button class="link more" onclick={() => (expanded = [...expanded, 'dict'])}>{tr('Show {n} more', { n: entries.length - 2 })}</button>
         {/if}
       </div>
     {/if}
 
     {#if !goTo}
       <h2>{heading}</h2>
-      <div class="chips scopes" role="radiogroup" aria-label="Where to look">
+      <div class="chips scopes" role="radiogroup" aria-label={tr('Where to look')}>
         {#each SCOPES as s}
-          <button class:on={s === scope} role="radio" aria-checked={s === scope} onclick={() => setScope(s)}>{s}</button>
+          <button class:on={s === scope} role="radio" aria-checked={s === scope} onclick={() => setScope(s)}>{tr(s)}</button>
         {/each}
       </div>
       {#if searching && verses === null}
-        <p class="quiet">Looking through the verses…</p>
+        <p class="quiet">{tr('Looking through the verses…')}</p>
       {:else if verses === null}
-        <button class="link" onclick={findAll}>Search the verses</button>
+        <button class="link" onclick={findAll}>{tr('Search the verses')}</button>
       {:else if verses.length}
         <ol class="verses">
           {#each verses.slice(0, shown) as id (id)}
@@ -421,11 +422,11 @@
             onclick={() => {
               shown += PAGE;
               void more();
-            }}>Show more verses</button
+            }}>{tr('Show more verses')}</button
           >
         {/if}
       {:else}
-        <p class="quiet">No verse has all of these words.</p>
+        <p class="quiet">{tr('No verse has all of these words.')}</p>
       {/if}
     {/if}
   {/if}

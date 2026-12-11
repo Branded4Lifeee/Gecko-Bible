@@ -7,6 +7,7 @@
 // plus `kv` for what the app keeps in its settings (plans, learning cards)
 // and `snapshots`, the last few automatic backups.
 
+import { msg } from '../i18n/msg';
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb';
 import {
   readBackup,
@@ -347,7 +348,7 @@ export interface Restored {
  */
 export async function restoreBackup(text: string): Promise<Restored> {
   const b = readBackup(text);
-  await snapshot('Before restoring a backup', true);
+  await snapshot(msg('Before restoring a backup'), true);
   const d = await db();
   const tx = d.transaction(['marks', 'read', 'lists', 'items', 'memory', 'steps', 'kv'], 'readwrite');
   const now = Date.now();
@@ -428,7 +429,7 @@ export async function kept(): Promise<number> {
 // bad update can be undone. One a day at most, unless [force]; the last
 // KEEP_SNAPSHOTS are kept.
 
-export async function snapshot(why = 'Daily copy', force = false) {
+export async function snapshot(why = msg('Daily copy'), force = false) {
   const d = await db();
   const last = (await d.getAll('snapshots')).sort((a, b) => b.at - a.at)[0];
   if (!force && last && dayNumber(new Date(last.at)) === dayNumber()) return;

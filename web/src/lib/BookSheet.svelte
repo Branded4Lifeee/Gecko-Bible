@@ -2,6 +2,7 @@
   import Sheet from './Sheet.svelte';
   import type { Book } from './data';
   import type { Place } from './settings.svelte';
+  import { t } from './i18n/index.svelte';
 
   let {
     open = $bindable(false),
@@ -40,11 +41,11 @@
   }
 </script>
 
-<Sheet bind:open label="Choose a book">
+<Sheet bind:open label={t('Choose a book')}>
   {#if picked}
     {@const book = picked}
     <div class="head">
-      <button class="back" onclick={() => (picked = null)} aria-label="Back to the books">‹</button>
+      <button class="back" onclick={() => (picked = null)} aria-label={t('Back to the books')}>‹</button>
       <h2>{book.name}</h2>
     </div>
     <div class="grid">
@@ -59,9 +60,9 @@
       {/each}
     </div>
   {:else}
-    <input class="filter" type="search" placeholder="Find a book" bind:value={filter} aria-label="Find a book" />
+    <input class="filter" type="search" placeholder={t('Find a book')} bind:value={filter} aria-label={t('Find a book')} />
     {#each sections as [section, list] (section)}
-      <h3>{section}</h3>
+      <h3>{t(section)}</h3>
       <ul>
         {#each list as book (book.id)}
           <li>
@@ -73,7 +74,7 @@
         {/each}
       </ul>
     {:else}
-      <p class="none">No book by that name.</p>
+      <p class="none">{t('No book by that name.')}</p>
     {/each}
   {/if}
 </Sheet>

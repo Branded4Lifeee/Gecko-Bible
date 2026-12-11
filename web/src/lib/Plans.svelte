@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n/index.svelte';
   // Reading plans, as lib/plans_screen.dart: the list, and one plan with every
   // day as a square and the chosen day below.
   import { onMount } from 'svelte';
@@ -134,7 +135,7 @@
     {@render ring((read[p.key]?.size ?? 0) / p.days, 52, `${percent(p)}%`)}
     <span class="what">
       <strong class:on={following.includes(p.key)}>{p.title}</strong>
-      <small>{read[p.key]?.size ?? 0} of {p.days} days{perDay[p.key] ? ` · about ${perDay[p.key]} min a day` : ''}</small>
+      <small>{t('{n} of {all} days', { n: read[p.key]?.size ?? 0, all: p.days })}{perDay[p.key] ? ` · ${t('about {n} min a day', { n: perDay[p.key] })}` : ''}</small>
     </span>
     <span class="chev" aria-hidden="true">›</span>
   </button>
@@ -144,45 +145,45 @@
   {#if opened === 'new'}
     <PlanBuilder {books} done={(key) => onopen(key)} />
   {:else if failed}
-    <p class="quiet">The plans could not be loaded. Check the connection and try again.</p>
+    <p class="quiet">{t('The plans could not be loaded. Check the connection and try again.')}</p>
   {:else if plan}
-    <button class="back" onclick={() => onopen(null)}>‹ Reading plans</button>
+    <button class="back" onclick={() => onopen(null)}>{t('‹ Reading plans')}</button>
     <h1>{plan.title}</h1>
     <div class="summary">
       {@render ring(done.size / plan.days, 96, `${done.size}`)}
       <div>
-        <p class="big">{done.size} of {plan.days} days read</p>
-        <p>{next === plan.days ? 'Finished. Every day is ticked.' : `Next is day ${next + 1}.`}</p>
+        <p class="big">{t('{n} of {all} days read', { n: done.size, all: plan.days })}</p>
+        <p>{next === plan.days ? t('Finished. Every day is ticked.') : t('Next is day {n}.', { n: next + 1 })}</p>
         <div class="actions">
           {#if following.includes(plan.key)}
-            <button onclick={() => saving(unfollow(plan.key))}>Take off Today</button>
+            <button onclick={() => saving(unfollow(plan.key))}>{t('Take off Today')}</button>
           {:else}
-            <button class="primary" onclick={() => saving(setActive(plan.key))}>Show on Today</button>
+            <button class="primary" onclick={() => saving(setActive(plan.key))}>{t('Show on Today')}</button>
           {/if}
           {#if plan.key.startsWith('own.')}
-            <button onclick={remove}>Delete plan</button>
+            <button onclick={remove}>{t('Delete plan')}</button>
           {/if}
         </div>
       </div>
     </div>
 
-    <h2>Days</h2>
-    <div class="days" bind:this={grid} role="group" aria-label="Days">
+    <h2>{t('Days')}</h2>
+    <div class="days" bind:this={grid} role="group" aria-label={t('Days')}>
       {#each { length: plan.days } as _, day}
         <button
           data-day={day}
           class:read={done.has(day)}
           class:next={day === next}
           class:shown={day === shown}
-          aria-label="Day {day + 1}, {done.has(day) ? 'read' : 'not read'}"
+          aria-label={done.has(day) ? t('Day {n}, read', { n: day + 1 }) : t('Day {n}, not read', { n: day + 1 })}
           aria-pressed={day === shown}
           onclick={() => (picked = day)}>{day + 1}</button
         >
       {/each}
     </div>
 
-    <section class="dock" aria-label="Day {shown + 1}">
-      <h3>Day {shown + 1}{dayMinutes ? ` · ${dayMinutes} min` : ''}{done.has(shown) ? ' · read' : ''}</h3>
+    <section class="dock" aria-label={t('Day {n}', { n: shown + 1 })}>
+      <h3>{t('Day {n}', { n: shown + 1 })}{dayMinutes ? ` · ${t('{n} min', { n: dayMinutes })}` : ''}{done.has(shown) ? ` · ${t('read')}` : ''}</h3>
       {#if today.length}
         <div class="chips">
           {#each runs(today, books) as r}
@@ -190,19 +191,19 @@
           {/each}
         </div>
       {:else}
-        <p class="quiet">Nothing new on this day.</p>
+        <p class="quiet">{t('Nothing new on this day.')}</p>
       {/if}
       <button class="tick" class:primary={!done.has(shown)} onclick={mark}>
-        {done.has(shown) ? 'Mark unread' : '✓ Mark read'}
+        {done.has(shown) ? t('Mark unread') : t('✓ Mark read')}
       </button>
     </section>
     {#if plan.key.startsWith('own.')}<GroupPanel planKey={plan.key} day={shown} />{/if}
   {:else}
-    <h1>Reading plans</h1>
-    <p class="quiet">Plans have no dates, so there is nothing to fall behind. Follow as many as you like. Reading a chapter ticks it off.</p>
-    <button class="make" onclick={() => onopen('new')}><span aria-hidden="true">＋</span> Make your own plan</button>
+    <h1>{t('Reading plans')}</h1>
+    <p class="quiet">{t('Plans have no dates, so there is nothing to fall behind. Follow as many as you like. Reading a chapter ticks it off.')}</p>
+    <button class="make" onclick={() => onopen('new')}><span aria-hidden="true">＋</span> {t('Make your own plan')}</button>
     {#if following.length}
-      <h2>On Today</h2>
+      <h2>{t('On Today')}</h2>
       <div class="list">
         {#each following as key (key)}
           {@const p = plans.find((x) => x.key === key)}
@@ -211,7 +212,7 @@
       </div>
     {/if}
     {#each groups as g (g)}
-      <h2>{g || 'Your plans'}</h2>
+      <h2>{g || t('Your plans')}</h2>
       <div class="list">
         {#each others.filter((p) => p.group === g) as p (p.key)}{@render card(p)}{/each}
       </div>

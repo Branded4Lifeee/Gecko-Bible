@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n/index.svelte';
   // The player (lib/voice/mini_player.dart and voice_sheet.dart): play or
   // pause, who reads, how fast, and where it is.
   import type { Book } from './data';
@@ -16,15 +17,15 @@
 </script>
 
 {#if listen.open}
-  <section class="player" aria-label="Reading aloud">
+  <section class="player" aria-label={t('Reading aloud')}>
     {#if choosing}
-      <div class="voices" role="radiogroup" aria-label="Who reads">
+      <div class="voices" role="radiogroup" aria-label={t('Who reads')}>
         {#each VOICES as v (v.id)}
           <button role="radio" aria-checked={settings.voice === v.id} class:on={settings.voice === v.id} onclick={() => ((choosing = false), setVoice(v.id))}>
-            <strong>{v.name}</strong><span>{v.about}</span>
+            <strong>{t(v.name)}</strong><span>{t(v.about)}</span>
           </button>
         {/each}
-        <div class="speeds" role="radiogroup" aria-label="Speed">
+        <div class="speeds" role="radiogroup" aria-label={t('Speed')}>
           {#each SPEEDS as s}
             <button role="radio" aria-checked={settings.speed === s} class:on={settings.speed === s} onclick={() => setSpeed(s)}>{s}×</button>
           {/each}
@@ -32,15 +33,15 @@
       </div>
     {/if}
     <div class="row">
-      <button class="play" aria-label={listen.playing ? 'Pause' : 'Play'} onclick={() => (listen.playing ? pause() : resume())}>
+      <button class="play" aria-label={listen.playing ? t('Pause') : t('Play')} onclick={() => (listen.playing ? pause() : resume())}>
         {#if listen.loading}<span class="spin" aria-hidden="true"></span>{:else}{listen.playing ? '❚❚' : '▶'}{/if}
       </button>
       <div class="what">
         <strong>{where}</strong>
         <span>{listen.problem || listen.reader}</span>
       </div>
-      <button class="small" aria-expanded={choosing} onclick={() => (choosing = !choosing)}>Who reads</button>
-      <button class="small x" aria-label="Stop reading" onclick={close}>×</button>
+      <button class="small" aria-expanded={choosing} onclick={() => (choosing = !choosing)}>{t('Who reads')}</button>
+      <button class="small x" aria-label={t('Stop reading')} onclick={close}>×</button>
     </div>
   </section>
 {/if}
