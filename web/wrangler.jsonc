@@ -86,6 +86,7 @@
       "/StudyBible/radio/*",
       "/StudyBible/sitemap.xml",
       "/robots.txt",
+      "/embed/verse",
       "/download/*"
     ]
   },

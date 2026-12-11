@@ -1,0 +1,11 @@
+{
+  "slug": "branded-4-life-verses",
+  "categories": { "firefox": ["other"], "android": ["other"] },
+  "summary": { "en-US": "See the words of any Bible reference, such as John 3:16, on any website. Point at it, or tap it on a phone. Free, no account, no tracking." },
+  "description": {
+    "en-US": "Branded 4 Life verse previews finds Bible references on the pages you read, such as John 3:16, 1 Cor. 13:4-7 or Psalm 23:1, and shows the verses in a small card when you point at one, or tap it on a phone.\n\nThe toolbar button shows a verse of the day and lets you look up any passage. You can turn previews off everywhere, or only on some sites.\n\nNobody should have to pay to learn about God, so this is free: no price, no account, no ads and no tracking. Verses come from the Berean Standard Bible, which is in the public domain, through the free Branded 4 Life Study Bible at branded4life.net. Only the reference you point at is sent, to fetch its words; nothing about you or the page is kept."
+  },
+  "homepage": { "en-US": "https://branded4life.net/browser-addon" },
+  "support_url": { "en-US": "https://branded4life.net/browser-addon" },
+  "version": { "license": "all-rights-reserved" }
+}

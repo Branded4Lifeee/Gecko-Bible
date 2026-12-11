@@ -1,0 +1,85 @@
+name: Browser add-on
+
+# Builds the verse previews add-on (web/addon/) for Chrome and Edge, and for
+# Firefox, checks it, and keeps the two zip files on a GitHub release named
+# addon-<version>, ready to upload to the add-on stores from a phone.
+# Run by hand with "Send to Firefox Add-ons" ticked to submit the Firefox
+# version; that needs two repository secrets, AMO_API_KEY and AMO_API_SECRET
+# (see notes/WEB_NOTES.md).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/addon/**'
+      - 'web/scripts/addon.mjs'
+      - '.github/workflows/addon.yml'
+  pull_request:
+    paths:
+      - 'web/addon/**'
+      - 'web/scripts/addon.mjs'
+      - '.github/workflows/addon.yml'
+  workflow_dispatch:
+    inputs:
+      firefox:
+        description: Send to Firefox Add-ons
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  addon:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Build
+        run: node scripts/addon.mjs
+      - name: Check the Firefox version
+        run: npx --yes web-ext@8 lint -s addon-dist/firefox --warnings-as-errors
+      - name: Zip
+        id: zip
+        run: |
+          version=$(node -p "require('./addon/manifest.json').version")
+          mkdir -p ../addon-out
+          (cd addon-dist/chrome && zip -qr "../../../addon-out/branded-4-life-verses-chrome-$version.zip" .)
+          (cd addon-dist/firefox && zip -qr "../../../addon-out/branded-4-life-verses-firefox-$version.zip" .)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: browser-addon
+          path: addon-out/*.zip
+      - name: Keep the zips on a release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.zip.outputs.version }}
+        run: |
+          tag="addon-$VERSION"
+          if ! gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+              --title "Browser add-on $VERSION" \
+              --notes "The verse previews add-on. Upload the chrome zip to the Chrome Web Store and Edge Add-ons, and the firefox zip to Firefox Add-ons."
+          fi
+          gh release upload "$tag" ../addon-out/*.zip -R "$GITHUB_REPOSITORY" --clobber
+          echo "Zips are on the release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
+      - name: Send to Firefox Add-ons
+        if: github.event_name == 'workflow_dispatch' && inputs.firefox
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "::error::Add the AMO_API_KEY and AMO_API_SECRET secrets first. See notes/WEB_NOTES.md."
+            exit 1
+          fi
+          npx --yes web-ext@8 sign -s addon-dist/firefox --channel listed \
+            --amo-metadata addon/amo-metadata.json --approval-timeout 0 --artifacts-dir ../addon-out/signed
+          echo "Sent to Firefox Add-ons. Mozilla reviews it, usually within a few days: https://addons.mozilla.org/developers/addons" >> "$GITHUB_STEP_SUMMARY"

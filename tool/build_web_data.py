@@ -35,6 +35,9 @@ every build and never edited by hand. Layout:
   dict/terms.json             dictionary entries: [[term, source, shard]...]; dict/<letter>.json: {"source|term": body}
   tr/<code>/<book>.json       another translation, by chapter: [[number, text], ...]
   kjv/<book>.json             the King James, kept apart so the server can hold it back in the UK
+  daily.json                  the verse of the day, as the app's home screen widget picks it (lib/home_widgets):
+                              [[reference, text, book code, chapter, verse], ...] in the order the days take them;
+                              day n (days since 1970 by the reader's clock) has entry n % length
   manifest.json               counts and sizes, read by the site and checked by the tests
 
 Files are plain JSON; Cloudflare compresses them on the way out.
@@ -42,6 +45,7 @@ Files are plain JSON; Cloudflare compresses them on the way out.
 
 import gzip
 import json
+import math
 import os
 import re
 import shutil
@@ -275,6 +279,75 @@ DART_STRING = re.compile(r"'((?:[^'\\]|\\.)*)'")
 def dart_strings(text):
     """The string literals in some Dart source, with escapes undone."""
     return [re.sub(r'\\(.)', r'\1', m) for m in DART_STRING.findall(text)]
+
+
+def stand_alone(text):
+    """As standAlone in lib/home_widgets/home_widgets.dart: quotation marks
+    left open or closed by cutting a verse out are dropped."""
+    def letter(c):
+        return c.isalpha()
+
+    def in_word(i):
+        return 0 < i and i + 1 < len(text) and letter(text[i - 1]) and letter(text[i + 1])
+
+    unmatched = set()
+    for open_, close in (('\u201c', '\u201d'), ('\u2018', '\u2019')):
+        waiting = []
+        for i, c in enumerate(text):
+            if c == open_:
+                waiting.append(i)
+            elif c == close:
+                if close == '\u2019' and in_word(i):
+                    continue
+                if waiting:
+                    waiting.pop()
+                else:
+                    unmatched.add(i)
+        unmatched.update(waiting)
+    kept = ''.join(c for i, c in enumerate(text) if i not in unmatched).strip()
+    return '\u2026' + kept if re.match('[a-z]', kept) else kept
+
+
+def export_daily(db, out, books, sizes):
+    """The verse of the day, as verseCards in lib/home_widgets/home_widgets.dart."""
+    with open(os.path.join(ROOT, 'lib', 'home_widgets', 'daily_verses.dart'), encoding='utf-8') as f:
+        source = f.read()
+    refs = dart_strings(source[source.index('['):])
+    short = {'songofsongs': 'song', 'songofsolomon': 'song'}
+
+    def plain(name):
+        return name.lower().replace(' ', '')
+
+    cards = []
+    for ref in refs:
+        first, _, last = ref.partition('-')
+        m = re.match(r'^\s*(.*?[A-Za-z])\.?\s*(\d+)\s*[:.]\s*(\d+)\s*$', first)
+        if not m:
+            continue
+        wanted = short.get(plain(m[1]), plain(m[1]))
+        book = next((b for b in books if plain(b['name']) == wanted), None) or \
+            next((b for b in books if plain(b['name']).startswith(wanted)), None)
+        chapter, start = int(m[2]), int(m[3])
+        if not book or not 1 <= chapter <= book['chapters']:
+            continue
+        end = int(last) if last else start
+        parts = []
+        for verse in range(start, end + 1):
+            row = db.execute('SELECT english FROM v WHERE book = ? AND chapter = ? AND CAST(label AS INTEGER) = ? '
+                             'ORDER BY ord LIMIT 1', (book['id'], chapter, verse)).fetchone()
+            parts.append(row[0] if row else '')
+        text = ' '.join(parts).strip()
+        if not text:
+            continue
+        cards.append([ref.replace('-', '\u2013'), stand_alone(text), book['code'], chapter, start])
+    if not cards:
+        raise SystemExit('no verses of the day found in lib/home_widgets/daily_verses.dart')
+    # Step through the list so that neighbouring days come from different books.
+    step = 89
+    while math.gcd(step, len(cards)) != 1:
+        step += 1
+    daily = [cards[i * step % len(cards)] for i in range(len(cards))]
+    sizes['daily.json'] = write(out, 'daily.json', daily)
 
 
 def export_feasts(out, sizes):
@@ -634,6 +707,7 @@ def main():
         export_plans(db, out, sizes)
         export_prayer(out, sizes, tmp)
         export_feasts(out, sizes)
+        export_daily(db, out, books, sizes)
         export_paths(out, sizes)
         export_credits(out, sizes)
         export_tyndale(out, sizes, tmp)

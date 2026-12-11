@@ -45,6 +45,9 @@
       <h2>The server</h2>
       <p>The site is served by Cloudflare. Like any web host, Cloudflare sees your internet address when your browser asks for a page; its own privacy policy covers what it keeps. The site's own request logs are turned off, and it keeps no record of who visits or what they read.</p>
 
+      <h2>The verse box and the browser add-on</h2>
+      <p>The verse of the day box that other websites can show is a page from this site in a frame: it sets no cookies and stores nothing. The browser add-on looks for Bible references only inside your own browser. When you point at one, it sends just that reference, such as "John 3:16", to this site to fetch the words, and keeps its on and off switches in your browser. Nothing about you or the page you are reading is sent or kept.</p>
+
       <h2>Anyone using it</h2>
       <p>There are no ads, accounts or chat, and nothing is collected from anyone, so the site can be used by people of any age.</p>
 

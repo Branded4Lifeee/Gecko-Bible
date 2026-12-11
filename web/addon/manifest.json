@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Branded 4 Life verse previews",
+  "short_name": "B4L verses",
+  "version": "1.0.0",
+  "description": "See the words of any Bible reference on any website, such as John 3:16, by pointing at it. Free, with no account and no tracking.",
+  "homepage_url": "https://branded4life.net/browser-addon",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "96": "icons/icon-96.png", "128": "icons/icon-128.png" },
+  "action": {
+    "default_title": "Branded 4 Life verses",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["https://branded4life.net/*"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["names.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [{ "resources": ["icons/icon-32.png"], "matches": ["http://*/*", "https://*/*"] }]
+}

@@ -4,6 +4,7 @@ import { voice } from './voice';
 import { groups } from './groups';
 import { radio } from './radio';
 import { chapterPage, sitemap, robots } from './seo';
+import { embed, passage, today } from './verses';
 
 interface Env {
   ASSETS: Fetcher;
@@ -83,6 +84,9 @@ export default {
       if (country && UK_COUNTRIES.has(country.toUpperCase())) return Response.json({ error: 'Christian radio is not offered in the United Kingdom.' }, { status: 451 });
       return radio(request, url.searchParams.get('tag') ?? 'christian', ctx);
     }
+    if (path === `${APP}api/today`) return today(request, env);
+    if (path === `${APP}api/verse`) return passage(request, env);
+    if (path === '/embed/verse' || path === '/embed/verse/') return embed(request, env);
     if (path.startsWith(`${APP}api/groups`)) return groups(request, path.slice(`${APP}api/groups`.length), env);
     if (path.startsWith(`${APP}api/`)) return new Response('Not found', { status: 404 });
 

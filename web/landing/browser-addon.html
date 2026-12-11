@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0604" />
+    <meta name="description" content="A free browser add-on that shows the words of any Bible reference, such as John 3:16, on any website. No account, no ads, no tracking." />
+    <title>Verse previews for your browser · Branded 4 Life</title>
+    <meta property="og:title" content="Bible verse previews on every website" />
+    <meta property="og:description" content="Point at John 3:16 on any page and read it. A free add-on for Firefox, Chrome and Edge." />
+    <meta property="og:image" content="https://branded4life.net/StudyBible/icons/social.jpg" />
+    <link rel="icon" href="/StudyBible/icons/favicon.png" type="image/png" />
+    <style>
+      @font-face { font-family: 'Spectral'; src: url('/StudyBible/fonts/Spectral-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+      @font-face { font-family: 'Atkinson Hyperlegible'; src: url('/StudyBible/fonts/AtkinsonHyperlegible-Regular.ttf') format('truetype'); font-display: swap; }
+      :root { --base: #0a0604; --gold: #f3c46a; --ivory: #f6ecdc; --mist: #d9c6ab; --line: #4a2a16; --card: #150d08; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--base); color: var(--ivory); font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.6; }
+      body::before { content: ''; position: fixed; inset: -30% -30% auto; height: 90%; z-index: -1; pointer-events: none;
+        background: radial-gradient(40% 30% at 50% 30%, rgb(255 122 26 / 0.22), transparent 70%); }
+      main { width: min(680px, 100%); margin: 0 auto; padding: 40px 20px 64px; }
+      .back { color: var(--mist); font-size: 0.95rem; }
+      h1, h2 { font-family: Spectral, Georgia, serif; font-weight: 600; line-height: 1.15; }
+      h1 { font-size: clamp(2rem, 8vw, 2.8rem); margin: 20px 0 8px; }
+      h2 { font-size: 1.4rem; color: var(--gold); margin: 36px 0 10px; }
+      p, li { color: var(--mist); font-size: 1.05rem; }
+      a { color: var(--gold); }
+      .demo { margin: 24px 0; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
+      .demo p { margin: 0; color: var(--ivory); font-family: Georgia, serif; }
+      .demo .ref { border-bottom: 1px dotted currentColor; }
+      .demo .card { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid #5a3218; background: #120a06; box-shadow: 0 0 24px rgb(255 122 26 / 0.18); }
+      .demo .card b { display: block; color: var(--gold); font-family: system-ui, sans-serif; font-size: 0.95rem; }
+      .stores { display: grid; gap: 12px; margin-top: 20px; }
+      .stores a { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 1.05rem; color: #1a0c04; background: linear-gradient(180deg, #ffd88a, #f0a840); border: 1px solid #f0a840; }
+      .soon { padding: 14px 16px; border-radius: 12px; border: 1px dashed var(--line); }
+      :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="/">Branded 4 Life</a>
+      <h1>Bible verses on every website</h1>
+      <p>A free add-on for your browser. When a page mentions a passage, such as John 3:16, point at it (or tap it on a phone) and the words appear right there. No tabs to open, no searching.</p>
+
+      <div class="demo" aria-label="Example">
+        <p>…as Paul says in <span class="ref">Romans 8:28</span>, all things work together.</p>
+        <div class="card"><b>Romans 8:28</b><p>And we know that God works all things together for the good of those who love Him, who are called according to His purpose.</p></div>
+      </div>
+
+      <h2>Get it</h2>
+      <div class="stores" id="stores"></div>
+      <p class="soon" id="soon">The add-on is on its way to the Firefox and Chrome add-on stores. Check back soon.</p>
+
+      <h2>What it does</h2>
+      <ul>
+        <li>Finds references written in the usual ways: John 3:16, 1 Cor. 13:4-7, Ps 23:1, First John 4:8.</li>
+        <li>Shows the verses in a small card, with a link to read the whole chapter in the free study Bible.</li>
+        <li>The toolbar button gives a verse of the day and a box to look up any passage.</li>
+        <li>Turn it off everywhere, or only on the sites you choose.</li>
+        <li>Works in Firefox (on computers and on Android phones), Chrome and Edge.</li>
+      </ul>
+
+      <h2>Free and private</h2>
+      <p>Nobody should have to pay to learn about God, so it is free, with no account and no ads. It reads pages only on your own device to find references. When you point at one, just that reference is sent to branded4life.net to fetch its words. Nothing about you or the page you are on is kept. Verses are from the Berean Standard Bible, which is in the public domain. Read the <a href="/StudyBible/privacy">privacy notice</a>.</p>
+      <p>Run a church website? <a href="/verse-widget">Add a verse of the day to it</a>.</p>
+    </main>
+    <script>
+      // Fill in each store's address once the add-on is listed there.
+      const STORES = [
+        ['Add to Firefox', ''],
+        ['Add to Chrome', ''],
+        ['Add to Edge', ''],
+      ];
+      const list = STORES.filter(([, href]) => href);
+      for (const [label, href] of list) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.textContent = label;
+        a.rel = 'noopener';
+        document.getElementById('stores').append(a);
+      }
+      if (list.length) document.getElementById('soon').hidden = true;
+    </script>
+  </body>
+</html>
