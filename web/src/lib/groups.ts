@@ -19,6 +19,8 @@ export interface Counts {
 const api = (path: string) => at(`api/groups${path}`);
 export const groupKey = (id: string) => `own.g-${id}`;
 export const groupIdOf = (key: string) => (/^own\.g-([a-z0-9]+)$/.exec(key)?.[1] ?? null);
+/** The group in a pasted link, or a bare group code; as the app's groupIdFrom. */
+export const groupIdFrom = (text: string) => (/([a-z0-9]{10,16})\s*\/?\s*$/.exec(text.trim().toLowerCase())?.[1] ?? null);
 /** Where a group's plan is joined from. */
 export const groupLink = (id: string) => `${location.origin}${at(`group/${id}`)}`;
 

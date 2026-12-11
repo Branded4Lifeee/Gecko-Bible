@@ -490,5 +490,10 @@
  "That code has a mistake in it": "Ese código tiene un error",
  "The synced copy is damaged": "La copia sincronizada está dañada",
  "The synced copy could not be unlocked with this code": "La copia sincronizada no se pudo abrir con este código",
- "The synced copy was made by a newer version. Update the app.": "La copia sincronizada se hizo con una versión más nueva. Actualiza la app."
+ "The synced copy was made by a newer version. Update the app.": "La copia sincronizada se hizo con una versión más nueva. Actualiza la app.",
+ "Read with a group": "Leer en grupo",
+ "Open any plan and tap Share with a group at the bottom of its page. Anyone with the link can follow along.": "Abre cualquier plan y toca «Share with a group» al final de su página. Cualquiera con el enlace puede seguirlo.",
+ "Paste the group link": "Pega el enlace del grupo",
+ "That does not look like a group link.": "Eso no parece un enlace de grupo.",
+ "Join a group plan": "Unirse a un plan de grupo"
 }
