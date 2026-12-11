@@ -150,6 +150,7 @@ export async function setDayRead(key: string, day: number, read: boolean) {
   if (read) days.add(day);
   else days.delete(day);
   await setValue(`plan.${key}`, [...days].sort((a, b) => a - b));
+  void import('./groups').then((g) => g.report(key, day, read));
 }
 
 export const activePlan = () => getValue<string>('activePlan');

@@ -1,6 +1,7 @@
 import { UK_COUNTRIES, isHeld, HELD_PATHS } from './region';
 import { isAppPage } from './routes';
 import { voice } from './voice';
+import { groups } from './groups';
 
 interface Env {
   ASSETS: Fetcher;
@@ -76,6 +77,7 @@ export default {
     }
 
     if (path.startsWith(`${APP}api/voice/`)) return voice(request, path.slice(`${APP}api/voice/`.length), ctx);
+    if (path.startsWith(`${APP}api/groups`)) return groups(request, path.slice(`${APP}api/groups`.length), env);
     if (path.startsWith(`${APP}api/`)) return new Response('Not found', { status: 404 });
 
     // The app's own addresses (a chapter, Yours) all open the app's page.

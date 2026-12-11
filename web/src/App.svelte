@@ -34,10 +34,10 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy' | 'study' | 'kinds' | 'compare' | 'retold' | 'variants' | 'quotes' | 'guides' | 'topics' | 'dictionary' | 'articles' | 'connect' | 'learn' | 'aramaic' | 'library' | 'shelf' | 'stories' | 'prayerbook';
+  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy' | 'study' | 'kinds' | 'compare' | 'retold' | 'variants' | 'quotes' | 'guides' | 'topics' | 'dictionary' | 'articles' | 'connect' | 'learn' | 'aramaic' | 'library' | 'shelf' | 'stories' | 'prayerbook' | 'group';
   function viewAt(path: string): View {
     const p = local(path);
-    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts', 'about', 'privacy', 'study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic', 'library', 'shelf', 'stories', 'prayerbook'] as const) if (p === `/${v}` || p.startsWith(`/${v}/`)) return v;
+    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts', 'about', 'privacy', 'study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic', 'library', 'shelf', 'stories', 'prayerbook', 'group'] as const) if (p === `/${v}` || p.startsWith(`/${v}/`)) return v;
     return 'today';
   }
   const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
@@ -50,7 +50,7 @@
   let pathRoute = $state(pathAt(location.pathname));
   /** The item open in a view that has one: a place on the map, a chart. */
   const subAt = (path: string) => {
-    const m = /^\/(?:maps|charts|kinds|compare|retold|guides|topics|articles|learn|aramaic|stories|prayerbook)\/([^/]+)/.exec(local(path))?.[1];
+    const m = /^\/(?:maps|charts|kinds|compare|retold|guides|topics|articles|learn|aramaic|stories|prayerbook|group)\/([^/]+)/.exec(local(path))?.[1];
     return m ? decodeURIComponent(m) : null;
   };
   let subKey: string | null = $state(subAt(location.pathname));
@@ -65,7 +65,7 @@
     else swap();
     history.pushState(null, '', at(key ? `${v}/${encodeURIComponent(key)}` : v));
   }
-  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy', study: 'Study', kinds: 'Browse by kind', compare: 'Side by side', retold: 'Told again', variants: 'Where the copies differ', quotes: 'The Old Testament in the New', guides: 'Book guides', topics: 'Topics', dictionary: 'Dictionary', articles: 'Themes and people', connect: 'Connections', learn: 'Learn Hebrew and Greek', aramaic: 'Aramaic', library: 'Library', shelf: 'Your bookshelf', stories: 'Story books', prayerbook: 'Prayer book' };
+  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy', study: 'Study', kinds: 'Browse by kind', compare: 'Side by side', retold: 'Told again', variants: 'Where the copies differ', quotes: 'The Old Testament in the New', guides: 'Book guides', topics: 'Topics', dictionary: 'Dictionary', articles: 'Themes and people', connect: 'Connections', learn: 'Learn Hebrew and Greek', aramaic: 'Aramaic', library: 'Library', shelf: 'Your bookshelf', stories: 'Story books', prayerbook: 'Prayer book', group: 'Reading plan' };
   const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
@@ -287,6 +287,8 @@
       {#await import('./lib/study/Connect.svelte') then { default: Connect }}<Connect {books} start={settings.place} go={(p) => go(p, 'pick')} />{/await}
     {:else if view === 'learn'}
       {#await import('./lib/study/Learn.svelte') then { default: Learn }}<Learn {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('learn', k)} />{/await}
+    {:else if view === 'group'}
+      {#await import('./lib/GroupJoin.svelte') then { default: GroupJoin }}<GroupJoin id={subKey ?? ''} openPlan={(k) => openPlan(k)} />{/await}
     {:else if view === 'prayerbook'}
       {#await import('./lib/PrayerBook.svelte') then { default: PrayerBook }}<PrayerBook opened={subKey} onopen={(k) => openSub('prayerbook', k)} openPrayer={() => show('prayer')} />{/await}
     {:else if view === 'aramaic'}

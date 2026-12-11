@@ -57,6 +57,7 @@
       "/StudyBible/shelf",
       "/StudyBible/stories",
       "/StudyBible/prayerbook",
+      "/StudyBible/group",
       "/StudyBible/mine/*",
       "/StudyBible/plans/*",
       "/StudyBible/paths/*",
@@ -72,6 +73,7 @@
       "/StudyBible/aramaic/*",
       "/StudyBible/stories/*",
       "/StudyBible/prayerbook/*",
+      "/StudyBible/group/*",
       "/download/*"
     ]
   },
