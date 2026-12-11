@@ -314,11 +314,39 @@ def export_credits(out, sizes):
     return len(credits)
 
 
+def export_tyndale(out, sizes, tmp):
+    """Tyndale Open Study Notes: the notes and introduction of each book, and the articles."""
+    t = sqlite3.connect(unpack('tyndale.db.gz', tmp))
+    books = {}
+    for b, c1, v1, c2, v2, body in t.execute('SELECT book, c1, v1, c2, v2, body FROM note ORDER BY book, seq'):
+        books.setdefault(b, {'notes': []})['notes'].append([c1, v1, c2, v2, body])
+    for b, purpose, author, date, setting, body in t.execute('SELECT book, purpose, author, date, setting, body FROM intro'):
+        books.setdefault(b, {'notes': []})['intro'] = {'purpose': purpose, 'author': author, 'date': date, 'setting': setting, 'body': body}
+    for b, data in books.items():
+        sizes[f'tyndale/{b}.json'] = write(out, f'tyndale/{b}.json', data)
+    articles = [list(r) for r in t.execute('SELECT id, kind, title, body FROM article ORDER BY id')]
+    sizes['tyndale/articles.json'] = write(out, 'tyndale/articles.json', articles)
+    t.close()
+    if len(books) < 66 or len(articles) < 400:
+        raise SystemExit('tyndale.db: fewer notes or articles than expected')
+
+
+def export_cited(db, out, sizes):
+    """Where the ancient writings point at a verse (the app's citedBy), by the verse pointed at."""
+    cited = {}
+    for fb, fc, fv, tb, tc, tv, te in db.execute(
+        'SELECT book, chapter, verse, to_book, to_chapter, to_verse, to_end FROM w.link ORDER BY book, chapter, verse'
+    ):
+        cited.setdefault(tb, {}).setdefault(str(tc), []).append([tv, te or tv, fb, fc, fv])
+    for b, data in cited.items():
+        sizes[f'cited/{b}.json'] = write(out, f'cited/{b}.json', data)
+
+
 def dart_value(src):
     """Reads the Dart constants the app writes its content in: calls such as
     Name('a', b: [...]), lists, strings (adjacent ones joined) and identifiers.
     A call becomes {'_': name, 'args': [...], **named}."""
-    token = re.compile(r'''\s*(?://[^\n]*\n\s*)*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*|[()\[\],:])''')
+    token = re.compile(r'''\s*(?:(?://[^\n]*\n|const\s+|<[A-Za-z_][\w<>, ?]*>(?=\s*[\[{(]))\s*)*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_.]*|[()\[\],:])''')
     pos = 0
 
     def peek():
@@ -340,6 +368,18 @@ def dart_value(src):
             while (peek() or ' ')[0] in '\'"':
                 parts.append(take())
             return ''.join(re.sub(r'\\(.)', r'\1', x[1:-1]) for x in parts)
+        if re.fullmatch(r'-?\d+(?:\.\d+)?', t):
+            return float(t) if '.' in t else int(t)
+        if t in ('true', 'false', 'null'):
+            return {'true': True, 'false': False, 'null': None}[t]
+        if t == '(':
+            out = []
+            while peek() != ')':
+                out.append(value())
+                if peek() == ',':
+                    take()
+            take()
+            return out
         if t == '[':
             out = []
             while peek() != ']':
@@ -365,6 +405,102 @@ def dart_value(src):
         return t
 
     return value()
+
+
+def dart_const(path, name):
+    """The value of `const name = ...;` in a Dart file of the app."""
+    dart = open(os.path.join(ROOT, path), encoding='utf-8').read()
+    start = re.search(rf'\bconst {name}\s*=\s*', dart)
+    if not start:
+        raise SystemExit(f'{path}: no const {name}')
+    return dart_value(dart[start.end():])
+
+
+def export_lists(out, sizes):
+    """The app's own lists, written as Dart constants: passages by kind, stories
+    told side by side or told again, and where the copies differ."""
+    def call(c, fields):
+        return {**{f: c['args'][i] for i, f in enumerate(fields) if i < len(c['args'])}, **{k: v for k, v in c.items() if k not in ('_', 'args')}}
+    kinds = [call(k, ['id', 'title', 'under', 'items']) for k in dart_const('lib/data/kinds.dart', 'kinds')]
+    parallels = dart_const('lib/compare/parallels.dart', 'parallels')
+    retold = [call(r, ['group', 'title', 'under', 'first', 'others']) for r in dart_const('lib/data/retold.dart', 'retold')]
+    groups = dart_const('lib/data/retold.dart', 'retoldGroups')
+    variants = [call(v, []) for v in dart_const('lib/data/variants.dart', 'variants')]
+    intro = dart_const('lib/data/variants.dart', 'variantsIntro')
+    if not (len(kinds) > 5 and all(k['items'] for k in kinds) and len(parallels) > 10 and len(retold) > 10 and len(variants) > 5 and all(v.get('early') for v in variants)):
+        raise SystemExit('kinds, parallels, retold or variants: check the parser')
+    aramaic = {
+        'words': [call(w, []) for w in dart_const('lib/study/aramaic_screen.dart', 'jesusWords')],
+        'passages': [call(p, ['book', 'reference', 'about']) for p in dart_const('lib/study/aramaic_screen.dart', 'aramaicPassages')],
+        'links': [call(l, ['title', 'about', 'url']) for l in dart_const('lib/study/aramaic_screen.dart', '_links')],
+    }
+    if len(aramaic['words']) < 5 or not all(w.get('aramaic') and w.get('reference') for w in aramaic['words']):
+        raise SystemExit('aramaic_screen.dart: check the parser')
+    data = {'kinds': kinds, 'parallels': parallels, 'retold': retold, 'retoldGroups': groups, 'variants': variants, 'variantsIntro': intro, 'aramaic': aramaic}
+    sizes['lists.json'] = write(out, 'lists.json', data)
+    for name in ('quotes', 'guides', 'vocab'):
+        with gzip.open(os.path.join(ASSETS, f'{name}.json.gz')) as f:
+            sizes[f'{name}.json'] = write(out, f'{name}.json', json.load(f))
+
+
+def export_topics(out, sizes, tmp):
+    """Nave's Topical Bible: the list of topics, and each topic's parts in shards of 100."""
+    t = sqlite3.connect(unpack('topics.db.gz', tmp))
+    index = [list(r) for r in t.execute('SELECT id, term FROM topic ORDER BY term COLLATE NOCASE')]
+    shards = {}
+    for topic, depth, text, see, refs in t.execute('SELECT topic, depth, text, see, refs FROM part ORDER BY topic, ord'):
+        shards.setdefault(topic // 100, {}).setdefault(str(topic), []).append([depth, text, see or '', refs or ''])
+    sizes['topics/index.json'] = write(out, 'topics/index.json', index)
+    for k, v in shards.items():
+        sizes[f'topics/{k}.json'] = write(out, f'topics/{k}.json', v)
+    t.close()
+
+
+def export_peshitta(db, out, sizes):
+    """The Syriac New Testament with Murdock's English, by book: {chapter: [[verse, syriac, english]]}."""
+    books = {}
+    for b, c, v, syriac, english in db.execute('SELECT book, chapter, verse, syriac, english FROM p.verse ORDER BY book, chapter, verse'):
+        books.setdefault(b, {}).setdefault(str(c), []).append([v, syriac, english])
+    for b, data in books.items():
+        sizes[f'peshitta/{b}.json'] = write(out, f'peshitta/{b}.json', data)
+
+
+def export_stories(out, sizes):
+    """The 50 story books' words, covers and small pictures, and, when the
+    pictures release has been downloaded (PICTURES names the folder), every
+    full picture of the stories and the engravings as its own file."""
+    with open(os.path.join(ASSETS, 'stories.json'), encoding='utf-8') as f:
+        stories = json.load(f)['stories']
+    dart = open(os.path.join(ROOT, 'lib', 'stories', 'story_data.dart'), encoding='utf-8').read()
+    books = [{'number': int(n), 'title': t, 'first': int(a), 'last': int(b)}
+             for n, t, a, b in re.findall(r"StoryBook\((\d+), '((?:[^'\\]|\\.)*)', (\d+), (\d+)\)", dart)]
+    if len(stories) != 50 or len(books) != 7:
+        raise SystemExit('stories: expected 50 stories in 7 books')
+    for name in os.listdir(os.path.join(ASSETS, 'stories')):
+        if name.endswith('.webp'):
+            dst = os.path.join(out, 'stories', name)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(os.path.join(ASSETS, 'stories', name), dst)
+            sizes[f'stories/{name}'] = os.path.getsize(dst)
+    pictures = os.environ.get('PICTURES')
+    have = {'stories': False, 'art': False}
+    for name in ('stories', 'art'):
+        index = pictures and os.path.join(pictures, f'{name}.json')
+        if not index or not os.path.exists(index):
+            continue
+        items = json.load(open(index))['items']
+        with open(os.path.join(pictures, f'{name}.pack'), 'rb') as pack:
+            for key, item in items.items():
+                pack.seek(item['at'])
+                for i, length in enumerate(item['parts']):
+                    rel = f'pictures/{name}/{key}/{i + 1}.webp' if name == 'stories' else f'pictures/art/{key}.webp'
+                    path = os.path.join(out, rel)
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, 'wb') as f:
+                        f.write(pack.read(length))
+                    sizes[rel] = length
+        have[name] = True
+    sizes['stories.json'] = write(out, 'stories.json', {'books': books, 'stories': stories, 'pictures': have})
 
 
 def export_paths(out, sizes):
@@ -494,6 +630,12 @@ def main():
         export_feasts(out, sizes)
         export_paths(out, sizes)
         export_credits(out, sizes)
+        export_tyndale(out, sizes, tmp)
+        export_cited(db, out, sizes)
+        export_lists(out, sizes)
+        export_topics(out, sizes, tmp)
+        export_peshitta(db, out, sizes)
+        export_stories(out, sizes)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)

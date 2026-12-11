@@ -3,6 +3,9 @@
   import { at } from './base';
   let { art }: { art: Engraving } = $props();
   let big: HTMLDialogElement;
+  // The sharp copy (the app's "Get the sharp copy"), served by the site when it has it.
+  const sharp = $derived(at(`data/pictures/art/${String(art.n).padStart(3, '0')}.webp`));
+  let failed = $state(false);
 </script>
 
 <figure class="art">
@@ -16,7 +19,7 @@
 </figure>
 
 <dialog bind:this={big} aria-label={art.title} onclick={() => big.close()}>
-  <img src={at(`data/${art.image}`)} alt={art.title} />
+  <img src={failed ? at(`data/${art.image}`) : sharp} alt={art.title} onerror={() => (failed = true)} />
   <p>{art.title} <span>{art.passage} · Gustave Doré</span></p>
 </dialog>
 

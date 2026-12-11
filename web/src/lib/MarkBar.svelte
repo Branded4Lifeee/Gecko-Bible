@@ -2,7 +2,7 @@
   // Highlight, bookmark, note and learn one verse. Every change is saved at
   // once; a note is saved a moment after typing stops, and on leaving.
   import { onDestroy } from 'svelte';
-  import { getMark, saveMark, NO_MARK, learn, forget, isLearning, type Mark } from './user/store';
+  import { getMark, saveMark, NO_MARK, learn, forget, isLearning, lists, createList, addItem, type Mark } from './user/store';
   import { saving } from './user/status.svelte';
 
   let {
@@ -23,6 +23,13 @@
   let ready = $state(false);
   let noteOpen = $state(false);
   let copied = $state(false);
+  let panel: 'list' | 'reflect' | null = $state(null);
+  let myLists: { id: number; name: string; size: number }[] = $state([]);
+  let newList = $state('');
+  let added = $state('');
+  const QUESTIONS = ['What does this say about God?', 'What does it say about people?', 'What will I do about it?'];
+  let answers = $state(['', '', '']);
+  const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
   $effect(() => {
@@ -60,6 +67,47 @@
   async function toggleLearn() {
     learning = !learning;
     await saving(learning ? learn(book, chapter, verse) : forget(book, chapter, verse));
+  }
+
+  async function openLists() {
+    panel = panel === 'list' ? null : 'list';
+    added = '';
+    if (panel) myLists = await lists();
+  }
+
+  async function addTo(id: number, name: string) {
+    await saving(addItem(id, book, chapter, verse));
+    added = name;
+    myLists = await lists();
+  }
+
+  async function addToNew() {
+    const name = newList.trim();
+    if (!name) return;
+    const id = await createList(name);
+    newList = '';
+    await addTo(id, name);
+  }
+
+  // Three questions, written into the verse's note under the date (the app's Reflect).
+  function reflect() {
+    const d = new Date();
+    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const lines = QUESTIONS.map((q, i) => (answers[i].trim() ? `${q} ${answers[i].trim()}` : '')).filter(Boolean);
+    if (lines.length) {
+      const written = `Reflection, ${date}\n${lines.join('\n')}`;
+      const kept = mark.note.trim();
+      store({ ...mark, note: kept ? `${kept}\n\n${written}` : written });
+      noteOpen = true;
+    }
+    answers = ['', '', ''];
+    panel = null;
+  }
+
+  async function share() {
+    try {
+      await navigator.share({ text: `${text}\n— ${title}` });
+    } catch {}
   }
 
   async function copy() {
@@ -102,8 +150,33 @@
       <button class="tool" class:on={learning} aria-pressed={learning} onclick={toggleLearn}>
         <span aria-hidden="true">♡</span> Learn
       </button>
+      <button class="tool" class:on={panel === 'list'} aria-expanded={panel === 'list'} onclick={openLists}><span aria-hidden="true">≡</span> List</button>
+      <button class="tool" class:on={panel === 'reflect'} aria-expanded={panel === 'reflect'} onclick={() => (panel = panel === 'reflect' ? null : 'reflect')}><span aria-hidden="true">✧</span> Reflect</button>
       <button class="tool" onclick={copy}><span aria-hidden="true">⧉</span> {copied ? 'Copied' : 'Copy'}</button>
+      {#if canShare}<button class="tool" onclick={share}><span aria-hidden="true">↗</span> Share</button>{/if}
     </div>
+    {#if panel === 'list'}
+      <div class="panel">
+        {#if added}<p class="done" role="status">Added to {added}.</p>{/if}
+        {#each myLists as l (l.id)}
+          <button class="pick" onclick={() => addTo(l.id, l.name)}>{l.name} <small>{l.size}</small></button>
+        {/each}
+        <form class="new" onsubmit={(e) => { e.preventDefault(); void addToNew(); }}>
+          <input bind:value={newList} placeholder="New list" aria-label="New list name" />
+          <button type="submit" disabled={!newList.trim()}>Add</button>
+        </form>
+      </div>
+    {:else if panel === 'reflect'}
+      <div class="panel">
+        {#each QUESTIONS as q, i}
+          <label class="q">{q}<textarea rows="2" bind:value={answers[i]}></textarea></label>
+        {/each}
+        <div class="actions">
+          <button onclick={() => (panel = null)}>Cancel</button>
+          <button class="primary" onclick={reflect}>Add to my note</button>
+        </div>
+      </div>
+    {/if}
     {#if noteOpen}
       <textarea
         placeholder="Write a note on this verse"
@@ -126,6 +199,17 @@
 </section>
 
 <style>
+  .panel { display: grid; gap: var(--space-2); margin-top: var(--space-3); max-height: 40vh; overflow-y: auto; }
+  .pick { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 var(--space-3); border-radius: 12px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+  .pick small { color: var(--muted); }
+  .new { display: flex; gap: var(--space-2); }
+  .new input { flex: 1; min-height: 44px; padding: 0 var(--space-3); border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
+  .new button, .actions button { min-height: 44px; padding: 0 var(--space-4); border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; }
+  .actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+  .actions .primary { background: var(--accent); border-color: var(--accent); color: var(--base); font-weight: 600; }
+  .q { display: grid; gap: var(--space-1); font-size: 0.9rem; color: var(--muted); }
+  .q textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: var(--space-2) var(--space-3); resize: vertical; }
+  .done { color: var(--accent); margin: 0; }
   .bar {
     position: fixed;
     left: 50%;

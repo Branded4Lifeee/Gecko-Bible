@@ -22,6 +22,9 @@ interface Stored {
   place: Place;
   /** Daily prayer in the traditional wording (Rite One). */
   prayerTraditional: boolean;
+  /** Who reads aloud (lib/voice/voices.dart ids), and how fast. */
+  voice: string;
+  speed: number;
 }
 
 const KEY = 'b4l.settings';
@@ -41,6 +44,8 @@ const defaults: Stored = {
   focus: false,
   place: { book: 1, chapter: 1 },
   prayerTraditional: false,
+  voice: 'phone',
+  speed: 1,
 };
 
 function read(): Stored {

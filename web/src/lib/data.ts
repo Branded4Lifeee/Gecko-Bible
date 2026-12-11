@@ -66,7 +66,7 @@ const cache = new Map<string, Promise<unknown>>();
 
 export class HeldError extends Error {}
 
-function load<T>(path: string): Promise<T> {
+export function load<T>(path: string): Promise<T> {
   let p = cache.get(path) as Promise<T> | undefined;
   if (!p) {
     p = fetch(at(`data/${path}`)).then((r) => {

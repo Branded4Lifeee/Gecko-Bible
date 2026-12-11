@@ -41,7 +41,15 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - name: Fetch the story book pictures and engravings
+        # The same files the app downloads; the site serves them itself.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download pictures-1 -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/pictures" -p 'stories.*' -p 'art.*'
       - name: Export the data from the app's databases
+        env:
+          PICTURES: ${{ runner.temp }}/pictures
         run: python3 ../tool/build_web_data.py
       - name: Check types
         run: npm run check && npx tsc -p worker/tsconfig.json
