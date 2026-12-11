@@ -19,6 +19,7 @@
     ['dictionary', 'Dictionary', 'People, places and words'],
     ['topics', 'Topics', 'Every verse on a subject'],
     ['articles', 'Themes and people', 'Study Bible articles to read'],
+    ['sermons', 'Sermon notes', 'Notes for a sermon or study, with verses opened out'],
     ['prayer', 'Daily prayer', 'Psalms, readings and the prayer book'],
     ['aramaic', 'Aramaic', 'The words Jesus spoke, and to hear them'],
     ['maps', 'Maps', 'Where it happened'],
