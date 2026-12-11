@@ -429,7 +429,14 @@ def export_lists(out, sizes):
     intro = dart_const('lib/data/variants.dart', 'variantsIntro')
     if not (len(kinds) > 5 and all(k['items'] for k in kinds) and len(parallels) > 10 and len(retold) > 10 and len(variants) > 5 and all(v.get('early') for v in variants)):
         raise SystemExit('kinds, parallels, retold or variants: check the parser')
-    data = {'kinds': kinds, 'parallels': parallels, 'retold': retold, 'retoldGroups': groups, 'variants': variants, 'variantsIntro': intro}
+    aramaic = {
+        'words': [call(w, []) for w in dart_const('lib/study/aramaic_screen.dart', 'jesusWords')],
+        'passages': [call(p, ['book', 'reference', 'about']) for p in dart_const('lib/study/aramaic_screen.dart', 'aramaicPassages')],
+        'links': [call(l, ['title', 'about', 'url']) for l in dart_const('lib/study/aramaic_screen.dart', '_links')],
+    }
+    if len(aramaic['words']) < 5 or not all(w.get('aramaic') and w.get('reference') for w in aramaic['words']):
+        raise SystemExit('aramaic_screen.dart: check the parser')
+    data = {'kinds': kinds, 'parallels': parallels, 'retold': retold, 'retoldGroups': groups, 'variants': variants, 'variantsIntro': intro, 'aramaic': aramaic}
     sizes['lists.json'] = write(out, 'lists.json', data)
     for name in ('quotes', 'guides', 'vocab'):
         with gzip.open(os.path.join(ASSETS, f'{name}.json.gz')) as f:
@@ -447,6 +454,15 @@ def export_topics(out, sizes, tmp):
     for k, v in shards.items():
         sizes[f'topics/{k}.json'] = write(out, f'topics/{k}.json', v)
     t.close()
+
+
+def export_peshitta(db, out, sizes):
+    """The Syriac New Testament with Murdock's English, by book: {chapter: [[verse, syriac, english]]}."""
+    books = {}
+    for b, c, v, syriac, english in db.execute('SELECT book, chapter, verse, syriac, english FROM p.verse ORDER BY book, chapter, verse'):
+        books.setdefault(b, {}).setdefault(str(c), []).append([v, syriac, english])
+    for b, data in books.items():
+        sizes[f'peshitta/{b}.json'] = write(out, f'peshitta/{b}.json', data)
 
 
 def export_paths(out, sizes):
@@ -580,6 +596,7 @@ def main():
         export_cited(db, out, sizes)
         export_lists(out, sizes)
         export_topics(out, sizes, tmp)
+        export_peshitta(db, out, sizes)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)

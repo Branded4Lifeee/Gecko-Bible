@@ -15,6 +15,7 @@ const copies = [
   ['assets/fonts/ZillaSlab-SemiBold.ttf', 'fonts/ZillaSlab-SemiBold.ttf'],
   ['assets/fonts/AtkinsonHyperlegible-Regular.ttf', 'fonts/AtkinsonHyperlegible-Regular.ttf'],
   ['assets/fonts/NotoSerifHebrew.ttf', 'fonts/NotoSerifHebrew.ttf'],
+  ['assets/fonts/NotoSansSyriac.ttf', 'fonts/NotoSansSyriac.ttf'],
   ['assets/brand/mark.webp', 'brand/mark.webp'],
   ['archive/website/site/img/icon.png', 'icons/icon-192.png'],
   ['archive/website/site/img/icon-512.png', 'icons/icon-512.png'],

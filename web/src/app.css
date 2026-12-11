@@ -4,6 +4,7 @@
 @font-face { font-family: 'Zilla Slab'; src: url('/StudyBible/fonts/ZillaSlab-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'Atkinson Hyperlegible'; src: url('/StudyBible/fonts/AtkinsonHyperlegible-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Noto Serif Hebrew'; src: url('/StudyBible/fonts/NotoSerifHebrew.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Noto Sans Syriac'; src: url('/StudyBible/fonts/NotoSansSyriac.ttf') format('truetype'); font-display: swap; }
 
 :root {
   /* Spacing and motion tokens; colours are set from themes.ts. */
