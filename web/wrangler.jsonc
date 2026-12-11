@@ -61,6 +61,7 @@
       "/StudyBible/sermons",
       "/StudyBible/journal",
       "/StudyBible/recap",
+      "/StudyBible/notebook",
       "/StudyBible/mine/*",
       "/StudyBible/plans/*",
       "/StudyBible/paths/*",
@@ -80,6 +81,7 @@
       "/StudyBible/sermons/*",
       "/StudyBible/journal/*",
       "/StudyBible/recap/*",
+      "/StudyBible/notebook/*",
       "/download/*"
     ]
   },

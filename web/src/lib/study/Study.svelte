@@ -22,6 +22,7 @@
     ['sermons', 'Sermon notes', 'Notes for a sermon or study, with verses opened out'],
     ['journal', 'Prayer journal', 'What you pray for, with verses and answered days'],
     ['recap', 'Your year', 'What you read, learned and wrote this year'],
+    ['notebook', 'Your notes as a book', 'Highlights and notes to read, print or save as a PDF'],
     ['prayer', 'Daily prayer', 'Psalms, readings and the prayer book'],
     ['aramaic', 'Aramaic', 'The words Jesus spoke, and to hear them'],
     ['maps', 'Maps', 'Where it happened'],
