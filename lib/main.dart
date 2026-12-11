@@ -12,6 +12,7 @@ import 'data/region.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
 import 'home_widgets/home_widgets.dart';
+import 'plans/group_plans.dart';
 import 'settings.dart';
 import 'stories/picture_store.dart';
 import 'update/update_install.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
     if (device != null) repository.inUk = await phoneSeemsInUk(device);
     final preferences = await SharedPreferences.getInstance();
     final settings = Settings(preferences);
+    connectGroups(settings);
     final directory = await getApplicationSupportDirectory();
     final userData = UserData(sqlite3.open('${directory.path}/user.db'));
     runApp(
