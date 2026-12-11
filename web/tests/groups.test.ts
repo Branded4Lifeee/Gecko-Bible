@@ -46,3 +46,12 @@ describe('group plans', () => {
     expect((await groups(req('PUT'), '/abcdefghij/day/1/aaaaaaaaaaaa', env)).status).toBe(404);
   });
 });
+
+describe('a pasted group link', () => {
+  it('gives the group code, from a link or on its own', async () => {
+    const { groupIdFrom } = await import('../src/lib/groups');
+    expect(groupIdFrom('https://branded4life.net/StudyBible/group/abc123xyz789')).toBe('abc123xyz789');
+    expect(groupIdFrom('  ABC123XYZ789/ ')).toBe('abc123xyz789');
+    expect(groupIdFrom('hello')).toBeNull();
+  });
+});

@@ -18,7 +18,7 @@ const ID = /^[a-z0-9]{10,16}$/;
 const TOKEN = /^[a-z0-9]{12,40}$/;
 const MAX_BODY = 40_000;
 const MAX_DAYS = 732;
-const MAX_CHAPTERS = 1300;
+const MAX_CHAPTERS = 2000;
 const MAX_LISTED = 5000;
 
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>

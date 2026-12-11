@@ -8,6 +8,8 @@
   import { onChange } from './user/store';
   import PlanBuilder from './PlanBuilder.svelte';
   import GroupPanel from './GroupPanel.svelte';
+  import { groupIdFrom } from './groups';
+  import { at } from './base';
   import { saving } from './user/status.svelte';
   import {
     allPlans,
@@ -28,6 +30,15 @@
   let { books, go, opened = null, onopen }: { books: Book[]; go: (p: Place) => void; opened?: string | null; onopen: (key: string | null) => void } = $props();
 
   let plans: Plan[] = $state([]);
+  let joining = $state(false);
+  let pasted = $state('');
+  let badLink = $state(false);
+  function joinGroup(e: SubmitEvent) {
+    e.preventDefault();
+    const id = groupIdFrom(pasted);
+    badLink = !id;
+    if (id) location.assign(at(`group/${id}`));
+  }
   let following: string[] = $state([]);
   let read: Record<string, Set<number>> = $state({});
   let perDay: Record<string, number> = $state({});
@@ -197,11 +208,24 @@
         {done.has(shown) ? t('Mark unread') : t('✓ Mark read')}
       </button>
     </section>
-    {#if plan.key.startsWith('own.')}<GroupPanel planKey={plan.key} day={shown} />{/if}
+    <GroupPanel {plan} {books} day={shown} />
   {:else}
     <h1>{t('Reading plans')}</h1>
     <p class="quiet">{t('Plans have no dates, so there is nothing to fall behind. Follow as many as you like. Reading a chapter ticks it off.')}</p>
     <button class="make" onclick={() => onopen('new')}><span aria-hidden="true">＋</span> {t('Make your own plan')}</button>
+    <section class="together" aria-label={t('Read with a group')}>
+      <h2>{t('Read with a group')}</h2>
+      <p class="quiet">{t('Open any plan and tap Share with a group at the bottom of its page. Anyone with the link can follow along.')}</p>
+      {#if joining}
+        <form onsubmit={joinGroup}>
+          <input bind:value={pasted} placeholder={t('Paste the group link')} aria-label={t('Paste the group link')} />
+          <button class="primary" type="submit">{t('Join')}</button>
+        </form>
+        {#if badLink}<p class="quiet" role="alert">{t('That does not look like a group link.')}</p>{/if}
+      {:else}
+        <button onclick={() => (joining = true)}>{t('Join a group plan')}</button>
+      {/if}
+    </section>
     {#if following.length}
       <h2>{t('On Today')}</h2>
       <div class="list">
@@ -221,6 +245,21 @@
 </div>
 
 <style>
+  .together form {
+    display: flex;
+    gap: 8px;
+  }
+  .together input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
   .make {
     display: flex;
     gap: 10px;
@@ -363,6 +402,7 @@
   }
   .actions button,
   .chips button,
+  .together button,
   .tick {
     min-height: 44px;
     padding: 0 var(--space-4);
