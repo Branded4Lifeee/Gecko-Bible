@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Reminder from './Reminder.svelte';
   import { pwa, install, packFiles, packKept, downloadPack } from './pwa.svelte';
   // What the reader has made, and keeping it safe: backups in the Android
   // app's format, automatic snapshots, and asking the browser to keep it all.
@@ -242,6 +243,12 @@
       <button onclick={() => openView('charts')}><strong>Charts and family trees</strong><span>Kings, judges, journeys, family lines and more</span></button>
     {/if}
   </nav>
+
+  <Reminder />
+  <section aria-labelledby="tour-title">
+    <h2 id="tour-title">Tour</h2>
+    <button class="tourbtn" onclick={() => { localStorage.setItem('b4l.tour', 'again'); location.assign(at('')); }}>Take the tour again</button>
+  </section>
 
   <section aria-labelledby="offline-title">
     <h2 id="offline-title">Use it offline</h2>
@@ -696,4 +703,5 @@
   .more span {
     color: var(--muted);
   }
+  .tourbtn { min-height: 44px; padding: 0 var(--space-4); border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; }
 </style>

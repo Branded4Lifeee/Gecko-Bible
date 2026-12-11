@@ -11,6 +11,7 @@
   import Mine from './lib/Mine.svelte';
   import Search from './lib/Search.svelte';
   import Jump from './lib/Jump.svelte';
+  import Tour from './lib/Tour.svelte';
   import Today from './lib/Today.svelte';
   import Plans from './lib/Plans.svelte';
   import Guide from './lib/Guide.svelte';
@@ -30,6 +31,7 @@
   let pickBook = $state(false);
   let display = $state(false);
   let failed = $state(false);
+  let touring = $state((() => { try { return localStorage.getItem('b4l.tour') === 'again' || (!localStorage.getItem('b4l.toured') && !localStorage.getItem('b4l.settings')); } catch { return false; } })());
   // A study sent as a link: /mine#gecko-study:... (or any address with that hash).
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
@@ -196,6 +198,9 @@
   }}
 />
 
+{#if touring}
+  <Tour done={() => { touring = false; try { localStorage.setItem('b4l.toured', '1'); localStorage.removeItem('b4l.tour'); } catch {} }} />
+{/if}
 <Jump {books} go={(p) => go(p, 'pick')} />
 <Aurora base={t.base} glow={t.glow} />
 
@@ -218,7 +223,11 @@
 
 <main id="main" tabindex="-1">
   {#if failed}
-    <p class="failed">The books could not be loaded. Check the connection and reload the page.</p>
+    <div class="failed" role="alert">
+      <p>{navigator.onLine ? 'The books did not load just now.' : 'You are offline, and the books are not saved on this device yet.'}</p>
+      <p>{navigator.onLine ? 'This is usually a slow connection. Your notes and marks are safe on this device.' : 'Connect once and the whole Bible is kept for next time, so it works without a connection.'}</p>
+      <button class="retry" onclick={() => location.reload()}>Try again</button>
+    </div>
   {:else if books.length}
     {#if view === 'mine'}
       <Mine {books} go={(p) => go(p, 'pick')} {incoming} openMemory={() => show('memory')} openPaths={() => openPath(null)} openView={(v) => show(v)} />
@@ -235,6 +244,7 @@
         openLight={() => show('light')}
         openPath={(id, step) => openPath(id, step ?? null)}
         openMemory={() => show('memory')}
+        openYours={() => show('mine')}
         {held}
       />
     {:else if view === 'prayer'}
@@ -540,6 +550,7 @@
       transform: translate(-50%, 0);
     }
   }
+  .retry { min-height: 48px; padding: 0 var(--space-5); border-radius: 999px; border: none; background: var(--accent); color: var(--base); font: inherit; font-weight: 600; cursor: pointer; }
   .failed {
     text-align: center;
     color: var(--muted);
