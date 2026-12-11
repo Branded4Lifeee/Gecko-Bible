@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Branded 4 Life verses</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header><img src="icons/icon-48.png" alt="" width="32" height="32" /><span>Branded 4 Life</span></header>
+    <section class="today" aria-live="polite">
+      <h1>Verse of the day</h1>
+      <p id="today-text">…</p>
+      <a id="today-ref" target="_blank" rel="noopener"></a>
+    </section>
+    <form id="look">
+      <label for="ref">Look up a passage</label>
+      <div class="row"><input id="ref" type="text" placeholder="John 3:16" autocomplete="off" /><button type="submit">Show</button></div>
+    </form>
+    <section id="found" hidden aria-live="polite">
+      <p id="found-text"></p>
+      <a id="found-ref" target="_blank" rel="noopener"></a>
+    </section>
+    <section class="switches">
+      <label><input type="checkbox" id="on" /> Show verse previews on websites</label>
+      <label id="site-row" hidden><input type="checkbox" id="site" /> On <span id="site-name"></span></label>
+      <p id="off-list" class="small" hidden></p>
+    </section>
+    <footer>
+      <a href="https://branded4life.net/StudyBible/" target="_blank" rel="noopener">Open the free study Bible</a>
+      <p class="small">Nobody should have to pay to learn about God. Verses from the Berean Standard Bible.</p>
+    </footer>
+    <script src="popup.js"></script>
+  </body>
+</html>

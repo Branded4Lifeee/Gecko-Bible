@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0604" />
+    <meta name="description" content="Put a free verse of the day on your church or personal website. One line to paste, no sign-up, no ads, no tracking." />
+    <title>Verse of the day for your website · Branded 4 Life</title>
+    <meta property="og:title" content="Verse of the day for your website" />
+    <meta property="og:description" content="A new verse every day for any website. Free, with no sign-up, ads or tracking." />
+    <meta property="og:image" content="https://branded4life.net/StudyBible/icons/social.jpg" />
+    <link rel="icon" href="/StudyBible/icons/favicon.png" type="image/png" />
+    <style>
+      @font-face { font-family: 'Spectral'; src: url('/StudyBible/fonts/Spectral-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+      @font-face { font-family: 'Atkinson Hyperlegible'; src: url('/StudyBible/fonts/AtkinsonHyperlegible-Regular.ttf') format('truetype'); font-display: swap; }
+      :root { --base: #0a0604; --gold: #f3c46a; --flame: #ff7a1a; --ivory: #f6ecdc; --mist: #d9c6ab; --line: #4a2a16; --card: #150d08; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--base); color: var(--ivory); font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.6; }
+      body::before { content: ''; position: fixed; inset: -30% -30% auto; height: 90%; z-index: -1; pointer-events: none;
+        background: radial-gradient(40% 30% at 50% 30%, rgb(255 122 26 / 0.22), transparent 70%); }
+      main { width: min(720px, 100%); margin: 0 auto; padding: 40px 20px 64px; }
+      .back { color: var(--mist); font-size: 0.95rem; }
+      h1, h2 { font-family: Spectral, Georgia, serif; font-weight: 600; line-height: 1.15; }
+      h1 { font-size: clamp(2rem, 8vw, 2.8rem); margin: 20px 0 8px; }
+      h2 { font-size: 1.4rem; color: var(--gold); margin: 40px 0 10px; }
+      p, li { color: var(--mist); font-size: 1.05rem; }
+      .lead { font-size: 1.15rem; }
+      a { color: var(--gold); }
+      fieldset { border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px 16px; margin: 16px 0; }
+      legend { padding: 0 6px; color: var(--ivory); }
+      .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+      .choices label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+      .choices label:has(input:checked) { border-color: var(--gold); background: rgb(243 196 106 / 0.1); }
+      .choices input { accent-color: var(--flame); width: 18px; height: 18px; margin: 0; }
+      .preview { margin: 20px 0; padding: 20px; border-radius: 16px; border: 1px dashed var(--line); }
+      .preview.lightbg { background: #f2eee8; }
+      .code { position: relative; }
+      textarea { width: 100%; min-height: 96px; resize: vertical; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ivory); font: 0.9rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+      button { min-height: 48px; padding: 0 22px; margin-top: 8px; border-radius: 999px; border: 1px solid #f0a840; background: linear-gradient(180deg, #ffd88a, #f0a840); color: #1a0c04; font: 600 1rem 'Atkinson Hyperlegible', system-ui, sans-serif; cursor: pointer; }
+      button:active { transform: scale(0.97); }
+      :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+      code { color: var(--ivory); background: var(--card); padding: 1px 6px; border-radius: 6px; word-break: break-word; }
+      ul { padding-left: 1.2em; }
+      .note { font-size: 0.95rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="/">Branded 4 Life</a>
+      <h1>Verse of the day for your website</h1>
+      <p class="lead">A new Bible verse every day, for your church, ministry or own site. It is free, like everything here, because nobody should have to pay to learn about God. There is no sign-up, no ads and no tracking.</p>
+
+      <h2>1. Choose how it looks</h2>
+      <fieldset>
+        <legend>Colours</legend>
+        <div class="choices">
+          <label><input type="radio" name="look" value="fire" checked /> Fire</label>
+          <label><input type="radio" name="look" value="light" /> Light</label>
+          <label><input type="radio" name="look" value="sepia" /> Sepia</label>
+          <label><input type="radio" name="look" value="dark" /> Dark</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Layout</legend>
+        <div class="choices">
+          <label><input type="checkbox" id="header" checked /> Show the title</label>
+          <label><input type="checkbox" id="center" /> Centre the words</label>
+        </div>
+      </fieldset>
+      <div class="preview" id="preview" aria-label="Preview"></div>
+
+      <h2>2. Copy the code</h2>
+      <div class="code">
+        <label for="snippet" class="note">Paste this where the verse should go.</label>
+        <textarea id="snippet" readonly rows="3"></textarea>
+        <button type="button" data-copy="snippet">Copy code</button>
+      </div>
+      <p class="note">Some site builders do not allow scripts. If the box does not show, use this one instead. It keeps a fixed height.</p>
+      <div class="code">
+        <textarea id="frame" readonly rows="4" aria-label="Code without a script"></textarea>
+        <button type="button" data-copy="frame">Copy code without a script</button>
+      </div>
+
+      <h2>3. Paste it into your site</h2>
+      <ul>
+        <li><strong>WordPress:</strong> add a block, choose <em>Custom HTML</em>, and paste.</li>
+        <li><strong>Squarespace:</strong> add a <em>Code</em> block, and paste.</li>
+        <li><strong>Wix:</strong> choose Add, then <em>Embed code</em>, then <em>Embed HTML</em>, and paste the code without a script.</li>
+        <li><strong>Other builders:</strong> look for a block called HTML, Code or Embed.</li>
+      </ul>
+      <p>The verse changes at midnight where each reader lives. Tapping the reference opens the whole chapter in the free study Bible.</p>
+
+      <h2>For developers</h2>
+      <p>The same verses as JSON, open to any site: <code>https://branded4life.net/StudyBible/api/today</code>, and any passage with <code>https://branded4life.net/StudyBible/api/verse?ref=John 3:16</code>. The text is the Berean Standard Bible, which is in the public domain. A link back is kind but not required.</p>
+      <p class="note">Want verse previews on every site you read? <a href="/browser-addon">Get the browser add-on</a>.</p>
+    </main>
+    <script>
+      (() => {
+        const SITE = 'https://branded4life.net';
+        const here = location.origin;
+        const preview = document.getElementById('preview');
+        const snippet = document.getElementById('snippet');
+        const frameCode = document.getElementById('frame');
+        let frame = null;
+        const options = () => {
+          const look = document.querySelector('input[name="look"]:checked').value;
+          const header = document.getElementById('header').checked;
+          const center = document.getElementById('center').checked;
+          return { look, header, center };
+        };
+        const query = (o) => `?look=${o.look}${o.header ? '' : '&header=off'}${o.center ? '&align=center' : ''}`;
+        const update = () => {
+          const o = options();
+          const attrs = [`data-look="${o.look}"`];
+          if (!o.header) attrs.push('data-header="off"');
+          if (o.center) attrs.push('data-align="center"');
+          snippet.value = `<script src="${SITE}/embed/verse.js" ${attrs.join(' ')} async><\/script>`;
+          frameCode.value = `<iframe src="${SITE}/embed/verse${query(o)}" title="Verse of the day" style="width:100%;max-width:560px;height:300px;border:0" loading="lazy"></iframe>`;
+          preview.classList.toggle('lightbg', o.look === 'light' || o.look === 'sepia');
+          if (!frame) {
+            frame = document.createElement('iframe');
+            frame.title = 'Verse of the day, preview';
+            frame.style.cssText = 'display:block;width:100%;max-width:560px;height:240px;border:0;background:transparent';
+            preview.append(frame);
+          }
+          frame.style.margin = o.center ? '0 auto' : '0';
+          frame.src = `${here}/embed/verse${query(o)}`;
+        };
+        addEventListener('message', (e) => {
+          if (frame && e.source === frame.contentWindow && e.data && e.data.b4lVerseHeight) frame.style.height = `${e.data.b4lVerseHeight}px`;
+        });
+        document.querySelectorAll('input').forEach((i) => i.addEventListener('change', update));
+        document.querySelectorAll('[data-copy]').forEach((b) =>
+          b.addEventListener('click', async () => {
+            const box = document.getElementById(b.dataset.copy);
+            const label = b.textContent;
+            try { await navigator.clipboard.writeText(box.value); } catch { box.select(); document.execCommand('copy'); }
+            b.textContent = 'Copied';
+            setTimeout(() => (b.textContent = label), 1600);
+          }),
+        );
+        update();
+      })();
+    </script>
+  </body>
+</html>
