@@ -24,6 +24,9 @@ const copies = [
   ['assets/brand/web/favicon.png', 'icons/favicon.png'],
   ['assets/brand/web/social.jpg', 'icons/social.jpg'],
 ];
+for (const n of ['today', 'read', 'study', 'library', 'yours']) {
+  for (const f of [`${n}.png`, `${n}-on.png`]) copies.push([`assets/brand/nav/${f}`, `brand/nav/${f}`]);
+}
 
 for (const [from, to] of copies) {
   const src = join(root, from);
