@@ -1,6 +1,6 @@
 // Shared reading plans on the server: made, fetched, ticked and counted without accounts.
 import { describe, expect, it } from 'vitest';
-import { groups, checkedPlan } from '../worker/groups';
+import { groups, checkedPlan, type Env } from '../worker/groups';
 
 function bucket() {
   const m = new Map<string, string>();
@@ -10,7 +10,7 @@ function bucket() {
     head: async (k: string) => (m.has(k) ? {} : null),
     delete: async (k: string) => void m.delete(k),
     list: async ({ prefix }: { prefix: string }) => ({ objects: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })), truncated: false }),
-  } as unknown as { FILES: R2Bucket } extends infer T ? T : never;
+  } as unknown as Env['FILES'];
 }
 const plan = { title: 'John in a week', days: 7, chapters: [[43, 1], [43, 2]] };
 const req = (method: string, body?: unknown) => new Request('https://x/', { method, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -24,7 +24,7 @@ describe('group plans', () => {
     expect(checkedPlan('x')).toBeNull();
   });
   it('makes, fetches, ticks and counts', async () => {
-    const env = { FILES: bucket() } as unknown as { FILES: R2Bucket };
+    const env = { FILES: bucket() };
     const made = await groups(req('POST', plan), '', env);
     expect(made.status).toBe(201);
     const { id } = (await made.json()) as { id: string };
@@ -39,7 +39,7 @@ describe('group plans', () => {
     expect(c2.readers).toBe(1);
   });
   it('refuses what is not a plan, a bad address, or a tick for no plan', async () => {
-    const env = { FILES: bucket() } as unknown as { FILES: R2Bucket };
+    const env = { FILES: bucket() };
     expect((await groups(req('POST', { title: 'x' }), '', env)).status).toBe(400);
     expect((await groups(req('GET'), '/../secret', env)).status).toBe(404);
     expect((await groups(req('GET'), '/abcdefghij', env)).status).toBe(404);

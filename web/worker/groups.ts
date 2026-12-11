@@ -3,8 +3,15 @@
 // are no accounts: each device ticks its days under a random token, and the
 // plan shows only how many have read, never who. Stored in the R2 bucket.
 
-interface Env {
-  FILES: R2Bucket;
+/** The little of the R2 bucket used here. */
+export interface Env {
+  FILES: {
+    put(key: string, value: string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+    get(key: string): Promise<{ body: BodyInit | null } | null>;
+    head(key: string): Promise<unknown>;
+    delete(key: string): Promise<void>;
+    list(options: { prefix: string; cursor?: string; limit?: number }): Promise<{ objects: { key: string }[]; truncated: boolean; cursor?: string }>;
+  };
 }
 
 const ID = /^[a-z0-9]{10,16}$/;
