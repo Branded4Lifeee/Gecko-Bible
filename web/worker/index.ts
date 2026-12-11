@@ -2,6 +2,7 @@ import { UK_COUNTRIES, isHeld, HELD_PATHS } from './region';
 import { isAppPage } from './routes';
 import { voice } from './voice';
 import { groups } from './groups';
+import { sync, type Env as SyncEnv } from './sync';
 import { radio } from './radio';
 import { chapterPage, sitemap, robots } from './seo';
 import { embed, passage, today } from './verses';
@@ -88,6 +89,7 @@ export default {
     if (path === `${APP}api/verse`) return passage(request, env);
     if (path === '/embed/verse' || path === '/embed/verse/') return embed(request, env);
     if (path.startsWith(`${APP}api/groups`)) return groups(request, path.slice(`${APP}api/groups`.length), env);
+    if (path.startsWith(`${APP}api/sync/`)) return sync(request, path.slice(`${APP}api/sync`.length), env as unknown as SyncEnv);
     if (path.startsWith(`${APP}api/`)) return new Response('Not found', { status: 404 });
 
     if (path === `${APP}sitemap.xml`) return sitemap(request, env);

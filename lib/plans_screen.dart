@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'data/study_share.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
 import 'library/bookshelf_screen.dart';
+import 'plans/group_plans.dart';
 import 'plans/plan_builder.dart';
 import 'settings.dart';
 import 'study/book_guide_screen.dart';
@@ -68,6 +70,85 @@ class PlansScreen extends StatelessWidget {
         .expand((day) => day)
         .toList();
     return (planMinutes(repository, chapters) / plan.days).ceil();
+  }
+
+  /// Asks for the link of a plan a group shares, and follows it.
+  Future<void> _joinGroup(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final field = TextEditingController();
+    final text = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Join a group plan'),
+        content: TextField(
+          controller: field,
+          decoration: const InputDecoration(
+            labelText: 'Paste the link',
+            hintText: 'https://branded4life.net/StudyBible/group/…',
+          ),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(field.text),
+            child: const Text('Find it'),
+          ),
+        ],
+      ),
+    );
+    field.dispose();
+    if (text == null) return;
+    final id = groupIdFrom(text);
+    if (id == null) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('That is not a group plan link.')),
+      );
+      return;
+    }
+    try {
+      final plan = await fetchGroup(id);
+      if (!context.mounted) return;
+      final join = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(plan.title),
+          content: Text(
+            '${plan.days} days, ${plan.chapters.length} chapters. Plans have '
+            'no dates, so there is nothing to fall behind.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Not now'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Follow this plan'),
+            ),
+          ],
+        ),
+      );
+      if (join == true) {
+        joinGroup(settings, id, plan);
+        messenger.showSnackBar(
+          SnackBar(content: Text('Following ${plan.title}.')),
+        );
+      }
+    } on Object catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            error is HttpException
+                ? error.message
+                : 'The group could not be reached. Try again with a connection.',
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -144,6 +225,12 @@ class PlansScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 _Reminder(device: device, settings: settings),
               ],
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.groups),
+                label: const Text('Join a group plan'),
+                onPressed: () => _joinGroup(context),
+              ),
               if (followed.isNotEmpty) ...[
                 const SectionLabel('On Today'),
                 for (final plan in followed) card(plan),
@@ -376,6 +463,55 @@ class _PlanScreenState extends State<_PlanScreen> {
     super.dispose();
   }
 
+  /// Puts the plan up for a group and offers its link to send.
+  Future<void> _shareGroup(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final id = await shareGroup(settings, plan);
+      final counts = await groupCounts(id);
+      if (!context.mounted) return;
+      final link = groupLink(id);
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Read with a group'),
+          content: SelectableText(
+            'Anyone with this link can follow the plan. Each person ticks '
+            'days on their own phone, and the group sees only how many have '
+            'read, never who.\n\n$link'
+            '${counts == null ? '' : '\n\n${counts.readers} so far.'}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Close'),
+            ),
+            TextButton(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: link));
+                Navigator.of(context).pop();
+                messenger.showSnackBar(
+                  const SnackBar(content: Text('Link copied.')),
+                );
+              },
+              child: const Text('Copy the link'),
+            ),
+          ],
+        ),
+      );
+    } on Object catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            error is HttpException
+                ? error.message
+                : 'The group could not be reached. Try again with a connection.',
+          ),
+        ),
+      );
+    }
+  }
+
   Widget _options() => ListenableBuilder(
     listenable: settings,
     builder: (context, _) {
@@ -392,6 +528,8 @@ class _PlanScreenState extends State<_PlanScreen> {
             plan.chapters ?? [for (final day in schedule) ...day],
           ),
         ),
+        if (plan.isOwn)
+          'Share with a group': () => _shareGroup(context),
         if (plan.isOwn)
           'Delete plan': () async {
             final sure = await showDialog<bool>(
