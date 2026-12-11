@@ -100,3 +100,8 @@ html[data-move='pick']::view-transition-new(chapter) { animation-name: lift; }
   .pg .chips, .pg .back, .pg .go, .pg .link { display: none !important; }
   .pg blockquote { break-inside: avoid; }
 }
+
+/* The study desk: with the study panel open on a wide screen, the text moves aside to make room. */
+@media (min-width: 1200px) {
+  html[data-desk] .chapter { margin-right: 520px; margin-left: auto; max-width: calc(100vw - 560px); }
+}

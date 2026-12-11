@@ -217,8 +217,8 @@
     <button class="back" onclick={() => onopen(null)}>‹ Prayer book</button>
     <h1>Collects</h1>
     <div class="chips" role="radiogroup" aria-label="Wording">
-      <button role="radio" aria-checked={!settings.prayerTraditional} aria-pressed={!settings.prayerTraditional} onclick={() => (settings.prayerTraditional = false)}>Modern</button>
-      <button role="radio" aria-checked={settings.prayerTraditional} aria-pressed={settings.prayerTraditional} onclick={() => (settings.prayerTraditional = true)}>Traditional</button>
+      <button role="radio" aria-checked={!settings.prayerTraditional} class:on={!settings.prayerTraditional} onclick={() => (settings.prayerTraditional = false)}>Modern</button>
+      <button role="radio" aria-checked={settings.prayerTraditional} class:on={settings.prayerTraditional} onclick={() => (settings.prayerTraditional = true)}>Traditional</button>
     </div>
     {@const rite = co()?.[settings.prayerTraditional ? 'traditional' : 'contemporary']}
     {#each COLLECT_GROUPS as [group, name]}

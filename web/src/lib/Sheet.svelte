@@ -3,17 +3,32 @@
   // screens. Built on <dialog>, so focus, Escape and the screen reader work.
   import type { Snippet } from 'svelte';
 
-  let { open = $bindable(false), label, children }: { open: boolean; label: string; children: Snippet } = $props();
+  let { open = $bindable(false), label, docked = false, children }: { open: boolean; label: string; docked?: boolean; children: Snippet } = $props();
+  // On a wide screen a docked sheet sits beside the text instead of over it, so the
+  // reader can keep reading and pick another verse while it is open.
+  const wide = () => docked && typeof matchMedia !== 'undefined' && matchMedia('(min-width: 1200px)').matches;
+  let desk = $state(false);
   let dialog: HTMLDialogElement;
 
   $effect(() => {
-    if (open && !dialog.open) dialog.showModal();
-    else if (!open && dialog.open) dialog.close();
+    if (open && !dialog.open) {
+      desk = wide();
+      // Moved out of the page so that its fixed place is the window's, whatever the text around it does.
+      if (desk) {
+        document.body.appendChild(dialog);
+        dialog.show();
+      }
+      else dialog.showModal();
+    } else if (!open && dialog.open) dialog.close();
+    document.documentElement.toggleAttribute('data-desk', open && desk);
+    return () => document.documentElement.removeAttribute('data-desk');
   });
 </script>
 
 <dialog
+  class:desk
   bind:this={dialog}
+  onkeydown={(e) => e.key === 'Escape' && desk && (open = false)}
   aria-label={label}
   onclose={() => (open = false)}
   onclick={(e) => {
@@ -64,6 +79,25 @@
       border-radius: 22px;
       border-bottom: 1px solid var(--line);
     }
+  }
+  dialog.desk {
+    position: fixed;
+    inset: 64px 0 0 auto;
+    margin: 0;
+    width: 480px;
+    max-width: 480px;
+    max-height: none;
+    z-index: 30;
+  }
+  dialog.desk .body {
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+    animation: none;
+  }
+  dialog.desk .grip {
+    display: none;
   }
   .grip {
     width: 40px;

@@ -576,6 +576,7 @@
     box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45);
     clip-path: inset(-100vmax 0);
   }
+  :global(.verse[data-hit]) { box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .hears {
     display: flex;
     justify-content: center;
