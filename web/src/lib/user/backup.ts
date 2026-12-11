@@ -19,6 +19,16 @@ export interface Sermon {
   at: number;
 }
 
+/** A prayer kept in the journal: what was asked, and when it was answered. */
+export interface Prayer {
+  id: string;
+  text: string;
+  date: string;
+  answered: string;
+  note: string;
+  at: number;
+}
+
 export interface OwnPlan {
   key: string;
   title: string;
@@ -39,6 +49,7 @@ export interface BackupData {
   activePlan: string | null;
   vocab: string;
   sermons?: Sermon[];
+  prayers?: Prayer[];
 }
 
 export const HIGHLIGHTS = 4;
@@ -156,7 +167,14 @@ export function readBackup(text: string): BackupData {
     if (isStr(id) && isStr(title) && isStr(text) && isInt(at)) sermons.push({ id, title, date: isStr(date) ? date : '', text, at });
   }
 
-  return { marks, read, lists, memory, steps, plans, ownPlans, following, activePlan, vocab, sermons };
+  const prayers: Prayer[] = [];
+  for (const e of Array.isArray(d.prayers) ? d.prayers : []) {
+    if (!e || typeof e !== 'object') continue;
+    const { id, text, date, answered, note, at } = e as Record<string, unknown>;
+    if (isStr(id) && isStr(text) && isInt(at)) prayers.push({ id, text, date: isStr(date) ? date : '', answered: isStr(answered) ? answered : '', note: isStr(note) ? note : '', at });
+  }
+
+  return { marks, read, lists, memory, steps, plans, ownPlans, following, activePlan, vocab, sermons, prayers };
 }
 
 /** Writes a backup's text in the app's shape. Marks keep the shape older versions read. */
@@ -177,6 +195,7 @@ export function writeBackup(b: BackupData): string {
   };
   if (b.vocab) data.vocab = b.vocab;
   if (b.sermons?.length) data.sermons = b.sermons;
+  if (b.prayers?.length) data.prayers = b.prayers;
   return JSON.stringify(data);
 }
 

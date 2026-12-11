@@ -1,0 +1,103 @@
+<script lang="ts">
+  // A look back over a year: what was read, written and learned, from what is kept on this device.
+  import type { Book } from './data';
+  import { chaptersRead, allMarks, getValue, memories, type Sermon, type Prayer } from './user/store';
+
+  let { books }: { books: Book[] } = $props();
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  let year = $state(new Date().getFullYear());
+  let read: Map<string, number> = $state(new Map());
+  let marks: Awaited<ReturnType<typeof allMarks>> = $state([]);
+  let sermons: Sermon[] = $state([]);
+  let prayers: Prayer[] = $state([]);
+  let learning = $state(0);
+  let ready = $state(false);
+
+  Promise.all([chaptersRead(), allMarks(), getValue<Sermon[]>('sermons'), getValue<Prayer[]>('prayers'), memories()]).then(([r, m, s, p, l]) => {
+    read = r;
+    marks = m;
+    sermons = s ?? [];
+    prayers = p ?? [];
+    learning = l.length;
+    ready = true;
+  });
+
+  const inYear = (t: number) => new Date(t).getFullYear() === year;
+  const years = $derived.by(() => {
+    const ys = new Set<number>([new Date().getFullYear()]);
+    for (const t of read.values()) ys.add(new Date(t).getFullYear());
+    return [...ys].sort((a, b) => b - a);
+  });
+  const chapters = $derived([...read.entries()].filter(([, t]) => inYear(t)));
+  const perMonth = $derived.by(() => {
+    const m = Array<number>(12).fill(0);
+    for (const [, t] of chapters) m[new Date(t).getMonth()]++;
+    return m;
+  });
+  const top = $derived(Math.max(1, ...perMonth));
+  const days = $derived(new Set(chapters.map(([, t]) => new Date(t).toDateString())).size);
+  const finished = $derived(
+    books.filter((b) => Array.from({ length: b.chapters }, (_, i) => read.get(`${b.id}.${i + 1}`)).every((t) => t !== undefined && inYear(t))),
+  );
+  const bestMonth = $derived(perMonth.indexOf(Math.max(...perMonth)));
+  const notes = $derived(marks.filter((m) => inYear(m.at) && m.note).length);
+  const lights = $derived(marks.filter((m) => inYear(m.at) && m.highlight !== null).length);
+  const answered = $derived(prayers.filter((p) => p.answered.startsWith(String(year))).length);
+  const preached = $derived(sermons.filter((s) => s.date.startsWith(String(year))).length);
+  const topBooks = $derived.by(() => {
+    const n = new Map<number, number>();
+    for (const [k] of chapters) n.set(Number(k.split('.')[0]), (n.get(Number(k.split('.')[0])) ?? 0) + 1);
+    return [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, c]) => `${books.find((b) => b.id === id)?.name ?? ''} (${c})`);
+  });
+  async function share() {
+    const text = `My ${year} in the Bible: ${chapters.length} chapters read on ${days} days${finished.length ? `, ${finished.length} books finished` : ''}. Branded 4 Life Study Bible.`;
+    if (navigator.share) await navigator.share({ title: `My ${year}`, text }).catch(() => {});
+    else await navigator.clipboard?.writeText(text);
+  }
+</script>
+
+<div class="pg">
+  <h1>Your {year}</h1>
+  {#if years.length > 1}
+    <div class="chips" role="group" aria-label="Year">
+      {#each years as y}<button aria-pressed={y === year} onclick={() => (year = y)}>{y}</button>{/each}
+    </div>
+  {/if}
+  {#if !ready}
+    <p class="quiet">Looking back…</p>
+  {:else if !chapters.length}
+    <p class="intro">Nothing marked as read in {year} yet. Mark a chapter as read at the end of it and this page fills in.</p>
+  {:else}
+    <div class="big"><strong>{chapters.length}</strong><span>chapters read, on {days} {days === 1 ? 'day' : 'days'}</span></div>
+    <div class="bars" role="img" aria-label="Chapters read each month: {MONTHS.map((m, i) => `${m} ${perMonth[i]}`).join(', ')}">
+      {#each perMonth as n, i}
+        <div class="col"><span class="bar" style="height: {Math.max(2, (n / top) * 100)}%"></span><small>{MONTHS[i][0]}</small></div>
+      {/each}
+    </div>
+    <p class="quiet">Your busiest month was {MONTHS[bestMonth]}, with {perMonth[bestMonth]} chapters.</p>
+    {#if topBooks.length}<p class="text">You spent the most time in {topBooks.join(', ')}.</p>{/if}
+    {#if finished.length}<p class="text"><strong>Books finished this year:</strong> {finished.map((b) => b.name).join(', ')}.</p>{/if}
+    <ul class="facts">
+      {#if notes}<li>{notes} verse {notes === 1 ? 'note' : 'notes'} written</li>{/if}
+      {#if lights}<li>{lights} {lights === 1 ? 'verse' : 'verses'} highlighted</li>{/if}
+      {#if preached}<li>{preached} sets of sermon notes</li>{/if}
+      {#if answered}<li>{answered} answered {answered === 1 ? 'prayer' : 'prayers'}</li>{/if}
+      {#if learning}<li>{learning} {learning === 1 ? 'verse' : 'verses'} being learned by heart</li>{/if}
+    </ul>
+    <button class="go" onclick={share}>Share my year</button>
+  {/if}
+  <p class="credit">Counted from the chapters you marked as read on this device. A chapter read twice counts once, on the day it was last marked.</p>
+</div>
+
+<style>
+  .big { display: grid; margin: var(--space-4) 0; }
+  .big strong { font-family: var(--heading-font), serif; font-size: 4.5rem; line-height: 1; color: var(--accent); }
+  .big span { color: var(--muted); }
+  .bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; height: 140px; align-items: end; margin: var(--space-3) 0; }
+  .col { display: grid; grid-template-rows: 1fr auto; height: 100%; justify-items: center; align-items: end; }
+  .bar { width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; }
+  small { color: var(--muted); }
+  .facts { padding-left: 1.2em; font-family: var(--reading-font); font-size: 1.05rem; line-height: 1.7; }
+  .go { min-height: 48px; padding: 0 var(--space-5); border-radius: 999px; border: none; background: var(--accent); color: var(--base); font: inherit; font-weight: 600; cursor: pointer; margin-top: var(--space-3); }
+</style>

@@ -318,8 +318,8 @@
         {#if (books.find((b) => b.id === shown!.book)?.chapters ?? 1) > 1}<span class="number">{shown.chapter}</span>{/if}
       </h1>
       <div class="hears">
-      <button class="hear" onclick={() => shown && play(shown)} aria-label="Hear this chapter"><span aria-hidden="true">▶</span> Listen</button>
-      <button class="hear" onclick={() => (presenting = true)} aria-label="Show on a big screen"><span aria-hidden="true">▢</span> Present</button>
+      <button class="hear" onclick={() => shown && play(shown)}><span aria-hidden="true">▶</span> Listen</button>
+      <button class="hear" onclick={() => (presenting = true)}><span aria-hidden="true">▢</span> Present</button>
       </div>
       {#if shown.chapter === 1 && !focus}
         {@const b = books.find((x) => x.id === shown!.book)}

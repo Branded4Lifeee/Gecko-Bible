@@ -7,7 +7,7 @@
   import { dayNumber } from './user/backup';
   import { forget, learn, memories, onChange, practised, type MemoryRow } from './user/store';
   import { saving } from './user/status.svelte';
-  import { STARTER_VERSES, gapsIn, initials, shuffled, type Gap } from './memory';
+  import { STARTER_VERSES, gapsIn, initials, shuffled, wordsOf, type Gap } from './memory';
 
   let { books, go }: { books: Book[]; go: (p: Place) => void } = $props();
 
@@ -37,7 +37,7 @@
   }
 
   // Practice.
-  type Stage = 'read' | 'gaps' | 'recall';
+  type Stage = 'read' | 'order' | 'gaps' | 'recall';
   let queue: MemoryRow[] | null = $state(null);
   let index = $state(0);
   let known = $state(0);
@@ -47,12 +47,35 @@
   let filled = $state(0);
   let wrong = $state(false);
   let letters = $state(false);
+  // Word order: the verse's words shuffled, tapped back in order.
+  let jumbled: number[] = $state([]);
+  let placed = $state(0);
+  let slip = $state(false);
+  function startOrder() {
+    const m = (queue as MemoryRow[] | null)?.[index];
+    if (!m) return;
+    jumbled = shuffled(words.length, m.book * 7000000 + m.chapter * 7000 + m.verse + 1);
+    // A shuffle that leaves the verse as it was is no game.
+    if (jumbled.every((n, i) => n === i)) jumbled = [...jumbled].reverse();
+    placed = 0;
+    slip = false;
+    stage = 'order';
+  }
+  function tap(n: number) {
+    // Words that are the same may be taken in either place.
+    slip = words[n] !== words[placed];
+    if (!slip) {
+      jumbled = jumbled.filter((x) => x !== n);
+      placed++;
+    }
+  }
   let checked = $state(false);
   const current = (): MemoryRow[] | null => queue;
   const text = $derived.by(() => {
     const m = current()?.[index];
     return m ? (texts.get(key(m)) ?? '') : '';
   });
+  const words = $derived(wordsOf(text));
   const finished = $derived.by(() => {
     const q = current();
     return !!q && index >= q.length;
@@ -127,6 +150,15 @@
             <p class="verse">{text}</p>
             <p>Read it aloud a couple of times.</p>
             <button class="primary" onclick={() => (stage = gaps.length ? 'gaps' : 'recall')}>Test me</button>
+            {#if words.length}<button class="secondary" onclick={startOrder}>Put the words in order</button>{/if}
+          {:else if stage === 'order'}
+            <p class="verse">{words.slice(0, placed).join(' ')}{#if placed < words.length} <span class="gap now">_____</span>{/if}</p>
+            <p class:wrong={slip} aria-live="polite">{placed === words.length ? 'In order.' : slip ? 'Not that one. Try another.' : 'Tap the word that comes next.'}</p>
+            {#if placed < words.length}
+              <div class="chips">{#each jumbled as n (n)}<button onclick={() => tap(n)}>{words[n]}</button>{/each}</div>
+            {:else}
+              <button class="primary" onclick={() => (stage = gaps.length ? 'gaps' : 'recall')}>Test me</button>
+            {/if}
           {:else if stage === 'gaps'}
             <p class="verse">
               {#each pieces as [t, n]}{#if n < 0}{t}{:else}<span class="gap" class:now={n === filled} class:filled={n < filled}>{n < filled ? t : '_____'}</span>{/if}{/each}

@@ -20,6 +20,8 @@
     ['topics', 'Topics', 'Every verse on a subject'],
     ['articles', 'Themes and people', 'Study Bible articles to read'],
     ['sermons', 'Sermon notes', 'Notes for a sermon or study, with verses opened out'],
+    ['journal', 'Prayer journal', 'What you pray for, with verses and answered days'],
+    ['recap', 'Your year', 'What you read, learned and wrote this year'],
     ['prayer', 'Daily prayer', 'Psalms, readings and the prayer book'],
     ['aramaic', 'Aramaic', 'The words Jesus spoke, and to hear them'],
     ['maps', 'Maps', 'Where it happened'],

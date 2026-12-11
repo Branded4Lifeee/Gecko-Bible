@@ -34,10 +34,10 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy' | 'study' | 'kinds' | 'compare' | 'retold' | 'variants' | 'quotes' | 'guides' | 'topics' | 'dictionary' | 'articles' | 'connect' | 'learn' | 'aramaic' | 'library' | 'shelf' | 'stories' | 'prayerbook' | 'group' | 'sermons';
+  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy' | 'study' | 'kinds' | 'compare' | 'retold' | 'variants' | 'quotes' | 'guides' | 'topics' | 'dictionary' | 'articles' | 'connect' | 'learn' | 'aramaic' | 'library' | 'shelf' | 'stories' | 'prayerbook' | 'group' | 'sermons' | 'journal' | 'recap';
   function viewAt(path: string): View {
     const p = local(path);
-    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts', 'about', 'privacy', 'study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic', 'library', 'shelf', 'stories', 'prayerbook', 'group', 'sermons'] as const) if (p === `/${v}` || p.startsWith(`/${v}/`)) return v;
+    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts', 'about', 'privacy', 'study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic', 'library', 'shelf', 'stories', 'prayerbook', 'group', 'sermons', 'journal', 'recap'] as const) if (p === `/${v}` || p.startsWith(`/${v}/`)) return v;
     return 'today';
   }
   const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
@@ -65,7 +65,7 @@
     else swap();
     history.pushState(null, '', at(key ? `${v}/${encodeURIComponent(key)}` : v));
   }
-  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy', study: 'Study', kinds: 'Browse by kind', compare: 'Side by side', retold: 'Told again', variants: 'Where the copies differ', quotes: 'The Old Testament in the New', guides: 'Book guides', topics: 'Topics', dictionary: 'Dictionary', articles: 'Themes and people', connect: 'Connections', learn: 'Learn Hebrew and Greek', aramaic: 'Aramaic', library: 'Library', shelf: 'Your bookshelf', stories: 'Story books', prayerbook: 'Prayer book', group: 'Reading plan', sermons: 'Sermon notes' };
+  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy', study: 'Study', kinds: 'Browse by kind', compare: 'Side by side', retold: 'Told again', variants: 'Where the copies differ', quotes: 'The Old Testament in the New', guides: 'Book guides', topics: 'Topics', dictionary: 'Dictionary', articles: 'Themes and people', connect: 'Connections', learn: 'Learn Hebrew and Greek', aramaic: 'Aramaic', library: 'Library', shelf: 'Your bookshelf', stories: 'Story books', prayerbook: 'Prayer book', group: 'Reading plan', sermons: 'Sermon notes', journal: 'Prayer journal', recap: 'Your year' };
   const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
@@ -287,6 +287,10 @@
       {#await import('./lib/study/Connect.svelte') then { default: Connect }}<Connect {books} start={settings.place} go={(p) => go(p, 'pick')} />{/await}
     {:else if view === 'learn'}
       {#await import('./lib/study/Learn.svelte') then { default: Learn }}<Learn {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('learn', k)} />{/await}
+    {:else if view === 'journal'}
+      {#await import('./lib/PrayerJournal.svelte') then { default: PrayerJournal }}<PrayerJournal {books} go={(p) => go(p, 'pick')} />{/await}
+    {:else if view === 'recap'}
+      {#await import('./lib/Recap.svelte') then { default: Recap }}<Recap {books} />{/await}
     {:else if view === 'sermons'}
       {#await import('./lib/Sermons.svelte') then { default: Sermons }}<Sermons {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('sermons', k)} />{/await}
     {:else if view === 'group'}
@@ -321,7 +325,7 @@
   <button class:on={view === 'read'} aria-current={view === 'read' ? 'page' : undefined} onclick={() => show('read')}>
     <span aria-hidden="true">❦</span>Read
   </button>
-  <button class:on={['study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic', 'prayerbook', 'sermons', 'paths', 'memory', 'connections', 'feasts', 'charts', 'prayer', 'maps', 'timeline', 'guide'].includes(view)} aria-current={view === 'study' ? 'page' : undefined} onclick={() => show('study')}>
+  <button class:on={['study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic', 'prayerbook', 'sermons', 'journal', 'recap', 'paths', 'memory', 'connections', 'feasts', 'charts', 'prayer', 'maps', 'timeline', 'guide'].includes(view)} aria-current={view === 'study' ? 'page' : undefined} onclick={() => show('study')}>
     <span aria-hidden="true">✦</span>Study
   </button>
   <button class:on={view === 'library' || view === 'shelf' || view === 'stories'} aria-current={view === 'library' ? 'page' : undefined} onclick={() => show('library')}>
