@@ -212,7 +212,7 @@
 <a class="skip" href="#main">{tr('Skip to the page')}</a>
 <header class="bar">
   <span class="mark" class:saving={status.state === 'saving'} title={status.state === 'failed' ? tr('Not saved') : tr('Saved on this device')}>
-    <img src={at('brand/mark.webp')} alt="" width="34" height="34" />
+    <img src={at('brand/mark.webp')} alt="" width="30" height="30" />
   </span>
   <button class="place" onclick={() => (pickBook = true)} disabled={!books.length} aria-haspopup="dialog">
     {#if book}
@@ -220,10 +220,12 @@
     {:else}
       Branded 4 Life
     {/if}
-    <span aria-hidden="true">▾</span>
+    <svg class="caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
   </button>
-  <button class="aa find" class:on={view === 'search'} onclick={() => show('search')} aria-label={tr('Search')} aria-current={view === 'search' ? 'page' : undefined}>⌕</button>
-  <button class="aa" onclick={() => (display = true)} aria-label={tr('Reading display')} aria-haspopup="dialog">Aa</button>
+  <button class="tool" class:on={view === 'search'} onclick={() => show('search')} aria-label={tr('Search')} aria-current={view === 'search' ? 'page' : undefined}>
+    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+  </button>
+  <button class="tool type" onclick={() => (display = true)} aria-label={tr('Reading display')} aria-haspopup="dialog">Aa</button>
 </header>
 
 <main id="main" tabindex="-1">
@@ -337,6 +339,7 @@
   </div>
 {/if}
 
+<div class="dock-fade" aria-hidden="true"></div>
 <nav class="dock" aria-label={tr('Sections')}>
   <button class:on={view === 'today' || view === 'plans' || view === 'guide' || view === 'prayer' || view === 'feasts' || view === 'light' || view === 'paths' || view === 'memory'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
     <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/today.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/today-on.png')} alt="" width="30" height="30" /></span>{tr('Today')}
@@ -422,14 +425,14 @@
     top: 0;
     z-index: 10;
     display: grid;
-    grid-template-columns: 48px 1fr 44px 44px;
+    grid-template-columns: 44px 1fr 44px 44px;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1);
     padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-3) var(--space-2);
-    background: color-mix(in srgb, var(--base) 72%, transparent);
-    backdrop-filter: blur(16px) saturate(1.3);
-    -webkit-backdrop-filter: blur(16px) saturate(1.3);
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    background: color-mix(in srgb, var(--base) 84%, transparent);
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
     view-transition-name: bar;
   }
   .mark {
@@ -448,43 +451,71 @@
     }
   }
   .mark img {
-    filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--glow) 40%, transparent));
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--glow) 35%, transparent));
   }
   .place {
     justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
     min-height: 44px;
     padding: 0 var(--space-4);
     border-radius: 999px;
-    border: 1px solid transparent;
+    border: none;
     background: none;
     color: var(--text);
     font-family: var(--heading-font), serif;
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: 1.08rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
     cursor: pointer;
-    transition: border-color var(--dur-quick), background-color var(--dur-quick);
+    transition: background-color var(--dur-quick);
   }
   .place:hover {
-    border-color: var(--line);
-    background: var(--raised);
+    background: color-mix(in srgb, var(--text) 6%, transparent);
   }
-  .place span {
-    font-size: 0.7em;
-    color: var(--accent);
-    margin-left: 0.3em;
+  .caret {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  .find { font-family: var(--ui-font); font-size: 1.5rem; line-height: 1; }
-  .find.on { background: var(--accent); border-color: var(--accent); color: var(--base); }
-  .aa {
+  .tool {
+    display: grid;
+    place-items: center;
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 1px solid var(--line);
+    border: none;
     background: none;
     color: var(--text);
-    font-family: Spectral, serif;
-    font-size: 1.05rem;
     cursor: pointer;
+    transition: background-color var(--dur-quick), color var(--dur-quick);
+  }
+  .tool:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+  .tool svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .tool.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .type {
+    font-family: var(--reading-font);
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+  }
+  /* The page fades out under the dock, so its words never sit behind the labels. */
+  .dock-fade {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(110px + env(safe-area-inset-bottom));
+    z-index: 14;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--base) 92%, transparent) 62%);
   }
   .dock {
     position: fixed;
@@ -493,47 +524,48 @@
     transform: translateX(-50%);
     z-index: 15;
     display: flex;
-    gap: var(--space-1);
-    padding: var(--space-1);
+    gap: 2px;
+    padding: 5px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--raised) 85%, transparent);
-    backdrop-filter: blur(16px) saturate(1.3);
-    -webkit-backdrop-filter: blur(16px) saturate(1.3);
-    border: 1px solid var(--line);
-    box-shadow: 0 16px 40px -18px rgb(0 0 0 / 0.6);
+    background: color-mix(in srgb, var(--raised) 94%, transparent);
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.55), inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent);
     view-transition-name: dock;
   }
   .dock button {
-    min-height: 52px;
-    min-width: 68px;
+    min-height: 54px;
+    min-width: 66px;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0;
-    padding: 0 var(--space-3);
+    gap: 2px;
+    padding: 0 var(--space-2);
     border-radius: 999px;
-    font-size: 0.8rem !important;
-    line-height: 1.1;
     border: none;
     background: none;
     color: var(--muted);
     font: inherit;
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
     cursor: pointer;
     transition: background-color var(--dur-quick), color var(--dur-quick);
   }
   /* Gold icons; the one for the open section glows like the fire in the icon. */
   .dock button .icos {
     position: relative;
-    width: 30px;
-    height: 30px;
-    margin-bottom: 1px;
+    width: 28px;
+    height: 28px;
   }
   .dock button .ico {
     position: absolute;
     inset: 0;
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
+    opacity: 0.82;
     transition: opacity 220ms, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .dock button .ico.lit {
@@ -542,15 +574,14 @@
   }
   .dock button.on .ico.lit {
     opacity: 1;
-    transform: scale(1.12);
+    transform: scale(1.08);
   }
   .dock button.on .ico:not(.lit) {
     opacity: 0;
   }
   .dock button.on {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    background: color-mix(in srgb, var(--accent) 11%, transparent);
     color: var(--accent);
-    font-weight: 600;
   }
   .saved {
     position: absolute;

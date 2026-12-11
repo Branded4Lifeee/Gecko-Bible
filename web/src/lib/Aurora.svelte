@@ -33,8 +33,9 @@
     float a = sin(uv.x * 3.1 + t + sin(uv.y * 4.0 - t) * 1.3);
     float b = sin((uv.x + uv.y) * 2.3 - t + a);
     float band = pow(max(0.0, 0.5 * a + 0.5 * b), 3.0);
-    float fade = 1.0 - smoothstep(0.0, 1.0, uv.y);
-    fragColor = vec4(mix(uBase, uGlow, band * fade * 0.38), 1.0);
+    // A quiet glow near the top that fades out well before the text.
+    float fade = 1.0 - smoothstep(0.0, 0.75, uv.y);
+    fragColor = vec4(mix(uBase, uGlow, band * fade * fade * 0.2), 1.0);
   }`;
 
   onMount(() => {
