@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../settings.dart';
+import '../study/sermons_screen.dart';
 import 'bible_repository.dart';
 import 'flashcards.dart';
 import 'reading_plan.dart';
@@ -21,6 +22,9 @@ String makeBackup(UserData userData, Settings settings) {
   data['following'] = [for (final plan in settings.followed) plan.key];
   data['activePlan'] = settings.activePlan;
   if (settings.vocabCards.isNotEmpty) data['vocab'] = settings.vocabCards;
+  if (settings.sermons.isNotEmpty) {
+    data['sermons'] = [for (final s in sermonsOf(settings)) s.toJson()];
+  }
   return jsonEncode(data);
 }
 
@@ -101,5 +105,6 @@ Restored restoreBackup(String text, UserData userData, Settings settings) {
       settings.vocabCards,
     ).merged(Flashcards.parse(vocab)).save();
   }
+  mergeSermons(settings, data['sermons']);
   return (marks: restored.marks, plans: plans.length, lists: restored.lists);
 }
