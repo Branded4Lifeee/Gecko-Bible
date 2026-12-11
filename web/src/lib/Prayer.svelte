@@ -29,7 +29,7 @@
     type OfficeReading,
   } from './prayer';
 
-  let { books, go, openFeasts }: { books: Book[]; go: (p: Place) => void; openFeasts: () => void } = $props();
+  let { books, go, openFeasts, openBook }: { books: Book[]; go: (p: Place) => void; openFeasts: () => void; openBook: () => void } = $props();
 
   const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const LONG_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -247,6 +247,10 @@
           </span>
         </button>
       {/each}
+      <button class="row" onclick={openBook}>
+        <strong>The prayer book</strong>
+        <span>Services, the Psalter, canticles and collects</span>
+      </button>
       <button class="row" onclick={openFeasts}>
         <strong>Feasts and seasons</strong>
         <span>The coming feasts of the church year and the Jewish year</span>
