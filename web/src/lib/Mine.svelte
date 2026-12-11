@@ -35,8 +35,21 @@
     syncCode = '',
     openMemory,
     openPaths,
+    openPlans,
     openView,
-  }: { books: Book[]; go: (p: Place) => void; incoming?: string; syncCode?: string; openMemory?: () => void; openPaths?: () => void; openView?: (v: 'glance' | 'connections' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy') => void } = $props();
+    part = 'yours',
+  }: {
+    books: Book[];
+    go: (p: Place) => void;
+    incoming?: string;
+    syncCode?: string;
+    openMemory?: () => void;
+    openPaths?: () => void;
+    openPlans?: () => void;
+    openView?: (v: 'mine' | 'settings' | 'journal' | 'sermons' | 'recap' | 'notebook' | 'about' | 'privacy') => void;
+    /** Yours shows what you have made; Settings holds saving, backups, sync and the rest. */
+    part?: 'yours' | 'settings';
+  } = $props();
 
   type Row = Awaited<ReturnType<typeof allMarks>>[number];
   let marks: Row[] = $state([]);
@@ -221,7 +234,11 @@
 </script>
 
 <div class="mine">
-  <h1>{t('Yours')}</h1>
+  {#if part === 'settings'}
+    <button class="back" onclick={() => openView?.('mine')}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>{t('Yours')}
+    </button>
+    <h1>{t('Settings')}</h1>
 
   <section class="safe" aria-labelledby="safe-title">
     <h2 id="safe-title">{t('Kept on this device')}</h2>
@@ -247,17 +264,6 @@
     </p>
   </section>
 
-  <nav class="more" aria-label={t('Your study')}>
-    {#if openMemory}<button onclick={openMemory}><strong>{t('Learn by heart')}</strong><span>{t('Verses you are learning, and practice')}</span></button>{/if}
-    {#if openPaths}<button onclick={openPaths}><strong>{t('Study paths')}</strong><span>{t('Your progress and answers')}</span></button>{/if}
-    {#if openView}
-      <button onclick={() => openView('glance')}><strong>{t('Your Bible at a glance')}</strong><span>{t('Every chapter as a square, lit when read')}</span></button>
-      <button onclick={() => openView('connections')}><strong>{t('Every connection')}</strong><span>{t('All the cross-references at once')}</span></button>
-      <button onclick={() => openView('maps')}><strong>{t('Maps')}</strong><span>{t('Every place, and the atlas in motion')}</span></button>
-      <button onclick={() => openView('timeline')}><strong>{t('Timeline')}</strong><span>{t('Every book in the order it was written')}</span></button>
-      <button onclick={() => openView('charts')}><strong>{t('Charts and family trees')}</strong><span>{t('Kings, judges, journeys, family lines and more')}</span></button>
-    {/if}
-  </nav>
 
   <Reminder />
   <section aria-labelledby="lang-title">
@@ -387,6 +393,38 @@
     {#if studyMessage}<p class="message" role="status">{studyMessage}</p>{/if}
   </section>
 
+  {#if openView}
+    <nav class="more" aria-label={t('About')}>
+      <button onclick={() => openView('about')}><strong>{t('Sources and credits')}</strong><span>{t('Where the texts, notes and pictures come from')}</span></button>
+      <button onclick={() => openView('privacy')}><strong>{t('Privacy')}</strong><span>{t('Nothing about you is collected')}</span></button>
+    </nav>
+  {/if}
+  {:else}
+    <div class="head">
+      <h1>{t('Yours')}</h1>
+      <button class="gear" onclick={() => openView?.('settings')} aria-label={t('Settings')}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+      </button>
+    </div>
+
+    <div class="stats">
+      <div><b>{read}</b><span>{t('chapters read')}</span></div>
+      <div><b>{marks.filter((m) => m.note).length}</b><span>{t('notes')}</span></div>
+      <div><b>{marks.filter((m) => m.highlight !== null).length}</b><span>{t('highlights')}</span></div>
+    </div>
+
+    <nav class="more" aria-label={t('Your study')}>
+      {#if openPlans}<button onclick={openPlans}><strong>{t('Reading plans')}</strong><span>{t('The plans you follow, and your own')}</span></button>{/if}
+      {#if openPaths}<button onclick={openPaths}><strong>{t('Study paths')}</strong><span>{t('Your progress and answers')}</span></button>{/if}
+      {#if openMemory}<button onclick={openMemory}><strong>{t('Learn by heart')}</strong><span>{t('Verses you are learning, and practice')}</span></button>{/if}
+      {#if openView}
+        <button onclick={() => openView('journal')}><strong>{t('Prayer journal')}</strong><span>{t('What you pray for, with verses and answered days')}</span></button>
+        <button onclick={() => openView('sermons')}><strong>{t('Sermon notes')}</strong><span>{t('Notes for a sermon or study, with verses opened out')}</span></button>
+        <button onclick={() => openView('recap')}><strong>{t('Your year')}</strong><span>{t('What you read, learned and wrote this year')}</span></button>
+        <button onclick={() => openView('notebook')}><strong>{t('Your notes as a book')}</strong><span>{t('Highlights and notes to read, print or save as a PDF')}</span></button>
+      {/if}
+    </nav>
+
   {#if readingLists.length}
     <section aria-labelledby="lists-title">
       <h2 id="lists-title">{t('Reading lists')}</h2>
@@ -442,30 +480,130 @@
     {/if}
   </section>
 
-  {#if openView}
-    <nav class="more" aria-label={t('About')}>
-      <button onclick={() => openView('about')}><strong>{t('Sources and credits')}</strong><span>{t('Where the texts, notes and pictures come from')}</span></button>
-      <button onclick={() => openView('privacy')}><strong>{t('Privacy')}</strong><span>{t('Nothing about you is collected')}</span></button>
-    </nav>
+
+    <button class="kept" class:warn={status.state === 'failed'} onclick={() => openView?.('settings')}>
+      <span class="dot" aria-hidden="true"></span>
+      {status.state === 'failed' ? t('The last change could not be saved. Save a backup file now.') : t('Saved on this device. Backups and sync are in Settings.')}
+    </button>
   {/if}
 </div>
 
 <style>
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .head h1 {
+    margin: 0;
+  }
+  .gear,
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .gear {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--text);
+  }
+  .gear:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+  }
+  .back {
+    justify-self: start;
+    min-height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    font-size: 0.92rem;
+  }
+  .gear svg,
+  .back svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin-top: calc(-1 * var(--space-3));
+  }
+  .stats div {
+    display: grid;
+    gap: 4px;
+    padding: var(--space-4) 0;
+    text-align: center;
+  }
+  .stats div + div {
+    border-left: 1px solid var(--line);
+  }
+  .stats b {
+    font-family: var(--reading-font);
+    font-weight: 400;
+    font-size: 1.9rem;
+    line-height: 1;
+  }
+  .stats span {
+    font-size: 0.74rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .kept {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.86rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .kept.warn {
+    color: #ff8a80;
+  }
   .mine {
-    max-width: 720px;
+    max-width: 680px;
     margin: 0 auto;
-    padding: var(--space-5) var(--space-5) 120px;
+    padding: var(--space-5) var(--space-5) 150px;
     display: grid;
     gap: var(--space-6);
   }
   h1 {
     font-family: var(--heading-font), serif;
-    font-size: clamp(2.4rem, 9vw, 3.4rem);
-    margin: var(--space-4) 0 0;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    font-size: clamp(2.2rem, 9vw, 3.2rem);
+    line-height: 1.05;
+    margin: var(--space-2) 0 0;
   }
   h2 {
-    font-family: var(--heading-font), serif;
-    font-size: 1.3rem;
+    font-family: var(--ui-font);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
     margin: 0 0 var(--space-3);
   }
   h3 {
@@ -704,26 +842,42 @@
   }
   .more {
     display: grid;
-    margin: var(--space-4) 0;
   }
   .more button {
+    position: relative;
+    min-height: 0;
+    border-radius: 0;
     display: grid;
-    gap: 2px;
-    padding: var(--space-3) 0;
+    gap: 3px;
+    padding: var(--space-4) 28px var(--space-4) 0;
     border: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
     background: none;
     color: var(--text);
     font: inherit;
     text-align: left;
     cursor: pointer;
   }
+  .more button::after {
+    content: '';
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border: solid var(--muted);
+    border-width: 1.5px 1.5px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+    opacity: 0.6;
+  }
   .more strong {
-    font-family: Spectral, serif;
-    font-size: 1.1rem;
+    font-family: var(--reading-font);
+    font-size: 1.16rem;
+    font-weight: 500;
   }
   .more span {
     color: var(--muted);
+    font-size: 0.95rem;
   }
   .tourbtn { min-height: 44px; padding: 0 var(--space-4); border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; }
 </style>

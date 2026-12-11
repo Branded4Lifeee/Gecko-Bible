@@ -239,33 +239,6 @@
         <span>{st.under}</span>
       </button>
     {/if}
-    <button class="row" onclick={openPrayer}>
-      <strong>{t('Daily prayer')}</strong>
-      <span>{prayer || t('Morning and Evening Prayer for the day')}</span>
-    </button>
-    {#if feast}
-      {@const f = feast as FeastDay}
-      <button class="row" onclick={openFeasts}>
-        <strong>{f.feast.name}</strong>
-        <span>{when(f.day)}. {t('Touch for readings.')}</span>
-      </button>
-    {/if}
-    {#if !held.includes('kjv')}
-      <button class="row" onclick={openLight}>
-        <strong>{t('Daily Light')}</strong>
-        <span>{eveningAt(now) ? t('An evening reading made of verses') : t('A morning reading made of verses')}</span>
-      </button>
-    {/if}
-    {#if !study}
-      <button class="row" onclick={() => openPath(null)}>
-        <strong>{t('Study paths')}</strong>
-        <span>{t('Short readings in order, each with something to think about')}</span>
-      </button>
-    {/if}
-    <button class="row" onclick={openGuide}>
-      <strong>{t('How are you?')}</strong>
-      <span>{t('Passages for how you feel')}</span>
-    </button>
     <BackupNudge {openYours} />
     {#if ready && !following.length}
       <div class="row">
@@ -275,10 +248,39 @@
         </button>
         <button class="link" onclick={startJohn}>{t('Start John')}</button>
       </div>
-    {:else if ready}
-      <button class="row" onclick={() => openPlans()}><strong>{t('Reading plans')}</strong></button>
     {/if}
   </div>
+
+  <section class="for" aria-labelledby="for-title">
+    <h2 id="for-title">{t('For today')}</h2>
+    <div class="cards">
+      <button class="card" onclick={openPrayer}>
+        <small>{eveningAt(now) ? t('Evening prayer') : t('Morning prayer')}</small>
+        <strong>{t('Daily prayer')}</strong>
+        <span>{prayer || t('Morning and Evening Prayer for the day')}</span>
+      </button>
+      {#if feast}
+        {@const f = feast as FeastDay}
+        <button class="card" onclick={openFeasts}>
+          <small>{t('Coming up')}</small>
+          <strong>{f.feast.name}</strong>
+          <span>{when(f.day)}</span>
+        </button>
+      {/if}
+      {#if !held.includes('kjv')}
+        <button class="card" onclick={openLight}>
+          <small>{eveningAt(now) ? t('Evening') : t('Morning')}</small>
+          <strong>{t('Daily Light')}</strong>
+          <span>{t('A short reading made of verses')}</span>
+        </button>
+      {/if}
+      <button class="card" onclick={openGuide}>
+        <small>{t('When you need it')}</small>
+        <strong>{t('How are you?')}</strong>
+        <span>{t('Passages for how you feel')}</span>
+      </button>
+    </div>
+  </section>
 </div>
 
 <style>
@@ -456,6 +458,72 @@
   .row span {
     color: var(--muted);
     font-size: 0.95rem;
+  }
+  .for {
+    max-width: 680px;
+    margin: var(--space-6) auto 0;
+  }
+  .for h2 {
+    margin: 0 var(--space-5) var(--space-3);
+    font-family: var(--ui-font);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .cards {
+    display: flex;
+    gap: var(--space-3);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-5);
+    padding: 2px var(--space-5) var(--space-2);
+    scrollbar-width: none;
+  }
+  .cards::-webkit-scrollbar {
+    display: none;
+  }
+  .card {
+    flex: 0 0 min(210px, 62vw);
+    scroll-snap-align: start;
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: var(--space-4);
+    border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--dur-quick), transform var(--dur-quick) var(--ease-out);
+  }
+  .card:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  }
+  .card:active {
+    transform: scale(0.98);
+  }
+  .card small {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: var(--space-1);
+  }
+  .card strong {
+    font-family: var(--reading-font);
+    font-weight: 400;
+    font-size: 1.18rem;
+    line-height: 1.2;
+  }
+  .card span {
+    font-size: 0.86rem;
+    line-height: 1.4;
+    color: var(--muted);
   }
   @media (prefers-reduced-motion: reduce) {
     .art {

@@ -172,8 +172,12 @@
 <style>
   /* As on the rest of the Yours page. */
   h2 {
-    font-family: var(--heading-font), serif;
-    font-size: 1.3rem;
+    font-family: var(--ui-font);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
     margin: 0 0 var(--space-3);
   }
   .quiet { color: var(--muted); margin: var(--space-2) 0; }
