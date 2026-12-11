@@ -334,19 +334,19 @@
 
 <nav class="dock" aria-label="Sections">
   <button class:on={view === 'today' || view === 'plans' || view === 'guide' || view === 'prayer' || view === 'feasts' || view === 'light' || view === 'paths' || view === 'memory'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
-    <span aria-hidden="true">☼</span>Today
+    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/today.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/today-on.png')} alt="" width="30" height="30" /></span>Today
   </button>
   <button class:on={view === 'read'} aria-current={view === 'read' ? 'page' : undefined} onclick={() => show('read')}>
-    <span aria-hidden="true">❦</span>Read
+    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/read.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/read-on.png')} alt="" width="30" height="30" /></span>Read
   </button>
   <button class:on={['study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic', 'prayerbook', 'radio', 'sermons', 'journal', 'recap', 'paths', 'memory', 'connections', 'feasts', 'charts', 'prayer', 'maps', 'timeline', 'guide'].includes(view)} aria-current={view === 'study' ? 'page' : undefined} onclick={() => show('study')}>
-    <span aria-hidden="true">✦</span>Study
+    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/study.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/study-on.png')} alt="" width="30" height="30" /></span>Study
   </button>
   <button class:on={view === 'library' || view === 'shelf' || view === 'stories'} aria-current={view === 'library' ? 'page' : undefined} onclick={() => show('library')}>
-    <span aria-hidden="true">▥</span>Library
+    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/library.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/library-on.png')} alt="" width="30" height="30" /></span>Library
   </button>
   <button class:on={view === 'mine' || view === 'glance' || view === 'connections' || view === 'memory' || view === 'maps' || view === 'timeline' || view === 'charts'} aria-current={view === 'mine' ? 'page' : undefined} onclick={() => show('mine')}>
-    <span aria-hidden="true">✎</span>Yours
+    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/yours.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/yours-on.png')} alt="" width="30" height="30" /></span>Yours
   </button>
   {#key status.saves}
     <span class="saved" class:show={status.state === 'saved'} class:failed={status.state === 'failed'} role="status">
@@ -517,12 +517,34 @@
     cursor: pointer;
     transition: background-color var(--dur-quick), color var(--dur-quick);
   }
-  .dock button span {
-    font-size: 1.15rem;
+  /* Gold icons; the one for the open section glows like the fire in the icon. */
+  .dock button .icos {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    margin-bottom: 1px;
+  }
+  .dock button .ico {
+    position: absolute;
+    inset: 0;
+    width: 30px;
+    height: 30px;
+    transition: opacity 220ms, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .dock button .ico.lit {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  .dock button.on .ico.lit {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  .dock button.on .ico:not(.lit) {
+    opacity: 0;
   }
   .dock button.on {
-    background: var(--accent);
-    color: var(--base);
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
     font-weight: 600;
   }
   .saved {

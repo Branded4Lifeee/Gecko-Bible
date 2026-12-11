@@ -17,11 +17,16 @@ const copies = [
   ['assets/fonts/NotoSerifHebrew.ttf', 'fonts/NotoSerifHebrew.ttf'],
   ['assets/fonts/NotoSansSyriac.ttf', 'fonts/NotoSansSyriac.ttf'],
   ['assets/brand/mark.webp', 'brand/mark.webp'],
-  ['archive/website/site/img/icon.png', 'icons/icon-192.png'],
-  ['archive/website/site/img/icon-512.png', 'icons/icon-512.png'],
-  ['archive/website/site/img/apple-touch-icon.png', 'icons/apple-touch-icon.png'],
-  ['archive/website/site/img/favicon.png', 'icons/favicon.png'],
+  ['assets/brand/web/icon-192.png', 'icons/icon-192.png'],
+  ['assets/brand/web/icon-512.png', 'icons/icon-512.png'],
+  ['assets/brand/web/icon-maskable-512.png', 'icons/icon-maskable-512.png'],
+  ['assets/brand/web/apple-touch-icon.png', 'icons/apple-touch-icon.png'],
+  ['assets/brand/web/favicon.png', 'icons/favicon.png'],
+  ['assets/brand/web/social.jpg', 'icons/social.jpg'],
 ];
+for (const n of ['today', 'read', 'study', 'library', 'yours']) {
+  for (const f of [`${n}.png`, `${n}-on.png`]) copies.push([`assets/brand/nav/${f}`, `brand/nav/${f}`]);
+}
 
 for (const [from, to] of copies) {
   const src = join(root, from);

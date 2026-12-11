@@ -1,19 +1,58 @@
 #!/usr/bin/env python3
-"""Build the app icon and launch resources into android_res/ (needs Pillow and
-numpy). The mark is the tree of life drawn by tool/brand.py, burned into dark
-wood. The build copies android_res/ over the generated Android project.
+"""Build the app and website icons from assets/brand/icon-source.png (the gold
+cross in a ring of fire; needs Pillow). Writes the Android launch resources into
+android_res/ (the build copies them over the generated Android project), the
+website icons into assets/brand/web/ and the round mark used inside the app
+and the site into assets/brand/mark.webp.
 """
 
-import sys
 from pathlib import Path
 
-from PIL import Image
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import brand  # noqa: E402
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "android_res"
+SOURCE = ROOT / "assets/brand/icon-source.png"
+WEB = ROOT / "assets/brand/web"
+DEEP = (10, 6, 4)  # the near black behind the fire
+
+
+def source(size):
+    return Image.open(SOURCE).convert("RGB").resize((size, size), Image.LANCZOS)
+
+
+def padded(size, share):
+    """The picture at [share] of the width, its edges fading into the dark, for
+    shapes that launchers and browsers cut (circles, squircles)."""
+    inner = int(size * share)
+    art = source(inner).convert("RGBA")
+    fade = Image.new("L", (inner, inner), 0)
+    edge = inner // 14
+    ImageDraw.Draw(fade).ellipse([edge - inner * 0.12, edge - inner * 0.12,
+                                  inner - edge + inner * 0.12, inner - edge + inner * 0.12], fill=255)
+    art.putalpha(fade.filter(ImageFilter.GaussianBlur(edge)))
+    page = Image.new("RGBA", (size, size), DEEP + (255,))
+    page.alpha_composite(art, ((size - inner) // 2, (size - inner) // 2))
+    return page
+
+
+def rounded(image):
+    size = image.width
+    cut = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(cut).rounded_rectangle([0, 0, size - 1, size - 1], size // 5, fill=255)
+    out = image.convert("RGBA")
+    out.putalpha(cut)
+    return out
+
+
+def mark(size):
+    """The picture cut to a soft circle, on a clear page."""
+    art = source(size).convert("RGBA")
+    cut = Image.new("L", (size, size), 0)
+    pad = size // 40
+    ImageDraw.Draw(cut).ellipse([pad, pad, size - pad, size - pad], fill=255)
+    art.putalpha(cut.filter(ImageFilter.GaussianBlur(size // 300)))
+    return art
 
 
 def save(image, path, size):
@@ -29,12 +68,10 @@ def write(path, text):
 
 
 def main():
-    legacy = brand.icon(1024)
-    # Launchers show the middle two thirds, so the tree sits well inside it.
+    legacy = rounded(source(1024))
+    # Adaptive icons show the middle two thirds, so the ring is drawn inside it.
+    backdrop = padded(1024, 0.68)
     foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-    mark = brand.burn(int(1024 * 0.62 / 0.86))
-    foreground.alpha_composite(mark, ((1024 - mark.width) // 2, (1024 - mark.height) // 2))
-    backdrop = brand.wood(1024)
 
     for name, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96),
                        ("xxhdpi", 144), ("xxxhdpi", 192)):
@@ -48,7 +85,7 @@ def main():
           '    <foreground android:drawable="@drawable/ic_launcher_foreground"/>\n'
           '</adaptive-icon>\n')
     write("values/brand_colors.xml",
-          '<resources>\n    <color name="brand_deep">#1B1510</color>\n</resources>\n')
+          '<resources>\n    <color name="brand_deep">#0A0604</color>\n</resources>\n')
     launch = ('<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
               '    <item android:drawable="@color/brand_deep"/>\n'
               '    <item><bitmap android:gravity="center" '
@@ -63,10 +100,19 @@ def main():
               '        <item name="android:windowSplashScreenBackground">'
               '@color/brand_deep</item>\n    </style>\n</resources>\n')
 
-    # The mark on its own, for screens inside the app.
-    inside = ROOT / "assets/brand"
-    inside.mkdir(parents=True, exist_ok=True)
-    brand.burn(1024).resize((512, 512), Image.LANCZOS).save(inside / "mark.webp", quality=90, method=6)
+    # The website: plain squares (browsers round them), a padded one for
+    # "maskable", the home screen icon for iPhones and the tab icon.
+    WEB.mkdir(parents=True, exist_ok=True)
+    full = source(1024)
+    full.resize((192, 192), Image.LANCZOS).save(WEB / "icon-192.png")
+    full.resize((512, 512), Image.LANCZOS).save(WEB / "icon-512.png")
+    padded(512, 0.80).convert("RGB").save(WEB / "icon-maskable-512.png")
+    full.resize((180, 180), Image.LANCZOS).save(WEB / "apple-touch-icon.png")
+    mark(256).resize((64, 64), Image.LANCZOS).save(WEB / "favicon.png")
+
+    # The round mark on its own, for screens inside the app and the site.
+    mark(1024).resize((512, 512), Image.LANCZOS).save(
+        ROOT / "assets/brand/mark.webp", quality=90, method=6)
 
 
 if __name__ == "__main__":

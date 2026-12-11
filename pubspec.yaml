@@ -48,7 +48,8 @@ flutter:
     - assets/vocab.json.gz
     - assets/daily_light.json.gz
     - assets/widget_looks/
-    - assets/brand/
+    - assets/brand/mark.webp
+    - assets/brand/nav/
     - assets/voice_sizes.json
     - assets/stories.json
     - assets/stories/

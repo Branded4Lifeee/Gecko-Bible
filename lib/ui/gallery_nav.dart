@@ -10,12 +10,14 @@ class GalleryNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onChanged;
 
+  /// Each place: its gold icon in assets/brand/nav/ and its name. The open
+  /// place shows the icon's glowing version.
   static const tabs = [
-    (Icons.wb_twilight_outlined, Icons.wb_twilight, 'Today'),
-    (Icons.menu_book_outlined, Icons.menu_book, 'Read'),
-    (Icons.auto_stories_outlined, Icons.auto_stories, 'Study'),
-    (Icons.local_library_outlined, Icons.local_library, 'Library'),
-    (Icons.bookmarks_outlined, Icons.bookmarks, 'Mine'),
+    ('today', 'Today'),
+    ('read', 'Read'),
+    ('study', 'Study'),
+    ('library', 'Library'),
+    ('yours', 'Mine'),
   ];
 
   @override
@@ -35,7 +37,7 @@ class GalleryNav extends StatelessWidget {
             height: 64,
             child: Row(
               children: [
-                for (final (i, (icon, filled, label)) in tabs.indexed)
+                for (final (i, (icon, label)) in tabs.indexed)
                   Expanded(
                     child: TourTarget(
                       id: 'nav-${label.toLowerCase()}',
@@ -50,7 +52,8 @@ class GalleryNav extends StatelessWidget {
                             onChanged(i);
                           },
                           child: _Place(
-                            icon: i == index ? filled : icon,
+                            icon: icon,
+                            lit: i == index,
                             label: label,
                             colour: i == index
                                 ? scheme.primary
@@ -70,9 +73,15 @@ class GalleryNav extends StatelessWidget {
 }
 
 class _Place extends StatelessWidget {
-  const _Place({required this.icon, required this.label, required this.colour});
+  const _Place({
+    required this.icon,
+    required this.lit,
+    required this.label,
+    required this.colour,
+  });
 
-  final IconData icon;
+  final String icon;
+  final bool lit;
   final String label;
   final Color colour;
 
@@ -80,7 +89,16 @@ class _Place extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      Icon(icon, color: colour, size: 24),
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: Image.asset(
+          'assets/brand/nav/$icon${lit ? '-on' : ''}.png',
+          key: ValueKey(lit),
+          width: lit ? 32 : 28,
+          height: lit ? 32 : 28,
+          filterQuality: FilterQuality.medium,
+        ),
+      ),
       const SizedBox(height: 2),
       // The bar keeps its height, so its words grow only so far.
       MediaQuery.withClampedTextScaling(
