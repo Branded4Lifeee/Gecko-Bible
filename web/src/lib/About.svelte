@@ -35,6 +35,13 @@
       <p>The words, notes, maps and pictures all come from this site, as you open them, and are kept by your browser so they open again with no connection. The site loads no fonts, scripts or pictures from other companies, and sets no cookies.</p>
       <p>When it opens, the app asks the site which country you are in, worked out from your internet address, only to know whether the King James Version may be shown there. The answer is kept in your browser and is not recorded.</p>
 
+      <h2>Things the site asks other places for</h2>
+      <ul>
+        <li><strong>Recorded voices.</strong> When you choose a recorded voice to read aloud, this site's server fetches that chapter's recording from openbible.com or from the app's release files on GitHub and passes it to you. Those places see this site's server, not you.</li>
+        <li><strong>Christian radio.</strong> The list of stations is fetched by this site's server from Radio Browser. When you play a station, your device connects to that station directly, so the station can see your internet address. Radio is not offered in the United Kingdom.</li>
+        <li><strong>Group reading plans.</strong> A plan you share is saved on this site under a random link, with its title and passages. Each device that ticks a day sends the plan and day with a random code made on that device, so the plan can show how many have read. No names or accounts are involved. Anyone who has the link can see the plan.</li>
+      </ul>
+
       <h2>The server</h2>
       <p>The site is served by Cloudflare. Like any web host, Cloudflare sees your internet address when your browser asks for a page; its own privacy policy covers what it keeps. The site's own request logs are turned off, and it keeps no record of who visits or what they read.</p>
 
@@ -43,7 +50,7 @@
 
       <h2>Questions</h2>
       <p>Open an issue on <a href="https://github.com/GhostKrampus/Gecko-Bible/issues" rel="noopener">GitHub</a>. Issues are public, so leave private details out.</p>
-      <p class="quiet">Last changed December 10, 2026.</p>
+      <p class="quiet">Last changed December 11, 2026.</p>
     </article>
   {:else}
     <article>
