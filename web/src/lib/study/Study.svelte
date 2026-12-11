@@ -1,6 +1,7 @@
 <script lang="ts">
   // The Study tab (lib/study/study_home.dart): every way of digging deeper.
-  let { open }: { open: (view: string) => void } = $props();
+  let { open, country = null }: { open: (view: string) => void; country?: string | null } = $props();
+  const uk = $derived(!!country && ['GB', 'UK', 'GG', 'JE', 'IM'].includes(country.toUpperCase()));
 
   const ITEMS: [string, string, string][] = [
     ['compare', 'Side by side', 'One story as different books tell it'],
@@ -24,6 +25,7 @@
     ['recap', 'Your year', 'What you read, learned and wrote this year'],
     ['notebook', 'Your notes as a book', 'Highlights and notes to read, print or save as a PDF'],
     ['prayer', 'Daily prayer', 'Psalms, readings and the prayer book'],
+    ['radio', 'Christian radio', 'Stations for worship, gospel, hymns and more'],
     ['aramaic', 'Aramaic', 'The words Jesus spoke, and to hear them'],
     ['maps', 'Maps', 'Where it happened'],
     ['timeline', 'Timeline', 'When the books were written'],
@@ -34,7 +36,7 @@
 <div class="pg">
   <h1>Study</h1>
   <nav aria-label="Study">
-    {#each ITEMS as [view, title, under], i (view)}
+    {#each ITEMS.filter(([v]) => !(v === 'radio' && uk)) as [view, title, under], i (view)}
       <button class="row" style="--i: {i}" onclick={() => open(view)}><strong>{title}</strong><span>{under}</span></button>
     {/each}
   </nav>

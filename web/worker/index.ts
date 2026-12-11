@@ -2,6 +2,7 @@ import { UK_COUNTRIES, isHeld, HELD_PATHS } from './region';
 import { isAppPage } from './routes';
 import { voice } from './voice';
 import { groups } from './groups';
+import { radio } from './radio';
 
 interface Env {
   ASSETS: Fetcher;
@@ -77,6 +78,10 @@ export default {
     }
 
     if (path.startsWith(`${APP}api/voice/`)) return voice(request, path.slice(`${APP}api/voice/`.length), ctx);
+    if (path === `${APP}api/radio`) {
+      if (country && UK_COUNTRIES.has(country.toUpperCase())) return Response.json({ error: 'Christian radio is not offered in the United Kingdom.' }, { status: 451 });
+      return radio(request, url.searchParams.get('tag') ?? 'christian', ctx);
+    }
     if (path.startsWith(`${APP}api/groups`)) return groups(request, path.slice(`${APP}api/groups`.length), env);
     if (path.startsWith(`${APP}api/`)) return new Response('Not found', { status: 404 });
 

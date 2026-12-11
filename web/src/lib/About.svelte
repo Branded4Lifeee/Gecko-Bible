@@ -6,7 +6,7 @@
   let { page, open }: { page: 'about' | 'privacy'; open: (p: 'about' | 'privacy') => void } = $props();
 
   // Credits for parts of the phone app the browser version does not have.
-  const PHONE_ONLY = new Set(['Christian radio', 'K-LOVE', 'PDF files']);
+  const PHONE_ONLY = new Set(['PDF files']);
   let list: [string, string][] | null = $state(null);
   let failed = $state(false);
   credits().then((c) => (list = c.filter(([name]) => !PHONE_ONLY.has(name))), () => (failed = true));
