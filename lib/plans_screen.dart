@@ -199,12 +199,6 @@ class PlansScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
-                icon: const Icon(Icons.groups),
-                label: const Text('Join a group plan'),
-                onPressed: () => _joinGroup(context),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
                 icon: const Icon(Icons.download),
                 label: const Text('Open a plan someone sent'),
                 onPressed: () => showOpenStudy(
@@ -231,6 +225,12 @@ class PlansScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 _Reminder(device: device, settings: settings),
               ],
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.groups),
+                label: const Text('Join a group plan'),
+                onPressed: () => _joinGroup(context),
+              ),
               if (followed.isNotEmpty) ...[
                 const SectionLabel('On Today'),
                 for (final plan in followed) card(plan),
