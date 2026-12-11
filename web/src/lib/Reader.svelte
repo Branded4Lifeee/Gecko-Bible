@@ -30,7 +30,7 @@
   let selected: number | null = $state(null);
   let read = $state(false);
   let studying = $state(false);
-  let studied: { verse: number; label: string; lang: Verse['lang'] } | null = $state(null);
+  let studied: { verse: number; label: string; lang: Verse['lang']; text: string } | null = $state(null);
 
   // Marks and progress of the chapter on show, kept fresh when they change here or in another tab.
   async function refreshMarks() {
@@ -366,7 +366,7 @@
         text={v.english}
         onclose={() => (selected = null)}
         onstudy={() => {
-          studied = { verse: number(v), label: v.label, lang: v.lang };
+          studied = { verse: number(v), label: v.label, lang: v.lang, text: v.english };
           studying = true;
         }}
       />
@@ -382,6 +382,8 @@
         verse={studied.verse}
         label={studied.label}
         lang={studied.lang}
+        text={studied.text}
+        {held}
         go={(p) => {
           selected = null;
           document.documentElement.dataset.move = 'pick';

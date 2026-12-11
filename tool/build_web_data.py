@@ -314,6 +314,34 @@ def export_credits(out, sizes):
     return len(credits)
 
 
+def export_tyndale(out, sizes, tmp):
+    """Tyndale Open Study Notes: the notes and introduction of each book, and the articles."""
+    t = sqlite3.connect(unpack('tyndale.db.gz', tmp))
+    books = {}
+    for b, c1, v1, c2, v2, body in t.execute('SELECT book, c1, v1, c2, v2, body FROM note ORDER BY book, seq'):
+        books.setdefault(b, {'notes': []})['notes'].append([c1, v1, c2, v2, body])
+    for b, purpose, author, date, setting, body in t.execute('SELECT book, purpose, author, date, setting, body FROM intro'):
+        books.setdefault(b, {'notes': []})['intro'] = {'purpose': purpose, 'author': author, 'date': date, 'setting': setting, 'body': body}
+    for b, data in books.items():
+        sizes[f'tyndale/{b}.json'] = write(out, f'tyndale/{b}.json', data)
+    articles = [list(r) for r in t.execute('SELECT id, kind, title, body FROM article ORDER BY id')]
+    sizes['tyndale/articles.json'] = write(out, 'tyndale/articles.json', articles)
+    t.close()
+    if len(books) < 66 or len(articles) < 400:
+        raise SystemExit('tyndale.db: fewer notes or articles than expected')
+
+
+def export_cited(db, out, sizes):
+    """Where the ancient writings point at a verse (the app's citedBy), by the verse pointed at."""
+    cited = {}
+    for fb, fc, fv, tb, tc, tv, te in db.execute(
+        'SELECT book, chapter, verse, to_book, to_chapter, to_verse, to_end FROM w.link ORDER BY book, chapter, verse'
+    ):
+        cited.setdefault(tb, {}).setdefault(str(tc), []).append([tv, te or tv, fb, fc, fv])
+    for b, data in cited.items():
+        sizes[f'cited/{b}.json'] = write(out, f'cited/{b}.json', data)
+
+
 def dart_value(src):
     """Reads the Dart constants the app writes its content in: calls such as
     Name('a', b: [...]), lists, strings (adjacent ones joined) and identifiers.
@@ -494,6 +522,8 @@ def main():
         export_feasts(out, sizes)
         export_paths(out, sizes)
         export_credits(out, sizes)
+        export_tyndale(out, sizes, tmp)
+        export_cited(db, out, sizes)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)

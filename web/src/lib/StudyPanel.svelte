@@ -19,6 +19,13 @@
     type Lang,
   } from './data';
   import { describeGrammar } from './grammar';
+  import { manifest, translated, TRANSLATIONS, load } from './data';
+  import { dictionary, entryBody, type Entry } from './search';
+  import { getMark, onChange } from './user/store';
+  import { notesAt, intro, introFacts, isRange, noteLabel, TYNDALE_CREDIT, type StudyNote, type BookIntro } from './tyndale';
+  import { differences } from './diff';
+  import { SECTION_NOTES, DATE_NOTE, EDITOR_LINK_NOTE, acceptance } from './sections';
+  import TyndaleText from './TyndaleText.svelte';
   import type { Place } from './settings.svelte';
 
   let {
@@ -29,6 +36,8 @@
     verse,
     label,
     lang,
+    text = '',
+    held = [],
     go,
   }: {
     open: boolean;
@@ -38,6 +47,8 @@
     verse: number;
     label: string;
     lang: Lang;
+    text?: string;
+    held?: string[];
     go: (p: Place) => void;
   } = $props();
 
@@ -47,6 +58,16 @@
   let jfb: string | null = $state(null);
   let names: { named: Name[]; guessed: Name[] } = $state({ named: [], guessed: [] });
   let loaded = $state(false);
+  let note = $state('');
+  let others: { code: string; title: string; text: string }[] = $state([]);
+  let marked = $state(true);
+  let studyNotes: StudyNote[] = $state([]);
+  let bookIntro: BookIntro | null = $state(null);
+  let showIntro = $state(false);
+  let cited: { book: number; chapter: number; verse: number; whole: boolean; text: string }[] = $state([]);
+  let definable: string[] = $state([]);
+  let defined: { word: string; entries: { e: Entry; body: string }[] } | null = $state(null);
+  const bookInfo = $derived(books.find((b) => b.id === book));
 
   let word: Word | null = $state(null);
   let entry: LexiconEntry | null = $state(null);
@@ -69,17 +90,85 @@
     person = null;
     previews = {};
     showRefs = 12;
-    Promise.all([loadWords(...at), crossRefs(...at), commentary('mh', ...at), commentary('jfb', ...at), namesIn(...at)]).then(
-      ([w, r, m, j, n]) => {
-        ws = w;
-        refs = r;
-        mh = m;
-        jfb = j;
-        names = n;
-        loaded = true;
-      },
-    );
+    showIntro = false;
+    defined = null;
+    Promise.all([
+      loadWords(...at),
+      crossRefs(...at),
+      commentary('mh', ...at),
+      commentary('jfb', ...at),
+      namesIn(...at),
+      otherTranslations(...at),
+      notesAt(...at).catch(() => []),
+      intro(book).catch(() => null),
+      citedBy(...at).catch(() => []),
+      getMark(...at),
+    ]).then(([w, r, m, j, n, o, sn, bi, c, mk]) => {
+      ws = w;
+      refs = r;
+      mh = m;
+      jfb = j;
+      names = n;
+      others = o;
+      studyNotes = sn;
+      bookIntro = bi;
+      cited = c;
+      note = mk.note;
+      loaded = true;
+    });
+    findDefinable(text).then((d) => (definable = d));
+    return onChange((what) => {
+      if (what === 'marks') getMark(...at).then((mk) => (note = mk.note));
+    });
   });
+
+  async function otherTranslations(b: number, c: number, v: number) {
+    const m = await manifest();
+    const found = await Promise.all(
+      Object.keys(TRANSLATIONS)
+        .filter((code) => m.translations[code] && !held.includes(code))
+        .map(async (code) => ({ code, title: TRANSLATIONS[code].title, text: (await translated(code, b, c).catch(() => new Map<number, string>())).get(v) ?? '' })),
+    );
+    return found.filter((t) => t.text);
+  }
+
+  // Where the ancient writings point at this verse (citedBy in the app).
+  async function citedBy(b: number, c: number, v: number) {
+    const all = await load<Record<string, [number, number, number, number, number][]>>(`cited/${b}.json`).catch(() => ({}) as Record<string, never>);
+    const seen = new Set<string>();
+    const found: { book: number; chapter: number; verse: number; whole: boolean }[] = [];
+    for (const [from, to, fb, fc, fv] of all[String(c)] ?? []) {
+      if (v < from || v > to) continue;
+      const k = `${fb}.${fc}.${fv < 0 ? 'w' : fv}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      found.push({ book: fb, chapter: fc, verse: Math.max(fv, 0), whole: fv < 0 });
+    }
+    found.sort((x, y) => x.book - y.book || x.chapter - y.chapter || x.verse - y.verse);
+    return Promise.all(found.map(async (f) => ({ ...f, text: await verseText(f.book, f.chapter, f.whole ? 1 : f.verse).catch(() => '') })));
+  }
+
+  // Words of the verse that the dictionaries explain (definable in the app).
+  const COMMON = new Set(['the', 'and', 'for', 'but', 'not', 'you', 'all', 'was', 'his', 'her', 'him', 'she', 'they', 'them', 'that', 'this', 'with', 'from', 'have', 'who', 'are', 'one', 'when', 'then', 'will', 'shall', 'say', 'said']);
+  async function findDefinable(t: string): Promise<string[]> {
+    const found = new Map<string, string>();
+    for (const word of t.match(/[A-Za-z]+/g) ?? []) {
+      const k = word.toLowerCase();
+      if (k.length < 3 || COMMON.has(k) || found.has(k)) continue;
+      const entries = await dictionary(k, 6).catch(() => []);
+      if (entries.some((e) => e.term.toLowerCase() === k)) found.set(k, word);
+    }
+    return [...found.values()];
+  }
+
+  async function define(word: string) {
+    if (defined?.word === word) {
+      defined = null;
+      return;
+    }
+    const entries = (await dictionary(word.toLowerCase(), 6)).filter((e) => e.term.toLowerCase() === word.toLowerCase());
+    defined = { word, entries: await Promise.all(entries.map(async (e) => ({ e, body: await entryBody(e) }))) };
+  }
 
   async function pickWord(w: Word) {
     if (word === w) {
@@ -121,6 +210,63 @@
   {#if !loaded}
     <p class="quiet">Opening…</p>
   {:else}
+    {#if note}
+      <section>
+        <h3>Your note</h3>
+        <p class="note">{note}</p>
+      </section>
+    {/if}
+
+    {#if others.length}
+      <section>
+        <h3>Other translations</h3>
+        <label class="toggle"><input type="checkbox" bind:checked={marked} /> Mark where they differ</label>
+        {#each others as t (t.code)}
+          <p class="other">
+            <small>{t.title}</small>
+            {#if marked && text}{#each differences(text, t.text) as [w, differs]}<span class:differs>{w}</span>{' '}{/each}{:else}{t.text}{/if}
+          </p>
+        {/each}
+      </section>
+    {/if}
+
+    {#if studyNotes.length}
+      <section>
+        <h3>Study notes</h3>
+        {#each studyNotes as n (noteLabel(n))}
+          {#if !isRange(n)}
+            <TyndaleText body={n.body} go={open_} />
+          {:else}
+            <details class="range">
+              <summary>On {bookName(book)} {noteLabel(n)}</summary>
+              <TyndaleText body={n.body} go={open_} />
+            </details>
+          {/if}
+        {/each}
+        <p class="credit">{TYNDALE_CREDIT}</p>
+      </section>
+    {/if}
+
+    {#if bookInfo}
+      <section>
+        <h3>About {bookInfo.name}</h3>
+        {#if bookInfo.date}<p>Written: {bookInfo.date}</p><p class="small">{DATE_NOTE}</p>{/if}
+        {#if bookInfo.intro}<p>{bookInfo.intro}</p>{/if}
+        <p>{bookInfo.section}. {SECTION_NOTES[bookInfo.section] ?? ''}</p>
+        <p class="small">{acceptance(bookInfo)}</p>
+        {#if bookIntro}
+          <button class="more" aria-expanded={showIntro} onclick={() => (showIntro = !showIntro)}>{showIntro ? 'Hide the full introduction' : 'Read the full introduction'}</button>
+          {#if showIntro}
+            <dl class="facts">
+              {#each introFacts(bookIntro) as [k, v]}<dt>{k}</dt><dd>{v}</dd>{/each}
+            </dl>
+            <TyndaleText body={bookIntro.body} go={open_} />
+            <p class="credit">{TYNDALE_CREDIT}</p>
+          {/if}
+        {/if}
+      </section>
+    {/if}
+
     {#if ws.length}
       <section>
         <h3>The words</h3>
@@ -157,6 +303,23 @@
       </section>
     {/if}
 
+    {#if definable.length}
+      <section>
+        <h3>Dictionary</h3>
+        <div class="chips">
+          {#each definable as w}
+            <button class:on={defined?.word === w} aria-expanded={defined?.word === w} onclick={() => define(w)}>{w}</button>
+          {/each}
+        </div>
+        {#if defined}
+          {#each defined.entries as { e, body }}
+            <h4>{e.term} · {e.source}</h4>
+            <p class="comment">{body}</p>
+          {/each}
+        {/if}
+      </section>
+    {/if}
+
     {#if refs.length}
       <section>
         <h3>Cross-references <small>{refs.length}</small></h3>
@@ -173,6 +336,24 @@
           {/each}
         </ul>
         {#if refs.length > showRefs}<button class="more" onclick={() => (showRefs = refs.length)}>Show all {refs.length}</button>{/if}
+      </section>
+    {/if}
+
+    {#if cited.length}
+      <section>
+        <h3>In other ancient writings <small>{cited.length}</small></h3>
+        <p class="small">{EDITOR_LINK_NOTE}</p>
+        <ul class="refs">
+          {#each cited as c}
+            <li>
+              <button class="cite" onclick={() => open_({ book: c.book, chapter: c.chapter, verse: c.whole ? undefined : c.verse })}>
+                <b>{bookName(c.book)} {c.chapter}{c.whole ? ' (whole chapter)' : `:${c.verse}`}</b>
+                {#if books.find((x) => x.id === c.book)?.date}<small> · {books.find((x) => x.id === c.book)?.date}</small>{/if}
+                {#if c.text}<span>{c.text}</span>{/if}
+              </button>
+            </li>
+          {/each}
+        </ul>
       </section>
     {/if}
 
@@ -207,13 +388,27 @@
       </section>
     {/if}
 
-    {#if !ws.length && !refs.length && !mh && !jfb && !names.named.length}
+    {#if !ws.length && !refs.length && !mh && !jfb && !names.named.length && !studyNotes.length && !others.length}
       <p class="quiet">There is no study material for this verse yet.</p>
     {/if}
   {/if}
 </Sheet>
 
 <style>
+  .note { white-space: pre-wrap; }
+  .toggle { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; color: var(--muted); }
+  .toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .other { font-family: var(--reading-font); font-size: 1.05rem; line-height: 1.55; margin: 0 0 var(--space-3); }
+  .other small { display: block; font-family: var(--ui-font); font-size: 0.8rem; color: var(--accent); }
+  .differs { background: color-mix(in srgb, var(--accent) 24%, transparent); border-radius: 3px; }
+  .range summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .credit, .small { font-size: 0.8rem; color: var(--muted); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0; }
+  .facts dt { font-weight: 600; }
+  .facts dd { margin: 0; }
+  .cite { display: grid; gap: 2px; text-align: left; width: 100%; padding: var(--space-2) 0; background: none; border: none; color: var(--text); font: inherit; cursor: pointer; }
+  .cite b { color: var(--accent); font-weight: 600; }
+  .cite span { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   h2 {
     font-family: var(--heading-font), serif;
     margin: 0 0 var(--space-3);
