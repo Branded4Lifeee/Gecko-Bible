@@ -82,6 +82,8 @@ function load<T>(path: string): Promise<T> {
 
 export const books = () => load<Book[]>('books.json');
 export const manifest = () => load<Manifest>('manifest.json');
+/** The app's sources and credits (lib/about_screen.dart), as [name, detail]. */
+export const credits = () => load<[string, string][]>('credits.json');
 
 export async function chapter(book: number, chapter: number): Promise<Verse[]> {
   const all = await load<RawVerse[][]>(`text/${book}.json`);

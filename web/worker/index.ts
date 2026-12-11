@@ -1,4 +1,5 @@
 import { UK_COUNTRIES, isHeld, HELD_PATHS } from './region';
+import { isAppPage } from './routes';
 
 interface Env {
   ASSETS: Fetcher;
@@ -76,7 +77,7 @@ export default {
     if (path.startsWith(`${APP}api/`)) return new Response('Not found', { status: 404 });
 
     // The app's own addresses (a chapter, Yours) all open the app's page.
-    if (path.startsWith(`${APP}read/`) || path === `${APP}mine` || path === `${APP}search` || path === `${APP}plans` || path === `${APP}guide` || path === `${APP}prayer` || path.startsWith(`${APP}plans/`) || path.startsWith(`${APP}mine/`)) {
+    if (isAppPage(path)) {
       return env.ASSETS.fetch(new Request(new URL(APP, url), request));
     }
 

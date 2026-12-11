@@ -25,7 +25,12 @@ every build and never edited by hand. Layout:
   search/<ab>.json            verses using each word, by its first two letters: {word: [first id, gap, gap...]}
                               where an id is book * 10^7 + chapter * 10^4 + verse number
   plans.json                  the app's reading plans; lengths.json: letters in each chapter, {book: [chapter...]}
+  paths.json                  the study paths of lib/study/paths_content.dart
+  feasts.json                 the feasts of lib/data/calendar.dart; held/daily-light.json: Daily Light (King James)
   prayer/                     the 1979 prayer book: psalter, lectionary (Daily Office and holy days), collects, the daily offices
+  charts.json                 family trees and tables, assets/charts.json.gz unpacked
+  map.json                    coasts, rivers and lakes as [longitude, latitude, ...] lines
+  arcs.bin.gz                 every cross-reference as arcs, assets/arcs.bin.gz as it is
   meaning.bin.gz              assets/meaning.bin gzipped, for finding verses by meaning (lib/data/meaning.dart)
   dict/terms.json             dictionary entries: [[term, source, shard]...]; dict/<letter>.json: {"source|term": body}
   tr/<code>/<book>.json       another translation, by chapter: [[number, text], ...]
@@ -258,6 +263,129 @@ def export_prayer(out, sizes, tmp):
     db.close()
 
 
+DART_STRING = re.compile(r"'((?:[^'\\]|\\.)*)'")
+
+
+def dart_strings(text):
+    """The string literals in some Dart source, with escapes undone."""
+    return [re.sub(r'\\(.)', r'\1', m) for m in DART_STRING.findall(text)]
+
+
+def export_feasts(out, sizes):
+    """The feasts of lib/data/calendar.dart, and Daily Light (King James words, so held back in the UK)."""
+    dart = open(os.path.join(ROOT, 'lib', 'data', 'calendar.dart'), encoding='utf-8').read()
+    body = dart[dart.index('const feasts = <Feast>['):dart.index('Feast feast(String id)')]
+    feasts = []
+    for block in re.split(r'\n  Feast\(', body)[1:]:
+        head, readings = block.split('[', 1)
+        kind = re.search(r'FeastKind\.(\w+)', head).group(1)
+        before, after = head.split(f'FeastKind.{kind}')
+        fid, name = dart_strings(before)
+        about = ''.join(dart_strings(after))
+        reads = []
+        for args in re.findall(r'Reading\(((?:[^()]|\([^()]*\))*)\)', readings):
+            parts = dart_strings(args)
+            reads.append([parts[0], parts[1] if len(parts) > 1 else parts[0]])
+        feasts.append({'id': fid, 'name': name, 'kind': kind, 'about': about, 'readings': reads})
+    if len(feasts) != 18 or not all(f['readings'] and f['about'] for f in feasts):
+        raise SystemExit(f'calendar.dart: {len(feasts)} feasts read; check the parser')
+    sizes['feasts.json'] = write(out, 'feasts.json', feasts)
+    with gzip.open(os.path.join(ASSETS, 'daily_light.json.gz')) as f:
+        light = json.load(f)
+    sizes['held/daily-light.json'] = write(out, 'held/daily-light.json', light)
+    return len(feasts)
+
+
+ANY_STRING = re.compile(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"")
+
+
+def export_credits(out, sizes):
+    """The sources and credits of lib/about_screen.dart, word for word."""
+    dart = open(os.path.join(ROOT, 'lib', 'about_screen.dart'), encoding='utf-8').read()
+    body = dart[dart.index('_credits = ['):dart.index('];', dart.index('_credits = ['))]
+    credits = []
+    for block in re.findall(r'\(\s*((?:\'(?:[^\'\\]|\\.)*\'|"(?:[^"\\]|\\.)*"|\s|,)+)\)', body):
+        parts = [re.sub(r'\\(.)', r'\1', a or b) for a, b in ANY_STRING.findall(block)]
+        if len(parts) == 2:
+            credits.append(parts)
+    if len(credits) < 40:
+        raise SystemExit(f'about_screen.dart: only {len(credits)} credits read; check the parser')
+    sizes['credits.json'] = write(out, 'credits.json', credits)
+    return len(credits)
+
+
+def dart_value(src):
+    """Reads the Dart constants the app writes its content in: calls such as
+    Name('a', b: [...]), lists, strings (adjacent ones joined) and identifiers.
+    A call becomes {'_': name, 'args': [...], **named}."""
+    token = re.compile(r'''\s*(?://[^\n]*\n\s*)*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*|[()\[\],:])''')
+    pos = 0
+
+    def peek():
+        m = token.match(src, pos)
+        return m.group(1) if m else None
+
+    def take():
+        nonlocal pos
+        m = token.match(src, pos)
+        if not m:
+            raise SystemExit(f'cannot read Dart near {src[pos:pos + 40]!r}')
+        pos = m.end()
+        return m.group(1)
+
+    def value():
+        t = take()
+        if t[0] in '\'"':
+            parts = [t]
+            while (peek() or ' ')[0] in '\'"':
+                parts.append(take())
+            return ''.join(re.sub(r'\\(.)', r'\1', x[1:-1]) for x in parts)
+        if t == '[':
+            out = []
+            while peek() != ']':
+                out.append(value())
+                if peek() == ',':
+                    take()
+            take()
+            return out
+        if peek() == '(':
+            take()
+            call = {'_': t, 'args': []}
+            while peek() != ')':
+                if re.fullmatch(r'[A-Za-z_]\w*', peek() or '') and token.match(src, token.match(src, pos).end()) and token.match(src, token.match(src, pos).end()).group(1) == ':':
+                    name = take()
+                    take()
+                    call[name] = value()
+                else:
+                    call['args'].append(value())
+                if peek() == ',':
+                    take()
+            take()
+            return call
+        return t
+
+    return value()
+
+
+def export_paths(out, sizes):
+    """The study paths of lib/study/paths_content.dart."""
+    dart = open(os.path.join(ROOT, 'lib', 'study', 'paths_content.dart'), encoding='utf-8').read()
+    start = dart.index('const studyPaths = [') + len('const studyPaths = ')
+    raw = dart_value(dart[start:])
+    kinds = {'WordLook': 'word', 'PlaceLook': 'place', 'CompareLook': 'compare', 'VerseLook': 'verse'}
+    paths = []
+    for p in raw:
+        pid, group, title, opening, steps = p['args']
+        paths.append({'id': pid, 'group': group, 'title': title, 'opening': opening, 'steps': [
+            {'title': st['args'][0], 'read': st.get('read', []), 'note': st.get('note', ''), 'question': st.get('question', ''),
+             'looks': [[kinds[l['_']], *l['args']] for l in st.get('looks', [])]}
+            for st in steps]})
+    if len(paths) != dart.count('  StudyPath(\n') or not all(p['steps'] for p in paths):
+        raise SystemExit('paths_content.dart: check the parser')
+    sizes['paths.json'] = write(out, 'paths.json', paths)
+    return len(paths)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'web', 'public', 'data')
     if os.path.isdir(out):
@@ -363,12 +491,24 @@ def main():
         export_search(db, out, sizes)
         export_plans(db, out, sizes)
         export_prayer(out, sizes, tmp)
+        export_feasts(out, sizes)
+        export_paths(out, sizes)
+        export_credits(out, sizes)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)
         with open(os.path.join(out, 'meaning.bin.gz'), 'wb') as f:
             f.write(packed)
         sizes['meaning.bin.gz'] = len(packed)
+        # Every cross-reference as arcs (lib/connect/arc_data.dart), as the app has it.
+        shutil.copyfile(os.path.join(ASSETS, 'arcs.bin.gz'), os.path.join(out, 'arcs.bin.gz'))
+        sizes['arcs.bin.gz'] = os.path.getsize(os.path.join(out, 'arcs.bin.gz'))
+        # Family trees and tables (lib/data/charts.dart).
+        with gzip.open(os.path.join(ASSETS, 'charts.json.gz')) as f:
+            sizes['charts.json'] = write(out, 'charts.json', json.load(f))
+        # Coasts, rivers and lakes for the maps (lib/study/bible_map.dart).
+        with gzip.open(os.path.join(ASSETS, 'map.json.gz')) as f:
+            sizes['map.json'] = write(out, 'map.json', json.load(f))
         by_name = {b['name'].lower(): b for b in books}
         by_code = {b['code']: b for b in books}
 

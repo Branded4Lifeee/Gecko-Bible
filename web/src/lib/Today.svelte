@@ -5,8 +5,10 @@
   import { at } from './base';
   import { allEngravings, chapter as loadChapter, type Book, type Engraving } from './data';
   import type { Place } from './settings.svelte';
-  import { onChange } from './user/store';
+  import { onChange, memories } from './user/store';
   import { saving } from './user/status.svelte';
+  import { allFeasts, upcomingFeasts, feastDate, daysUntil, todayCount, type FeastDay } from './feasts';
+  import { studyPaths, findPath, progress, activePath, pathSteps } from './paths';
   import { lectionary, churchDay, appointment, officeSummary, eveningAt } from './prayer';
   import { allPlans, planDays, minutes, runs, daysRead, followed, activePlan, nextDay, setDayRead, setActive, unfollow, type Plan, type Passage } from './plans';
 
@@ -18,6 +20,11 @@
     openPlans,
     openGuide,
     openPrayer,
+    openFeasts,
+    openLight,
+    openPath,
+    openMemory,
+    held = [],
   }: {
     books: Book[];
     last: Place;
@@ -26,6 +33,11 @@
     openPlans: (key?: string) => void;
     openGuide: () => void;
     openPrayer: () => void;
+    openFeasts: () => void;
+    openLight: () => void;
+    openPath: (id: string | null, step?: number | null) => void;
+    openMemory: () => void;
+    held?: string[];
   } = $props();
 
   /** Engravings that head Today on days whose reading has none of its own. */
@@ -46,6 +58,9 @@
   let todayMinutes = $state(0);
   let ready = $state(false);
   let prayer = $state('');
+  let feast: FeastDay | null = $state(null);
+  let practise = $state(0);
+  let study: { id: string; next: number; under: string } | null = $state(null);
 
   const now = new Date();
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
@@ -97,15 +112,39 @@
         prayer = `${a.title}. ${evening ? 'Evening' : 'Morning'} Prayer: ${officeSummary(evening ? a.evening : a.morning)}`;
       })
       .catch(() => {});
+    // Verses due for practice.
+    const countDue = () => memories().then((m) => (practise = m.filter((x) => x.due <= dayNumber).length)).catch(() => {});
+    void countDue();
+    const stopMemory = onChange((what) => what === 'memory' && void countDue());
+    // The study path being followed, unless it is finished.
+    void Promise.all([studyPaths(), activePath()])
+      .then(async ([all, id]) => {
+        const p = findPath(all, books, id);
+        if (!p) return;
+        const next = progress(await pathSteps(p.id), p).next;
+        if (next < p.steps.length) study = { id: p.id, next, under: `${p.title}: step ${next + 1} of ${p.steps.length}` };
+      })
+      .catch(() => {});
+    // The next feast within a fortnight, church or Jewish.
+    allFeasts()
+      .then((f) => {
+        const next = upcomingFeasts(f, now, 1)[0];
+        if (next && next.day - todayCount(now) <= 14) feast = next;
+      })
+      .catch(() => {});
     void refresh();
     if (!today) {
       void loadChapter(last.book, last.chapter)
         .then((v) => (firstVerse = v.find((x) => x.label !== '0')?.english ?? ''))
         .catch(() => {});
     }
-    return onChange((what) => {
+    const stop = onChange((what) => {
       if (what === 'kv' || what === 'read') void refresh();
     });
+    return () => {
+      stop();
+      stopMemory();
+    };
   });
 
   const todayRuns = $derived.by(() => {
@@ -176,10 +215,42 @@
         </button>
       {/if}
     {/each}
+    {#if practise}
+      <button class="row" onclick={openMemory}>
+        <strong>{practise === 1 ? '1 verse to practice' : `${practise} verses to practice`}</strong>
+        <span>Learn by heart</span>
+      </button>
+    {/if}
+    {#if study}
+      {@const st = study as { id: string; next: number; under: string }}
+      <button class="row" onclick={() => openPath(st.id, st.next)}>
+        <strong>Continue your study</strong>
+        <span>{st.under}</span>
+      </button>
+    {/if}
     <button class="row" onclick={openPrayer}>
       <strong>Daily prayer</strong>
       <span>{prayer || 'Morning and Evening Prayer for the day'}</span>
     </button>
+    {#if feast}
+      {@const f = feast as FeastDay}
+      <button class="row" onclick={openFeasts}>
+        <strong>{f.feast.name}</strong>
+        <span>{feastDate(f.day)}, {daysUntil(f.day, now)}. Touch for readings.</span>
+      </button>
+    {/if}
+    {#if !held.includes('kjv')}
+      <button class="row" onclick={openLight}>
+        <strong>Daily Light</strong>
+        <span>{eveningAt(now) ? 'An evening reading made of verses' : 'A morning reading made of verses'}</span>
+      </button>
+    {/if}
+    {#if !study}
+      <button class="row" onclick={() => openPath(null)}>
+        <strong>Study paths</strong>
+        <span>Short readings in order, each with something to think about</span>
+      </button>
+    {/if}
     <button class="row" onclick={openGuide}>
       <strong>How are you?</strong>
       <span>Passages for how you feel</span>

@@ -5,6 +5,7 @@
   import type { Book } from './data';
   import type { Place } from './settings.svelte';
   import { onChange } from './user/store';
+  import PlanBuilder from './PlanBuilder.svelte';
   import { saving } from './user/status.svelte';
   import {
     allPlans,
@@ -139,7 +140,9 @@
 {/snippet}
 
 <div class="plans">
-  {#if failed}
+  {#if opened === 'new'}
+    <PlanBuilder {books} done={(key) => onopen(key)} />
+  {:else if failed}
     <p class="quiet">The plans could not be loaded. Check the connection and try again.</p>
   {:else if plan}
     <button class="back" onclick={() => onopen(null)}>‹ Reading plans</button>
@@ -195,6 +198,7 @@
   {:else}
     <h1>Reading plans</h1>
     <p class="quiet">Plans have no dates, so there is nothing to fall behind. Follow as many as you like. Reading a chapter ticks it off.</p>
+    <button class="make" onclick={() => onopen('new')}><span aria-hidden="true">＋</span> Make your own plan</button>
     {#if following.length}
       <h2>On Today</h2>
       <div class="list">
@@ -214,6 +218,22 @@
 </div>
 
 <style>
+  .make {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 50px;
+    margin-top: var(--space-3);
+    border: 1px dashed var(--accent);
+    border-radius: 999px;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
   .plans {
     max-width: 720px;
     margin: 0 auto;

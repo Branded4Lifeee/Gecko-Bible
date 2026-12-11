@@ -13,7 +13,7 @@
   import Today from './lib/Today.svelte';
   import Plans from './lib/Plans.svelte';
   import Guide from './lib/Guide.svelte';
-  import Prayer from './lib/Prayer.svelte';
+  import { pwa, applyUpdate } from './lib/pwa.svelte';
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
   import { startAutoFile } from './lib/user/autofile.svelte';
@@ -31,16 +31,38 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer';
+  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy';
   function viewAt(path: string): View {
     const p = local(path);
-    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer'] as const) if (p.startsWith(`/${v}`)) return v;
+    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts', 'about', 'privacy'] as const) if (p.startsWith(`/${v}`)) return v;
     return 'today';
   }
   const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
   let view: View = $state(incoming ? 'mine' : viewAt(location.pathname));
   let planKey: string | null = $state(planAt(location.pathname));
-  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer' };
+  const pathAt = (path: string) => {
+    const m = /^\/paths\/([^/]+)(?:\/(\d+))?/.exec(local(path));
+    return { id: m ? decodeURIComponent(m[1]) : null, step: m?.[2] ? Number(m[2]) - 1 : null };
+  };
+  let pathRoute = $state(pathAt(location.pathname));
+  /** The item open in a view that has one: a place on the map, a chart. */
+  const subAt = (path: string) => {
+    const m = /^\/(?:maps|charts)\/([^/]+)/.exec(local(path))?.[1];
+    return m ? decodeURIComponent(m) : null;
+  };
+  let subKey: string | null = $state(subAt(location.pathname));
+  function openSub(v: 'maps' | 'charts', key: string | null) {
+    const swap = () => {
+      view = v;
+      subKey = key;
+      scrollTo({ top: 0, behavior: 'instant' });
+    };
+    document.documentElement.dataset.move = 'pick';
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
+    else swap();
+    history.pushState(null, '', at(key ? `${v}/${encodeURIComponent(key)}` : v));
+  }
+  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy' };
   const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
@@ -60,6 +82,8 @@
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
     else swap();
     if (next !== 'plans') planKey = null;
+    if (next !== 'paths') pathRoute = { id: null, step: null };
+    subKey = null;
     history.pushState(null, '', addressOf(next));
   }
 
@@ -99,13 +123,33 @@
     })
     .catch(() => (failed = true));
 
+  // The last answer is kept, so the same translations are held back offline.
+  const useRegion = (r: { held?: unknown; country?: unknown } | null) => {
+    if (r && Array.isArray(r.held)) held = r.held;
+    if (r && typeof r.country === 'string') country = r.country;
+  };
+  try {
+    useRegion(JSON.parse(localStorage.getItem('b4l.region') ?? 'null'));
+  } catch {}
   fetch(at('api/region'))
     .then((r) => (r.ok ? r.json() : null))
     .then((r) => {
-      if (r && Array.isArray(r.held)) held = r.held;
-      if (r && typeof r.country === 'string') country = r.country;
+      useRegion(r);
+      if (r) localStorage.setItem('b4l.region', JSON.stringify(r));
     })
     .catch(() => {});
+
+  function openPath(id: string | null, step: number | null = null) {
+    const swap = () => {
+      view = 'paths';
+      pathRoute = { id, step };
+      scrollTo({ top: 0, behavior: 'instant' });
+    };
+    document.documentElement.dataset.move = 'pick';
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
+    else swap();
+    history.pushState(null, '', at(id ? `paths/${encodeURIComponent(id)}${step != null ? `/${step + 1}` : ''}` : 'paths'));
+  }
 
   function openPlan(key: string | null) {
     const swap = () => {
@@ -137,6 +181,8 @@
   onpopstate={() => {
     view = viewAt(location.pathname);
     planKey = planAt(location.pathname);
+    pathRoute = pathAt(location.pathname);
+    subKey = subAt(location.pathname);
     const p = parse(location.pathname, books);
     if (p) {
       document.documentElement.dataset.move = 'pick';
@@ -147,6 +193,7 @@
 
 <Aurora base={t.base} glow={t.glow} />
 
+<a class="skip" href="#main">Skip to the page</a>
 <header class="bar">
   <span class="mark" class:saving={status.state === 'saving'} title={status.state === 'failed' ? 'Not saved' : 'Saved on this device'}>
     <img src={at('brand/mark.webp')} alt="" width="34" height="34" />
@@ -162,12 +209,12 @@
   <button class="aa" onclick={() => (display = true)} aria-label="Reading display" aria-haspopup="dialog">Aa</button>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   {#if failed}
     <p class="failed">The books could not be loaded. Check the connection and reload the page.</p>
   {:else if books.length}
     {#if view === 'mine'}
-      <Mine {books} go={(p) => go(p, 'pick')} {incoming} />
+      <Mine {books} go={(p) => go(p, 'pick')} {incoming} openMemory={() => show('memory')} openPaths={() => openPath(null)} openView={(v) => show(v)} />
     {:else if view === 'today'}
       <Today
         {books}
@@ -177,9 +224,34 @@
         openPlans={(key) => openPlan(key ?? null)}
         openGuide={() => show('guide')}
         openPrayer={() => show('prayer')}
+        openFeasts={() => show('feasts')}
+        openLight={() => show('light')}
+        openPath={(id, step) => openPath(id, step ?? null)}
+        openMemory={() => show('memory')}
+        {held}
       />
     {:else if view === 'prayer'}
-      <Prayer {books} go={(p) => go(p, 'pick')} />
+      {#await import('./lib/Prayer.svelte') then { default: Prayer }}<Prayer {books} go={(p) => go(p, 'pick')} openFeasts={() => show('feasts')} />{/await}
+    {:else if view === 'timeline'}
+      {#await import('./lib/visual/Timeline.svelte') then { default: Timeline }}<Timeline {books} go={(p) => go(p, 'pick')} />{/await}
+    {:else if view === 'maps'}
+      {#await import('./lib/visual/Maps.svelte') then { default: Maps }}<Maps {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('maps', k)} />{/await}
+    {:else if view === 'charts'}
+      {#await import('./lib/visual/Charts.svelte') then { default: Charts }}<Charts {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('charts', k)} />{/await}
+    {:else if view === 'connections'}
+      {#await import('./lib/visual/Connections.svelte') then { default: Connections }}<Connections {books} go={(p) => go(p, 'pick')} />{/await}
+    {:else if view === 'glance'}
+      {#await import('./lib/visual/Glance.svelte') then { default: Glance }}<Glance {books} go={(p) => go(p, 'pick')} />{/await}
+    {:else if view === 'memory'}
+      {#await import('./lib/Memory.svelte') then { default: Memory }}<Memory {books} go={(p) => go(p, 'pick')} />{/await}
+    {:else if view === 'paths'}
+      {#await import('./lib/Paths.svelte') then { default: Paths }}<Paths {books} go={(p) => go(p, 'pick')} opened={pathRoute.id} step={pathRoute.step} onopen={openPath} />{/await}
+    {:else if view === 'feasts'}
+      {#await import('./lib/Feasts.svelte') then { default: Feasts }}<Feasts {books} go={(p) => go(p, 'pick')} />{/await}
+    {:else if view === 'about' || view === 'privacy'}
+      {#await import('./lib/About.svelte') then { default: About }}<About page={view} open={(p) => show(p)} />{/await}
+    {:else if view === 'light' && !held.includes('kjv')}
+      {#await import('./lib/DailyLight.svelte') then { default: DailyLight }}<DailyLight go={(p) => go(p, 'pick')} />{/await}
     {:else if view === 'guide'}
       <Guide {books} go={(p) => go(p, 'pick')} {country} />
     {:else if view === 'plans'}
@@ -192,8 +264,15 @@
   {/if}
 </main>
 
+{#if pwa.updateReady}
+  <div class="update" role="status">
+    <span>A new version is ready.</span>
+    <button onclick={applyUpdate}>Update now</button>
+  </div>
+{/if}
+
 <nav class="dock" aria-label="Sections">
-  <button class:on={view === 'today' || view === 'plans' || view === 'guide' || view === 'prayer'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
+  <button class:on={view === 'today' || view === 'plans' || view === 'guide' || view === 'prayer' || view === 'feasts' || view === 'light' || view === 'paths' || view === 'memory'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
     <span aria-hidden="true">☼</span>Today
   </button>
   <button class:on={view === 'read'} aria-current={view === 'read' ? 'page' : undefined} onclick={() => show('read')}>
@@ -202,7 +281,7 @@
   <button class:on={view === 'search'} aria-current={view === 'search' ? 'page' : undefined} onclick={() => show('search')}>
     <span aria-hidden="true">⌕</span>Search
   </button>
-  <button class:on={view === 'mine'} aria-current={view === 'mine' ? 'page' : undefined} onclick={() => show('mine')}>
+  <button class:on={view === 'mine' || view === 'glance' || view === 'connections' || view === 'memory' || view === 'maps' || view === 'timeline' || view === 'charts'} aria-current={view === 'mine' ? 'page' : undefined} onclick={() => show('mine')}>
     <span aria-hidden="true">✎</span>Yours
   </button>
   {#key status.saves}
@@ -218,6 +297,56 @@
 <DisplaySheet bind:open={display} {held} />
 
 <style>
+  .skip {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--base);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+  .skip:focus { transform: none; }
+  main:focus { outline: none; }
+  .update {
+    position: fixed;
+    left: 50%;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: 8px 8px 8px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--base) 92%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+    transform: translateX(-50%);
+    white-space: nowrap;
+    animation: rise-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .update button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--base);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 16px);
+    }
+  }
   .bar {
     position: sticky;
     top: 0;

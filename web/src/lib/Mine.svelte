@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pwa, install, packFiles, packKept, downloadPack } from './pwa.svelte';
   // What the reader has made, and keeping it safe: backups in the Android
   // app's format, automatic snapshots, and asking the browser to keep it all.
   import { onMount } from 'svelte';
@@ -23,7 +24,14 @@
   import { addStudy, items as loadItems } from './user/store';
   import { autoFileName, autoFileSupported, chooseAutoFile, autoFileState, stopAutoFile } from './user/autofile.svelte';
 
-  let { books, go, incoming = '' }: { books: Book[]; go: (p: Place) => void; incoming?: string } = $props();
+  let {
+    books,
+    go,
+    incoming = '',
+    openMemory,
+    openPaths,
+    openView,
+  }: { books: Book[]; go: (p: Place) => void; incoming?: string; openMemory?: () => void; openPaths?: () => void; openView?: (v: 'glance' | 'connections' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy') => void } = $props();
 
   type Row = Awaited<ReturnType<typeof allMarks>>[number];
   let marks: Row[] = $state([]);
@@ -180,6 +188,20 @@
 
   const when = (at: number) =>
     new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+  // The offline pack.
+  let packed = $state(0);
+  let packing = $state(false);
+  let packDone = $state(0);
+  let packFailed = $state(0);
+  void packKept(books).then((n) => (packed = n));
+  async function pack() {
+    packing = true;
+    packDone = 0;
+    packFailed = await downloadPack(books, (d) => (packDone = d));
+    packed = await packKept(books);
+    packing = false;
+  }
 </script>
 
 <div class="mine">
@@ -207,6 +229,42 @@
         Install the app from the browser menu and keep a backup file, so nothing is lost if the browser clears its data.
       {/if}
     </p>
+  </section>
+
+  <nav class="more" aria-label="Your study">
+    {#if openMemory}<button onclick={openMemory}><strong>Learn by heart</strong><span>Verses you are learning, and practice</span></button>{/if}
+    {#if openPaths}<button onclick={openPaths}><strong>Study paths</strong><span>Your progress and answers</span></button>{/if}
+    {#if openView}
+      <button onclick={() => openView('glance')}><strong>Your Bible at a glance</strong><span>Every chapter as a square, lit when read</span></button>
+      <button onclick={() => openView('connections')}><strong>Every connection</strong><span>All the cross-references at once</span></button>
+      <button onclick={() => openView('maps')}><strong>Maps</strong><span>Every place, and the atlas in motion</span></button>
+      <button onclick={() => openView('timeline')}><strong>Timeline</strong><span>Every book in the order it was written</span></button>
+      <button onclick={() => openView('charts')}><strong>Charts and family trees</strong><span>Kings, judges, journeys, family lines and more</span></button>
+    {/if}
+  </nav>
+
+  <section aria-labelledby="offline-title">
+    <h2 id="offline-title">Use it offline</h2>
+    {#if pwa.installed}
+      <p class="quiet">Installed. It opens from your home screen like any app.</p>
+    {:else if pwa.canInstall}
+      <button class="primary-wide" onclick={install}>Install the app</button>
+      <p class="quiet">It then opens from your home screen, full screen, and this browser keeps your notes more safely.</p>
+    {:else}
+      <p class="quiet">To install it, choose Add to Home Screen (or Install app) from the browser's menu.</p>
+    {/if}
+    {#if 'caches' in globalThis}
+      {@const all = packFiles(books).length}
+      {#if packing}
+        <div class="pack" role="progressbar" aria-valuemin="0" aria-valuemax={all} aria-valuenow={packDone} aria-label="Keeping the Bible on this device"><span style="width: {(packDone / all) * 100}%"></span></div>
+        <p class="quiet">Keeping the Bible on this device: {packDone} of {all} files.</p>
+      {:else if packed >= all}
+        <p class="quiet">The whole Bible is kept on this device, so it reads with no connection. Chapters you open are kept as you go.</p>
+      {:else}
+        <button class="secondary-wide" onclick={pack}>Keep the whole Bible on this device</button>
+        <p class="quiet">About 7 MB to download. Chapters you open are kept anyway, and the app opens with no connection.{packFailed ? ` ${packFailed} files could not be fetched; try again with a connection.` : ''}</p>
+      {/if}
+    {/if}
   </section>
 
   <section aria-labelledby="backup-title">
@@ -354,6 +412,13 @@
       </ul>
     {/if}
   </section>
+
+  {#if openView}
+    <nav class="more" aria-label="About">
+      <button onclick={() => openView('about')}><strong>Sources and credits</strong><span>Where the texts, notes and pictures come from</span></button>
+      <button onclick={() => openView('privacy')}><strong>Privacy</strong><span>Nothing about you is collected</span></button>
+    </nav>
+  {/if}
 </div>
 
 <style>
@@ -576,5 +641,59 @@
     line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .primary-wide,
+  .secondary-wide {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .primary-wide {
+    border: none;
+    background: var(--accent);
+    color: var(--base);
+  }
+  .secondary-wide {
+    border: 1px solid var(--accent);
+    background: none;
+    color: var(--accent);
+  }
+  .pack {
+    height: 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--line) 70%, transparent);
+    overflow: hidden;
+  }
+  .pack span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.2s linear;
+  }
+  .more {
+    display: grid;
+    margin: var(--space-4) 0;
+  }
+  .more button {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-3) 0;
+    border: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .more strong {
+    font-family: Spectral, serif;
+    font-size: 1.1rem;
+  }
+  .more span {
+    color: var(--muted);
   }
 </style>
