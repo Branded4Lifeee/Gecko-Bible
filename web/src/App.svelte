@@ -31,10 +31,10 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy';
+  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy' | 'study' | 'kinds' | 'compare' | 'retold' | 'variants' | 'quotes' | 'guides' | 'topics' | 'dictionary' | 'articles';
   function viewAt(path: string): View {
     const p = local(path);
-    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts', 'about', 'privacy'] as const) if (p.startsWith(`/${v}`)) return v;
+    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts', 'about', 'privacy', 'study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles'] as const) if (p === `/${v}` || p.startsWith(`/${v}/`)) return v;
     return 'today';
   }
   const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
@@ -47,11 +47,11 @@
   let pathRoute = $state(pathAt(location.pathname));
   /** The item open in a view that has one: a place on the map, a chart. */
   const subAt = (path: string) => {
-    const m = /^\/(?:maps|charts)\/([^/]+)/.exec(local(path))?.[1];
+    const m = /^\/(?:maps|charts|kinds|compare|retold|guides|topics|articles)\/([^/]+)/.exec(local(path))?.[1];
     return m ? decodeURIComponent(m) : null;
   };
   let subKey: string | null = $state(subAt(location.pathname));
-  function openSub(v: 'maps' | 'charts', key: string | null) {
+  function openSub(v: View, key: string | null) {
     const swap = () => {
       view = v;
       subKey = key;
@@ -62,7 +62,7 @@
     else swap();
     history.pushState(null, '', at(key ? `${v}/${encodeURIComponent(key)}` : v));
   }
-  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy' };
+  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy', study: 'Study', kinds: 'Browse by kind', compare: 'Side by side', retold: 'Told again', variants: 'Where the copies differ', quotes: 'The Old Testament in the New', guides: 'Book guides', topics: 'Topics', dictionary: 'Dictionary', articles: 'Themes and people' };
   const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
@@ -252,6 +252,24 @@
       {#await import('./lib/About.svelte') then { default: About }}<About page={view} open={(p) => show(p)} />{/await}
     {:else if view === 'light' && !held.includes('kjv')}
       {#await import('./lib/DailyLight.svelte') then { default: DailyLight }}<DailyLight go={(p) => go(p, 'pick')} />{/await}
+    {:else if view === 'study'}
+      {#await import('./lib/study/Study.svelte') then { default: Study }}<Study open={(v) => (v === 'paths' ? openPath(null) : show(v as View))} />{/await}
+    {:else if view === 'kinds'}
+      {#await import('./lib/study/Kinds.svelte') then { default: Kinds }}<Kinds {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('kinds', k)} />{/await}
+    {:else if view === 'compare' || view === 'retold'}
+      {#await import('./lib/study/Compare.svelte') then { default: Compare }}<Compare {books} go={(p) => go(p, 'pick')} mode={view} opened={subKey} onopen={(k) => openSub(view, k)} />{/await}
+    {:else if view === 'variants'}
+      {#await import('./lib/study/Variants.svelte') then { default: Variants }}<Variants {books} go={(p) => go(p, 'pick')} />{/await}
+    {:else if view === 'quotes'}
+      {#await import('./lib/study/Quotes.svelte') then { default: Quotes }}<Quotes {books} go={(p) => go(p, 'pick')} />{/await}
+    {:else if view === 'guides'}
+      {#await import('./lib/study/Guides.svelte') then { default: Guides }}<Guides {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('guides', k)} />{/await}
+    {:else if view === 'topics'}
+      {#await import('./lib/study/Topics.svelte') then { default: Topics }}<Topics {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('topics', k)} />{/await}
+    {:else if view === 'dictionary'}
+      {#await import('./lib/study/Dictionary.svelte') then { default: Dictionary }}<Dictionary />{/await}
+    {:else if view === 'articles'}
+      {#await import('./lib/study/Articles.svelte') then { default: Articles }}<Articles go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('articles', k)} />{/await}
     {:else if view === 'guide'}
       <Guide {books} go={(p) => go(p, 'pick')} {country} />
     {:else if view === 'plans'}
@@ -277,6 +295,9 @@
   </button>
   <button class:on={view === 'read'} aria-current={view === 'read' ? 'page' : undefined} onclick={() => show('read')}>
     <span aria-hidden="true">❦</span>Read
+  </button>
+  <button class:on={['study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'paths', 'memory', 'connections', 'feasts', 'charts', 'prayer', 'maps', 'timeline', 'guide'].includes(view)} aria-current={view === 'study' ? 'page' : undefined} onclick={() => show('study')}>
+    <span aria-hidden="true">✦</span>Study
   </button>
   <button class:on={view === 'search'} aria-current={view === 'search' ? 'page' : undefined} onclick={() => show('search')}>
     <span aria-hidden="true">⌕</span>Search

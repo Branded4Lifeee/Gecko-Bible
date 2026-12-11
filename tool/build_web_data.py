@@ -346,7 +346,7 @@ def dart_value(src):
     """Reads the Dart constants the app writes its content in: calls such as
     Name('a', b: [...]), lists, strings (adjacent ones joined) and identifiers.
     A call becomes {'_': name, 'args': [...], **named}."""
-    token = re.compile(r'''\s*(?://[^\n]*\n\s*)*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[A-Za-z_][A-Za-z0-9_.]*|[()\[\],:])''')
+    token = re.compile(r'''\s*(?:(?://[^\n]*\n|const\s+|<[A-Za-z_][\w<>, ?]*>(?=\s*[\[{(]))\s*)*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_.]*|[()\[\],:])''')
     pos = 0
 
     def peek():
@@ -368,6 +368,18 @@ def dart_value(src):
             while (peek() or ' ')[0] in '\'"':
                 parts.append(take())
             return ''.join(re.sub(r'\\(.)', r'\1', x[1:-1]) for x in parts)
+        if re.fullmatch(r'-?\d+(?:\.\d+)?', t):
+            return float(t) if '.' in t else int(t)
+        if t in ('true', 'false', 'null'):
+            return {'true': True, 'false': False, 'null': None}[t]
+        if t == '(':
+            out = []
+            while peek() != ')':
+                out.append(value())
+                if peek() == ',':
+                    take()
+            take()
+            return out
         if t == '[':
             out = []
             while peek() != ']':
@@ -393,6 +405,48 @@ def dart_value(src):
         return t
 
     return value()
+
+
+def dart_const(path, name):
+    """The value of `const name = ...;` in a Dart file of the app."""
+    dart = open(os.path.join(ROOT, path), encoding='utf-8').read()
+    start = re.search(rf'\bconst {name}\s*=\s*', dart)
+    if not start:
+        raise SystemExit(f'{path}: no const {name}')
+    return dart_value(dart[start.end():])
+
+
+def export_lists(out, sizes):
+    """The app's own lists, written as Dart constants: passages by kind, stories
+    told side by side or told again, and where the copies differ."""
+    def call(c, fields):
+        return {**{f: c['args'][i] for i, f in enumerate(fields) if i < len(c['args'])}, **{k: v for k, v in c.items() if k not in ('_', 'args')}}
+    kinds = [call(k, ['id', 'title', 'under', 'items']) for k in dart_const('lib/data/kinds.dart', 'kinds')]
+    parallels = dart_const('lib/compare/parallels.dart', 'parallels')
+    retold = [call(r, ['group', 'title', 'under', 'first', 'others']) for r in dart_const('lib/data/retold.dart', 'retold')]
+    groups = dart_const('lib/data/retold.dart', 'retoldGroups')
+    variants = [call(v, []) for v in dart_const('lib/data/variants.dart', 'variants')]
+    intro = dart_const('lib/data/variants.dart', 'variantsIntro')
+    if not (len(kinds) > 5 and all(k['items'] for k in kinds) and len(parallels) > 10 and len(retold) > 10 and len(variants) > 5 and all(v.get('early') for v in variants)):
+        raise SystemExit('kinds, parallels, retold or variants: check the parser')
+    data = {'kinds': kinds, 'parallels': parallels, 'retold': retold, 'retoldGroups': groups, 'variants': variants, 'variantsIntro': intro}
+    sizes['lists.json'] = write(out, 'lists.json', data)
+    for name in ('quotes', 'guides', 'vocab'):
+        with gzip.open(os.path.join(ASSETS, f'{name}.json.gz')) as f:
+            sizes[f'{name}.json'] = write(out, f'{name}.json', json.load(f))
+
+
+def export_topics(out, sizes, tmp):
+    """Nave's Topical Bible: the list of topics, and each topic's parts in shards of 100."""
+    t = sqlite3.connect(unpack('topics.db.gz', tmp))
+    index = [list(r) for r in t.execute('SELECT id, term FROM topic ORDER BY term COLLATE NOCASE')]
+    shards = {}
+    for topic, depth, text, see, refs in t.execute('SELECT topic, depth, text, see, refs FROM part ORDER BY topic, ord'):
+        shards.setdefault(topic // 100, {}).setdefault(str(topic), []).append([depth, text, see or '', refs or ''])
+    sizes['topics/index.json'] = write(out, 'topics/index.json', index)
+    for k, v in shards.items():
+        sizes[f'topics/{k}.json'] = write(out, f'topics/{k}.json', v)
+    t.close()
 
 
 def export_paths(out, sizes):
@@ -524,6 +578,8 @@ def main():
         export_credits(out, sizes)
         export_tyndale(out, sizes, tmp)
         export_cited(db, out, sizes)
+        export_lists(out, sizes)
+        export_topics(out, sizes, tmp)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)
