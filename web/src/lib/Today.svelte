@@ -320,8 +320,12 @@
     top: var(--space-4);
     left: var(--space-5);
     margin: 0;
-    font-family: Spectral, serif;
-    font-size: 1.25rem;
+    font-family: var(--ui-font);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--text) 80%, transparent);
   }
   .words {
     position: relative;
@@ -340,8 +344,10 @@
   }
   h1 {
     font-family: var(--heading-font), serif;
+    font-weight: 400;
     font-size: clamp(2.2rem, 9vw, 3.2rem);
-    line-height: 1.1;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
     margin: 0 0 var(--space-3);
   }
   .lede {
@@ -368,17 +374,21 @@
     margin-top: var(--space-4);
   }
   .primary {
-    min-height: 48px;
-    padding: 0 var(--space-7, 32px);
+    min-height: 50px;
+    padding: 0 var(--space-6);
     border-radius: 999px;
     border: none;
     background: var(--accent);
     color: var(--base);
     font: inherit;
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: 0.02em;
     cursor: pointer;
-    box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow: 0 8px 28px -14px color-mix(in srgb, var(--accent) 80%, transparent);
+    transition: transform var(--dur-quick) var(--ease-out), filter var(--dur-quick);
   }
+  .primary:hover { filter: brightness(1.06); }
+  .primary:active { transform: scale(0.97); }
   .plain,
   .link {
     min-height: 44px;
@@ -396,7 +406,7 @@
     padding: 0;
   }
   .rows {
-    max-width: 720px;
+    max-width: 680px;
     margin: 0 auto;
     padding: 0 var(--space-5);
     display: grid;
@@ -408,12 +418,28 @@
     width: 100%;
     padding: var(--space-4) 0;
     border: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
     background: none;
     color: var(--text);
     font: inherit;
     text-align: left;
     cursor: pointer;
+  }
+  button.row {
+    position: relative;
+    padding-right: 28px;
+  }
+  button.row::after {
+    content: '';
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border: solid var(--muted);
+    border-width: 1.5px 1.5px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+    opacity: 0.6;
   }
   .bare {
     border: none;
@@ -423,12 +449,13 @@
     cursor: default;
   }
   .row strong {
-    font-family: Spectral, serif;
-    font-size: 1.15rem;
-    font-weight: 600;
+    font-family: var(--reading-font);
+    font-size: 1.16rem;
+    font-weight: 500;
   }
   .row span {
     color: var(--muted);
+    font-size: 0.95rem;
   }
   @media (prefers-reduced-motion: reduce) {
     .art {
