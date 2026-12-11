@@ -24,6 +24,8 @@
   let other: Map<number, string> = $state(new Map());
   let otherNote = $state('');
   let shown: Place | null = $state(null);
+  let rulerY = $state(0);
+  let presenting = $state(false);
   let art: Engraving[] = $state([]);
   let skips: Skipped[] = $state([]);
   let opened: Set<number> = $state(new Set());
@@ -284,10 +286,19 @@
   }
 </script>
 
-<svelte:window onkeydown={onkey} />
+<svelte:window onkeydown={onkey} onpointermove={(e) => (rulerY = e.clientY)} />
+
+{#if presenting && shown}
+  {#await import('./Presenter.svelte') then { default: Presenter }}<Presenter {books} place={shown as Place} close={() => (presenting = false)} />{/await}
+{/if}
+
+{#if settings.ruler && rulerY > 0}
+  <div class="ruler" aria-hidden="true" style="--y: {rulerY}px"></div>
+{/if}
 
 <div
   class="chapter"
+  class:airy={settings.airy}
   class:dragging
   style="--dx: {dx}px; --size: {settings.textSize}px; --spacing: {settings.lineSpacing}; --reading: {settings.font === 'clear'
     ? "'Atkinson Hyperlegible', system-ui, sans-serif"
@@ -306,7 +317,10 @@
         <span class="book">{books.find((b) => b.id === shown!.book)?.name}</span>
         {#if (books.find((b) => b.id === shown!.book)?.chapters ?? 1) > 1}<span class="number">{shown.chapter}</span>{/if}
       </h1>
+      <div class="hears">
       <button class="hear" onclick={() => shown && play(shown)} aria-label="Hear this chapter"><span aria-hidden="true">▶</span> Listen</button>
+      <button class="hear" onclick={() => (presenting = true)} aria-label="Show on a big screen"><span aria-hidden="true">▢</span> Present</button>
+      </div>
       {#if shown.chapter === 1 && !focus}
         {@const b = books.find((x) => x.id === shown!.book)}
         {#if b?.intro}
@@ -547,12 +561,34 @@
     background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, transparent) calc(var(--fill, 0) * 100%), color-mix(in srgb, var(--accent) 6%, transparent) calc(var(--fill, 0) * 100%));
     box-shadow: -4px 0 0 var(--accent);
   }
-  .hear {
+  .chapter.airy {
+    letter-spacing: 0.06em;
+    word-spacing: 0.22em;
+  }
+  .ruler {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: calc(var(--y) - 1.6em);
+    height: 3.2em;
+    z-index: 5;
+    pointer-events: none;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45);
+    clip-path: inset(-100vmax 0);
+  }
+  .hears {
     display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+  }
+  .hear {
+    display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     min-height: 40px;
-    margin: 0 auto var(--space-4);
+    margin: 0;
     padding: 0 var(--space-4);
     border-radius: 999px;
     border: 1px solid var(--line);

@@ -34,7 +34,7 @@
   <div class="size">
     <span aria-hidden="true" style="font-size: 14px">A</span>
     <input type="range" min={MIN_TEXT} max={MAX_TEXT} step="1" bind:value={settings.textSize} aria-labelledby="size-label" />
-    <span aria-hidden="true" style="font-size: 26px">A</span>
+    <span aria-hidden="true" style="font-size: 34px">A</span>
   </div>
 
   <h3>Typeface</h3>
@@ -49,6 +49,16 @@
       <button class:on={settings.lineSpacing === s} aria-pressed={settings.lineSpacing === s} onclick={() => (settings.lineSpacing = s)}>{spacingNames[i]}</button>
     {/each}
   </div>
+
+  <label class="row">
+    <span>Wider letters and words<small>More room between letters, for easier reading</small></span>
+    <input type="checkbox" bind:checked={settings.airy} />
+  </label>
+
+  <label class="row">
+    <span>Reading ruler<small>A band that follows your finger along the line</small></span>
+    <input type="checkbox" bind:checked={settings.ruler} />
+  </label>
 
   <label class="row">
     <span>Hebrew, Aramaic and Greek<small>The original under each verse</small></span>
