@@ -69,7 +69,7 @@
       <div class="chips"><button aria-expanded={showFull} onclick={() => (showFull = !showFull)}>{showFull ? 'Hide the study Bible introduction' : 'Read the study Bible introduction'}</button></div>
       {#if showFull}
         <dl>{#each introFacts(full) as [k, v]}<dt>{k}</dt><dd>{v}</dd>{/each}</dl>
-        <TyndaleText body={full.body} {go} />
+        <TyndaleText body={full.body} {go} level={3} />
         <p class="credit">{TYNDALE_CREDIT}</p>
       {/if}
     {/if}

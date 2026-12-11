@@ -465,6 +465,44 @@ def export_peshitta(db, out, sizes):
         sizes[f'peshitta/{b}.json'] = write(out, f'peshitta/{b}.json', data)
 
 
+def export_stories(out, sizes):
+    """The 50 story books' words, covers and small pictures, and, when the
+    pictures release has been downloaded (PICTURES names the folder), every
+    full picture of the stories and the engravings as its own file."""
+    with open(os.path.join(ASSETS, 'stories.json'), encoding='utf-8') as f:
+        stories = json.load(f)['stories']
+    dart = open(os.path.join(ROOT, 'lib', 'stories', 'story_data.dart'), encoding='utf-8').read()
+    books = [{'number': int(n), 'title': t, 'first': int(a), 'last': int(b)}
+             for n, t, a, b in re.findall(r"StoryBook\((\d+), '((?:[^'\\]|\\.)*)', (\d+), (\d+)\)", dart)]
+    if len(stories) != 50 or len(books) != 7:
+        raise SystemExit('stories: expected 50 stories in 7 books')
+    for name in os.listdir(os.path.join(ASSETS, 'stories')):
+        if name.endswith('.webp'):
+            dst = os.path.join(out, 'stories', name)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(os.path.join(ASSETS, 'stories', name), dst)
+            sizes[f'stories/{name}'] = os.path.getsize(dst)
+    pictures = os.environ.get('PICTURES')
+    have = {'stories': False, 'art': False}
+    for name in ('stories', 'art'):
+        index = pictures and os.path.join(pictures, f'{name}.json')
+        if not index or not os.path.exists(index):
+            continue
+        items = json.load(open(index))['items']
+        with open(os.path.join(pictures, f'{name}.pack'), 'rb') as pack:
+            for key, item in items.items():
+                pack.seek(item['at'])
+                for i, length in enumerate(item['parts']):
+                    rel = f'pictures/{name}/{key}/{i + 1}.webp' if name == 'stories' else f'pictures/art/{key}.webp'
+                    path = os.path.join(out, rel)
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, 'wb') as f:
+                        f.write(pack.read(length))
+                    sizes[rel] = length
+        have[name] = True
+    sizes['stories.json'] = write(out, 'stories.json', {'books': books, 'stories': stories, 'pictures': have})
+
+
 def export_paths(out, sizes):
     """The study paths of lib/study/paths_content.dart."""
     dart = open(os.path.join(ROOT, 'lib', 'study', 'paths_content.dart'), encoding='utf-8').read()
@@ -597,6 +635,7 @@ def main():
         export_lists(out, sizes)
         export_topics(out, sizes, tmp)
         export_peshitta(db, out, sizes)
+        export_stories(out, sizes)
         # Finding by meaning: the app's file, gzipped since the site serves it as it is.
         with open(os.path.join(ASSETS, 'meaning.bin'), 'rb') as f:
             packed = gzip.compress(f.read(), 9, mtime=0)

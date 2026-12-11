@@ -18,7 +18,7 @@
   {#if article}
     <button class="back" onclick={() => onopen(null)}>‹ Themes and people</button>
     <h1>{article.title}</h1>
-    <TyndaleText body={article.body} {go} />
+    <TyndaleText body={article.body} {go} level={2} />
     <p class="credit">{TYNDALE_CREDIT}</p>
   {:else}
     <h1>Themes and people</h1>

@@ -31,10 +31,10 @@
   const sent = decodeURIComponent(location.hash.slice(1));
   const incoming = sent.startsWith('gecko-study:') ? sent : '';
   if (incoming) history.replaceState(null, '', at('mine'));
-  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy' | 'study' | 'kinds' | 'compare' | 'retold' | 'variants' | 'quotes' | 'guides' | 'topics' | 'dictionary' | 'articles' | 'connect' | 'learn' | 'aramaic';
+  type View = 'today' | 'read' | 'search' | 'mine' | 'plans' | 'guide' | 'prayer' | 'feasts' | 'light' | 'paths' | 'memory' | 'connections' | 'glance' | 'maps' | 'timeline' | 'charts' | 'about' | 'privacy' | 'study' | 'kinds' | 'compare' | 'retold' | 'variants' | 'quotes' | 'guides' | 'topics' | 'dictionary' | 'articles' | 'connect' | 'learn' | 'aramaic' | 'library' | 'shelf' | 'stories';
   function viewAt(path: string): View {
     const p = local(path);
-    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts', 'about', 'privacy', 'study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic'] as const) if (p === `/${v}` || p.startsWith(`/${v}/`)) return v;
+    for (const v of ['read', 'search', 'mine', 'plans', 'guide', 'prayer', 'feasts', 'light', 'paths', 'memory', 'connections', 'glance', 'maps', 'timeline', 'charts', 'about', 'privacy', 'study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic', 'library', 'shelf', 'stories'] as const) if (p === `/${v}` || p.startsWith(`/${v}/`)) return v;
     return 'today';
   }
   const planAt = (path: string) => /^\/plans\/([^/]+)/.exec(local(path))?.[1] ?? null;
@@ -47,7 +47,7 @@
   let pathRoute = $state(pathAt(location.pathname));
   /** The item open in a view that has one: a place on the map, a chart. */
   const subAt = (path: string) => {
-    const m = /^\/(?:maps|charts|kinds|compare|retold|guides|topics|articles|learn|aramaic)\/([^/]+)/.exec(local(path))?.[1];
+    const m = /^\/(?:maps|charts|kinds|compare|retold|guides|topics|articles|learn|aramaic|stories)\/([^/]+)/.exec(local(path))?.[1];
     return m ? decodeURIComponent(m) : null;
   };
   let subKey: string | null = $state(subAt(location.pathname));
@@ -62,7 +62,7 @@
     else swap();
     history.pushState(null, '', at(key ? `${v}/${encodeURIComponent(key)}` : v));
   }
-  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy', study: 'Study', kinds: 'Browse by kind', compare: 'Side by side', retold: 'Told again', variants: 'Where the copies differ', quotes: 'The Old Testament in the New', guides: 'Book guides', topics: 'Topics', dictionary: 'Dictionary', articles: 'Themes and people', connect: 'Connections', learn: 'Learn Hebrew and Greek', aramaic: 'Aramaic' };
+  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy', study: 'Study', kinds: 'Browse by kind', compare: 'Side by side', retold: 'Told again', variants: 'Where the copies differ', quotes: 'The Old Testament in the New', guides: 'Book guides', topics: 'Topics', dictionary: 'Dictionary', articles: 'Themes and people', connect: 'Connections', learn: 'Learn Hebrew and Greek', aramaic: 'Aramaic', library: 'Library', shelf: 'Your bookshelf', stories: 'Story books' };
   const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
@@ -206,6 +206,7 @@
     {/if}
     <span aria-hidden="true">▾</span>
   </button>
+  <button class="aa find" class:on={view === 'search'} onclick={() => show('search')} aria-label="Search" aria-current={view === 'search' ? 'page' : undefined}>⌕</button>
   <button class="aa" onclick={() => (display = true)} aria-label="Reading display" aria-haspopup="dialog">Aa</button>
 </header>
 
@@ -270,6 +271,12 @@
       {#await import('./lib/study/Dictionary.svelte') then { default: Dictionary }}<Dictionary />{/await}
     {:else if view === 'articles'}
       {#await import('./lib/study/Articles.svelte') then { default: Articles }}<Articles go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('articles', k)} />{/await}
+    {:else if view === 'library'}
+      {#await import('./lib/library/Library.svelte') then { default: Library }}<Library {books} go={(p) => go(p, 'pick')} open={(v, k) => (k ? openSub(v as View, k) : show(v as View))} />{/await}
+    {:else if view === 'shelf'}
+      {#await import('./lib/library/Bookshelf.svelte') then { default: Bookshelf }}<Bookshelf {books} go={(p) => go(p, 'pick')} />{/await}
+    {:else if view === 'stories'}
+      {#await import('./lib/library/Stories.svelte') then { default: Stories }}<Stories {books} go={(p) => go(p, 'pick')} opened={subKey} onopen={(k) => openSub('stories', k)} />{/await}
     {:else if view === 'connect'}
       {#await import('./lib/study/Connect.svelte') then { default: Connect }}<Connect {books} start={settings.place} go={(p) => go(p, 'pick')} />{/await}
     {:else if view === 'learn'}
@@ -305,8 +312,8 @@
   <button class:on={['study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic', 'paths', 'memory', 'connections', 'feasts', 'charts', 'prayer', 'maps', 'timeline', 'guide'].includes(view)} aria-current={view === 'study' ? 'page' : undefined} onclick={() => show('study')}>
     <span aria-hidden="true">✦</span>Study
   </button>
-  <button class:on={view === 'search'} aria-current={view === 'search' ? 'page' : undefined} onclick={() => show('search')}>
-    <span aria-hidden="true">⌕</span>Search
+  <button class:on={view === 'library' || view === 'shelf' || view === 'stories'} aria-current={view === 'library' ? 'page' : undefined} onclick={() => show('library')}>
+    <span aria-hidden="true">▥</span>Library
   </button>
   <button class:on={view === 'mine' || view === 'glance' || view === 'connections' || view === 'memory' || view === 'maps' || view === 'timeline' || view === 'charts'} aria-current={view === 'mine' ? 'page' : undefined} onclick={() => show('mine')}>
     <span aria-hidden="true">✎</span>Yours
@@ -379,7 +386,7 @@
     top: 0;
     z-index: 10;
     display: grid;
-    grid-template-columns: 48px 1fr 48px;
+    grid-template-columns: 48px 1fr 44px 44px;
     align-items: center;
     gap: var(--space-2);
     padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-3) var(--space-2);
@@ -430,6 +437,8 @@
     color: var(--accent);
     margin-left: 0.3em;
   }
+  .find { font-family: var(--ui-font); font-size: 1.5rem; line-height: 1; }
+  .find.on { background: var(--accent); border-color: var(--accent); color: var(--base); }
   .aa {
     width: 44px;
     height: 44px;

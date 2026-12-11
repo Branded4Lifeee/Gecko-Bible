@@ -53,6 +53,9 @@
       "/StudyBible/connect",
       "/StudyBible/learn",
       "/StudyBible/aramaic",
+      "/StudyBible/library",
+      "/StudyBible/shelf",
+      "/StudyBible/stories",
       "/StudyBible/mine/*",
       "/StudyBible/plans/*",
       "/StudyBible/paths/*",
@@ -66,6 +69,7 @@
       "/StudyBible/articles/*",
       "/StudyBible/learn/*",
       "/StudyBible/aramaic/*",
+      "/StudyBible/stories/*",
       "/download/*"
     ]
   },

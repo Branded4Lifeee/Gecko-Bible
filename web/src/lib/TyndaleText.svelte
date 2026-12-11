@@ -4,7 +4,7 @@
   import { blocksOf, piecesOf, plainOf } from './tyndale';
   import type { Place } from './settings.svelte';
 
-  let { body, go }: { body: string; go: (p: Place) => void } = $props();
+  let { body, go, level = 4 }: { body: string; go: (p: Place) => void; level?: number } = $props();
   const blocks = $derived(blocksOf(body));
 </script>
 
@@ -20,7 +20,7 @@
 <div class="tyndale">
   {#each blocks as block}
     {#if block.kind === 'heading'}
-      <h4>{plainOf(block.text)}</h4>
+      <p class="h" role="heading" aria-level={level}>{plainOf(block.text)}</p>
     {:else if block.kind === 'item'}
       <p class="item">{@render line(block.text)}</p>
     {:else if block.kind === 'quotation'}
@@ -34,7 +34,7 @@
 <style>
   .tyndale { font-family: var(--reading-font); font-size: 1.05rem; line-height: 1.6; }
   p { margin: 0 0 0.7em; }
-  h4 { font-family: var(--ui-font); font-size: 1rem; margin: 1em 0 0.4em; }
+  .h { font-family: var(--ui-font); font-size: 1rem; font-weight: 600; margin: 1em 0 0.4em; }
   .item { padding-left: 1.1em; text-indent: -0.8em; }
   .item::before { content: '• '; }
   blockquote { margin: 0 0 0.8em 4px; padding-left: 12px; border-left: 2px solid var(--accent); font-style: italic; }

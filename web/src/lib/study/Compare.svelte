@@ -77,9 +77,9 @@
   <div class="pane">
     {#if p}
       <button class="name" onclick={() => go(p.place)}>{placeName({ ...p.place, verse: undefined }, books)} ›</button>
-      <div class="verses" use:scrollToStart={p.place.verse}>
+      <div class="verses" tabindex="0" role="region" aria-label={placeName({ ...p.place, verse: undefined }, books)} use:scrollToStart={p.place.verse}>
         {#each p.verses as v}
-          {#if v.heading}<h4>{v.heading}</h4>{/if}
+          {#if v.heading}<p class="vh">{v.heading}</p>{/if}
           <p data-v={parseInt(v.label)} class:start={parseInt(v.label) === p.place.verse}><sup>{v.label}</sup> {v.english}</p>
         {/each}
       </div>
@@ -138,6 +138,6 @@
   @media (min-width: 720px) { .verses { max-height: 66vh; } }
   .verses p { margin: 0 0 var(--space-2); }
   .verses .start { border-left: 2px solid var(--accent); padding-left: var(--space-2); }
-  .verses h4 { font-family: var(--ui-font); font-size: 0.9rem; color: var(--muted); margin: var(--space-3) 0 var(--space-1); }
+  .verses .vh { font-family: var(--ui-font); font-size: 0.9rem; color: var(--muted); margin: var(--space-3) 0 var(--space-1); }
   sup { color: var(--accent); font-size: 0.7em; }
 </style>
