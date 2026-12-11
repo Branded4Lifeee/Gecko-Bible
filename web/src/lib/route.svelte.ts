@@ -5,17 +5,18 @@ import type { Place } from './settings.svelte';
 import { at, local } from './base';
 
 export function parse(path: string, books: Book[]): Place | null {
-  const m = /^\/read\/([a-z0-9]+)\/(\d+)\/?$/i.exec(local(path));
+  const m = /^\/read\/([a-z0-9]+)\/(\d+)(?:\/(\d+))?\/?$/i.exec(local(path));
   if (!m) return null;
   const book = books.find((b) => b.code.toLowerCase() === m[1].toLowerCase());
   const chapter = Number(m[2]);
   if (!book || chapter < 1 || chapter > book.chapters) return null;
-  return { book: book.id, chapter };
+  const verse = Number(m[3]);
+  return verse ? { book: book.id, chapter, verse } : { book: book.id, chapter };
 }
 
 export function href(place: Place, books: Book[]): string {
   const b = books.find((x) => x.id === place.book);
-  return at(`read/${(b?.code ?? 'gen').toLowerCase()}/${place.chapter}`);
+  return at(`read/${(b?.code ?? 'gen').toLowerCase()}/${place.chapter}${place.verse ? `/${place.verse}` : ''}`);
 }
 
 /** The chapter after or before [place], running on into the next or last book. */

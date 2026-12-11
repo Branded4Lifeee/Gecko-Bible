@@ -10,6 +10,7 @@
   import { at, local } from './lib/base';
   import Mine from './lib/Mine.svelte';
   import Search from './lib/Search.svelte';
+  import Jump from './lib/Jump.svelte';
   import Today from './lib/Today.svelte';
   import Plans from './lib/Plans.svelte';
   import Guide from './lib/Guide.svelte';
@@ -195,6 +196,7 @@
   }}
 />
 
+<Jump {books} go={(p) => go(p, 'pick')} />
 <Aurora base={t.base} glow={t.glow} />
 
 <a class="skip" href="#main">Skip to the page</a>

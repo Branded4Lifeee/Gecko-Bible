@@ -41,6 +41,26 @@
     const r = el.getBoundingClientRect();
     if (r.top < 80 || r.bottom > innerHeight - 180) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   });
+  // Copying words from the chapter adds where they come from.
+  $effect(() => {
+    function onCopy(e: ClipboardEvent) {
+      const sel = getSelection();
+      const s2 = shown as Place | null;
+      if (!sel || sel.isCollapsed || !s2 || !e.clipboardData) return;
+      const inside = (n: Node | null) => (n instanceof Element ? n : n?.parentElement)?.closest<HTMLElement>('.verse');
+      const a = inside(sel.anchorNode);
+      const b = inside(sel.focusNode);
+      if (!a || !b) return;
+      const nums = [Number(a.dataset.v), Number(b.dataset.v)].filter((n) => n > 0).sort((x, y) => x - y);
+      const book = books.find((x) => x.id === s2.book);
+      if (!book || !nums.length) return;
+      const ref = `${book.name} ${s2.chapter}:${nums[0]}${nums[1] !== nums[0] ? `–${nums[1]}` : ''}`;
+      e.clipboardData.setData('text/plain', `${sel.toString().trim().replace(/\s+/g, ' ')} (${ref})`);
+      e.preventDefault();
+    }
+    document.addEventListener('copy', onCopy);
+    return () => document.removeEventListener('copy', onCopy);
+  });
   const speakingHere = $derived.by(() => {
     const s = shown as Place | null;
     return !!s && listen.place?.book === s.book && listen.place?.chapter === s.chapter;
