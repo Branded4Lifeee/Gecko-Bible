@@ -7,6 +7,7 @@
   import type { Place } from './settings.svelte';
   import { onChange, memories } from './user/store';
   import { saving } from './user/status.svelte';
+  import BackupNudge from './BackupNudge.svelte';
   import { allFeasts, upcomingFeasts, feastDate, daysUntil, todayCount, type FeastDay } from './feasts';
   import { studyPaths, findPath, progress, activePath, pathSteps } from './paths';
   import { lectionary, churchDay, appointment, officeSummary, eveningAt } from './prayer';
@@ -24,6 +25,7 @@
     openLight,
     openPath,
     openMemory,
+    openYours,
     held = [],
   }: {
     books: Book[];
@@ -37,6 +39,7 @@
     openLight: () => void;
     openPath: (id: string | null, step?: number | null) => void;
     openMemory: () => void;
+    openYours: () => void;
     held?: string[];
   } = $props();
 
@@ -255,6 +258,7 @@
       <strong>How are you?</strong>
       <span>Passages for how you feel</span>
     </button>
+    <BackupNudge {openYours} />
     {#if ready && !following.length}
       <div class="row">
         <button class="bare" onclick={() => openPlans()}>

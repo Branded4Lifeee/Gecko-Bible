@@ -112,7 +112,7 @@
   {#if i.kind === 'rubric'}
     <p class="rubric">{i.text}</p>
   {:else if i.kind === 'heading'}
-    <h3>{i.text}{#if i.citation}<small>{i.citation}</small>{/if}</h3>
+    <h2>{i.text}{#if i.citation}<small>{i.citation}</small>{/if}</h2>
   {:else if i.kind === 'season'}
     <p class="season">{i.text}</p>
   {:else if i.kind === 'option'}
@@ -128,7 +128,7 @@
 
 {#snippet psalmsBlock()}
   {#each psalms as p}
-    <h3>{p.label}</h3>
+    <h2>{p.label}</h2>
     {#each p.verses as v}
       <div class="pv" class:optional={v.optional}>
         <span class="n">{v.number}</span>
@@ -206,7 +206,7 @@
       {#if note}<p class="quiet small">{note}</p>{/if}
       <article class="service">
         {#each lines as line}
-          {#if line.startsWith('# ')}<h3>{line.slice(2)}</h3>{:else}<p class="said">{line}</p>{/if}
+          {#if line.startsWith('# ')}<h2>{line.slice(2)}</h2>{:else}<p class="said">{line}</p>{/if}
         {/each}
       </article>
       <p class="credit">{PRAYER_BOOK_CREDIT}</p>
@@ -217,8 +217,8 @@
     <button class="back" onclick={() => onopen(null)}>‹ Prayer book</button>
     <h1>Collects</h1>
     <div class="chips" role="radiogroup" aria-label="Wording">
-      <button role="radio" aria-checked={!settings.prayerTraditional} aria-pressed={!settings.prayerTraditional} onclick={() => (settings.prayerTraditional = false)}>Modern</button>
-      <button role="radio" aria-checked={settings.prayerTraditional} aria-pressed={settings.prayerTraditional} onclick={() => (settings.prayerTraditional = true)}>Traditional</button>
+      <button role="radio" aria-checked={!settings.prayerTraditional} class:on={!settings.prayerTraditional} onclick={() => (settings.prayerTraditional = false)}>Modern</button>
+      <button role="radio" aria-checked={settings.prayerTraditional} class:on={settings.prayerTraditional} onclick={() => (settings.prayerTraditional = true)}>Traditional</button>
     </div>
     {@const rite = co()?.[settings.prayerTraditional ? 'traditional' : 'contemporary']}
     {#each COLLECT_GROUPS as [group, name]}
@@ -268,8 +268,8 @@
 </div>
 
 <style>
-  h3 { font-size: 1.05rem; margin: var(--space-4) 0 var(--space-1); }
-  h3 small { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+  h2 { font-size: 1.05rem; margin: var(--space-4) 0 var(--space-1); }
+  h2 small { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
   .small { font-size: 0.88rem; margin: 0 0 var(--space-1); }
   .latin { font-style: italic; margin: 0 0 var(--space-1); }
   .nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: var(--space-2); }

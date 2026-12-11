@@ -113,6 +113,12 @@ class Settings extends ChangeNotifier {
 
   set vocabCards(String value) => _save(_store.setString('vocabCards', value));
 
+  /// Sermon and teaching notes, as written by saveSermons
+  /// (lib/study/sermons_screen.dart).
+  String get sermons => _store.getString('sermons') ?? '';
+
+  set sermons(String value) => _save(_store.setString('sermons', value));
+
   ReadingFont get readingFont =>
       ReadingFont.values.asNameMap()[_store.getString('readingFont')] ??
       ReadingFont.classic;

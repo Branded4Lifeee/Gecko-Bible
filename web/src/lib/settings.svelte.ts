@@ -14,6 +14,10 @@ interface Stored {
   textSize: number;
   lineSpacing: number;
   font: 'classic' | 'clear';
+  /** Wider letters and words, for easier reading. */
+  airy: boolean;
+  /** A band that follows the finger or pointer along the line being read. */
+  ruler: boolean;
   showOriginal: boolean;
   showArt: boolean;
   showNotes: boolean;
@@ -29,7 +33,7 @@ interface Stored {
 
 const KEY = 'b4l.settings';
 export const MIN_TEXT = 14;
-export const MAX_TEXT = 30;
+export const MAX_TEXT = 40;
 export const LINE_SPACINGS = [1, 1.15, 1.3];
 
 const defaults: Stored = {
@@ -37,6 +41,8 @@ const defaults: Stored = {
   textSize: 19,
   lineSpacing: 1,
   font: 'classic',
+  airy: false,
+  ruler: false,
   showOriginal: true,
   showArt: true,
   showNotes: true,

@@ -17,11 +17,13 @@ import {
   type BackupData,
   type Mark,
   type OwnPlan,
+  type Sermon,
+  type Prayer,
 } from './backup';
 
 import type { Study } from './share';
 
-export type { Mark, OwnPlan };
+export type { Mark, OwnPlan, Sermon, Prayer };
 
 interface MarkRow extends Mark {
   book: number;
@@ -227,6 +229,8 @@ export async function makeBackup(): Promise<string> {
     following: ((await d.get('kv', 'following')) as string[] | undefined) ?? [],
     activePlan: ((await d.get('kv', 'activePlan')) as string | undefined) ?? null,
     vocab: ((await d.get('kv', 'vocabCards')) as string | undefined) ?? '',
+    sermons: ((await d.get('kv', 'sermons')) as Sermon[] | undefined) ?? [],
+    prayers: ((await d.get('kv', 'prayers')) as Prayer[] | undefined) ?? [],
   };
   return writeBackup(data);
 }
@@ -292,6 +296,24 @@ export async function restoreBackup(text: string): Promise<Restored> {
   const following = ((await kv.get('following')) as string[] | undefined) ?? [];
   await kv.put([...new Set([...following, ...b.following])], 'following');
   if (b.activePlan && !(await kv.get('activePlan'))) await kv.put(b.activePlan, 'activePlan');
+  if (b.sermons?.length) {
+    const have = ((await kv.get('sermons')) as Sermon[] | undefined) ?? [];
+    for (const n of b.sermons) {
+      const i = have.findIndex((x) => x.id === n.id);
+      if (i < 0) have.push(n);
+      else if (n.at > have[i].at) have[i] = n;
+    }
+    await kv.put(have, 'sermons');
+  }
+  if (b.prayers?.length) {
+    const have = ((await kv.get('prayers')) as Prayer[] | undefined) ?? [];
+    for (const n of b.prayers) {
+      const i = have.findIndex((x) => x.id === n.id);
+      if (i < 0) have.push(n);
+      else if (n.at > have[i].at) have[i] = n;
+    }
+    await kv.put(have, 'prayers');
+  }
   if (b.vocab) await kv.put(mergeVocab(((await kv.get('vocabCards')) as string | undefined) ?? '', b.vocab), 'vocabCards');
   await tx.done;
   changed('all');

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { settings } from './settings.svelte';
   // Highlight, bookmark, note and learn one verse. Every change is saved at
   // once; a note is saved a moment after typing stops, and on leaving.
   import { onDestroy } from 'svelte';
@@ -110,6 +111,18 @@
     } catch {}
   }
 
+  let drawing = $state(false);
+  async function picture() {
+    drawing = true;
+    try {
+      const { versePicture, sharePicture } = await import('./picture');
+      await sharePicture(await versePicture(text, title, settings.theme), title.replace(/\W+/g, '-').toLowerCase());
+    } catch (e) {
+      console.error('picture', e);
+    }
+    drawing = false;
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(`${text}\n${title}`);
@@ -153,6 +166,7 @@
       <button class="tool" class:on={panel === 'list'} aria-expanded={panel === 'list'} onclick={openLists}><span aria-hidden="true">≡</span> List</button>
       <button class="tool" class:on={panel === 'reflect'} aria-expanded={panel === 'reflect'} onclick={() => (panel = panel === 'reflect' ? null : 'reflect')}><span aria-hidden="true">✧</span> Reflect</button>
       <button class="tool" onclick={copy}><span aria-hidden="true">⧉</span> {copied ? 'Copied' : 'Copy'}</button>
+      <button class="tool" disabled={drawing} onclick={picture}><span aria-hidden="true">▣</span> {drawing ? 'Drawing…' : 'Picture'}</button>
       {#if canShare}<button class="tool" onclick={share}><span aria-hidden="true">↗</span> Share</button>{/if}
     </div>
     {#if panel === 'list'}

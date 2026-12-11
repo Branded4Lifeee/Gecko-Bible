@@ -170,6 +170,14 @@
     defined = { word, entries: await Promise.all(entries.map(async (e) => ({ e, body: await entryBody(e) }))) };
   }
 
+  // Where the word is used again in this chapter, lit in the text behind the panel.
+  const here = $derived(uses.filter((u) => u.book === book && u.chapter === chapter && u.verse !== verse).map((u) => u.verse));
+  $effect(() => {
+    const marked = here.map((n) => document.querySelector<HTMLElement>(`.verse[data-v="${n}"]`)).filter((e): e is HTMLElement => !!e);
+    marked.forEach((e) => e.setAttribute('data-hit', ''));
+    return () => marked.forEach((e) => e.removeAttribute('data-hit'));
+  });
+
   async function pickWord(w: Word) {
     if (word === w) {
       word = null;
@@ -205,7 +213,7 @@
   }
 </script>
 
-<Sheet bind:open label="Study {bookName(book)} {chapter}:{label}">
+<Sheet bind:open docked label="Study {bookName(book)} {chapter}:{label}">
   <h2>{bookName(book)} {chapter}:{label}</h2>
   {#if !loaded}
     <p class="quiet">Opening…</p>
@@ -288,6 +296,7 @@
             </p>
             <p class="gram">{describeGrammar(word.morph, greek)}</p>
             {#if entry?.definition}<p class="def">{entry.definition.replace(/^__/gm, "   ")}</p>{/if}
+            {#if here.length}<p class="here">Also in this chapter, lit in the text: {here.map((n) => `verse ${n}`).join(', ')}.</p>{/if}
             {#if uses.length}
               <h4>Used in {uses.length} {uses.length === 1 ? 'verse' : 'verses'}</h4>
               <ul class="refs compact">
@@ -518,6 +527,7 @@
     line-height: 1.6;
     margin: var(--space-2) 0 0;
   }
+  .here { color: var(--accent); margin: var(--space-2) 0; }
   .code {
     font-size: 0.75rem;
     color: var(--muted);

@@ -6,6 +6,7 @@
   import type { Place } from './settings.svelte';
   import { onChange } from './user/store';
   import PlanBuilder from './PlanBuilder.svelte';
+  import GroupPanel from './GroupPanel.svelte';
   import { saving } from './user/status.svelte';
   import {
     allPlans,
@@ -195,6 +196,7 @@
         {done.has(shown) ? 'Mark unread' : '✓ Mark read'}
       </button>
     </section>
+    {#if plan.key.startsWith('own.')}<GroupPanel planKey={plan.key} day={shown} />{/if}
   {:else}
     <h1>Reading plans</h1>
     <p class="quiet">Plans have no dates, so there is nothing to fall behind. Follow as many as you like. Reading a chapter ticks it off.</p>

@@ -21,3 +21,12 @@ describe('learning by heart', () => {
     expect([...shuffled(5, 7)].sort()).toEqual([0, 1, 2, 3, 4]);
   });
 });
+
+import { wordsOf } from '../src/lib/memory';
+describe('word order', () => {
+  it('offers short verses only', () => {
+    expect(wordsOf('Jesus wept.')).toEqual([]);
+    expect(wordsOf('For God so loved the world').length).toBe(6);
+    expect(wordsOf(Array(40).fill('word').join(' '))).toEqual([]);
+  });
+});

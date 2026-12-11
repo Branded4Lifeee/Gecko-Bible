@@ -42,3 +42,9 @@ export function shuffled(n: number, seed: number): number[] {
   }
   return order;
 }
+
+/** The words of a verse, for putting back in order (a long verse is not offered). */
+export function wordsOf(text: string): string[] {
+  const w = text.split(/\s+/).filter(Boolean);
+  return w.length >= 3 && w.length <= 30 ? w : [];
+}

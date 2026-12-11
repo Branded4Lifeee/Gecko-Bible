@@ -22,6 +22,7 @@ import 'learn_screen.dart';
 import 'dictionary_screen.dart';
 import 'maps_screen.dart';
 import 'quotes_screen.dart';
+import 'sermons_screen.dart';
 import 'variants_screen.dart';
 import 'paths_screen.dart';
 import 'topics_screen.dart';
@@ -183,6 +184,13 @@ class StudyHome extends StatelessWidget {
         'Study Bible articles to read',
         44,
         (_) => ArticlesScreen(repository: repository),
+      ),
+      (
+        'sermons',
+        'Sermon notes',
+        'Notes for a sermon or study, with verses opened out',
+        70,
+        (_) => SermonsScreen(repository: repository, settings: settings),
       ),
       (
         'prayer',
