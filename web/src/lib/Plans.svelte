@@ -208,14 +208,14 @@
         {done.has(shown) ? t('Mark unread') : t('✓ Mark read')}
       </button>
     </section>
-    {#if plan.key.startsWith('own.')}<GroupPanel planKey={plan.key} day={shown} />{/if}
+    <GroupPanel {plan} {books} day={shown} />
   {:else}
     <h1>{t('Reading plans')}</h1>
     <p class="quiet">{t('Plans have no dates, so there is nothing to fall behind. Follow as many as you like. Reading a chapter ticks it off.')}</p>
     <button class="make" onclick={() => onopen('new')}><span aria-hidden="true">＋</span> {t('Make your own plan')}</button>
     <section class="together" aria-label={t('Read with a group')}>
       <h2>{t('Read with a group')}</h2>
-      <p class="quiet">{t('Make your own plan, open it, and tap Share with a group at the bottom of its page. Anyone with the link can follow along.')}</p>
+      <p class="quiet">{t('Open any plan and tap Share with a group at the bottom of its page. Anyone with the link can follow along.')}</p>
       {#if joining}
         <form onsubmit={joinGroup}>
           <input bind:value={pasted} placeholder={t('Paste the group link')} aria-label={t('Paste the group link')} />

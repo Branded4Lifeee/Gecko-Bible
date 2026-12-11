@@ -1,9 +1,12 @@
 <script lang="ts">
-  // Under a plan of your own: share it with a group by link, and see how many have read each day.
+  // Under any plan: share it with a group by link, and see how many have read each day.
   import { getValue, type OwnPlan } from './user/store';
+  import type { Book } from './data';
+  import { planDays, type Plan } from './plans';
   import { share, counts, groupLink, groupIdOf, type Counts } from './groups';
 
-  let { planKey, day }: { planKey: string; day: number } = $props();
+  let { plan, books, day }: { plan: Plan; books: Book[]; day: number } = $props();
+  const planKey = $derived(plan.key);
   let id: string | null = $state(null);
   let tally: Counts | null = $state(null);
   let busy = $state(false);
@@ -20,13 +23,23 @@
     });
   });
 
+  /** A ready-made plan, set out as the chapters to read in order, as a plan of one's own is. */
+  async function asOwn(p: Plan): Promise<OwnPlan> {
+    const chapters: [number, number][] = [];
+    for (const day of await planDays(p, books)) {
+      for (const c of day) {
+        const last = chapters.at(-1);
+        if (!last || last[0] !== c.book || last[1] !== c.chapter) chapters.push([c.book, c.chapter]);
+      }
+    }
+    if (!chapters.length) throw new Error('This plan could not be shared.');
+    return { key: p.key, title: p.title, days: p.days, chapters };
+  }
   async function make() {
     busy = true;
     problem = '';
     try {
-      const own = (await getValue<OwnPlan[]>('ownPlans'))?.find((p) => p.key === planKey);
-      if (!own) throw new Error('This plan could not be found.');
-      id = await share(own);
+      id = await share((await getValue<OwnPlan[]>('ownPlans'))?.find((p) => p.key === planKey) ?? (await asOwn(plan)));
       tally = await counts(id);
     } catch (e) {
       problem = e instanceof Error ? e.message : 'Could not share this plan.';
