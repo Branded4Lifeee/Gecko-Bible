@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n/index.svelte';
   // A daily reminder to read, as a calendar event that repeats every day. The
   // phone's own calendar does the reminding, so nothing is sent from here and
   // no one needs an account.
@@ -23,12 +24,12 @@
       `DTSTART:${start}`,
       `DTEND:${end}`,
       'RRULE:FREQ=DAILY',
-      'SUMMARY:Read a little of the Bible',
-      `DESCRIPTION:Today's reading is waiting: ${location.origin}${at('')}`,
+      `SUMMARY:${t('Read a little of the Bible')}`,
+      `DESCRIPTION:${t('Today\'s reading is waiting:')} ${location.origin}${at('')}`,
       `URL:${location.origin}${at('')}`,
       'BEGIN:VALARM',
       'ACTION:DISPLAY',
-      'DESCRIPTION:Read a little of the Bible',
+      `DESCRIPTION:${t('Read a little of the Bible')}`,
       'TRIGGER:PT0M',
       'END:VALARM',
       'END:VEVENT',
@@ -40,17 +41,17 @@
     a.download = 'daily-reading.ics';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    said = 'Open the file to add it to your calendar. It repeats every day, and you can change or remove it there.';
+    said = t('Open the file to add it to your calendar. It repeats every day, and you can change or remove it there.');
   }
 </script>
 
 <section aria-labelledby="remind-title">
-  <h2 id="remind-title">Daily reminder</h2>
-  <p>Add a daily event to your phone's calendar so it reminds you to read. Nothing is sent from this site, and there is no account.</p>
+  <h2 id="remind-title">{t('Daily reminder')}</h2>
+  <p>{t('Add a daily event to your phone\'s calendar so it reminds you to read. Nothing is sent from this site, and there is no account.')}</p>
   <div class="line">
-    <label for="remind-time">Time</label>
+    <label for="remind-time">{t('Time')}</label>
     <input id="remind-time" type="time" bind:value={time} />
-    <button onclick={download}>Add to my calendar</button>
+    <button onclick={download}>{t('Add to my calendar')}</button>
   </div>
   {#if said}<p class="note" role="status">{said}</p>{/if}
 </section>

@@ -37,6 +37,8 @@
 - Group reading plans (`worker/groups.ts`, `groups.ts`, `GroupPanel.svelte`, `GroupJoin.svelte`, `/group/<id>`): a plan of your own is saved in R2 (`groups/<id>/plan.json`) under a random link; each device ticks days under a random token (`groups/<id>/d/<day>/<token>`), and the plan shows only counts. No accounts; anyone with the link can read the plan. Joined plans are ordinary own plans with the key `own.g-<id>`.
 - Search engines and link previews (`worker/seo.ts`): `/StudyBible/read/<code>/<ch>` is sent with the chapter's text (Berean Standard Bible, public domain), title, description and preview card in the page; `main.ts` clears it before the app mounts. `/StudyBible/sitemap.xml` lists every chapter, `/robots.txt` points to it.
 
+- Menus in other languages (`web/src/lib/i18n/`): Spanish, German, French, Italian and Vietnamese, besides English. Interface text stays in English in the components and goes through `t('English text', { vars })`; text kept in tables is marked with `msg()` and passed to `t()` where shown. Each language's list (`i18n/lists/<code>.json`, keyed by the English) is fetched only when chosen, before the page first shows. The browser's language is followed until a reader picks one (Aa menu, Yours, first tour step; kept in localStorage `b4l.lang`). The same English word used two ways gets a context, `t('spacing|Close')`. `node scripts/i18n-keys.mjs` lists what each list is missing; `tests/i18n.test.ts` fails if a list lacks a text or has one no longer used. Covered: header, tabs, Today, the reader and verse bar, reading display, book picker, Search, Study and Library menus, Yours, reading plans, the tour, reading aloud, urgent help. Still English: the deeper study pages, prayer, feasts, maps and the other visual pages, book names and all Bible and study text, the landing page.
+
 ## One-time setup on a phone (owner)
 1. In the Cloudflare dashboard open Manage account > Account API tokens (or My profile > API tokens), Create token, pick the "Edit Cloudflare Workers" template, Create, and copy the token.
 2. Copy the Account ID from the Workers and Pages overview page (right side, or the account menu).
@@ -45,7 +47,7 @@
 
 ## Not done
 - Step 1: chapter map of places, pronunciation guides, large engravings (only 24 are large in the app; the rest come from the art download), the Peshitta as a reading text. Fonts are still TTF (convert to WOFF2 in the build). Greek uses the system serif, as the app does.
-- A real push reminder (needs a push server and keys; the calendar reminder does the job without one). Menus in other languages, sync between devices, an embeddable verse of the day, a browser add-on.
+- A real push reminder (needs a push server and keys; the calendar reminder does the job without one). Sync between devices, an embeddable verse of the day, a browser add-on.
 
 ## To check on a phone
 - Swiping between chapters, and the page turn animation (Chrome and Safari 18+ have View Transitions; Firefox gets a plain swap).

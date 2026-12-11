@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, msg } from '../i18n/index.svelte';
   // The Library tab (lib/library/library_screen.dart): the story books, every
   // book by section with the canons that hold it, the timeline and your shelf.
   import { load, type Book } from '../data';
@@ -14,7 +15,7 @@
   let storyBooks: StoryBook[] = $state([]);
   load<{ books: StoryBook[] }>('stories.json').then((s) => (storyBooks = s.books), () => {});
 
-  const CANONS: [string, string][] = [['J', 'Jewish'], ['P', 'Protestant'], ['C', 'Catholic'], ['O', 'Orthodox'], ['E', 'Ethiopian']];
+  const CANONS: [string, string][] = [['J', msg('Jewish')], ['P', msg('Protestant')], ['C', msg('Catholic')], ['O', msg('Orthodox')], ['E', msg('Ethiopian')]];
   let canon: string | null = $state(null);
   const lit = $derived(canon ? books.filter((b) => b.canons.includes(canon!)).length : books.length);
   const sections = $derived([...new Set(books.map((b) => b.section))]);
@@ -28,53 +29,53 @@
 </script>
 
 <div class="pg">
-  <h1>Library</h1>
+  <h1>{t('Library')}</h1>
 
   {#if storyBooks.length}
-    <h2>Story books</h2>
+    <h2>{t('Story books')}</h2>
     <div class="covers">
       {#each storyBooks as sb, i (sb.number)}
         <button class="cover" style="--i: {i}" onclick={() => open('stories', String(sb.number))}>
           <img src={at(`data/stories/book-${sb.number}.webp`)} alt="" loading="lazy" />
           <strong>{sb.title}</strong>
-          <span>{sb.last - sb.first + 1} stories</span>
+          <span>{t('{n} stories', { n: sb.last - sb.first + 1 })}</span>
         </button>
       {/each}
     </div>
   {/if}
 
-  <h2>Every book</h2>
-  <p class="count">{canon ? `${lit} of ${books.length} in the ${CANONS.find(([l]) => l === canon)?.[1]} canon` : `${books.length} books`}</p>
-  <div class="chips" role="radiogroup" aria-label="Canon">
-    <button role="radio" aria-checked={canon === null} class:on={canon === null} onclick={() => (canon = null)}>All</button>
+  <h2>{t('Every book')}</h2>
+  <p class="count">{canon ? t('{n} of {all} in the {name} canon', { n: lit, all: books.length, name: t(CANONS.find(([l]) => l === canon)?.[1] ?? '') }) : t('{n} books', { n: books.length })}</p>
+  <div class="chips" role="radiogroup" aria-label={t('Canon')}>
+    <button role="radio" aria-checked={canon === null} class:on={canon === null} onclick={() => (canon = null)}>{t('All')}</button>
     {#each CANONS as [letter, title]}
-      <button role="radio" aria-checked={canon === letter} class:on={canon === letter} onclick={() => (canon = letter)}>{title}</button>
+      <button role="radio" aria-checked={canon === letter} class:on={canon === letter} onclick={() => (canon = letter)}>{t(title)}</button>
     {/each}
   </div>
-  <button class="row" onclick={() => open('timeline')}><strong>See them on a timeline</strong><span>{DATE_NOTE}</span></button>
-  <button class="row" onclick={() => open('shelf')}><strong>Your bookshelf</strong><span>How far you have read in each book</span></button>
+  <button class="row" onclick={() => open('timeline')}><strong>{t('See them on a timeline')}</strong><span>{t(DATE_NOTE)}</span></button>
+  <button class="row" onclick={() => open('shelf')}><strong>{t('Your bookshelf')}</strong><span>{t('How far you have read in each book')}</span></button>
 
   {#each sections as section}
-    <h2>{section}</h2>
+    <h2>{t(section)}</h2>
     <p class="quiet">{SECTION_NOTES[section] ?? ''}</p>
     {#each books.filter((b) => b.section === section) as b (b.id)}
       {@const read = readIn(b)}
       <button class="row book" class:dim={canon && !b.canons.includes(canon)} aria-expanded={openBook === b.id} onclick={() => ((openBook = openBook === b.id ? null : b.id), (adding = false))}>
         <strong>{b.name}</strong>
-        <span>{b.date}{read ? ` · ${read === b.chapters ? 'All read' : `${read} of ${b.chapters} read`}` : ''}</span>
+        <span>{b.date}{read ? ` · ${read === b.chapters ? t('All read') : t('{n} of {all} read', { n: read, all: b.chapters })}` : ''}</span>
       </button>
       {#if openBook === b.id}
         <div class="details">
           {#if b.intro}<p class="text">{b.intro}</p>{/if}
-          <p class="quiet">{acceptance(b)}</p>
+          <p class="quiet">{acceptance(b, t)}</p>
           <div class="chips">
-            <button onclick={() => open('guides', b.code)}>Read the book guide</button>
-            <button aria-expanded={adding} onclick={() => (adding = !adding)}>Add book to a list</button>
+            <button onclick={() => open('guides', b.code)}>{t('Read the book guide')}</button>
+            <button aria-expanded={adding} onclick={() => (adding = !adding)}>{t('Add book to a list')}</button>
           </div>
           {#if adding}<AddToList book={b.id} />{/if}
-          <div class="chapters" aria-label="Chapters of {b.name}">
+          <div class="chapters" aria-label={t('Chapters of {name}', { name: b.name })}>
             {#each Array.from({ length: b.chapters }, (_, i) => i + 1) as c}
-              <button class:read={seen.has(`${b.id}.${c}`)} onclick={() => go({ book: b.id, chapter: c })} aria-label="Chapter {c}{seen.has(`${b.id}.${c}`) ? ', read' : ''}">{c}</button>
+              <button class:read={seen.has(`${b.id}.${c}`)} onclick={() => go({ book: b.id, chapter: c })} aria-label={seen.has(`${b.id}.${c}`) ? t('Chapter {n}, read', { n: c }) : t('Chapter {n}', { n: c })}>{c}</button>
             {/each}
           </div>
         </div>

@@ -21,6 +21,7 @@
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
   import { startAutoFile } from './lib/user/autofile.svelte';
+  import { t as tr, msg } from './lib/i18n/index.svelte';
 
   persistSettings();
 
@@ -67,7 +68,7 @@
     else swap();
     history.pushState(null, '', at(key ? `${v}/${encodeURIComponent(key)}` : v));
   }
-  const TITLES: Record<View, string> = { today: 'Today', read: '', search: 'Search', mine: 'Yours', plans: 'Reading plans', guide: 'How are you?', prayer: 'Daily prayer', feasts: 'Feasts and seasons', light: 'Daily Light', paths: 'Study paths', memory: 'Learn by heart', connections: 'Every connection', glance: 'Your Bible at a glance', maps: 'Maps', timeline: 'Timeline', charts: 'Charts and family trees', about: 'Sources and credits', privacy: 'Privacy', study: 'Study', kinds: 'Browse by kind', compare: 'Side by side', retold: 'Told again', variants: 'Where the copies differ', quotes: 'The Old Testament in the New', guides: 'Book guides', topics: 'Topics', dictionary: 'Dictionary', articles: 'Themes and people', connect: 'Connections', learn: 'Learn Hebrew and Greek', aramaic: 'Aramaic', library: 'Library', shelf: 'Your bookshelf', stories: 'Story books', prayerbook: 'Prayer book', group: 'Reading plan', sermons: 'Sermon notes', journal: 'Prayer journal', recap: 'Your year', notebook: 'Your notes as a book', radio: 'Christian radio' };
+  const TITLES: Record<View, string> = { today: msg('Today'), read: '', search: msg('Search'), mine: msg('Yours'), plans: msg('Reading plans'), guide: msg('How are you?'), prayer: msg('Daily prayer'), feasts: msg('Feasts and seasons'), light: msg('Daily Light'), paths: msg('Study paths'), memory: msg('Learn by heart'), connections: msg('Every connection'), glance: msg('Your Bible at a glance'), maps: msg('Maps'), timeline: msg('Timeline'), charts: msg('Charts and family trees'), about: msg('Sources and credits'), privacy: msg('Privacy'), study: msg('Study'), kinds: msg('Browse by kind'), compare: msg('Side by side'), retold: msg('Told again'), variants: msg('Where the copies differ'), quotes: msg('The Old Testament in the New'), guides: msg('Book guides'), topics: msg('Topics'), dictionary: msg('Dictionary'), articles: msg('Themes and people'), connect: msg('Connections'), learn: msg('Learn Hebrew and Greek'), aramaic: msg('Aramaic'), library: msg('Library'), shelf: msg('Your bookshelf'), stories: msg('Story books'), prayerbook: msg('Prayer book'), group: msg('Reading plan'), sermons: msg('Sermon notes'), journal: msg('Prayer journal'), recap: msg('Your year'), notebook: msg('Your notes as a book'), radio: msg('Christian radio') };
   const addressOf = (v: View) => (v === 'read' ? href(place, books) : v === 'today' ? at('') : at(v));
 
   // A copy of everything once a day, kept in the browser (see Yours).
@@ -110,7 +111,7 @@
   $effect(() => {
     if (!books.length || !book) return;
     if (view !== 'read') {
-      document.title = `${TITLES[view]} · Branded 4 Life`;
+      document.title = `${tr(TITLES[view])} · Branded 4 Life`;
       return;
     }
     const url = href(place, books);
@@ -204,9 +205,9 @@
 <Jump {books} go={(p) => go(p, 'pick')} />
 <Aurora base={t.base} glow={t.glow} />
 
-<a class="skip" href="#main">Skip to the page</a>
+<a class="skip" href="#main">{tr('Skip to the page')}</a>
 <header class="bar">
-  <span class="mark" class:saving={status.state === 'saving'} title={status.state === 'failed' ? 'Not saved' : 'Saved on this device'}>
+  <span class="mark" class:saving={status.state === 'saving'} title={status.state === 'failed' ? tr('Not saved') : tr('Saved on this device')}>
     <img src={at('brand/mark.webp')} alt="" width="34" height="34" />
   </span>
   <button class="place" onclick={() => (pickBook = true)} disabled={!books.length} aria-haspopup="dialog">
@@ -217,16 +218,16 @@
     {/if}
     <span aria-hidden="true">▾</span>
   </button>
-  <button class="aa find" class:on={view === 'search'} onclick={() => show('search')} aria-label="Search" aria-current={view === 'search' ? 'page' : undefined}>⌕</button>
-  <button class="aa" onclick={() => (display = true)} aria-label="Reading display" aria-haspopup="dialog">Aa</button>
+  <button class="aa find" class:on={view === 'search'} onclick={() => show('search')} aria-label={tr('Search')} aria-current={view === 'search' ? 'page' : undefined}>⌕</button>
+  <button class="aa" onclick={() => (display = true)} aria-label={tr('Reading display')} aria-haspopup="dialog">Aa</button>
 </header>
 
 <main id="main" tabindex="-1">
   {#if failed}
     <div class="failed" role="alert">
-      <p>{navigator.onLine ? 'The books did not load just now.' : 'You are offline, and the books are not saved on this device yet.'}</p>
-      <p>{navigator.onLine ? 'This is usually a slow connection. Your notes and marks are safe on this device.' : 'Connect once and the whole Bible is kept for next time, so it works without a connection.'}</p>
-      <button class="retry" onclick={() => location.reload()}>Try again</button>
+      <p>{navigator.onLine ? tr('The books did not load just now.') : tr('You are offline, and the books are not saved on this device yet.')}</p>
+      <p>{navigator.onLine ? tr('This is usually a slow connection. Your notes and marks are safe on this device.') : tr('Connect once and the whole Bible is kept for next time, so it works without a connection.')}</p>
+      <button class="retry" onclick={() => location.reload()}>{tr('Try again')}</button>
     </div>
   {:else if books.length}
     {#if view === 'mine'}
@@ -327,30 +328,30 @@
 
 {#if pwa.updateReady}
   <div class="update" role="status">
-    <span>A new version is ready.</span>
-    <button onclick={applyUpdate}>Update now</button>
+    <span>{tr('A new version is ready.')}</span>
+    <button onclick={applyUpdate}>{tr('Update now')}</button>
   </div>
 {/if}
 
-<nav class="dock" aria-label="Sections">
+<nav class="dock" aria-label={tr('Sections')}>
   <button class:on={view === 'today' || view === 'plans' || view === 'guide' || view === 'prayer' || view === 'feasts' || view === 'light' || view === 'paths' || view === 'memory'} aria-current={view === 'today' ? 'page' : undefined} onclick={() => show('today')}>
-    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/today.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/today-on.png')} alt="" width="30" height="30" /></span>Today
+    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/today.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/today-on.png')} alt="" width="30" height="30" /></span>{tr('Today')}
   </button>
   <button class:on={view === 'read'} aria-current={view === 'read' ? 'page' : undefined} onclick={() => show('read')}>
-    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/read.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/read-on.png')} alt="" width="30" height="30" /></span>Read
+    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/read.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/read-on.png')} alt="" width="30" height="30" /></span>{tr('Read')}
   </button>
   <button class:on={['study', 'kinds', 'compare', 'retold', 'variants', 'quotes', 'guides', 'topics', 'dictionary', 'articles', 'connect', 'learn', 'aramaic', 'prayerbook', 'radio', 'sermons', 'journal', 'recap', 'paths', 'memory', 'connections', 'feasts', 'charts', 'prayer', 'maps', 'timeline', 'guide'].includes(view)} aria-current={view === 'study' ? 'page' : undefined} onclick={() => show('study')}>
-    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/study.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/study-on.png')} alt="" width="30" height="30" /></span>Study
+    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/study.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/study-on.png')} alt="" width="30" height="30" /></span>{tr('Study')}
   </button>
   <button class:on={view === 'library' || view === 'shelf' || view === 'stories'} aria-current={view === 'library' ? 'page' : undefined} onclick={() => show('library')}>
-    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/library.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/library-on.png')} alt="" width="30" height="30" /></span>Library
+    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/library.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/library-on.png')} alt="" width="30" height="30" /></span>{tr('Library')}
   </button>
   <button class:on={view === 'mine' || view === 'glance' || view === 'connections' || view === 'memory' || view === 'maps' || view === 'timeline' || view === 'charts'} aria-current={view === 'mine' ? 'page' : undefined} onclick={() => show('mine')}>
-    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/yours.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/yours-on.png')} alt="" width="30" height="30" /></span>Yours
+    <span class="icos" aria-hidden="true"><img class="ico" src={at('brand/nav/yours.png')} alt="" width="30" height="30" /><img class="ico lit" src={at('brand/nav/yours-on.png')} alt="" width="30" height="30" /></span>{tr('Yours')}
   </button>
   {#key status.saves}
     <span class="saved" class:show={status.state === 'saved'} class:failed={status.state === 'failed'} role="status">
-      {status.state === 'failed' ? 'Not saved' : 'Saved on this device'}
+      {status.state === 'failed' ? tr('Not saved') : tr('Saved on this device')}
     </span>
   {/key}
 </nav>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   // "How are you?": passages for a feeling, as lib/guide/guide_screen.dart.
   // Nothing typed here is saved or sent anywhere.
   import type { Book } from './data';
@@ -45,19 +46,19 @@
 </script>
 
 <div class="guide">
-  <h1>How are you?</h1>
+  <h1>{tr('How are you?')}</h1>
   <form onsubmit={describe}>
-    <input bind:value={typed} type="text" enterkeyhint="search" placeholder="I feel anxious about…" aria-label="How you feel" autocomplete="off" />
-    <small>Stays on this device. Not saved.</small>
+    <input bind:value={typed} type="text" enterkeyhint="search" placeholder={tr('I feel anxious about…')} aria-label={tr('How you feel')} autocomplete="off" />
+    <small>{tr('Stays on this device. Not saved.')}</small>
   </form>
-  <div class="chips" role="group" aria-label="Feelings">
+  <div class="chips" role="group" aria-label={tr('Feelings')}>
     {#each feelings as f}
       <button class:on={chosen.includes(f)} aria-pressed={chosen.includes(f)} onclick={() => choose(f)}>{f.name}</button>
     {/each}
   </div>
 
   {#if showsHelp}<UrgentHelp {country} />{/if}
-  {#if unmatched}<p class="quiet">Choose the closest feeling above.</p>{/if}
+  {#if unmatched}<p class="quiet">{tr('Choose the closest feeling above.')}</p>{/if}
 
   {#each chosen as f (f.name)}
     <h2>When you feel {f.name.toLowerCase()}</h2>
