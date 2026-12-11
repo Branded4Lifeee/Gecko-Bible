@@ -11,6 +11,7 @@
   import { onMount } from 'svelte';
   import { settings, type Place } from './settings.svelte';
   import { step } from './route.svelte';
+  import { listen, play } from './listen.svelte';
 
   let {
     books,
@@ -31,6 +32,19 @@
   let read = $state(false);
   let studying = $state(false);
   let studied: { verse: number; label: string; lang: Verse['lang']; text: string } | null = $state(null);
+  // Keep the verse being read on the screen.
+  $effect(() => {
+    const i = listen.ord;
+    if (!speakingHere || i < 0 || !listen.playing) return;
+    const el = document.querySelectorAll<HTMLElement>('.verse')[i];
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 80 || r.bottom > innerHeight - 180) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  });
+  const speakingHere = $derived.by(() => {
+    const s = shown as Place | null;
+    return !!s && listen.place?.book === s.book && listen.place?.chapter === s.chapter;
+  });
 
   // Marks and progress of the chapter on show, kept fresh when they change here or in another tab.
   async function refreshMarks() {
@@ -272,6 +286,7 @@
         <span class="book">{books.find((b) => b.id === shown!.book)?.name}</span>
         {#if (books.find((b) => b.id === shown!.book)?.chapters ?? 1) > 1}<span class="number">{shown.chapter}</span>{/if}
       </h1>
+      <button class="hear" onclick={() => shown && play(shown)} aria-label="Hear this chapter"><span aria-hidden="true">▶</span> Listen</button>
       {#if shown.chapter === 1 && !focus}
         {@const b = books.find((x) => x.id === shown!.book)}
         {#if b?.intro}
@@ -292,6 +307,8 @@
           class:gap={!focus && v.setting?.g && !v.heading}
           class:poem
           class:picked={selected === i}
+          class:speaking={speakingHere && listen.ord === i}
+          style:--fill={speakingHere && listen.ord === i ? listen.fill : undefined}
           data-h={m?.highlight ?? undefined}
           data-v={number(v)}
           onclick={(e) => pick(e, i)}
@@ -348,6 +365,9 @@
     </article>
 
     <div class="end" bind:this={endEl}>
+      <button class="read listen" onclick={() => shown && play(shown, selected ?? undefined)}>
+        <span aria-hidden="true">▶</span> Listen
+      </button>
       <button class="read" class:on={read} onclick={toggleRead} aria-pressed={read}>
         <span aria-hidden="true">{read ? '✓' : '○'}</span>
         {read ? 'Read' : 'Mark as read'}
@@ -502,6 +522,25 @@
       box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 24%, transparent);
     }
   }
+  /* The verse being read aloud, lit from the left as far as it has been said. */
+  .verse.speaking {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, transparent) calc(var(--fill, 0) * 100%), color-mix(in srgb, var(--accent) 6%, transparent) calc(var(--fill, 0) * 100%));
+    box-shadow: -4px 0 0 var(--accent);
+  }
+  .hear {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    margin: 0 auto var(--space-4);
+    padding: 0 var(--space-4);
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+  }
   .verse.picked {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
     background: color-mix(in srgb, var(--accent) 8%, transparent);
@@ -517,6 +556,8 @@
   }
   .end {
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
     justify-content: center;
     margin-top: var(--space-6);
   }

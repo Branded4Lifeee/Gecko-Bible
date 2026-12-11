@@ -14,6 +14,8 @@
   import Plans from './lib/Plans.svelte';
   import Guide from './lib/Guide.svelte';
   import { pwa, applyUpdate } from './lib/pwa.svelte';
+  import ListenBar from './lib/ListenBar.svelte';
+  import { connectListen } from './lib/listen.svelte';
   import { snapshot } from './lib/user/store';
   import { status } from './lib/user/status.svelte';
   import { startAutoFile } from './lib/user/autofile.svelte';
@@ -117,6 +119,8 @@
   loadBooks()
     .then((b) => {
       books = b;
+      // Reading aloud turns the page along with it while the chapter is on show.
+      connectListen(b, (p) => view === 'read' && go(p, 'next'));
       const fromUrl = parse(location.pathname, b);
       if (fromUrl) place = fromUrl;
       else if (!b.some((x) => x.id === place.book && place.chapter <= x.chapters)) place = { book: 1, chapter: 1 };
@@ -329,6 +333,7 @@
   <BookSheet bind:open={pickBook} {books} current={place} go={(p) => go(p, 'pick')} />
 {/if}
 <DisplaySheet bind:open={display} {held} />
+<ListenBar {books} />
 
 <style>
   .skip {

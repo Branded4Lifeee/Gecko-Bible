@@ -1,5 +1,6 @@
 import { UK_COUNTRIES, isHeld, HELD_PATHS } from './region';
 import { isAppPage } from './routes';
+import { voice } from './voice';
 
 interface Env {
   ASSETS: Fetcher;
@@ -51,7 +52,7 @@ const HELD_MESSAGE =
   'This translation is not offered in the United Kingdom. The rest of the app works as usual.';
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const country = (request.cf?.country as string | undefined) ?? null;
     const path = url.pathname;
@@ -74,6 +75,7 @@ export default {
       });
     }
 
+    if (path.startsWith(`${APP}api/voice/`)) return voice(request, path.slice(`${APP}api/voice/`.length), ctx);
     if (path.startsWith(`${APP}api/`)) return new Response('Not found', { status: 404 });
 
     // The app's own addresses (a chapter, Yours) all open the app's page.
