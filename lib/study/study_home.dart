@@ -189,7 +189,7 @@ class StudyHome extends StatelessWidget {
         'sermons',
         'Sermon notes',
         'Notes for a sermon or study, with verses opened out',
-        70,
+        68,
         (_) => SermonsScreen(repository: repository, settings: settings),
       ),
       (
