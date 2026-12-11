@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -145,10 +146,35 @@ class Settings extends ChangeNotifier {
       int.parse(day),
   };
 
+  /// Told when a day of a plan is ticked or unticked, so that a plan shared
+  /// with a group can count it (lib/plans/group_plans.dart).
+  void Function(String plan, int day, bool read)? onDayRead;
+
   void setDayRead(String plan, int day, bool read) {
     final days = daysRead(plan);
     read ? days.add(day) : days.remove(day);
     _save(_store.setStringList('plan.$plan', [for (final day in days) '$day']));
+    onDayRead?.call(plan, day, read);
+  }
+
+  /// The address of the group a plan is shared with, or null.
+  String? groupOf(String plan) => _store.getString('groupOf.$plan');
+
+  void setGroupOf(String plan, String id) =>
+      _save(_store.setString('groupOf.$plan', id));
+
+  /// A random code for this device, sent with a day ticked in a group plan. It
+  /// names no one: it only stops one person being counted twice.
+  String get groupToken {
+    final saved = _store.getString('groupWho');
+    if (saved != null) return saved;
+    final random = Random.secure();
+    final made = List.generate(
+      16,
+      (_) => random.nextInt(36).toRadixString(36),
+    ).join();
+    _store.setString('groupWho', made);
+    return made;
   }
 
   void addDaysRead(String plan, Iterable<int> days) {
