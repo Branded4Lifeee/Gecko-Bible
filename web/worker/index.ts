@@ -3,6 +3,7 @@ import { isAppPage } from './routes';
 import { voice } from './voice';
 import { groups } from './groups';
 import { radio } from './radio';
+import { chapterPage, sitemap, robots } from './seo';
 
 interface Env {
   ASSETS: Fetcher;
@@ -84,6 +85,13 @@ export default {
     }
     if (path.startsWith(`${APP}api/groups`)) return groups(request, path.slice(`${APP}api/groups`.length), env);
     if (path.startsWith(`${APP}api/`)) return new Response('Not found', { status: 404 });
+
+    if (path === `${APP}sitemap.xml`) return sitemap(request, env);
+    if (path === '/robots.txt') return robots(request);
+    if (path.startsWith(`${APP}read/`)) {
+      const page = await chapterPage(request, env);
+      if (page) return page;
+    }
 
     // The app's own addresses (a chapter, Yours) all open the app's page.
     if (isAppPage(path)) {
