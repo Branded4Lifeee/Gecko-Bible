@@ -208,6 +208,12 @@ class Settings extends ChangeNotifier {
       _save(_store.setString('groupOf.$plan', id));
 
   /// The first name this phone shows a group beside finished days, or ''.
+  /// The name shown to friends when reading together.
+  String get togetherName => _store.getString('togetherName') ?? '';
+
+  set togetherName(String value) =>
+      _save(_store.setString('togetherName', value));
+
   String groupName(String id) => _store.getString('groupName.$id') ?? '';
 
   void setGroupName(String id, String name) =>

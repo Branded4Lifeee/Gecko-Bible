@@ -1,3 +1,5 @@
+import '../together/together.dart';
+import '../together/together_sheet.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -100,6 +102,7 @@ class ReaderScreenState extends State<ReaderScreen> {
 
   @override
   void dispose() {
+    together.removeListener(_withFriends);
     _dwell?.cancel();
     inView.dispose();
     _rulerAt.dispose();
@@ -286,6 +289,81 @@ class ReaderScreenState extends State<ReaderScreen> {
   void initState() {
     super.initState();
     _load(widget.settings.lastPassage);
+    together.addListener(_withFriends);
+  }
+
+  /// The last chapter a friend turned to that this page followed.
+  int _followed = 0;
+
+  /// Friends came, went or highlighted: show it, and turn the page with them.
+  void _withFriends() {
+    if (!mounted) return;
+    final m = together.moved;
+    if (m != null && together.moves != _followed && together.follow) {
+      _followed = together.moves;
+      if (m.$1 != passage.book || m.$2 != passage.chapter) {
+        open(Passage(m.$1, m.$2));
+        return;
+      }
+    }
+    setState(() {});
+  }
+
+  void _openTogether() => showTogether(
+    context,
+    repository: widget.repository,
+    settings: widget.settings,
+    at: passage,
+    onGo: jump,
+  );
+
+  /// Who is reading along, above the chapter; tap for more.
+  Widget _togetherBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final friends = together.friends;
+    final here = together.here(passage.book, passage.chapter);
+    String name(Friend f) => f.name.trim().isEmpty
+        ? fill(t('Friend {n}'), {'n': friends.indexOf(f) + 1})
+        : f.name;
+    final text = together.status != RoomStatus.on
+        ? '${t('Reading together')} · ${t('Connecting…')}'
+        : friends.isEmpty
+        ? '${t('Reading together')} · ${t('Waiting for your friend')}'
+        : here.isNotEmpty
+        ? fill(t('Reading together with {names}'), {
+            'names': here.map(name).join(', '),
+          })
+        : fill(t('{name} is reading {place}'), {
+            'name': name(friends.first),
+            'place':
+                '${widget.repository.book(friends.first.presence.book).name} '
+                '${friends.first.presence.chapter}',
+          });
+    return Material(
+      color: theme.colorScheme.primaryContainer,
+      child: InkWell(
+        onTap: _openTogether,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              Icon(
+                Icons.people_outline,
+                size: 18,
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(color: theme.colorScheme.onPrimaryContainer),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _load(Passage next) {
@@ -392,7 +470,15 @@ class ReaderScreenState extends State<ReaderScreen> {
           TourTarget(id: 'more', child: _menu()),
         ],
       ),
-      body: _arranged(context),
+      body: together.inRoom
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _togetherBar(context),
+                Expanded(child: _arranged(context)),
+              ],
+            )
+          : _arranged(context),
     );
   }
 
@@ -610,6 +696,20 @@ class ReaderScreenState extends State<ReaderScreen> {
     // After the text is laid out, see what is on screen.
     WidgetsBinding.instance.addPostFrameCallback((_) => _look());
     final marks = widget.userData.chapter(passage);
+    // Reading with a friend: say where this page is and what is highlighted,
+    // and show what friends on the same chapter highlighted.
+    together.share(passage.book, passage.chapter, unfolded, {
+      for (final e in marks.entries)
+        if (e.value.highlight case final h? when h >= 0 && h <= 3) e.key: h,
+    });
+    final friendMarks = <int, List<(String, int)>>{};
+    if (together.inRoom) {
+      for (final f in together.here(passage.book, passage.chapter)) {
+        for (final e in f.presence.marks.entries) {
+          friendMarks.putIfAbsent(e.key, () => []).add((f.initial, e.value));
+        }
+      }
+    }
     final numberChars = verses.fold(
       2,
       (most, verse) => verse.label.length > most ? verse.label.length : most,
@@ -689,6 +789,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                                 : verse.number == passage.verse ||
                                       (sideBySide && verse.number == unfolded),
                             mark: marks[verse.number] ?? const Mark(),
+                            friendMarks: friendMarks[verse.number] ?? const [],
                             beside: other[verse.number],
                             besideName: beside?.short ?? '',
                             setting: layout.of(verse.ord),
@@ -856,6 +957,7 @@ class ReaderScreenState extends State<ReaderScreen> {
 
   Widget _menu() {
     final screens = <String, VoidCallback>{
+      t('With a friend'): _openTogether,
       t('Notes and highlights'): () => _openFrom(
         MarksScreen(
           repository: widget.repository,

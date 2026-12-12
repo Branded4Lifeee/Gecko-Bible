@@ -1,3 +1,4 @@
+import 'together/together.dart';
 import 'share/share_links.dart';
 import 'study/studies_screen.dart';
 import 'dart:math';
@@ -409,6 +410,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       case WidgetOpen.shared:
         // A branded4life.net/s/ link: a study to follow, or a friend's chapter.
         if (shareIdFrom(target.text!) case final id?) {
+          // A friend's link also carries the reading code after the #.
+          if (roomCodeFrom(target.text!) case final code?) {
+            together.name = widget.settings.togetherName;
+            together.join(code).ignore();
+          }
           _openShare(id);
           return;
         }
