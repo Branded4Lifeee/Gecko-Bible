@@ -28,6 +28,8 @@
   import { SECTION_NOTES, DATE_NOTE, EDITOR_LINK_NOTE, acceptance } from './sections';
   import TyndaleText from './TyndaleText.svelte';
   import type { Place } from './settings.svelte';
+  import { at } from './base';
+  import { stripBooks, chapterCounts, byBook, bars, wordPlaces } from './spread';
 
   let {
     open = $bindable(false),
@@ -74,6 +76,12 @@
   let entry: LexiconEntry | null = $state(null);
   let uses: { book: number; chapter: number; verse: number }[] = $state([]);
   let showUses = $state(40);
+  // The same word across the whole Bible: a strip of every chapter, the books, and the places named.
+  let only: number | null = $state(null);
+  let places: { name: Name; n: number }[] = $state([]);
+  const strip = $derived(uses.length ? bars(stripBooks(books, uses), chapterCounts(uses), 1000) : []);
+  const usedBooks = $derived(byBook(uses, books));
+  const listed = $derived(only == null ? uses : uses.filter((u) => u.book === only));
   let person: Name | null = $state(null);
   let previews: Record<string, string> = $state({});
   let showRefs = $state(12);
@@ -192,6 +200,10 @@
     if (word === w) {
       entry = e;
       uses = u;
+      only = null;
+      places = [];
+      const found = await wordPlaces(u, namesIn).catch(() => []);
+      if (word === w) places = found;
     }
   }
 
@@ -300,12 +312,35 @@
             {#if here.length}<p class="here">{tr('Also in this chapter, lit in the text: {verses}.', { verses: here.map((n) => tr('verse {n}', { n })).join(', ') })}</p>{/if}
             {#if uses.length}
               <h4>{uses.length === 1 ? tr('Used in 1 verse') : tr('Used in {n} verses', { n: uses.length })}</h4>
+              <p class="quiet small">{tr('Across the whole Bible, from Genesis to Revelation:')}</p>
+              <svg class="strip" viewBox="0 0 1000 44" preserveAspectRatio="none" role="img" aria-label={tr('Where this word is used, from Genesis to Revelation')}>
+                {#each strip as b (`${b.book}.${b.chapter}`)}
+                  {#if b.n}
+                    <rect x={b.x} y="0" width={Math.max(b.w, 1.2)} height="44" fill="var(--accent)" opacity={b.level} onclick={() => open_({ book: b.book, chapter: b.chapter })} role="presentation"><title>{bookName(b.book)} {b.chapter}: {b.n}</title></rect>
+                  {:else}
+                    <rect x={b.x} y="18" width={b.w} height="8" fill="var(--line)" opacity="0.5" />
+                  {/if}
+                {/each}
+              </svg>
+              <div class="ends quiet small" aria-hidden="true"><span>{bookName(strip[0]?.book ?? 1)}</span><span>{bookName(strip.at(-1)?.book ?? 1)}</span></div>
+              <div class="chips books" role="group" aria-label={tr('Books that use it')}>
+                <button aria-pressed={only == null} onclick={() => { only = null; showUses = 40; }}>{tr('All')}</button>
+                {#each usedBooks as ub (ub.book.id)}
+                  <button aria-pressed={only === ub.book.id} onclick={() => { only = ub.book.id; showUses = 400; }}>{ub.book.name} {ub.n}</button>
+                {/each}
+              </div>
+              {#if places.length}
+                <p class="quiet small">{tr('Places named in these verses')}</p>
+                <div class="chips">
+                  {#each places.slice(0, 8) as p (p.name.id)}<a class="chip" href={at(`maps/${p.name.id}`)}>⌖ {p.name.name.replaceAll('_', ' ')} {p.n}</a>{/each}
+                </div>
+              {/if}
               <ul class="refs compact">
-                {#each uses.slice(0, showUses) as u}
+                {#each listed.slice(0, showUses) as u}
                   <li><button class="link" onclick={() => open_(u)}>{refName(u)}</button></li>
                 {/each}
               </ul>
-              {#if uses.length > showUses}<button class="more" onclick={() => (showUses += 120)}>{tr('Show more')}</button>{/if}
+              {#if listed.length > showUses}<button class="more" onclick={() => (showUses += 120)}>{tr('Show more')}</button>{/if}
             {/if}
             <p class="code">{word.strong}</p>
           </div>
@@ -529,6 +564,11 @@
     margin: var(--space-2) 0 0;
   }
   .here { color: var(--accent); margin: var(--space-2) 0; }
+  .strip { display: block; width: 100%; height: 44px; margin-top: var(--space-1); cursor: pointer; }
+  .ends { display: flex; justify-content: space-between; margin: 2px 0 var(--space-2); }
+  .small { font-size: 0.82rem; }
+  .books { max-height: 7.5em; overflow-y: auto; }
+  .chip { display: inline-flex; align-items: center; min-height: 34px; padding: 0 var(--space-3); border-radius: 999px; border: 1px solid var(--line); color: var(--accent); text-decoration: none; font-size: 0.88rem; }
   .code {
     font-size: 0.75rem;
     color: var(--muted);
@@ -609,6 +649,7 @@
   .chips button.guess {
     border-style: dashed;
   }
+  .chips button[aria-pressed='true'],
   .chips button.on {
     border-color: var(--accent);
   }
