@@ -65,11 +65,10 @@ List<Sermon> sermonsOf(Settings settings) {
   try {
     final list = jsonDecode(saved);
     if (list is! List) return const [];
-    return [for (final entry in list) ?Sermon.fromJson(entry)]
-      ..sort((a, b) {
-        final byDate = b.date.compareTo(a.date);
-        return byDate != 0 ? byDate : b.at.compareTo(a.at);
-      });
+    return [for (final entry in list) ?Sermon.fromJson(entry)]..sort((a, b) {
+      final byDate = b.date.compareTo(a.date);
+      return byDate != 0 ? byDate : b.at.compareTo(a.at);
+    });
   } on FormatException {
     return const [];
   }
@@ -134,9 +133,7 @@ List<FoundRef> findRefs(BibleRepository repository, String text) {
       out.add(
         FoundRef(
           passage,
-          last == null || (first != null && last < first)
-              ? (first ?? 0)
-              : last,
+          last == null || (first != null && last < first) ? (first ?? 0) : last,
           first == null
               ? '$book ${passage.chapter}'
               : '$book ${passage.chapter}:$first'
@@ -149,12 +146,12 @@ List<FoundRef> findRefs(BibleRepository repository, String text) {
   return out;
 }
 
-String _newId() {
+String newNoteId() {
   final random = Random.secure();
   return List.generate(8, (_) => random.nextInt(36).toRadixString(36)).join();
 }
 
-String _today() {
+String todayText() {
   final now = DateTime.now();
   String two(int n) => n.toString().padLeft(2, '0');
   return '${now.year}-${two(now.month)}-${two(now.day)}';
@@ -184,7 +181,13 @@ class _SermonsScreenState extends State<SermonsScreen> {
           settings: widget.settings,
           sermon:
               sermon ??
-              Sermon(id: _newId(), title: '', date: _today(), text: '', at: 0),
+              Sermon(
+                id: newNoteId(),
+                title: '',
+                date: todayText(),
+                text: '',
+                at: 0,
+              ),
         ),
       ),
     );
@@ -269,9 +272,9 @@ class _SermonEditorState extends State<SermonEditor> {
 
   void _save() {
     if (_title.text.trim().isEmpty && _text.text.trim().isEmpty) return;
-    final all = sermonsOf(widget.settings)
-        .where((sermon) => sermon.id != widget.sermon.id)
-        .toList();
+    final all = sermonsOf(
+      widget.settings,
+    ).where((sermon) => sermon.id != widget.sermon.id).toList();
     all.add(
       Sermon(
         id: widget.sermon.id,
@@ -337,7 +340,8 @@ class _SermonEditorState extends State<SermonEditor> {
         decoration: const InputDecoration(
           labelText: 'Notes',
           alignLabelWithHint: true,
-          hintText: 'Type your notes. A verse such as John 3:16 opens out '
+          hintText:
+              'Type your notes. A verse such as John 3:16 opens out '
               'in Read with verses.',
         ),
         minLines: 12,
@@ -382,7 +386,7 @@ class _SermonEditorState extends State<SermonEditor> {
               ),
             ),
             for (final ref in findRefs(widget.repository, paragraph))
-              _Quote(repository: widget.repository, ref: ref),
+              VerseQuote(repository: widget.repository, ref: ref),
           ],
         ],
       ),
@@ -409,18 +413,17 @@ class _SermonEditorState extends State<SermonEditor> {
                   setState(() => _reading = chosen.first),
             ),
           ),
-          Expanded(
-            child: _reading ? _readingView(context) : _writing(context),
-          ),
+          Expanded(child: _reading ? _readingView(context) : _writing(context)),
         ],
       ),
     );
   }
 }
 
-/// A verse or two shown under the paragraph that names them.
-class _Quote extends StatelessWidget {
-  const _Quote({required this.repository, required this.ref});
+/// A verse or two shown under the paragraph that names them. Pops the page
+/// with the passage when it is opened in the reader.
+class VerseQuote extends StatelessWidget {
+  const VerseQuote({required this.repository, required this.ref});
 
   final BibleRepository repository;
   final FoundRef ref;

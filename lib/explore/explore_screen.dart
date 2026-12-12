@@ -59,6 +59,7 @@ const exploreRooms = [
   ]),
   ExploreRoom('pray', 'Pray', 'Daily prayer, seasons, comfort', 84, [
     'prayer',
+    'journal',
     'calendar',
     'feelings',
   ]),
