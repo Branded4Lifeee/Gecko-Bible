@@ -229,8 +229,9 @@ export function mergeSync(base: BackupData, local: BackupData, remote: BackupDat
   // A study is changed as a whole: the newer copy wins, but the furthest step read is kept.
   const studies = keyed(
     byKey(base.studies ?? [], (s) => s.id, (s) => s),
-    byKey(local.studies ?? [], (s) => s.id, (s) => s),
-    byKey(remote.studies ?? [], (s) => s.id, (s) => s),
+    // A side with no studies list at all (an app version without studies) changed nothing.
+    byKey(local.studies ?? base.studies ?? [], (s) => s.id, (s) => s),
+    byKey(remote.studies ?? base.studies ?? [], (s) => s.id, (s) => s),
     (l: MyStudy, r: MyStudy) => ({ ...(l.at >= r.at ? l : r), step: Math.max(l.step, r.step) }),
     j,
   );

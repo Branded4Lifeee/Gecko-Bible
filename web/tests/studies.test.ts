@@ -59,6 +59,13 @@ describe('studies in backups and sync', () => {
     const text = writeBackup({ ...EMPTY, studies: [study({ share: 'abcdefghij' })] });
     expect(readBackup(text).studies).toEqual([study({ share: 'abcdefghij' })]);
     expect(readBackup(writeBackup(EMPTY)).studies).toEqual([]);
+    expect(readBackup('{"geckoBible":1,"marks":[]}').studies).toBeUndefined();
+  });
+  it('are not lost when a version without studies syncs', () => {
+    const base = { ...EMPTY, studies: [study({})] };
+    const oldApp = readBackup('{"geckoBible":1,"marks":[]}');
+    expect(mergeSync(base, base, oldApp).data.studies).toEqual([study({})]);
+    expect(mergeSync(base, { ...EMPTY, studies: [] }, oldApp).data.studies).toEqual([]);
   });
   it('restore and sync keep the newer copy and the furthest step', async () => {
     await saveStudy(study({}));
