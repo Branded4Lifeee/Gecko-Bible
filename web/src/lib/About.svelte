@@ -7,9 +7,13 @@
 
   // Credits for parts of the phone app the browser version does not have.
   const PHONE_ONLY = new Set(['PDF files']);
+  // Credits for parts only the website has.
+  const WEB_ONLY: [string, string][] = [
+    ['SimpleWebAuthn', 'Passkey sign-in for the optional accounts, by Matthew Miller and contributors. MIT License.'],
+  ];
   let list: [string, string][] | null = $state(null);
   let failed = $state(false);
-  credits().then((c) => (list = c.filter(([name]) => !PHONE_ONLY.has(name))), () => (failed = true));
+  credits().then((c) => (list = [...c.filter(([name]) => !PHONE_ONLY.has(name)), ...WEB_ONLY]), () => (failed = true));
 </script>
 
 <div class="about">
@@ -21,7 +25,7 @@
   {#if page === 'privacy'}
     <article>
       <h1>Privacy</h1>
-      <p class="lead">Branded 4 Life Study Bible has no account, no ads and no tracking. Nothing about you is collected. Your notes, highlights, searches and anything you type in the Guide are never sent anywhere, unless you turn on sync, and then only in a locked form that nobody else can read.</p>
+      <p class="lead">Branded 4 Life Study Bible needs no account, and has no ads and no tracking. Nothing about you is collected unless you choose to make an account. Your notes, highlights, searches and anything you type in the Guide are never sent anywhere, unless you turn on sync, and then only in a locked form that nobody else can read.</p>
 
       <h2>What stays in your browser</h2>
       <ul>
@@ -42,8 +46,21 @@
         <li>To stop, choose Turn off sync on the Yours page. Turning it off on every device deletes the copy and every earlier copy from the server straight away. Your notes stay on each device.</li>
       </ul>
 
+      <h2>If you make an account</h2>
+      <p>An account is optional. Everything on the site works without one; it is only for being known by name to other readers, in groups and messages as they are added.</p>
+      <ul>
+        <li><strong>What is kept:</strong> the name and colour you choose, when the account was made and last used, the public half of each passkey (the private half never leaves your phone or computer), and a list of the devices you are signed in on, named like "Chrome on Android", with when each was last used.</li>
+        <li><strong>What is not:</strong> your notes, highlights, bookmarks, prayer journal, sermon notes, reading or searches. They are not part of an account. No email, phone number, password, location or contacts are asked for.</li>
+        <li><strong>Who sees it:</strong> your name and colour will be shown only to people in the same groups as you. There are no public profiles and no way to search for people.</li>
+        <li><strong>One cookie:</strong> signing in sets a single cookie that keeps you signed in. It is only sent to this site's account service, cannot be read by scripts on the page, and is removed when you sign out. Without an account, no cookie is set.</li>
+        <li><strong>Limits:</strong> to stop misuse, the server counts sign-in tries from each internet address for an hour, keeping only a scrambled form of the address.</li>
+        <li><strong>Download and delete:</strong> on the Yours page you can download everything the account holds, or delete the account. Deleting removes it from the server straight away; the database's own safety copies are gone within 30 days.</li>
+        <li><strong>Unused accounts:</strong> an account not used for 2 years will be deleted. Signed-in devices not used for 180 days are signed out.</li>
+        <li>Accounts are for people aged 13 and over.</li>
+      </ul>
+
       <h2>What the site fetches</h2>
-      <p>The words, notes, maps and pictures all come from this site, as you open them, and are kept by your browser so they open again with no connection. The site loads no fonts, scripts or pictures from other companies, and sets no cookies.</p>
+      <p>The words, notes, maps and pictures all come from this site, as you open them, and are kept by your browser so they open again with no connection. The site loads no fonts, scripts or pictures from other companies, and sets no cookies unless you sign in.</p>
       <p>When it opens, the app asks the site which country you are in, worked out from your internet address, only to know whether the King James Version may be shown there. The answer is kept in your browser and is not recorded.</p>
 
       <h2>Things the site asks other places for</h2>
@@ -60,11 +77,11 @@
       <p>The verse of the day box that other websites can show is a page from this site in a frame: it sets no cookies and stores nothing. The browser add-on looks for Bible references only inside your own browser. When you point at one, it sends just that reference, such as "John 3:16", to this site to fetch the words, and keeps its on and off switches in your browser. Nothing about you or the page you are reading is sent or kept.</p>
 
       <h2>Anyone using it</h2>
-      <p>There are no ads, accounts or chat, and nothing is collected from anyone, so the site can be used by people of any age.</p>
+      <p>There are no ads, and nothing is collected from anyone who has not made an account, so the site can be used by people of any age. Making an account is for people aged 13 and over.</p>
 
       <h2>Questions</h2>
       <p>Open an issue on <a href="https://github.com/GhostKrampus/Gecko-Bible/issues" rel="noopener">GitHub</a>. Issues are public, so leave private details out.</p>
-      <p class="quiet">Last changed December 11, 2026, to describe sync between devices.</p>
+      <p class="quiet">Last changed December 12, 2026, to describe the optional accounts.</p>
     </article>
   {:else}
     <article>
