@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../i18n/i18n.dart';
 import '../tour/tour_target.dart';
 
 /// The bar along the foot with the four places of the app.
@@ -12,11 +13,11 @@ class GalleryNav extends StatelessWidget {
 
   /// Each place: its gold icon in assets/brand/nav/ and its name. The open
   /// place shows the icon's glowing version.
-  static const tabs = [
-    ('today', 'Today'),
-    ('read', 'Read'),
-    ('study', 'Explore'),
-    ('yours', 'Yours'),
+  static final tabs = [
+    ('today', msg('Today')),
+    ('read', msg('Read')),
+    ('study', msg('Explore')),
+    ('yours', msg('Yours')),
   ];
 
   @override
@@ -53,7 +54,7 @@ class GalleryNav extends StatelessWidget {
                           child: _Place(
                             icon: icon,
                             lit: i == index,
-                            label: label,
+                            label: t(label),
                             colour: i == index
                                 ? scheme.primary
                                 : scheme.onSurfaceVariant,

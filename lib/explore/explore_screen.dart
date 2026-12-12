@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
+import '../i18n/i18n.dart';
 import '../library/library_screen.dart';
 import '../search_screen.dart';
 import '../settings.dart';
@@ -24,14 +25,14 @@ class ExploreRoom {
 }
 
 /// The rooms, as the website has them.
-const exploreRooms = [
+final exploreRooms = [
   ExploreRoom(
     'books',
-    'Every book',
-    'All of them, by tradition and age, and the story books',
+    msg('Every book'),
+    msg('All of them, by tradition and age, and the story books'),
     36,
   ),
-  ExploreRoom('study', 'Study', 'Guides, words and topics', 63, [
+  ExploreRoom('study', msg('Study'), msg('Guides, words and topics'), 63, [
     'guides',
     'side',
     'retold',
@@ -44,20 +45,21 @@ const exploreRooms = [
     'connections',
     'sermons',
   ]),
-  ExploreRoom('learn', 'Learn', 'Plans, paths, languages', 46, [
+  ExploreRoom('learn', msg('Learn'), msg('Plans, paths, languages'), 46, [
     'plans',
     'paths',
     'memory',
     'learn',
     'language',
   ]),
-  ExploreRoom('see', 'Maps and time', 'Places, timeline, charts', 59, [
-    'maps',
-    'timeline',
-    'charts',
-    'web',
-  ]),
-  ExploreRoom('pray', 'Pray', 'Daily prayer, seasons, comfort', 84, [
+  ExploreRoom(
+    'see',
+    msg('Maps and time'),
+    msg('Places, timeline, charts'),
+    59,
+    ['maps', 'timeline', 'charts', 'web'],
+  ),
+  ExploreRoom('pray', msg('Pray'), msg('Daily prayer, seasons, comfort'), 84, [
     'prayer',
     'journal',
     'calendar',
@@ -119,7 +121,7 @@ class ExploreScreen extends StatelessWidget {
       );
     }
     return GalleryScaffold(
-      title: room.title,
+      title: t(room.title),
       plain: true,
       body: StudyHome(
         repository: repository,
@@ -142,7 +144,7 @@ class ExploreScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const TabHeader(title: 'Explore'),
+          TabHeader(title: t('Explore')),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
             child: TourTarget(
@@ -175,7 +177,7 @@ class ExploreScreen extends StatelessWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Search the Bible, people, places and words',
+                            t('Search the Bible, people, places and words'),
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -196,8 +198,8 @@ class ExploreScreen extends StatelessWidget {
                 for (final room in exploreRooms)
                   ArtBand(
                     art: heroArt(room.art),
-                    title: room.title,
-                    under: room.under,
+                    title: t(room.title),
+                    under: t(room.under),
                     onTap: () => _open(context, (page) => _room(page, room)),
                   ),
               ],

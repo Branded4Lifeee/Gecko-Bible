@@ -7,6 +7,7 @@ import '../connect/web_screen.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../guide/guide_screen.dart';
+import '../i18n/i18n.dart';
 import '../library/timeline_screen.dart';
 import '../memory/memory_screen.dart';
 import '../plans_screen.dart';
@@ -74,22 +75,22 @@ class StudyHome extends StatelessWidget {
     final bands = <(String, String, String, int, WidgetBuilder)>[
       (
         'side',
-        'Side by side',
-        'One story as different books tell it',
+        t('Side by side'),
+        t('One story as different books tell it'),
         63,
         (_) => ParallelsScreen(repository: repository),
       ),
       (
         'retold',
-        'Told again',
-        'Stories told twice, or retold by Josephus',
+        t('Told again'),
+        t('Stories told twice, or retold by Josephus'),
         91,
         (_) => RetoldScreen(repository: repository),
       ),
       (
         'paths',
-        'Study paths',
-        'Guided studies, a step at a time',
+        t('Study paths'),
+        t('Guided studies, a step at a time'),
         92,
         (_) => PathsScreen(
           repository: repository,
@@ -99,8 +100,8 @@ class StudyHome extends StatelessWidget {
       ),
       (
         'plans',
-        'Reading plans',
-        'A little each day, with a daily reminder',
+        t('Reading plans'),
+        t('A little each day, with a daily reminder'),
         92,
         (_) => PlansScreen(
           repository: repository,
@@ -110,15 +111,15 @@ class StudyHome extends StatelessWidget {
       ),
       (
         'memory',
-        'Learn by heart',
-        'Keep verses in your memory',
+        t('Learn by heart'),
+        t('Keep verses in your memory'),
         46,
         (_) => MemoryScreen(repository: repository, userData: userData),
       ),
       (
         'connections',
-        'Connections',
-        'Follow how one verse leads to another',
+        t('Connections'),
+        t('Follow how one verse leads to another'),
         58,
         (page) => ConnectScreen(
           repository: repository,
@@ -128,8 +129,8 @@ class StudyHome extends StatelessWidget {
       ),
       (
         'web',
-        'Every connection',
-        'All the links between verses, at once',
+        t('Every connection'),
+        t('All the links between verses, at once'),
         38,
         (page) => WebScreen(
           repository: repository,
@@ -138,120 +139,120 @@ class StudyHome extends StatelessWidget {
       ),
       (
         'kinds',
-        'Browse by kind',
-        'Parables, miracles, prayers and promises',
+        t('Browse by kind'),
+        t('Parables, miracles, prayers and promises'),
         75,
         (_) => KindsScreen(repository: repository),
       ),
       (
         'calendar',
-        'Feasts and seasons',
-        'Church and Jewish feasts, with readings',
+        t('Feasts and seasons'),
+        t('Church and Jewish feasts, with readings'),
         69,
         (_) => CalendarScreen(repository: repository),
       ),
       (
         'guides',
-        'Book guides',
-        'Who wrote each book, and what to look for',
+        t('Book guides'),
+        t('Who wrote each book, and what to look for'),
         31,
         (page) => BookGuidesScreen(repository: repository),
       ),
       (
         'quotes',
-        'The Old Testament in the New',
-        'Where the New Testament uses the old words',
+        t('The Old Testament in the New'),
+        t('Where the New Testament uses the old words'),
         57,
         (page) => QuotesScreen(repository: repository),
       ),
       (
         'charts',
-        'Charts and family trees',
-        'Kings, journeys, feasts and who came from whom',
+        t('Charts and family trees'),
+        t('Kings, journeys, feasts and who came from whom'),
         63,
         (page) => ChartsScreen(repository: repository),
       ),
       (
         'variants',
-        'Where the copies differ',
-        'What the oldest manuscripts leave out',
+        t('Where the copies differ'),
+        t('What the oldest manuscripts leave out'),
         15,
         (page) => VariantsScreen(repository: repository),
       ),
       (
         'learn',
-        'Learn Hebrew and Greek',
-        'The letters, then the words you will meet most',
+        t('Learn Hebrew and Greek'),
+        t('The letters, then the words you will meet most'),
         46,
         (_) => LearnScreen(repository: repository, settings: settings),
       ),
       (
         'dictionary',
-        'Dictionary',
-        'People, places and words',
+        t('Dictionary'),
+        t('People, places and words'),
         61,
         (_) => DictionaryScreen(study: repository.study),
       ),
       (
         'topics',
-        'Topics',
-        'Every verse on a subject',
+        t('Topics'),
+        t('Every verse on a subject'),
         36,
         (_) => TopicsScreen(repository: repository),
       ),
       (
         'themes',
-        'Themes and people',
-        'Study Bible articles to read',
+        t('Themes and people'),
+        t('Study Bible articles to read'),
         44,
         (_) => ArticlesScreen(repository: repository),
       ),
       (
         'sermons',
-        'Sermon notes',
-        'Notes for a sermon or study, with verses opened out',
+        t('Sermon notes'),
+        t('Notes for a sermon or study, with verses opened out'),
         68,
         (_) => SermonsScreen(repository: repository, settings: settings),
       ),
       (
         'prayer',
-        'Daily prayer',
-        'Psalms, readings and the prayer book',
+        t('Daily prayer'),
+        t('Psalms, readings and the prayer book'),
         84,
         (_) => DailyPrayerScreen(repository: repository, settings: settings),
       ),
       (
         'journal',
-        'Prayer journal',
-        'What you pray for, with verses and answered days',
+        t('Prayer journal'),
+        t('What you pray for, with verses and answered days'),
         69,
         (_) => PrayerJournalScreen(repository: repository, settings: settings),
       ),
       (
         'language',
-        'Aramaic',
-        'The words Jesus spoke, and to hear them',
+        t('Aramaic'),
+        t('The words Jesus spoke, and to hear them'),
         78,
         (_) => AramaicScreen(repository: repository),
       ),
       (
         'maps',
-        'Maps',
-        'Where it happened',
+        t('Maps'),
+        t('Where it happened'),
         59,
         (_) => MapsScreen(repository: repository),
       ),
       (
         'timeline',
-        'Timeline',
-        'When the books were written',
+        t('Timeline'),
+        t('When the books were written'),
         6,
         (_) => TimelineScreen(repository: repository, userData: userData),
       ),
       (
         'feelings',
-        'How are you?',
-        'Verses for what you are going through',
+        t('How are you?'),
+        t('Verses for what you are going through'),
         64,
         (page) => GuideScreen(
           repository: repository,
@@ -273,7 +274,7 @@ class StudyHome extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (header) const TabHeader(title: 'Study'),
+          if (header) TabHeader(title: t('Study')),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

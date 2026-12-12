@@ -39,6 +39,7 @@ flutter:
     - assets/topics.db.gz
     - assets/greek_apocrypha.db.gz
     - assets/tyndale.db.gz
+    - assets/i18n/
     - assets/prayerbook.db.gz
     - assets/peshitta.db.gz
     - assets/meaning.bin
