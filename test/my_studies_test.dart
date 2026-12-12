@@ -64,8 +64,8 @@ void main() {
     test('keep, change and drop, newest first', () async {
       SharedPreferences.setMockInitialValues({});
       final settings = Settings(await SharedPreferences.getInstance());
-      putStudy(settings, MyStudy(id: 'a', title: 'One', at: 1));
-      putStudy(settings, MyStudy(id: 'b', title: 'Two', at: 2));
+      putStudy(settings, MyStudy(id: 'a', title: 'One', at: 1), touch: false);
+      putStudy(settings, MyStudy(id: 'b', title: 'Two', at: 2), touch: false);
       expect(studiesOf(settings).first.id, 'b');
       putStudy(settings, studiesOf(settings).last.copyWith(title: 'One!'));
       expect(studiesOf(settings).first.title, 'One!');
