@@ -196,7 +196,9 @@ export function readBackup(text: string): BackupData {
     if (isStr(id) && isStr(text) && isInt(at)) prayers.push({ id, text, date: isStr(date) ? date : '', answered: isStr(answered) ? answered : '', note: isStr(note) ? note : '', at });
   }
 
-  const studies: MyStudy[] = [];
+  // Left undefined when the copy has no studies list at all: it was written by
+  // a version that does not know studies, which must not count as deleting them.
+  const studies: MyStudy[] | undefined = Array.isArray(d.studies) ? [] : undefined;
   for (const e of Array.isArray(d.studies) ? d.studies : []) {
     if (!e || typeof e !== 'object') continue;
     const { id, title, intro, steps: parts, share, from, step, at } = e as Record<string, unknown>;
@@ -204,7 +206,7 @@ export function readBackup(text: string): BackupData {
     const good = parts.filter(
       (x): x is MyStudy['steps'][number] => Array.isArray(x) && x.length === 6 && x.slice(0, 5).every(isInt) && isStr(x[5]),
     );
-    studies.push({ id, title, intro: isStr(intro) ? intro : '', steps: good, share: isStr(share) ? share : '', from: isStr(from) ? from : '', step: isInt(step) ? step : 0, at });
+    studies!.push({ id, title, intro: isStr(intro) ? intro : '', steps: good, share: isStr(share) ? share : '', from: isStr(from) ? from : '', step: isInt(step) ? step : 0, at });
   }
 
   return { marks, read, lists, memory, steps, plans, ownPlans, following, activePlan, vocab, sermons, prayers, studies };
@@ -229,7 +231,8 @@ export function writeBackup(b: BackupData): string {
   if (b.vocab) data.vocab = b.vocab;
   if (b.sermons?.length) data.sermons = b.sermons;
   if (b.prayers?.length) data.prayers = b.prayers;
-  if (b.studies?.length) data.studies = b.studies;
+  // Always written, even empty, so a copy without it is known to come from a version without studies.
+  data.studies = b.studies ?? [];
   return JSON.stringify(data);
 }
 
