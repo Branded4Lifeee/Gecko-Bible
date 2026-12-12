@@ -10,6 +10,7 @@ import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/home_widgets/daily_verses.dart';
 import 'package:gecko_bible/home_widgets/home_widgets.dart';
 import 'package:gecko_bible/home_widgets/widget_look.dart';
+import 'package:gecko_bible/search_screen.dart';
 import 'package:gecko_bible/settings.dart';
 import 'package:gecko_bible/theme.dart';
 import 'package:gecko_bible/ui/backdrop.dart';
@@ -233,6 +234,17 @@ void main() {
     expect(read(null), isNull);
   });
 
+  test('shortcuts and shared words are believed', () {
+    WidgetTarget? read(Object? from) => WidgetTarget.read(from, repository);
+    expect(read({'open': 'search'})!.open, WidgetOpen.search);
+    expect(read({'open': 'today'})!.open, WidgetOpen.today);
+    final shared = read({'open': 'shared', 'text': 'Read Rom 8:28 tonight'})!;
+    expect(shared.open, WidgetOpen.shared);
+    expect(shared.text, 'Read Rom 8:28 tonight');
+    expect(read({'open': 'shared', 'text': '  '}), isNull);
+    expect(read({'open': 'shared'}), isNull);
+  });
+
   group('in the app', () {
     late List<Map<String, dynamic>> sent;
     Object? launch;
@@ -307,6 +319,33 @@ void main() {
       native(tester);
       await open(tester);
       expect(find.widgetWithText(TextButton, 'John 3'), findsOneWidget);
+    });
+
+    testWidgets('shared words open the verse they name', (tester) async {
+      launch = null;
+      native(tester);
+      await open(tester);
+      await tapped(tester, {
+        'open': 'shared',
+        'text': 'Our verse tonight is John 3:16, see you there',
+      });
+      expect(find.widgetWithText(TextButton, 'John 3'), findsOneWidget);
+    });
+
+    testWidgets('shared words with no verse are searched for', (tester) async {
+      launch = null;
+      native(tester);
+      await open(tester);
+      await tapped(tester, {'open': 'shared', 'text': 'living water'});
+      expect(find.byType(SearchScreen), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'living water'), findsOneWidget);
+    });
+
+    testWidgets('the Search shortcut opens search', (tester) async {
+      launch = {'open': 'search'};
+      native(tester);
+      await open(tester);
+      expect(find.byType(SearchScreen), findsOneWidget);
     });
 
     testWidgets('a verse to learn is handed over and its tap opens practice', (

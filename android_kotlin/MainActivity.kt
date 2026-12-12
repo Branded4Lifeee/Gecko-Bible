@@ -18,7 +18,8 @@ import kotlin.concurrent.thread
  * Adds four things: handing a downloaded update to Android's installer, which
  * asks the reader to confirm (Android refuses it unless it is signed with the
  * same key as this app); passing words and taps between the app and its home
- * screen widgets (Widgets.kt); sharing, files and the daily reminder
+ * screen widgets (Widgets.kt), its long-press shortcuts, the quick settings
+ * tile (VerseTile.kt) and words shared from other apps; sharing, files and the daily reminder
  * (DeviceChannel.kt); and playing recordings and radio
  * (Playback.kt).
  */
@@ -32,7 +33,10 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // A tap on a widget counts once, not again when Android rebuilds the app.
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY
-        if (savedInstanceState != null || fromHistory != 0) intent.removeExtra(Widgets.EXTRA_OPEN)
+        if (savedInstanceState != null || fromHistory != 0) {
+            intent.removeExtra(Widgets.EXTRA_OPEN)
+            if (intent.action == Intent.ACTION_SEND) intent.action = null
+        }
         super.onCreate(savedInstanceState)
     }
 
@@ -46,8 +50,19 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    /** Where a widget asked to go, read only once. */
+    /**
+     * Where a widget, a shortcut or the quick tile asked to go, or the words
+     * another app shared, read only once.
+     */
     private fun takeTarget(intent: Intent): Map<String, Any>? {
+        if (intent.action == Intent.ACTION_SEND) {
+            val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+            intent.action = null
+            intent.removeExtra(Intent.EXTRA_TEXT)
+            if (text.isNullOrBlank()) return null
+            // Long pastes are cut: a reference is near the start.
+            return mapOf("open" to "shared", "text" to text.take(4000))
+        }
         val open = intent.getStringExtra(Widgets.EXTRA_OPEN) ?: return null
         intent.removeExtra(Widgets.EXTRA_OPEN)
         return mapOf(

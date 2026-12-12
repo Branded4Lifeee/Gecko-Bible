@@ -10,22 +10,32 @@ import '../settings.dart';
 import 'daily_verses.dart';
 import 'widget_look.dart';
 
-/// What a tap on a home screen widget asks the app to show.
-enum WidgetOpen { passage, resume, today, memory }
+/// What a tap on a home screen widget, a long-press shortcut or the quick
+/// settings tile asks the app to show, or words shared from another app.
+enum WidgetOpen { passage, resume, today, memory, search, shared }
 
 class WidgetTarget {
-  const WidgetTarget(this.open, [this.passage]);
+  const WidgetTarget(this.open, [this.passage, this.text]);
 
   final WidgetOpen open;
 
   /// Set when [open] is [WidgetOpen.passage].
   final Passage? passage;
 
+  /// The shared words, when [open] is [WidgetOpen.shared].
+  final String? text;
+
   /// Reads what Android passes on, or null if it makes no sense.
   static WidgetTarget? read(Object? from, BibleRepository repository) {
     if (from is! Map) return null;
     final open = WidgetOpen.values.asNameMap()[from['open']];
     if (open == null) return null;
+    if (open == WidgetOpen.shared) {
+      final text = from['text'];
+      return text is String && text.trim().isNotEmpty
+          ? WidgetTarget(open, null, text)
+          : null;
+    }
     if (open != WidgetOpen.passage) return WidgetTarget(open);
     final id = from['book'];
     final chapter = from['chapter'];
