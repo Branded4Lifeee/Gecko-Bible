@@ -26,6 +26,7 @@ import 'stories/stories_screen.dart';
 import 'stories/story_data.dart';
 import 'memory/memory_screen.dart';
 import 'study/study_home.dart';
+import 'sync/sync_service.dart';
 import 'today/today_screen.dart';
 import 'tour/tour_overlay.dart';
 import 'tour/tour_steps.dart';
@@ -55,6 +56,7 @@ class Shell extends StatefulWidget {
     this.pictureStore,
     this.radioDirectory,
     this.webPage,
+    this.sync,
     this.showTour = false,
   });
 
@@ -80,6 +82,9 @@ class Shell extends StatefulWidget {
   /// The phone's web view, unless a test stands in for it.
   final WebPage Function(Uri address)? webPage;
 
+  /// Sync between devices, unless a test stands in for it.
+  final Sync? sync;
+
   /// Whether to walk a newcomer through the app.
   final bool showTour;
 
@@ -98,6 +103,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   var tab = _today;
 
   late final speech = widget.speech ?? PhoneSpeech();
+
+  /// Sync between devices; it does nothing until it is turned on.
+  late final sync =
+      widget.sync ?? Sync(userData: widget.userData, settings: widget.settings);
 
   /// Reading aloud carries on wherever the reader goes in the app.
   late final player = ReadingPlayer(
@@ -223,6 +232,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       _takeFromWidgets();
       _keepReminder();
       _lookForUpdate();
+      sync.start();
     });
   }
 
@@ -249,6 +259,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     klove.dispose();
     radio?.dispose();
     player.dispose();
+    if (widget.sync == null) sync.dispose();
     super.dispose();
   }
 
@@ -258,6 +269,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       _lookAround();
       _lookForUpdate();
       _takeFromWidgets();
+      sync.resumed();
     } else if (state != AppLifecycleState.detached) {
       // The place in the reader changes quietly, so hand it over on leaving.
       _syncWidgets();
@@ -486,6 +498,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               homeWidgets: widget.homeWidgets,
               onTour: () => _enterStep(0),
               updates: widget.updates,
+              sync: sync,
             ),
           ),
         ],

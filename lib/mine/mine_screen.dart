@@ -12,6 +12,8 @@ import '../marks_screen.dart';
 import 'reading_map_screen.dart';
 import '../plans_screen.dart';
 import '../study/mark_bar.dart';
+import '../sync/sync_screen.dart';
+import '../sync/sync_service.dart';
 import '../settings.dart';
 import '../tour/tour_target.dart';
 import '../ui/gallery.dart';
@@ -31,6 +33,7 @@ class MineScreen extends StatelessWidget {
     this.homeWidgets,
     this.onTour,
     this.updates,
+    this.sync,
   });
 
   final BibleRepository repository;
@@ -51,6 +54,9 @@ class MineScreen extends StatelessWidget {
   final VoidCallback? onTour;
 
   final Updates? updates;
+
+  /// Sync between devices; null where it is not offered.
+  final Sync? sync;
 
   Future<void> _open(BuildContext context, WidgetBuilder page) async {
     final picked = await Navigator.of(
@@ -161,6 +167,19 @@ class MineScreen extends StatelessWidget {
                       ),
                     ),
                   _backUp(context),
+                  if (sync case final sync?)
+                    GalleryRow(
+                      leading: const Icon(Icons.sync),
+                      title: 'Sync between devices',
+                      under: sync.on
+                          ? 'On: this phone, your other devices and the website'
+                          : 'Your notes on every device, locked, no account',
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => SyncScreen(sync: sync),
+                        ),
+                      ),
+                    ),
                   if (onTour case final tour?)
                     GalleryRow(
                       leading: const Icon(Icons.school_outlined),

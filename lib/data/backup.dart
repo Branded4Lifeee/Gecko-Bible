@@ -25,7 +25,45 @@ String makeBackup(UserData userData, Settings settings) {
   if (settings.sermons.isNotEmpty) {
     data['sermons'] = [for (final s in sermonsOf(settings)) s.toJson()];
   }
+  if (prayersOf(settings) case final prayers when prayers.isNotEmpty) {
+    data['prayers'] = prayers;
+  }
   return jsonEncode(data);
+}
+
+/// The prayer journal kept in [settings] (the website's shape).
+List<Map<String, Object?>> prayersOf(Settings settings) {
+  if (settings.prayers.isEmpty) return const [];
+  try {
+    return [
+      if (jsonDecode(settings.prayers) case final List<Object?> all)
+        for (final each in all)
+          if (each case {'id': String _, 'text': String _, 'at': int _})
+            each.cast<String, Object?>(),
+    ];
+  } on FormatException {
+    return const [];
+  }
+}
+
+/// Adds prayers from a backup: new ones are added, and the same prayer keeps
+/// the one changed last.
+void mergePrayers(Settings settings, Object? theirs) {
+  if (theirs is! List || theirs.isEmpty) return;
+  final mine = {for (final p in prayersOf(settings)) p['id'] as String: p};
+  for (final each in theirs) {
+    if (each case {
+      'id': final String id,
+      'text': String _,
+      'at': final int at,
+    }) {
+      final have = mine[id];
+      if (have == null || at > (have['at'] as int)) {
+        mine[id] = each.cast<String, Object?>();
+      }
+    }
+  }
+  settings.prayers = jsonEncode(mine.values.toList());
 }
 
 /// How much a backup brought back.
@@ -106,5 +144,6 @@ Restored restoreBackup(String text, UserData userData, Settings settings) {
     ).merged(Flashcards.parse(vocab)).save();
   }
   mergeSermons(settings, data['sermons']);
+  mergePrayers(settings, data['prayers']);
   return (marks: restored.marks, plans: plans.length, lists: restored.lists);
 }
