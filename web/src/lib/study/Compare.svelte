@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Side by side and Told again (lib/compare/): one story in two books at
   // once, stacked on a phone and side by side when wide.
   import { load, chapter as loadChapter, type Book, type Verse } from '../data';
@@ -84,18 +85,18 @@
         {/each}
       </div>
     {:else}
-      <p class="quiet">Opening…</p>
+      <p class="quiet">{tr('Opening…')}</p>
     {/if}
   </div>
 {/snippet}
 
 <div class="pg" class:wide={!!story}>
   {#if story}
-    <button class="back" onclick={() => onopen(null)}>‹ {mode === 'compare' ? 'Side by side' : 'Told again'}</button>
+    <button class="back" onclick={() => onopen(null)}>‹ {mode === 'compare' ? tr('Side by side') : tr('Told again')}</button>
     <h1>{story.title}</h1>
     {#if story.under}<p class="intro">{story.under}</p>{/if}
     {#if story.tellings.length > 2}
-      <div class="chips" role="group" aria-label="Second account">
+      <div class="chips" role="group" aria-label={tr('Second account')}>
         {#each story.tellings.slice(1) as [label], i}
           <button aria-pressed={second === i + 1} onclick={() => (second = i + 1)}>{label}</button>
         {/each}
@@ -106,8 +107,8 @@
       {@render pane(panes[1])}
     </div>
   {:else if mode === 'compare'}
-    <h1>Side by side</h1>
-    <p class="intro">One story, more than one telling. Touch an account to put it beside the first.</p>
+    <h1>{tr('Side by side')}</h1>
+    <p class="intro">{tr('One story, more than one telling. Touch an account to put it beside the first.')}</p>
     {#each parallelGroups as [group, stories]}
       <h2>{group}</h2>
       {#each stories as [i, title, refs]}
@@ -115,8 +116,8 @@
       {/each}
     {/each}
   {:else}
-    <h1>Told again</h1>
-    <p class="intro">Stories told more than once: in the Bible, in books left out of it, and by Josephus.</p>
+    <h1>{tr('Told again')}</h1>
+    <p class="intro">{tr('Stories told more than once: in the Bible, in books left out of it, and by Josephus.')}</p>
     {#each all()?.retoldGroups ?? [] as group}
       <h2>{group}</h2>
       {#each all()?.retold ?? [] as r, i}

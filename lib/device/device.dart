@@ -43,6 +43,18 @@ class Device {
   Future<void> openNotificationSettings() =>
       channel.invokeMethod<void>('notificationSettings');
 
+  /// Whether the phone has a screen lock that can guard the notes.
+  Future<bool> canLock() async =>
+      await channel.invokeMethod<bool>('canLock') ?? false;
+
+  /// Asks for the phone's fingerprint, face or screen lock. True once given.
+  Future<bool> unlock(String title, String subtitle) async =>
+      await channel.invokeMethod<bool>('unlock', {
+        'title': title,
+        'subtitle': subtitle,
+      }) ??
+      false;
+
   /// A reminder every day, [minutes] after midnight; null turns it off.
   Future<void> setReminder(int? minutes) =>
       channel.invokeMethod<void>('reminder', {'minutes': minutes});

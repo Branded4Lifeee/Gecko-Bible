@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   // Study paths, as lib/study/paths_screen.dart: every path, one path and its
   // steps, and one step with its readings, note, things to look into and a
   // question to write about. Answers are kept with the reader's notes.
@@ -140,12 +141,12 @@
 
 <div class="paths">
   {#if failed}
-    <p class="quiet">The study paths could not be loaded. Check the connection and try again.</p>
+    <p class="quiet">{tr('The study paths could not be loaded. Check the connection and try again.')}</p>
   {:else if path && step != null && path.steps[step]}
     {@const s = path.steps[step]}
     {@const last = step + 1 === path.steps.length}
     <button class="back" onclick={() => onopen(path.id, null)}>‹ {path.title}</button>
-    <p class="count">Step {step + 1} of {path.steps.length}</p>
+    <p class="count">{tr('Step {n} of {all}', { n: step + 1, all: path.steps.length })}</p>
     {#key `${path.id}|${step}`}
       <article class="step">
         <h1>{s.title}</h1>
@@ -153,40 +154,40 @@
         {#each readings as r}
           <div class="reading">
             <h2>{r.reading}</h2>
-            {#if r.place}<button class="link" onclick={() => r.place && go(r.place)}>Open in the reader</button>{/if}
+            {#if r.place}<button class="link" onclick={() => r.place && go(r.place)}>{tr('Open in the reader')}</button>{/if}
           </div>
           {@render verses(r.verses)}
           {#each r.art as a (a.n)}<ArtBlock art={a} />{/each}
         {/each}
         {#if s.looks.length}
-          <h3>Look closer</h3>
+          <h3>{tr('Look closer')}</h3>
           <div class="chips">
             {#each s.looks as l}<button onclick={() => openLook(l)}><span aria-hidden="true">{ICONS[l[0]]}</span>{lookLabel(l)}</button>{/each}
           </div>
         {/if}
         {#if s.question}
-          <h3>To think about</h3>
+          <h3>{tr('To think about')}</h3>
           <p class="question">{s.question}</p>
           <label class="answer">
-            <span class="sr">Your answer</span>
-            <textarea rows="3" placeholder="Write if you like" bind:value={answer} oninput={() => write(path, step!)}></textarea>
-            <small>Saved on this device with your notes.</small>
+            <span class="sr">{tr('Your answer')}</span>
+            <textarea rows="3" placeholder={tr('Write if you like')} bind:value={answer} oninput={() => write(path, step!)}></textarea>
+            <small>{tr('Saved on this device with your notes.')}</small>
           </label>
         {/if}
-        <button class="primary" onclick={() => done(path, step!)}>✓ {last ? 'Done, finish' : 'Done, next step'}</button>
+        <button class="primary" onclick={() => done(path, step!)}>✓ {last ? tr('Done, finish') : tr('Done, next step')}</button>
       </article>
     {/key}
   {:else if path}
     {@const saved = stepsOf(path)}
     {@const p = progress(saved, path)}
     {@const all = path.steps.length}
-    <button class="back" onclick={() => onopen(null)}>‹ Study paths</button>
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Study paths')}</button>
     <h1>{path.title}</h1>
     {#if path.opening}<p class="note">{path.opening}</p>{/if}
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax={all} aria-valuenow={p.done}><span style="width: {(p.done / all) * 100}%"></span></div>
-    <p class="small">{p.done} of {all} done</p>
+    <p class="small">{tr('{n} of {all} done', { n: p.done, all })}</p>
     <button class="primary" onclick={() => openStep(path, p.next === all ? 0 : p.next)}>
-      {p.done === 0 ? 'Start' : p.next === all ? 'Go through it again' : 'Continue'}
+      {p.done === 0 ? tr('Start') : p.next === all ? tr('Go through it again') : tr('Continue')}
     </button>
     <ol class="steps">
       {#each path.steps as st, i}
@@ -199,20 +200,20 @@
       {/each}
     </ol>
   {:else}
-    <h1>Study paths</h1>
-    <p class="note">Short readings in order, each with something to think about. Go at your own pace.</p>
+    <h1>{tr('Study paths')}</h1>
+    <p class="note">{tr('Short readings in order, each with something to think about. Go at your own pace.')}</p>
     {#if yourBooks.length}
-      <h2>Your books</h2>
+      <h2>{tr('Your books')}</h2>
       {@render list(yourBooks)}
     {/if}
     {#each groups as g}
       <h2>{g}</h2>
       {@render list(paths.filter((p) => p.group === g))}
     {/each}
-    <h2>Any book</h2>
+    <h2>{tr('Any book')}</h2>
     <button class="row" onclick={() => (choosing = true)}>
-      <strong>Study a book chapter by chapter</strong>
-      <span>Choose a book and where to start</span>
+      <strong>{tr('Study a book chapter by chapter')}</strong>
+      <span>{tr('Choose a book and where to start')}</span>
     </button>
   {/if}
 </div>
@@ -223,19 +224,19 @@
     {@const all = p.steps.length}
     <button class="row" onclick={() => onopen(p.id, null)}>
       <strong>{p.title}</strong>
-      <span class:on={pr.done > 0}>{pr.done === 0 ? `${all} steps` : pr.done === all ? 'Finished' : `${pr.done} of ${all} done`}</span>
+      <span class:on={pr.done > 0}>{pr.done === 0 ? tr('{n} steps', { n: all }) : pr.done === all ? tr('Finished') : tr('{n} of {all} done', { n: pr.done, all })}</span>
     </button>
   {/each}
 {/snippet}
 
-<Sheet bind:open={choosing} label="Choose a book">
-  <h2 class="sheet-title">Choose a book</h2>
+<Sheet bind:open={choosing} label={tr('Choose a book')}>
+  <h2 class="sheet-title">{tr('Choose a book')}</h2>
   <div class="books">
     {#each books as b (b.id)}<button onclick={() => chooseBook(b)}>{b.name}</button>{/each}
   </div>
 </Sheet>
 
-<Sheet bind:open={sheet} label={look ? lookLabel(look) : 'Look closer'}>
+<Sheet bind:open={sheet} label={look ? lookLabel(look) : tr('Look closer')}>
   {#if look}
     <h2 class="sheet-title">{lookLabel(look)}</h2>
     {#if look[0] === 'word'}
@@ -251,17 +252,17 @@
         {@const lp = lookPlace}
         <p>{lp.summary}</p>
         {#if lp.lat != null && lp.lon != null}
-          <a class="link" href={at(`maps/${lp.id}`)}>See it on the map</a>
+          <a class="link" href={at(`maps/${lp.id}`)}>{tr('See it on the map')}</a>
         {/if}
-        {#if lp.first}<button class="link" onclick={() => { sheet = false; lp.first && go(lp.first); }}>Where it is first named</button>{/if}
+        {#if lp.first}<button class="link" onclick={() => { sheet = false; lp.first && go(lp.first); }}>{tr('Where it is first named')}</button>{/if}
       {:else}
         <p class="quiet">…</p>
       {/if}
     {:else}
       {#each lookVerses as lv}
         {#if look[0] === 'compare'}<h3>{lv.title}</h3>{/if}
-        {#if lv.verses.length}{@render verses(lv.verses)}{:else}<p class="quiet">This passage is not in the reader.</p>{/if}
-        {#if lv.place}<button class="link" onclick={() => { sheet = false; lv.place && go(lv.place); }}>Open in the reader</button>{/if}
+        {#if lv.verses.length}{@render verses(lv.verses)}{:else}<p class="quiet">{tr('This passage is not in the reader.')}</p>{/if}
+        {#if lv.place}<button class="link" onclick={() => { sheet = false; lv.place && go(lv.place); }}>{tr('Open in the reader')}</button>{/if}
       {/each}
     {/if}
   {/if}

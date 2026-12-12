@@ -27,6 +27,7 @@ import 'book_picker.dart';
 import 'display_sheet.dart';
 import 'omitted_note.dart';
 import 'verse_tile.dart';
+import '../i18n/i18n.dart';
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
@@ -101,6 +102,7 @@ class ReaderScreenState extends State<ReaderScreen> {
   void dispose() {
     _dwell?.cancel();
     inView.dispose();
+    _rulerAt.dispose();
     super.dispose();
   }
 
@@ -254,6 +256,18 @@ class ReaderScreenState extends State<ReaderScreen> {
   /// Number of the verse whose study panel is unfolded.
   int? unfolded;
 
+  /// The verses lit for the word chosen in the panel of [unfolded], with the
+  /// chapter and verse they were found for.
+  ((int, int, int?), Set<int>)? _lit;
+
+  void _light(Set<int> verses) => setState(
+    () => _lit = ((passage.book, passage.chapter, unfolded), verses),
+  );
+
+  /// Where the reading ruler is, from the top of the page; null until the
+  /// page is touched.
+  final _rulerAt = ValueNotifier<double?>(null);
+
   /// The verse being looked at: the unfolded one, or else the first.
   Passage get focus => Passage(
     passage.book,
@@ -345,13 +359,13 @@ class ReaderScreenState extends State<ReaderScreen> {
           TourTarget(
             id: 'listen',
             child: IconButton(
-              tooltip: 'Listen',
+              tooltip: t('Listen'),
               icon: const Icon(Icons.headphones_outlined),
               onPressed: _sounds,
             ),
           ),
           IconButton(
-            tooltip: 'Search',
+            tooltip: t('Search'),
             icon: const Icon(Icons.search),
             onPressed: () => _openFrom(
               SearchScreen(
@@ -363,7 +377,7 @@ class ReaderScreenState extends State<ReaderScreen> {
           TourTarget(
             id: 'display',
             child: IconButton(
-              tooltip: 'Display settings',
+              tooltip: t('Display settings'),
               icon: const Icon(Icons.text_fields),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -421,14 +435,15 @@ class ReaderScreenState extends State<ReaderScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Tap a verse',
+                t('Tap a verse'),
                 style: theme.textTheme.titleMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               Text(
-                'Its words, notes, links and commentary open here, beside '
-                'the chapter.',
+                t(
+                  'Its words, notes, links and commentary open here, beside the chapter.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               ),
@@ -463,6 +478,7 @@ class ReaderScreenState extends State<ReaderScreen> {
             passage: Passage(passage.book, passage.chapter, number),
             userData: widget.userData,
             onGo: follow,
+            onLight: _light,
           ),
         ),
       ],
@@ -560,23 +576,23 @@ class ReaderScreenState extends State<ReaderScreen> {
             children: [
               row(
                 Icons.play_arrow_rounded,
-                'Hear this chapter',
+                t('Hear this chapter'),
                 unfolded == null
-                    ? 'Read aloud, lit up as it goes'
-                    : 'From verse $unfolded',
+                    ? t('Read aloud, lit up as it goes')
+                    : fill(t('From verse {n}'), {'n': unfolded!}),
                 () => _listen(here: unfolded != null),
               ),
               row(
                 Icons.record_voice_over_outlined,
-                'Who reads',
-                'Voices of people, computer voices or the phone',
+                t('Who reads'),
+                t('Voices of people, computer voices or the phone'),
                 () => showVoiceSheet(context, widget.player),
               ),
               if (radio != null)
                 row(
                   Icons.radio,
-                  'Christian radio',
-                  'Stations to have on while you read',
+                  t('Christian radio'),
+                  t('Stations to have on while you read'),
                   radio,
                 ),
             ],
@@ -615,8 +631,14 @@ class ReaderScreenState extends State<ReaderScreen> {
       final after = verses.lastIndexWhere((verse) => verse.number < number);
       if (after >= 0) skipped.putIfAbsent(after, () => []).add(number);
     }
+    // The word chosen in the open panel, lit where else this chapter uses it.
+    final lit =
+        _lit != null && _lit!.$1 == (passage.book, passage.chapter, unfolded)
+        ? _lit!.$2
+        : const <int>{};
+    final ruler = settings.readingRuler;
     // A new key per chapter starts each one at the top and fades it in.
-    return TweenAnimationBuilder<double>(
+    final page = TweenAnimationBuilder<double>(
       key: ValueKey('${passage.book}.${passage.chapter}'),
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 420),
@@ -660,6 +682,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                             key: verseKeys[index],
                             verse: verse,
                             textSize: settings.textSize,
+                            lit: lit.contains(verse.number),
                             showOriginal: settings.showOriginal && !_focus,
                             highlighted: _reading
                                 ? index == widget.player.current
@@ -696,6 +719,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                                     ),
                                     userData: widget.userData,
                                     onGo: follow,
+                                    onLight: _light,
                                   )
                                 : null,
                           ),
@@ -723,6 +747,31 @@ class ReaderScreenState extends State<ReaderScreen> {
         ),
       ),
     );
+    if (!ruler) return page;
+    final band = settings.textSize * 1.55 * settings.lineSpacing + 10;
+    final shade = Theme.of(context).colorScheme.surface.withValues(alpha: 0.72);
+    return Listener(
+      onPointerDown: (event) => _rulerAt.value = event.localPosition.dy,
+      onPointerMove: (event) => _rulerAt.value = event.localPosition.dy,
+      child: Stack(
+        children: [
+          page,
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ValueListenableBuilder<double?>(
+                valueListenable: _rulerAt,
+                builder: (context, at, _) => at == null
+                    ? const SizedBox.shrink()
+                    : CustomPaint(
+                        key: const ValueKey('reading-ruler'),
+                        painter: _RulerPainter(at, band, shade),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _wayBack() {
@@ -735,11 +784,14 @@ class ReaderScreenState extends State<ReaderScreen> {
         child: InputChip(
           avatar: const Icon(Icons.arrow_back, size: 16),
           label: Text(
-            'Back to ${widget.repository.book(place.book).name} '
-            '${place.chapter}$verse',
+            fill(t('Back to {place}'), {
+              'place':
+                  '${widget.repository.book(place.book).name} '
+                  '${place.chapter}$verse',
+            }),
           ),
           onPressed: back,
-          deleteButtonTooltipMessage: 'Stay here',
+          deleteButtonTooltipMessage: t('Stay here'),
           onDeleted: () => setState(_trail.clear),
         ),
       ),
@@ -774,8 +826,11 @@ class ReaderScreenState extends State<ReaderScreen> {
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     icon: const Icon(Icons.map_outlined, size: 18),
                     label: Text(
-                      '${places.length} '
-                      '${places.length == 1 ? 'place' : 'places'} on the map',
+                      places.length == 1
+                          ? t('1 place on the map')
+                          : fill(t('{n} places on the map'), {
+                              'n': places.length,
+                            }),
                     ),
                     onPressed: () => _showMap(true),
                   ),
@@ -801,21 +856,21 @@ class ReaderScreenState extends State<ReaderScreen> {
 
   Widget _menu() {
     final screens = <String, VoidCallback>{
-      'Notes and highlights': () => _openFrom(
+      t('Notes and highlights'): () => _openFrom(
         MarksScreen(
           repository: widget.repository,
           userData: widget.userData,
           settings: widget.settings,
         ),
       ),
-      'Compare': () => _openFrom(
+      t('Compare'): () => _openFrom(
         CompareScreen(
           repository: widget.repository,
           first: focus,
           second: widget.repository.reference('1 Enoch 1')!,
         ),
       ),
-      'Add chapter to a list': () => showAddToList(
+      t('Add chapter to a list'): () => showAddToList(
         context,
         widget.userData,
         ListItem(passage.book, passage.chapter),
@@ -823,7 +878,7 @@ class ReaderScreenState extends State<ReaderScreen> {
       ),
     };
     return PopupMenuButton<String>(
-      tooltip: 'More',
+      tooltip: t('More'),
       onSelected: (title) => screens[title]!(),
       itemBuilder: (_) => [
         for (final title in screens.keys)
@@ -848,12 +903,12 @@ class ReaderScreenState extends State<ReaderScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          button(-1, Icons.arrow_back, 'Previous chapter'),
+          button(-1, Icons.arrow_back, t('Previous chapter')),
           Flexible(
             child: TextButton.icon(
               icon: Icon(read ? Icons.check_circle : Icons.circle_outlined),
               label: Text(
-                read ? 'Read' : 'Mark as read',
+                read ? t('chapter|Read') : t('Mark as read'),
                 overflow: TextOverflow.ellipsis,
               ),
               onPressed: () => read
@@ -861,9 +916,31 @@ class ReaderScreenState extends State<ReaderScreen> {
                   : _markRead(),
             ),
           ),
-          button(1, Icons.arrow_forward, 'Next chapter'),
+          button(1, Icons.arrow_forward, t('Next chapter')),
         ],
       ),
     );
   }
+}
+
+/// Dims the page above and below a band [band] high centred on [at].
+class _RulerPainter extends CustomPainter {
+  const _RulerPainter(this.at, this.band, this.shade);
+
+  final double at;
+  final double band;
+  final Color shade;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final top = (at - band / 2).clamp(0.0, size.height);
+    final bottom = (at + band / 2).clamp(0.0, size.height);
+    final paint = Paint()..color = shade;
+    canvas.drawRect(Rect.fromLTRB(0, 0, size.width, top), paint);
+    canvas.drawRect(Rect.fromLTRB(0, bottom, size.width, size.height), paint);
+  }
+
+  @override
+  bool shouldRepaint(_RulerPainter old) =>
+      old.at != at || old.band != band || old.shade != shade;
 }

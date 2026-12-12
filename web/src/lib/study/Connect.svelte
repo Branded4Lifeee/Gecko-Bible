@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Connections (lib/connect/connect_screen.dart): a verse with its strongest
   // cross-references around it. Choosing one moves there, leaving a trail.
   import { untrack } from 'svelte';
@@ -35,15 +36,15 @@
 </script>
 
 <div class="pg">
-  <h1>Connections</h1>
+  <h1>{tr('Connections')}</h1>
   {#if trail.length > 1}
-    <button class="back" onclick={() => (trail = trail.slice(0, -1))}>↶ Back to {label(trail[trail.length - 2])}</button>
+    <button class="back" onclick={() => (trail = trail.slice(0, -1))}>↶ {tr('Back to {place}', { place: label(trail[trail.length - 2]) })}</button>
   {/if}
   {#key `${here.book}.${here.chapter}.${here.verse}`}
     {#if ready && !links.length}
-      <p class="quiet">No cross-references for this verse yet. Open a verse in the Old or New Testament, then come back.</p>
+      <p class="quiet">{tr('No cross-references for this verse yet. Open a verse in the Old or New Testament, then come back.')}</p>
     {:else}
-      <div class="map" aria-label="Verses linked to {label(here)}">
+      <div class="map" aria-label={tr('Verses linked to {place}', { place: label(here) })}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {#each spots as s, i}
             <path d={thread(s.x, s.y)} pathLength="1" style="--i: {i}; --strength: {1 - i / (spots.length + 2)}" />
@@ -60,7 +61,7 @@
     <p class="where">{label(here)}</p>
     <p class="verse">{text}</p>
   {/key}
-  <div class="chips"><button class="on" onclick={() => go(here)}>Read in context</button></div>
+  <div class="chips"><button class="on" onclick={() => go(here)}>{tr('Read in context')}</button></div>
 </div>
 
 <style>

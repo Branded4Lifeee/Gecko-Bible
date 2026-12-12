@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Maps, as lib/study/maps_screen.dart, atlas_screen.dart and bible_map.dart:
   // Atlas in motion, every place that can be shown, and one place on the map.
   import { onDestroy } from 'svelte';
@@ -65,12 +66,12 @@
 
 <div class="maps">
   {#if failed}
-    <p class="quiet">The map could not be loaded. Check the connection and try again.</p>
+    <p class="quiet">{tr('The map could not be loaded. Check the connection and try again.')}</p>
   {:else if opened === 'atlas'}
-    <button class="back" onclick={() => onopen(null)}>‹ Maps</button>
-    <h1>Atlas in motion</h1>
-    <p class="lead">Watch the Bible spread across the land. Each place appears at the verse that first names it.</p>
-    <svg class="map" viewBox="0 0 {W} {H}" role="img" aria-label="Map of the Bible lands with {count} places shown">
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Maps')}</button>
+    <h1>{tr('Atlas in motion')}</h1>
+    <p class="lead">{tr('Watch the Bible spread across the land. Each place appears at the verse that first names it.')}</p>
+    <svg class="map" viewBox="0 0 {W} {H}" role="img" aria-label={tr('Map of the Bible lands with {n} places shown', { n: count })}>
       {@render land('The Bible lands', 0.06)}
       {#each debuts.slice(0, count) as p, i (p.id)}
         {@const [x, y] = project(p.lat, p.lon)}
@@ -83,20 +84,20 @@
       {/if}
     </svg>
     <div class="player">
-      <button class="play" onclick={play} aria-label={timer ? 'Pause' : 'Play'} disabled={!debuts.length}>{timer ? '❚❚' : '▶'}</button>
-      <input type="range" min="0" max={debuts.length} bind:value={count} oninput={stop} aria-label="Places shown" />
+      <button class="play" onclick={play} aria-label={timer ? tr('Pause') : tr('Play')} disabled={!debuts.length}>{timer ? '❚❚' : '▶'}</button>
+      <input type="range" min="0" max={debuts.length} bind:value={count} oninput={stop} aria-label={tr('Places shown')} />
     </div>
-    <p class="status" aria-live="polite">{count === 0 ? 'Press play or drag the slider.' : `${count} of ${debuts.length} places`}</p>
+    <p class="status" aria-live="polite">{count === 0 ? tr('Press play or drag the slider.') : tr('{n} of {all} places', { n: count, all: debuts.length })}</p>
     {#if latest}
       <button class="card" onclick={() => (stop(), onopen(String(latest.id)))}>
         <strong>{latest.name}</strong>
-        <span>First named in {where(latest.first)}</span>
+        <span>{tr('First named in {place}', { place: where(latest.first) })}</span>
       </button>
     {/if}
   {:else if place}
     {@const [x, y] = project(place.lat, place.lon)}
     {@const vb = viewAround(place.lat, place.lon)}
-    <button class="back" onclick={() => history.back()}>‹ Back</button>
+    <button class="back" onclick={() => history.back()}>‹ {tr('Back')}</button>
     <h1>{place.name}</h1>
     <svg class="map square" viewBox={vb.join(' ')} role="img" aria-label="{place.name} on the map">
       {@render land(place.name, vb[2] / 300)}
@@ -112,27 +113,27 @@
       <text class="label" x={x + vb[2] / 40} y={y + vb[2] / 80} style="font-size: {vb[2] / 20}px">{place.name}</text>
     </svg>
     {#if place.summary}<p class="lead">{place.summary}</p>{/if}
-    <p class="quiet">Named in {place.uses === 1 ? '1 verse' : `${place.uses} verses`}.</p>
-    {#if place.first}{@const f = place.first}<button class="primary" onclick={() => go(f)}>Read where it is first named, {where(f)}</button>{/if}
+    <p class="quiet">{place.uses === 1 ? tr('Named in 1 verse') : tr('Named in {n} verses', { n: place.uses })}.</p>
+    {#if place.first}{@const f = place.first}<button class="primary" onclick={() => go(f)}>{tr('Read where it is first named, {place}', { place: where(f) })}</button>{/if}
   {:else}
-    <h1>Maps</h1>
+    <h1>{tr('Maps')}</h1>
     <button class="atlas" onclick={() => onopen('atlas')}>
       <svg viewBox="0 0 {W} {H}" aria-hidden="true">{@render land('', 0.08)}</svg>
-      <span><strong>Atlas in motion</strong><small>The Bible spreading across the land</small></span>
+      <span><strong>{tr('Atlas in motion')}</strong><small>{tr('The Bible spreading across the land')}</small></span>
     </button>
-    <input class="find" type="search" placeholder="Find a place" bind:value={typed} aria-label="Find a place" />
+    <input class="find" type="search" placeholder={tr('Find a place')} bind:value={typed} aria-label={tr('Find a place')} />
     <p class="quiet">
-      {shown.length === 0 && list.length ? 'No place by that name.' : typed.trim() ? `${shown.length} found` : `${list.length} places, the most often named first.`}
+      {shown.length === 0 && list.length ? tr('No place by that name.') : typed.trim() ? tr('{n} found', { n: shown.length }) : tr('{n} places, the most often named first.', { n: list.length })}
     </p>
     <div class="rows">
       {#each shown.slice(0, limit) as p (p.id)}
         <button class="row" onclick={() => onopen(String(p.id))}>
           <strong>{p.name}</strong>
-          <span>{p.uses === 1 ? 'Named in 1 verse' : `Named in ${p.uses} verses`}</span>
+          <span>{p.uses === 1 ? tr('Named in 1 verse') : tr('Named in {n} verses', { n: p.uses })}</span>
         </button>
       {/each}
     </div>
-    {#if shown.length > limit}<button class="more" onclick={() => (limit += 200)}>Show more</button>{/if}
+    {#if shown.length > limit}<button class="more" onclick={() => (limit += 200)}>{tr('Show more')}</button>{/if}
   {/if}
 </div>
 

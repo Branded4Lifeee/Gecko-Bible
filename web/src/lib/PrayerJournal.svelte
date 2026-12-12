@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   // A prayer journal: what you asked, when, the verses you prayed with (typed
   // as references, opened out below), and the day it was answered.
   import { untrack } from 'svelte';
@@ -51,7 +52,7 @@
     await write(mine.map((p) => (p.id === id ? { ...p, ...patch, at: Date.now() } : p)));
   }
   async function remove(id: string) {
-    if (!confirm('Delete this prayer?')) return;
+    if (!confirm(tr('Delete this prayer?'))) return;
     await write(((await getValue<Prayer[]>(KEY)) ?? []).filter((p) => p.id !== id));
   }
   const shown = $derived(all.filter((p) => (tab === 'answered') === !!p.answered));
@@ -61,45 +62,45 @@
 </script>
 
 <div class="pg">
-  <h1>Prayer journal</h1>
-  <p class="intro">Write down what you are praying for. Type a verse, such as Philippians 4:6, and it opens out under the prayer. When a prayer is answered, mark the day. Everything stays on this device and goes into your backup.</p>
+  <h1>{tr('Prayer journal')}</h1>
+  <p class="intro">{tr('Write down what you are praying for. Type a verse, such as Philippians 4:6, and it opens out under the prayer. When a prayer is answered, mark the day. Everything stays on this device and goes into your backup.')}</p>
   <form onsubmit={add}>
-    <label class="lab" for="pj">A prayer</label>
-    <textarea id="pj" bind:value={text} rows="3" placeholder="Lord, I ask…"></textarea>
-    <button class="go" disabled={!text.trim()}>Add to the journal</button>
+    <label class="lab" for="pj">{tr('A prayer')}</label>
+    <textarea id="pj" bind:value={text} rows="3" placeholder={tr('Lord, I ask…')}></textarea>
+    <button class="go" disabled={!text.trim()}>{tr('Add to the journal')}</button>
   </form>
-  <div class="chips" role="group" aria-label="Show">
-    <button aria-pressed={tab === 'waiting'} onclick={() => (tab = 'waiting')}>Waiting ({all.filter((p) => !p.answered).length})</button>
-    <button aria-pressed={tab === 'answered'} onclick={() => (tab = 'answered')}>Answered ({all.filter((p) => p.answered).length})</button>
+  <div class="chips" role="group" aria-label={tr('Show')}>
+    <button aria-pressed={tab === 'waiting'} onclick={() => (tab = 'waiting')}>{tr('Waiting ({n})', { n: all.filter((p) => !p.answered).length })}</button>
+    <button aria-pressed={tab === 'answered'} onclick={() => (tab = 'answered')}>{tr('Answered ({n})', { n: all.filter((p) => p.answered).length })}</button>
   </div>
   {#each shown as p (p.id)}
     <article>
-      <p class="when">{p.date}{p.answered ? ` · answered ${p.answered}` : ''}</p>
+      <p class="when">{p.date}{p.answered ? ` · ${tr('answered {date}', { date: p.answered })}` : ''}</p>
       <p class="said">{p.text}</p>
       {#if p.note}<p class="note">{p.note}</p>{/if}
       {#each verses[p.id] ?? [] as v}
-        <blockquote><strong>{v.label}</strong> {v.text} <button class="link" onclick={() => go(place(v.f))}>Open</button></blockquote>
+        <blockquote><strong>{v.label}</strong> {v.text} <button class="link" onclick={() => go(place(v.f))}>{tr('Open')}</button></blockquote>
       {/each}
       {#if noting === p.id}
-        <label class="lab" for="n{p.id}">How it was answered</label>
+        <label class="lab" for="n{p.id}">{tr('How it was answered')}</label>
         <textarea id="n{p.id}" bind:value={noteText} rows="2"></textarea>
         <div class="chips">
-          <button class="on" onclick={() => { void change(p.id, { answered: today(), note: noteText.trim() }); noting = null; }}>Mark answered</button>
-          <button onclick={() => (noting = null)}>Cancel</button>
+          <button class="on" onclick={() => { void change(p.id, { answered: today(), note: noteText.trim() }); noting = null; }}>{tr('Mark answered')}</button>
+          <button onclick={() => (noting = null)}>{tr('Cancel')}</button>
         </div>
       {:else}
         <div class="chips">
           {#if p.answered}
-            <button onclick={() => change(p.id, { answered: '' })}>Back to waiting</button>
+            <button onclick={() => change(p.id, { answered: '' })}>{tr('Back to waiting')}</button>
           {:else}
-            <button onclick={() => { noting = p.id; noteText = p.note; }}>Answered</button>
+            <button onclick={() => { noting = p.id; noteText = p.note; }}>{tr('Answered')}</button>
           {/if}
-          <button onclick={() => remove(p.id)}>Delete</button>
+          <button onclick={() => remove(p.id)}>{tr('Delete')}</button>
         </div>
       {/if}
     </article>
   {/each}
-  {#if !shown.length}<p class="quiet">{tab === 'waiting' ? 'Nothing waiting. Add a prayer above.' : 'No answered prayers yet.'}</p>{/if}
+  {#if !shown.length}<p class="quiet">{tab === 'waiting' ? tr('Nothing waiting. Add a prayer above.') : tr('No answered prayers yet.')}</p>{/if}
 </div>
 
 <style>

@@ -20,7 +20,7 @@ class Settings extends ChangeNotifier {
   Settings(this._store);
 
   static const minTextSize = 14.0;
-  static const maxTextSize = 34.0;
+  static const maxTextSize = 40.0;
 
   final SharedPreferences _store;
 
@@ -49,6 +49,35 @@ class Settings extends ChangeNotifier {
   /// Whether the reader shows only the words: no original-language line, no
   /// other translation, no engravings, no footnote marks and no map.
   bool get focusReading => _store.getBool('focusReading') ?? false;
+
+  /// How many letters of the Hebrew or Greek course have been met. With
+  /// [value], sets it.
+  int lettersMet(bool hebrew, [int? value]) {
+    final key = hebrew ? 'lettersHebrew' : 'lettersGreek';
+    if (value != null) _store.setInt(key, value);
+    return value ?? _store.getInt(key) ?? 0;
+  }
+
+  /// How far the reader has followed a topic through the Bible.
+  int themeStep(int topic) => _store.getInt('themeStep.$topic') ?? 0;
+
+  void setThemeStep(int topic, int step) =>
+      _store.setInt('themeStep.$topic', step);
+
+  /// Notes, prayers and sermon notes ask for the phone's lock first.
+  bool get lockNotes => _store.getBool('lockNotes') ?? false;
+
+  set lockNotes(bool value) => _save(_store.setBool('lockNotes', value));
+
+  /// More room between letters and words, for easier reading.
+  bool get widerLetters => _store.getBool('widerLetters') ?? false;
+
+  set widerLetters(bool value) => _save(_store.setBool('widerLetters', value));
+
+  /// A band across the line being read, dimming the lines around it.
+  bool get readingRuler => _store.getBool('readingRuler') ?? false;
+
+  set readingRuler(bool value) => _save(_store.setBool('readingRuler', value));
 
   set focusReading(bool value) => _save(_store.setBool('focusReading', value));
 

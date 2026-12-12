@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { t as tr, lang, locale } from './i18n/index.svelte';
   // A look back over a year: what was read, written and learned, from what is kept on this device.
   import type { Book } from './data';
   import { chaptersRead, allMarks, getValue, memories, type Sermon, type Prayer } from './user/store';
 
   let { books }: { books: Book[] } = $props();
-  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONTHS = lang.code === 'en' ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : Array.from({ length: 12 }, (_, m) => new Date(2026, m, 1).toLocaleDateString(locale(), { month: 'short' }));
 
   let year = $state(new Date().getFullYear());
   let read: Map<string, number> = $state(new Map());
@@ -51,43 +52,43 @@
     return [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, c]) => `${books.find((b) => b.id === id)?.name ?? ''} (${c})`);
   });
   async function share() {
-    const text = `My ${year} in the Bible: ${chapters.length} chapters read on ${days} days${finished.length ? `, ${finished.length} books finished` : ''}. Branded 4 Life Study Bible.`;
-    if (navigator.share) await navigator.share({ title: `My ${year}`, text }).catch(() => {});
+    const text = `${tr('My {year} in the Bible: {n} chapters read on {days} days', { year, n: chapters.length, days })}${finished.length ? `, ${tr('{n} books finished', { n: finished.length })}` : ''}. Branded 4 Life Study Bible.`;
+    if (navigator.share) await navigator.share({ title: tr('My {year}', { year }), text }).catch(() => {});
     else await navigator.clipboard?.writeText(text);
   }
 </script>
 
 <div class="pg">
-  <h1>Your {year}</h1>
+  <h1>{tr('Your {year}', { year })}</h1>
   {#if years.length > 1}
-    <div class="chips" role="group" aria-label="Year">
+    <div class="chips" role="group" aria-label={tr('Year')}>
       {#each years as y}<button aria-pressed={y === year} onclick={() => (year = y)}>{y}</button>{/each}
     </div>
   {/if}
   {#if !ready}
-    <p class="quiet">Looking back…</p>
+    <p class="quiet">{tr('Looking back…')}</p>
   {:else if !chapters.length}
-    <p class="intro">Nothing marked as read in {year} yet. Mark a chapter as read at the end of it and this page fills in.</p>
+    <p class="intro">{tr('Nothing marked as read in {year} yet. Mark a chapter as read at the end of it and this page fills in.', { year })}</p>
   {:else}
-    <div class="big"><strong>{chapters.length}</strong><span>chapters read, on {days} {days === 1 ? 'day' : 'days'}</span></div>
-    <div class="bars" role="img" aria-label="Chapters read each month: {MONTHS.map((m, i) => `${m} ${perMonth[i]}`).join(', ')}">
+    <div class="big"><strong>{chapters.length}</strong><span>{days === 1 ? tr('chapters read, on 1 day') : tr('chapters read, on {n} days', { n: days })}</span></div>
+    <div class="bars" role="img" aria-label={`${tr('Chapters read each month')}: ${MONTHS.map((m, i) => `${m} ${perMonth[i]}`).join(', ')}`}>
       {#each perMonth as n, i}
         <div class="col"><span class="bar" style="height: {Math.max(2, (n / top) * 100)}%"></span><small>{MONTHS[i][0]}</small></div>
       {/each}
     </div>
-    <p class="quiet">Your busiest month was {MONTHS[bestMonth]}, with {perMonth[bestMonth]} chapters.</p>
-    {#if topBooks.length}<p class="text">You spent the most time in {topBooks.join(', ')}.</p>{/if}
-    {#if finished.length}<p class="text"><strong>Books finished this year:</strong> {finished.map((b) => b.name).join(', ')}.</p>{/if}
+    <p class="quiet">{tr('Your busiest month was {month}, with {n} chapters.', { month: MONTHS[bestMonth], n: perMonth[bestMonth] })}</p>
+    {#if topBooks.length}<p class="text">{tr('You spent the most time in {books}.', { books: topBooks.join(', ') })}</p>{/if}
+    {#if finished.length}<p class="text"><strong>{tr('Books finished this year:')}</strong> {finished.map((b) => b.name).join(', ')}.</p>{/if}
     <ul class="facts">
-      {#if notes}<li>{notes} verse {notes === 1 ? 'note' : 'notes'} written</li>{/if}
-      {#if lights}<li>{lights} {lights === 1 ? 'verse' : 'verses'} highlighted</li>{/if}
-      {#if preached}<li>{preached} sets of sermon notes</li>{/if}
-      {#if answered}<li>{answered} answered {answered === 1 ? 'prayer' : 'prayers'}</li>{/if}
-      {#if learning}<li>{learning} {learning === 1 ? 'verse' : 'verses'} being learned by heart</li>{/if}
+      {#if notes}<li>{notes === 1 ? tr('1 verse note written') : tr('{n} verse notes written', { n: notes })}</li>{/if}
+      {#if lights}<li>{lights === 1 ? tr('1 verse highlighted') : tr('{n} verses highlighted', { n: lights })}</li>{/if}
+      {#if preached}<li>{tr('{n} sets of sermon notes', { n: preached })}</li>{/if}
+      {#if answered}<li>{answered === 1 ? tr('1 answered prayer') : tr('{n} answered prayers', { n: answered })}</li>{/if}
+      {#if learning}<li>{learning === 1 ? tr('1 verse being learned by heart') : tr('{n} verses being learned by heart', { n: learning })}</li>{/if}
     </ul>
-    <button class="go" onclick={share}>Share my year</button>
+    <button class="go" onclick={share}>{tr('Share my year')}</button>
   {/if}
-  <p class="credit">Counted from the chapters you marked as read on this device. A chapter read twice counts once, on the day it was last marked.</p>
+  <p class="credit">{tr('Counted from the chapters you marked as read on this device. A chapter read twice counts once, on the day it was last marked.')}</p>
 </div>
 
 <style>

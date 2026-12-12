@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   // Learn by heart, as lib/memory/memory_screen.dart: the verses being learned,
   // and practice one at a time: read it, fill the gaps, then say it from memory.
   import { verseText, type Book } from './data';
@@ -134,93 +135,93 @@
 
 <div class="memory">
   {#if queue}
-    <button class="back" onclick={() => (queue = null)}>‹ Learn by heart</button>
+    <button class="back" onclick={() => (queue = null)}>‹ {tr('Learn by heart')}</button>
     {#if finished}
       <div class="end">
-        <h1>Done for now</h1>
-        <p>You knew {known} of {queue.length}.</p>
-        <button class="primary" onclick={() => (queue = null)}>Back</button>
+        <h1>{tr('Done for now')}</h1>
+        <p>{tr('You knew {n} of {all}.', { n: known, all: queue.length })}</p>
+        <button class="primary" onclick={() => (queue = null)}>{tr('Back')}</button>
       </div>
     {:else}
-      {#if queue.length > 1}<p class="count">{index + 1} of {queue.length}</p>{/if}
+      {#if queue.length > 1}<p class="count">{tr('{n} of {all}', { n: index + 1, all: queue.length })}</p>{/if}
       {#key index}
         <div class="practice">
           <h1 class="ref">{refOf(queue[index])}</h1>
           {#if stage === 'read'}
             <p class="verse">{text}</p>
-            <p>Read it aloud a couple of times.</p>
-            <button class="primary" onclick={() => (stage = gaps.length ? 'gaps' : 'recall')}>Test me</button>
-            {#if words.length}<button class="secondary" onclick={startOrder}>Put the words in order</button>{/if}
+            <p>{tr('Read it aloud a couple of times.')}</p>
+            <button class="primary" onclick={() => (stage = gaps.length ? 'gaps' : 'recall')}>{tr('Test me')}</button>
+            {#if words.length}<button class="secondary" onclick={startOrder}>{tr('Put the words in order')}</button>{/if}
           {:else if stage === 'order'}
             <p class="verse">{words.slice(0, placed).join(' ')}{#if placed < words.length} <span class="gap now">_____</span>{/if}</p>
-            <p class:wrong={slip} aria-live="polite">{placed === words.length ? 'In order.' : slip ? 'Not that one. Try another.' : 'Tap the word that comes next.'}</p>
+            <p class:wrong={slip} aria-live="polite">{placed === words.length ? tr('In order.') : slip ? tr('Not that one. Try another.') : tr('Tap the word that comes next.')}</p>
             {#if placed < words.length}
               <div class="chips">{#each jumbled as n (n)}<button onclick={() => tap(n)}>{words[n]}</button>{/each}</div>
             {:else}
-              <button class="primary" onclick={() => (stage = gaps.length ? 'gaps' : 'recall')}>Test me</button>
+              <button class="primary" onclick={() => (stage = gaps.length ? 'gaps' : 'recall')}>{tr('Test me')}</button>
             {/if}
           {:else if stage === 'gaps'}
             <p class="verse">
               {#each pieces as [t, n]}{#if n < 0}{t}{:else}<span class="gap" class:now={n === filled} class:filled={n < filled}>{n < filled ? t : '_____'}</span>{/if}{/each}
             </p>
-            <p class:wrong aria-live="polite">{filled === gaps.length ? 'All filled.' : wrong ? 'Not that one. Try another.' : 'Tap the word that comes next.'}</p>
+            <p class:wrong aria-live="polite">{filled === gaps.length ? tr('All filled.') : wrong ? tr('Not that one. Try another.') : tr('Tap the word that comes next.')}</p>
             {#if filled < gaps.length}
               <div class="chips">
                 {#each offered as n (n)}{#if n >= filled}<button onclick={() => choose(gaps[n].word)}>{gaps[n].word}</button>{/if}{/each}
               </div>
             {:else}
-              <button class="primary" onclick={() => (stage = 'recall')}>Say it from memory</button>
+              <button class="primary" onclick={() => (stage = 'recall')}>{tr('Say it from memory')}</button>
             {/if}
           {:else}
             {#if checked}
               <p class="verse">{text}</p>
-              <button class="primary" onclick={() => grade(true)}>Got it</button>
-              <button class="secondary" onclick={() => grade(false)}>Not yet</button>
+              <button class="primary" onclick={() => grade(true)}>{tr('Got it')}</button>
+              <button class="secondary" onclick={() => grade(false)}>{tr('Not yet')}</button>
             {:else}
-              <p>Say the verse aloud, then check.</p>
+              <p>{tr('Say the verse aloud, then check.')}</p>
               {#if letters}<p class="verse initials">{initials(text)}</p>{/if}
-              <button class="primary" onclick={() => (checked = true)}>Check</button>
-              <button class="link" onclick={() => (letters = !letters)}>{letters ? 'Hide first letters' : 'Show first letters'}</button>
+              <button class="primary" onclick={() => (checked = true)}>{tr('Check')}</button>
+              <button class="link" onclick={() => (letters = !letters)}>{letters ? tr('Hide first letters') : tr('Show first letters')}</button>
             {/if}
           {/if}
         </div>
       {/key}
     {/if}
   {:else}
-    <h1>Learn by heart</h1>
+    <h1>{tr('Learn by heart')}</h1>
     {#if ready && !all.length}
-      <p>Tap a verse while reading and choose Learn by heart, or start with one of these.</p>
+      <p>{tr('Tap a verse while reading and choose Learn by heart, or start with one of these.')}</p>
       <div class="chips">
         {#each STARTER_VERSES as ref}<button onclick={() => startWith(ref)}>+ {ref}</button>{/each}
       </div>
     {:else if ready}
       <div class="panel">
-        <strong>{due.length === 0 ? 'Nothing is due today' : due.length === 1 ? '1 verse to practice' : `${due.length} verses to practice`}</strong>
-        <p>A verse comes round less often the better you know it.</p>
+        <strong>{due.length === 0 ? tr('Nothing is due today') : due.length === 1 ? tr('1 verse to practice') : tr('{n} verses to practice', { n: due.length })}</strong>
+        <p>{tr('A verse comes round less often the better you know it.')}</p>
         {#if due.length}
-          <button class="primary" onclick={() => practise(due)}>Practice</button>
+          <button class="primary" onclick={() => practise(due)}>{tr('Practice')}</button>
         {:else}
-          <button class="secondary" onclick={() => practise(all)}>Practice anyway</button>
+          <button class="secondary" onclick={() => practise(all)}>{tr('Practice anyway')}</button>
         {/if}
       </div>
-      <h2>Your verses</h2>
+      <h2>{tr('Your verses')}</h2>
       {#each all as m (key(m))}
         {@const days = m.due - today}
         <div class="row">
           <button class="main" onclick={() => practise([m])}>
             <strong>{refOf(m)}</strong>
-            <span>{days <= 0 ? 'Due now' : days === 1 ? 'Tomorrow' : `In ${days} days`} · {texts.get(key(m))}</span>
+            <span>{days <= 0 ? tr('Due now') : days === 1 ? tr('Tomorrow') : tr('In {n} days', { n: days })} · {texts.get(key(m))}</span>
           </button>
-          <button class="more" aria-label="More for {refOf(m)}" aria-expanded={menu === key(m)} onclick={() => (menu = menu === key(m) ? null : key(m))}>⋯</button>
+          <button class="more" aria-label={tr('More for {place}', { place: refOf(m) })} aria-expanded={menu === key(m)} onclick={() => (menu = menu === key(m) ? null : key(m))}>⋯</button>
           {#if menu === key(m)}
             <div class="menu">
-              <button onclick={() => go({ book: m.book, chapter: m.chapter, verse: m.verse })}>Open in the reader</button>
-              <button onclick={() => { menu = null; void saving(forget(m.book, m.chapter, m.verse)); }}>Stop learning</button>
+              <button onclick={() => go({ book: m.book, chapter: m.chapter, verse: m.verse })}>{tr('Open in the reader')}</button>
+              <button onclick={() => { menu = null; void saving(forget(m.book, m.chapter, m.verse)); }}>{tr('Stop learning')}</button>
             </div>
           {/if}
         </div>
       {/each}
-      <p class="quiet">To add one, tap a verse while reading and choose Learn by heart.</p>
+      <p class="quiet">{tr('To add one, tap a verse while reading and choose Learn by heart.')}</p>
     {/if}
   {/if}
 </div>

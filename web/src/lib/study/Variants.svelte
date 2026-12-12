@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Where the copies differ (lib/study/variants_screen.dart).
   import { load, type Book } from '../data';
   import type { Place } from '../settings.svelte';
@@ -18,20 +19,20 @@
 </script>
 
 <div class="pg">
-  <h1>Where the copies differ</h1>
+  <h1>{tr('Where the copies differ')}</h1>
   <p class="intro">{intro}</p>
   {#each variants as v, i (v.title)}
     <article style="--i: {i}">
       <h2>{v.title}</h2>
       <p class="quiet">{v.show}</p>
-      <h3>The oldest copies</h3>
+      <h3>{tr('The oldest copies')}</h3>
       <p class="text">{v.early}</p>
-      <h3>Later copies</h3>
+      <h3>{tr('Later copies')}</h3>
       <p class="text">{v.later}</p>
-      <h3>Here</h3>
+      <h3>{tr('Here')}</h3>
       <p class="text">{v.inApp}</p>
       {#if v.note}<p class="quiet">{v.note}</p>{/if}
-      <button class="link" onclick={() => read(v)}>Read {v.show}</button>
+      <button class="link" onclick={() => read(v)}>{tr('Read {place}', { place: v.show })}</button>
     </article>
   {/each}
 </div>

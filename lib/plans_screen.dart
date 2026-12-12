@@ -528,8 +528,7 @@ class _PlanScreenState extends State<_PlanScreen> {
             plan.chapters ?? [for (final day in schedule) ...day],
           ),
         ),
-        if (plan.isOwn)
-          'Share with a group': () => _shareGroup(context),
+        if (plan.isOwn) 'Share with a group': () => _shareGroup(context),
         if (plan.isOwn)
           'Delete plan': () async {
             final sure = await showDialog<bool>(

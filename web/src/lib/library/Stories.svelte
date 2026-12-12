@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Story books (lib/stories/stories_screen.dart): unfoldingWord Open Bible
   // Stories, a picture and its words at a time, read aloud if asked.
   import { onDestroy } from 'svelte';
@@ -72,9 +73,9 @@
   {#if story}
     {@const frames = story.frames.length}
     {@const sb = bookOf(storyIndex)}
-    <button class="back" onclick={() => (stop(), onopen(sb ? String(sb.number) : null))}>‹ {sb?.title ?? 'Story books'}</button>
+    <button class="back" onclick={() => (stop(), onopen(sb ? String(sb.number) : null))}>‹ {sb?.title ?? tr('Story books')}</button>
     <h1>{story.title}</h1>
-    <div class="stage" role="group" aria-label="Page {page + 1}" ontouchstart={(e) => (startX = e.touches[0].clientX)} ontouchend={(e) => { const dx = e.changedTouches[0].clientX - startX; if (Math.abs(dx) > 50) page = Math.max(0, Math.min(frames, page + (dx < 0 ? 1 : -1))); }}>
+    <div class="stage" role="group" aria-label={tr('Page {n}', { n: page + 1 })} ontouchstart={(e) => (startX = e.touches[0].clientX)} ontouchend={(e) => { const dx = e.changedTouches[0].clientX - startX; if (Math.abs(dx) > 50) page = Math.max(0, Math.min(frames, page + (dx < 0 ? 1 : -1))); }}>
       {#key page}
         {#if page < frames}
           <figure class="frame">
@@ -85,27 +86,27 @@
           {@const p = firstPassage(story.from)}
           {@const next = d()?.stories[storyIndex + 1]}
           <div class="end">
-            <p class="the-end">The end</p>
+            <p class="the-end">{tr('The end')}</p>
             <p>{story.from}</p>
             <div class="chips">
-              {#if p}<button class="on" onclick={() => (stop(), go(p))}>Read it in the Bible</button>{/if}
-              {#if next}<button onclick={() => onopen(`s${storyIndex + 2}`)}>Next: {next.title}</button>{/if}
+              {#if p}<button class="on" onclick={() => (stop(), go(p))}>{tr('Read it in the Bible')}</button>{/if}
+              {#if next}<button onclick={() => onopen(`s${storyIndex + 2}`)}>{tr('Next: {title}', { title: next.title })}</button>{/if}
             </div>
           </div>
         {/if}
       {/key}
     </div>
     <div class="controls">
-      <button class="round" aria-label="Page back" disabled={page === 0} onclick={() => (stop(), (page = Math.max(0, page - 1)))}>‹</button>
+      <button class="round" aria-label={tr('Page back')} disabled={page === 0} onclick={() => (stop(), (page = Math.max(0, page - 1)))}>‹</button>
       <div class="mid">
-        {#if canSpeak}<button class="read" onclick={readToMe}>{reading ? 'Stop' : 'Read to me'}</button>{/if}
-        <span>{page >= frames ? 'The end' : `Page ${page + 1} of ${frames}`}</span>
+        {#if canSpeak}<button class="read" onclick={readToMe}>{reading ? tr('Stop') : tr('Read to me')}</button>{/if}
+        <span>{page >= frames ? tr('The end') : tr('Page {n} of {all}', { n: page + 1, all: frames })}</span>
       </div>
-      <button class="round" aria-label="Next page" disabled={page >= frames} onclick={() => (stop(), (page = Math.min(frames, page + 1)))}>›</button>
+      <button class="round" aria-label={tr('Next page')} disabled={page >= frames} onclick={() => (stop(), (page = Math.min(frames, page + 1)))}>›</button>
     </div>
     <p class="credit">unfoldingWord® Open Bible Stories, openbiblestories.org, CC BY-SA 4.0. Pictures © Sweet Publishing, sweetpublishing.com, CC BY-SA 3.0.</p>
   {:else if book}
-    <button class="back" onclick={() => onopen(null)}>‹ Story books</button>
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Story books')}</button>
     <img class="hero" src={at(`data/stories/book-${book.number}.webp`)} alt="" />
     <h1>{book.title}</h1>
     {#each (d()?.stories ?? []).slice(book.first - 1, book.last) as s, i (s.id)}
@@ -115,8 +116,8 @@
       </button>
     {/each}
   {:else}
-    <h1>Story books</h1>
-    <p class="intro">Fifty stories from the whole Bible, a picture and a few words at a time.</p>
+    <h1>{tr('Story books')}</h1>
+    <p class="intro">{tr('Fifty stories from the whole Bible, a picture and a few words at a time.')}</p>
     <div class="grid">
       {#each d()?.books ?? [] as b, i (b.number)}
         <button class="cover" style="--i: {i}" onclick={() => onopen(String(b.number))}>

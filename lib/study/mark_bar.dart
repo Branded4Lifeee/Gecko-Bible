@@ -6,6 +6,7 @@ import '../data/user_data.dart';
 import '../device/device.dart';
 import '../lists/lists_screen.dart';
 import 'verse_picture.dart';
+import '../i18n/i18n.dart';
 
 /// Highlight colours, translucent so text stays readable in every theme.
 const highlightColors = [
@@ -14,7 +15,12 @@ const highlightColors = [
   Color(0x6642A5F5),
   Color(0x66EC407A),
 ];
-const _colorNames = ['Yellow', 'Green', 'Blue', 'Pink'];
+String _colorHighlight(int index) => switch (index) {
+  0 => t('Yellow highlight'),
+  1 => t('Green highlight'),
+  2 => t('Blue highlight'),
+  _ => t('Pink highlight'),
+};
 
 /// Highlight, bookmark and note controls for one verse.
 class MarkBar extends StatelessWidget {
@@ -71,7 +77,7 @@ class MarkBar extends StatelessWidget {
             row([
               for (var index = 0; index < highlightColors.length; index++)
                 IconButton(
-                  tooltip: '${_colorNames[index]} highlight',
+                  tooltip: _colorHighlight(index),
                   icon: Icon(
                     mark.highlight == index ? Icons.check_circle : Icons.circle,
                     color: highlightColors[index].withAlpha(255),
@@ -79,14 +85,14 @@ class MarkBar extends StatelessWidget {
                   onPressed: () => save(highlight: index),
                 ),
               IconButton(
-                tooltip: mark.bookmarked ? 'Remove bookmark' : 'Bookmark',
+                tooltip: mark.bookmarked ? t('Remove bookmark') : t('Bookmark'),
                 icon: Icon(
                   mark.bookmarked ? Icons.bookmark : Icons.bookmark_border,
                 ),
                 onPressed: () => save(bookmarked: !mark.bookmarked),
               ),
               IconButton(
-                tooltip: 'Note',
+                tooltip: t('Note'),
                 icon: Icon(
                   mark.note.isEmpty ? Icons.note_add_outlined : Icons.note,
                 ),
@@ -107,7 +113,7 @@ class MarkBar extends StatelessWidget {
             ]),
             row([
               IconButton(
-                tooltip: 'Add to a list',
+                tooltip: t('Add to a list'),
                 icon: const Icon(Icons.playlist_add),
                 onPressed: () => showAddToList(
                   context,
@@ -118,8 +124,8 @@ class MarkBar extends StatelessWidget {
               ),
               IconButton(
                 tooltip: userData.isLearning(passage)
-                    ? 'Stop learning this verse'
-                    : 'Learn by heart',
+                    ? t('Stop learning this verse')
+                    : t('Learn by heart'),
                 icon: Icon(
                   userData.isLearning(passage)
                       ? Icons.psychology
@@ -130,7 +136,7 @@ class MarkBar extends StatelessWidget {
                     : userData.learn(passage),
               ),
               IconButton(
-                tooltip: 'Reflect on this verse',
+                tooltip: t('Reflect on this verse'),
                 icon: const Icon(Icons.lightbulb_outline),
                 onPressed: () async {
                   final written = await showDialog<String>(
@@ -144,18 +150,18 @@ class MarkBar extends StatelessWidget {
                 },
               ),
               IconButton(
-                tooltip: 'Copy verse',
+                tooltip: t('Copy verse'),
                 icon: const Icon(Icons.copy),
                 onPressed: () => Clipboard.setData(ClipboardData(text: quote)),
               ),
               if (device != null) ...[
                 IconButton(
-                  tooltip: 'Share verse',
+                  tooltip: t('Share verse'),
                   icon: const Icon(Icons.share),
                   onPressed: () => device.share(quote),
                 ),
                 IconButton(
-                  tooltip: 'Share as a picture',
+                  tooltip: t('Share as a picture'),
                   icon: const Icon(Icons.image_outlined),
                   onPressed: () {
                     final [verse, reference] = quote.split('\n— ');
@@ -191,10 +197,10 @@ class _ReflectDialog extends StatefulWidget {
 }
 
 class _ReflectDialogState extends State<_ReflectDialog> {
-  static const questions = [
-    'What does this say about God?',
-    'What does it say about people?',
-    'What will I do about it?',
+  static List<String> get questions => [
+    t('What does this say about God?'),
+    t('What does it say about people?'),
+    t('What will I do about it?'),
   ];
   final answers = [for (final _ in questions) TextEditingController()];
 
@@ -216,13 +222,15 @@ class _ReflectDialogState extends State<_ReflectDialog> {
         if (answers[index].text.trim().isNotEmpty)
           '$question ${answers[index].text.trim()}',
     ];
-    return lines.isEmpty ? '' : 'Reflection, $date\n${lines.join('\n')}';
+    return lines.isEmpty
+        ? ''
+        : '${fill(t('Reflection, {date}'), {'date': date})}\n${lines.join('\n')}';
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Reflect'),
+      title: Text(t('Reflect')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -244,11 +252,11 @@ class _ReflectDialogState extends State<_ReflectDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(t('Cancel')),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _text),
-          child: const Text('Add to my note'),
+          child: Text(t('Add to my note')),
         ),
       ],
     );
@@ -286,7 +294,7 @@ class _NoteDialogState extends State<_NoteDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Note'),
+      title: Text(t('Note')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -302,7 +310,7 @@ class _NoteDialogState extends State<_NoteDialog> {
             TextField(
               controller: folder,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Folder (optional)'),
+              decoration: InputDecoration(labelText: t('Folder (optional)')),
               onChanged: (_) => setState(() {}),
             ),
             if (widget.folders.isNotEmpty)
@@ -324,11 +332,11 @@ class _NoteDialogState extends State<_NoteDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(t('Cancel')),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop((note.text, folder.text)),
-          child: const Text('Save'),
+          child: Text(t('Save')),
         ),
       ],
     );

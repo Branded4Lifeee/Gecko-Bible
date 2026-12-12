@@ -5,6 +5,7 @@ import '../data/backup_actions.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../device/device.dart';
+import '../device/note_lock.dart';
 import '../home_widgets/home_widgets.dart';
 import '../home_widgets/looks_screen.dart';
 import '../i18n/i18n.dart';
@@ -71,9 +72,10 @@ class MineScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([settings, userData]),
+    listenable: Listenable.merge([settings, userData, NoteLock.open]),
     builder: (context, _) {
       final marks = userData.recent(3);
+      final hide = NoteLock.hides(settings, DeviceScope.of(context));
       return SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 16),
         child: Column(
@@ -218,7 +220,7 @@ class MineScreen extends StatelessWidget {
                   title:
                       '${repository.book(passage.book).name} '
                       '${passage.chapter}:${passage.verse}',
-                  under: mark.note.isEmpty
+                  under: mark.note.isEmpty || hide
                       ? repository.verseText(passage)
                       : mark.note,
                   onTap: () => onGo(passage),
@@ -268,6 +270,7 @@ class MineScreen extends StatelessWidget {
                     ),
                   ),
                 _backUp(context),
+                _lock(context),
                 _language(context),
                 if (sync case final sync?)
                   GalleryRow(
@@ -363,6 +366,31 @@ class MineScreen extends StatelessWidget {
         if (picked == null || picked == chosen) return;
         settings.language = picked;
         await switchMenus(picked);
+      },
+    );
+  }
+
+  /// Lock my notes, where the phone can ask for its own lock.
+  Widget _lock(BuildContext context) {
+    final device = DeviceScope.of(context);
+    if (device == null) return const SizedBox.shrink();
+    return SwitchListTile(
+      secondary: const Icon(Icons.lock_outline),
+      title: Text(t('Lock my notes')),
+      subtitle: Text(t('Ask for your fingerprint or screen lock first')),
+      value: settings.lockNotes,
+      onChanged: (value) async {
+        final messenger = ScaffoldMessenger.of(context);
+        if (!await device.canLock()) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(t('Set a screen lock on your phone first.')),
+            ),
+          );
+          return;
+        }
+        // Turning it on or off both need the owner of the phone.
+        if (await NoteLock.ask(device)) settings.lockNotes = value;
       },
     );
   }
