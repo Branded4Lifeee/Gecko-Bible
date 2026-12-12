@@ -50,7 +50,9 @@
       <ul>
         <li><strong>Recorded voices.</strong> When you choose a recorded voice to read aloud, this site's server fetches that chapter's recording from openbible.com or from the app's release files on GitHub and passes it to you. Those places see this site's server, not you.</li>
         <li><strong>Christian radio.</strong> The list of stations is fetched by this site's server from Radio Browser. When you play a station, your device connects to that station directly, so the station can see your internet address. Radio is not offered in the United Kingdom.</li>
-        <li><strong>Group reading plans.</strong> A plan you share is saved on this site under a random link, with its title and passages. Each device that ticks a day sends the plan and day with a random code made on that device, so the plan can show how many have read. No names or accounts are involved. Anyone who has the link can see the plan.</li>
+        <li><strong>Group reading plans.</strong> A plan you share is saved on this site under a random link, with its title, passages and start date. Each device that ticks a day sends the plan and day with a random code made on that device, so the plan can show how many have read. If you choose to give a first name for a group, it is kept with that plan and shown to anyone with the link beside the days you finished; clear it to take it off. Anyone who has the link can see the plan.</li>
+        <li><strong>Reading with a friend.</strong> Your highlights in the chapter you are on, the name you give and where you are reading pass through this site's server to the others in your room, locked on your device with a key made from the room code. The code stays in the link after the # sign, which browsers never send to a server, so the server cannot read what passes through. Nothing is kept once everyone has left.</li>
+        <li><strong>Share links.</strong> Something you share by a branded4life.net/s/ link (a study, or an invitation to read together) is saved on this site under a random address, so anyone with the link can open it. Your device keeps a key that lets you change or delete it; only a scrambled form of that key is kept on the server. An invitation to read together holds only the chapter, never the room code.</li>
       </ul>
 
       <h2>The server</h2>
@@ -64,7 +66,7 @@
 
       <h2>Questions</h2>
       <p>Open an issue on <a href="https://github.com/GhostKrampus/Gecko-Bible/issues" rel="noopener">GitHub</a>. Issues are public, so leave private details out.</p>
-      <p class="quiet">Last changed December 11, 2026, to describe sync between devices.</p>
+      <p class="quiet">Last changed December 12, 2026, to describe reading with a friend, group names and share links.</p>
     </article>
   {:else}
     <article>

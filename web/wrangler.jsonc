@@ -63,6 +63,7 @@
       "/StudyBible/recap",
       "/StudyBible/notebook",
       "/StudyBible/radio",
+      "/StudyBible/studies",
       "/StudyBible/mine/*",
       "/StudyBible/plans/*",
       "/StudyBible/paths/*",
@@ -84,6 +85,9 @@
       "/StudyBible/recap/*",
       "/StudyBible/notebook/*",
       "/StudyBible/radio/*",
+      "/StudyBible/shared/*",
+      "/StudyBible/studies/*",
+      "/s/*",
       "/StudyBible/sitemap.xml",
       "/robots.txt",
       "/embed/verse",
@@ -93,5 +97,9 @@
   // Large files kept out of the static assets: the Android app, copied from
   // each GitHub release by .github/workflows/apk-to-r2.yml.
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "branded-4-life-files" }],
+  // Reading with a friend: each room is a Durable Object that passes locked
+  // messages between the people in it and keeps nothing (worker/room.ts).
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
   "observability": { "enabled": false }
 }

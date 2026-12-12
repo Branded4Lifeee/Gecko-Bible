@@ -192,6 +192,12 @@ class Settings extends ChangeNotifier {
   void setGroupOf(String plan, String id) =>
       _save(_store.setString('groupOf.$plan', id));
 
+  /// The first name this phone shows a group beside finished days, or ''.
+  String groupName(String id) => _store.getString('groupName.$id') ?? '';
+
+  void setGroupName(String id, String name) =>
+      _save(_store.setString('groupName.$id', name));
+
   /// A random code for this device, sent with a day ticked in a group plan. It
   /// names no one: it only stops one person being counted twice.
   String get groupToken {

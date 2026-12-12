@@ -19,13 +19,14 @@ import {
   type Mark,
   type OwnPlan,
   type Sermon,
+  type MyStudy,
   type Prayer,
 } from './backup';
 
 import type { Study } from './share';
 import { sameWork } from './merge';
 
-export type { Mark, OwnPlan, Sermon, Prayer };
+export type { Mark, OwnPlan, Sermon, Prayer, MyStudy };
 
 interface MarkRow extends Mark {
   book: number;
@@ -241,6 +242,7 @@ async function collect(tx: AnyTx): Promise<BackupData> {
     vocab: ((await kvStore.get('vocabCards')) as string | undefined) ?? '',
     sermons: ((await kvStore.get('sermons')) as Sermon[] | undefined) ?? [],
     prayers: ((await kvStore.get('prayers')) as Prayer[] | undefined) ?? [],
+    studies: ((await kvStore.get('studies')) as MyStudy[] | undefined) ?? [],
   };
 }
 
@@ -326,6 +328,7 @@ export async function applySynced(expected: string, merged: BackupData, base: st
     else await kv.delete('vocabCards');
     await kv.put(merged.sermons ?? [], 'sermons');
     await kv.put(merged.prayers ?? [], 'prayers');
+    await kv.put(merged.studies ?? [], 'studies');
   }
   await tx.objectStore('kv').put(base, 'sync.base');
   await tx.done;
@@ -411,6 +414,15 @@ export async function restoreBackup(text: string): Promise<Restored> {
       else if (n.at > have[i].at) have[i] = n;
     }
     await kv.put(have, 'prayers');
+  }
+  if (b.studies?.length) {
+    const have = ((await kv.get('studies')) as MyStudy[] | undefined) ?? [];
+    for (const n of b.studies) {
+      const i = have.findIndex((x) => x.id === n.id);
+      if (i < 0) have.push(n);
+      else if (n.at > have[i].at) have[i] = n;
+    }
+    await kv.put(have, 'studies');
   }
   if (b.vocab) await kv.put(mergeVocab(((await kv.get('vocabCards')) as string | undefined) ?? '', b.vocab), 'vocabCards');
   await tx.done;

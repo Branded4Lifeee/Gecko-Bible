@@ -6,7 +6,7 @@
 // is lost. The output is in a fixed order (the server's first), so two devices
 // that agree write the same text.
 
-import { mergeVocab, writeBackup, type BackupData, type Mark, type OwnPlan, type Sermon, type Prayer } from './backup';
+import { mergeVocab, writeBackup, type BackupData, type Mark, type OwnPlan, type Sermon, type Prayer, type MyStudy } from './backup';
 
 export const EMPTY: BackupData = {
   marks: [],
@@ -21,6 +21,7 @@ export const EMPTY: BackupData = {
   vocab: '',
   sermons: [],
   prayers: [],
+  studies: [],
 };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -225,6 +226,16 @@ export function mergeSync(base: BackupData, local: BackupData, remote: BackupDat
     j,
   );
 
+  // A study is changed as a whole: the newer copy wins, but the furthest step read is kept.
+  const studies = keyed(
+    byKey(base.studies ?? [], (s) => s.id, (s) => s),
+    // A side with no studies list at all (an app version without studies) changed nothing.
+    byKey(local.studies ?? base.studies ?? [], (s) => s.id, (s) => s),
+    byKey(remote.studies ?? base.studies ?? [], (s) => s.id, (s) => s),
+    (l: MyStudy, r: MyStudy) => ({ ...(l.at >= r.at ? l : r), step: Math.max(l.step, r.step) }),
+    j,
+  );
+
   const data: BackupData = {
     marks: [...marks].filter(([, m]) => m.highlight !== null || m.bookmarked || m.note.trim() || m.folder).map(([k, mark]) => {
       const [book, chapter, v] = k.split('.').map(Number);
@@ -241,6 +252,7 @@ export function mergeSync(base: BackupData, local: BackupData, remote: BackupDat
     vocab: mergeVocab(remote.vocab, local.vocab),
     sermons: [...sermons.values()],
     prayers: [...prayers.values()],
+    studies: [...studies.values()],
   };
   return { data, conflicts: j.conflicts };
 }

@@ -5,7 +5,13 @@
   import { themeSteps, stepVerses, type ThemeStep } from '../theme';
   import type { Place } from '../settings.svelte';
 
-  let { books, go, opened = null, onopen }: { books: Book[]; go: (p: Place) => void; opened?: string | null; onopen: (k: string | null) => void } = $props();
+  import { fromTheme, saveStudy } from '../studies';
+  let { books, go, opened = null, onopen, openStudy }: { books: Book[]; go: (p: Place) => void; opened?: string | null; onopen: (k: string | null) => void; openStudy?: (id: string) => void } = $props();
+  async function makeStudy() {
+    if (!topic || !openStudy) return;
+    const s = await saveStudy(fromTheme(topic[1], steps));
+    openStudy(s.id);
+  }
   let all: [number, string][] = $state([]);
   load<[number, string][]>('topics/index.json').then((t) => (all = t));
   let query = $state('');
@@ -119,6 +125,7 @@
     {#if parts && !parts.length}<p class="quiet">{tr('Nothing is listed under this subject.')}</p>{/if}
     {#if steps.length > 1}
       <button class="follow" onclick={follow}>{tr('Follow this theme through the Bible')} <small>{tr('{n} passages, one at a time', { n: steps.length })}</small></button>
+      {#if openStudy}<button class="follow quieter" onclick={makeStudy}>{tr('Make it a study')} <small>{tr('Write your own note on each passage and share it')}</small></button>{/if}
     {/if}
     {#each parts ?? [] as [depth, text, see, refs], i}
       {@const heading = text === 'See' && see ? tr('See') : text}
@@ -158,6 +165,7 @@
   .part.sub { padding: var(--space-2) 0 0 var(--space-4); }
   .head { margin: 0; font-weight: 600; }
   .sub .head { font-weight: 400; }
+  .follow.quieter { border-color: var(--line); color: var(--text); }
   .follow { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin-top: var(--space-3); min-height: 56px; padding: var(--space-3) var(--space-4); border-radius: var(--radius, 14px); border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
   .follow small { color: var(--muted); font-weight: 400; }
   .bar { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; margin: var(--space-2) 0 var(--space-4); }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -457,6 +458,48 @@ class _PlanScreenState extends State<_PlanScreen> {
   ReadingPlan get plan => widget.plan;
   Settings get settings => widget.settings;
 
+  /// The group this plan is shared with, and who finished the group's day.
+  GroupPlan? group;
+  Finished? finished;
+  int? finishedDay;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadGroup();
+  }
+
+  Future<void> _loadGroup() async {
+    final id = settings.groupOf(plan.key);
+    if (id == null) return;
+    try {
+      final got = await fetchGroup(id);
+      if (!mounted) return;
+      setState(() => group = got);
+    } on Object {
+      // Offline: the plan works without it.
+    }
+    await _loadFinished();
+  }
+
+  /// The day whose finishers are shown: the group's day, while it lasts.
+  int _askedDay(int shown) {
+    final today = group?.dayOn(DateTime.now());
+    return today != null && today >= 0 && today < plan.days ? today : shown;
+  }
+
+  Future<void> _loadFinished([int? day]) async {
+    final id = settings.groupOf(plan.key);
+    if (id == null) return;
+    final asked = day ?? _askedDay(picked ?? 0);
+    final got = await groupFinished(id, asked);
+    if (!mounted) return;
+    setState(() {
+      finished = got;
+      finishedDay = asked;
+    });
+  }
+
   @override
   void dispose() {
     scroll?.dispose();
@@ -466,8 +509,21 @@ class _PlanScreenState extends State<_PlanScreen> {
   /// Puts the plan up for a group and offers its link to send.
   Future<void> _shareGroup(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    DateTime? start;
+    if (settings.groupOf(plan.key) == null) {
+      final now = DateTime.now();
+      start = await showDatePicker(
+        context: context,
+        helpText: 'Start together on',
+        initialDate: now,
+        firstDate: now.subtract(const Duration(days: 365)),
+        lastDate: now.add(const Duration(days: 365)),
+      );
+      if (start == null || !context.mounted) return;
+    }
     try {
-      final id = await shareGroup(settings, plan);
+      final id = await shareGroup(settings, plan, start: start);
+      unawaited(_loadGroup());
       final counts = await groupCounts(id);
       if (!context.mounted) return;
       final link = groupLink(id);
@@ -477,8 +533,8 @@ class _PlanScreenState extends State<_PlanScreen> {
           title: const Text('Read with a group'),
           content: SelectableText(
             'Anyone with this link can follow the plan. Each person ticks '
-            'days on their own phone, and the group sees only how many have '
-            'read, never who.\n\n$link'
+            'days on their own phone. The group sees how many have read each '
+            'day, and the first names of those who choose to show one.\n\n$link'
             '${counts == null ? '' : '\n\n${counts.readers} so far.'}',
           ),
           actions: [
@@ -665,10 +721,140 @@ class _PlanScreenState extends State<_PlanScreen> {
                 ),
               ),
             ),
+            if (settings.groupOf(plan.key) case final id?)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                sliver: SliverToBoxAdapter(child: _groupBox(id, read, shown)),
+              ),
           ],
         );
       },
     );
+  }
+
+  /// The group's day, who finished it, days missed, and the name shown.
+  Widget _groupBox(String id, Set<int> read, int shown) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final today = group?.dayOn(DateTime.now());
+    final behind = today != null && today > 0
+        ? missedDays(read, min(today, plan.days))
+        : const <int>[];
+    final asked = finishedDay ?? _askedDay(shown);
+    final f = finished;
+    String when(DateTime d) =>
+        MaterialLocalizations.of(context).formatMediumDate(d);
+    final name = settings.groupName(id);
+    return Panel(
+      children: [
+        ListTile(
+          leading: const Icon(Icons.groups),
+          title: const Text('Read with a group'),
+          subtitle: Text(switch (today) {
+            null => 'Shared with a group by link.',
+            < 0 => 'The group starts on ${when(group!.startDay!)}.',
+            final d when d >= plan.days =>
+              'The group has reached the end of the plan.',
+            final d =>
+              'Started ${when(group!.startDay!)}. The group is on day ${d + 1} today.',
+          }),
+        ),
+        if (f != null)
+          ListTile(
+            leading: const Icon(Icons.check_circle_outline),
+            title: Text(
+              f.names.isEmpty && f.others == 0
+                  ? 'No one has finished day ${asked + 1} yet.'
+                  : 'Finished day ${asked + 1}: ${[...f.names, if (f.others > 0) f.names.isEmpty ? '${f.others} ${f.others == 1 ? 'person' : 'people'}' : '${f.others} more'].join(', ')}',
+            ),
+          ),
+        if (behind.isNotEmpty) ...[
+          ListTile(
+            leading: Icon(Icons.history, color: scheme.primary),
+            title: Text(
+              behind.length == 1
+                  ? 'You missed 1 day.'
+                  : 'You missed ${behind.length} days.',
+            ),
+            subtitle: const Text(
+              'Read the missed days in any order; each one ticks off as you finish it.',
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton(
+                  onPressed: () => setState(() => picked = behind.first),
+                  child: Text('Catch up: day ${behind.first + 1}'),
+                ),
+                for (final d in behind.skip(1).take(13))
+                  OutlinedButton(
+                    onPressed: () => setState(() => picked = d),
+                    child: Text('${d + 1}'),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        ListTile(
+          leading: const Icon(Icons.badge_outlined),
+          title: Text(
+            name.isEmpty
+                ? 'Show my first name to the group'
+                : 'Shown to the group as $name',
+          ),
+          subtitle: const Text(
+            'Without a name, the group sees only how many have read each day, never who.',
+          ),
+          onTap: () => _askName(id, name),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _askName(String id, String now) async {
+    final field = TextEditingController(text: now);
+    final messenger = ScaffoldMessenger.of(context);
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Your first name for the group'),
+        content: TextField(
+          controller: field,
+          autofocus: true,
+          maxLength: 30,
+          decoration: const InputDecoration(hintText: 'Optional'),
+        ),
+        actions: [
+          if (now.isNotEmpty)
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(''),
+              child: const Text('Hide my name'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(field.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    field.dispose();
+    if (chosen == null) return;
+    try {
+      await setGroupName(settings, id, chosen);
+      await _loadFinished();
+    } on Object {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'The name could not be saved. Try again with a connection.',
+          ),
+        ),
+      );
+    }
   }
 
   Widget _square(
@@ -725,6 +911,10 @@ class _PlanScreenState extends State<_PlanScreen> {
       setState(() => picked = done ? day : null);
       settings.activePlan = plan.key;
       settings.setDayRead(plan.key, day, !done);
+      // The list of who finished catches up once the tick has been sent.
+      Future<void>.delayed(const Duration(seconds: 2), () {
+        if (mounted) _loadFinished();
+      });
     }
 
     return SafeArea(
