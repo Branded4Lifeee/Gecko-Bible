@@ -237,7 +237,9 @@ opened once is kept on the device and opens offline after that.
 Each PR keeps everything working signed out, has tests, and updates
 WEB_NOTES.md.
 
-- **A. Share links** (no account needed): R2 `shares/`, `/api/shares`, `/s/<id>`
+- **A. Share links** (no account needed; built in PR 42, branch share-links:
+  `shares/<id>.json` holds `owner: null` for later claiming, the edit key's
+  SHA-256 is in R2 metadata `edit`, `/s/<id>` goes on to `/StudyBible/shared/<id>`): R2 `shares/`, `/api/shares`, `/s/<id>`
   pages with previews, share sheets on the site make links, old codes still
   open; the "needs a connection" notice on the site. Unblocks the sibling
   threads.
