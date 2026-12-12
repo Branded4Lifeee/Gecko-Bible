@@ -426,6 +426,13 @@ class _Ring extends StatelessWidget {
   }
 }
 
+/// One plan's page, for other pages to open. Pops with a [Passage] to read.
+Widget planScreen({
+  required BibleRepository repository,
+  required Settings settings,
+  required ReadingPlan plan,
+}) => _PlanScreen(repository: repository, settings: settings, plan: plan);
+
 /// One plan: every day as a square, with the chosen day docked below.
 class _PlanScreen extends StatefulWidget {
   const _PlanScreen({

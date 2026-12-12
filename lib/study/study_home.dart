@@ -26,6 +26,7 @@ import 'dictionary_screen.dart';
 import 'maps_screen.dart';
 import 'quotes_screen.dart';
 import 'sermons_screen.dart';
+import 'study_packs.dart';
 import 'variants_screen.dart';
 import 'paths_screen.dart';
 import 'topics_screen.dart';
@@ -96,6 +97,17 @@ class StudyHome extends StatelessWidget {
           repository: repository,
           userData: userData,
           settings: settings,
+        ),
+      ),
+      (
+        'packs',
+        t('Study packs'),
+        t('A plan, a theme and verses to learn, in one tap'),
+        46,
+        (_) => StudyPacksScreen(
+          repository: repository,
+          settings: settings,
+          userData: userData,
         ),
       ),
       (

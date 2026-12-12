@@ -5,7 +5,7 @@
   import { themeSteps, stepVerses, type ThemeStep } from '../theme';
   import type { Place } from '../settings.svelte';
 
-  let { books, go, opened = null, onopen }: { books: Book[]; go: (p: Place) => void; opened?: string | null; onopen: (k: string | null) => void } = $props();
+  let { books, go, opened = null, onopen, follow: followNow = false }: { books: Book[]; go: (p: Place) => void; opened?: string | null; onopen: (k: string | null) => void; follow?: boolean } = $props();
   let all: [number, string][] = $state([]);
   load<[number, string][]>('topics/index.json').then((t) => (all = t));
   let query = $state('');
@@ -80,6 +80,14 @@
   });
   $effect(() => {
     if (!topic) following = false;
+  });
+  // Opened from a study pack: start following as soon as the passages are in.
+  let followedFor: string | null = null;
+  $effect(() => {
+    if (followNow && topic && steps.length && followedFor !== opened) {
+      followedFor = opened;
+      follow();
+    }
   });
   function onkey(e: KeyboardEvent) {
     if (!following || (e.target as HTMLElement)?.closest('input, textarea')) return;
