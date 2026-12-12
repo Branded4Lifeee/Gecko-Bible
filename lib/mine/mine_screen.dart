@@ -10,6 +10,8 @@ import '../home_widgets/looks_screen.dart';
 import '../lists/lists_screen.dart';
 import '../marks_screen.dart';
 import 'reading_map_screen.dart';
+import 'your_year_screen.dart';
+import '../prayer/prayer_journal_screen.dart';
 import '../plans_screen.dart';
 import '../study/mark_bar.dart';
 import '../study/sermons_screen.dart';
@@ -147,6 +149,31 @@ class MineScreen extends StatelessWidget {
                         repository: repository,
                         settings: settings,
                         userData: userData,
+                      ),
+                    ),
+                  ),
+                  GalleryRow(
+                    leading: const Icon(Icons.volunteer_activism_outlined),
+                    title: 'Prayer journal',
+                    under: 'What you pray for, with verses and answered days',
+                    onTap: () => _open(
+                      context,
+                      (_) => PrayerJournalScreen(
+                        repository: repository,
+                        settings: settings,
+                      ),
+                    ),
+                  ),
+                  GalleryRow(
+                    leading: const Icon(Icons.insights_outlined),
+                    title: 'Your year',
+                    under: 'What you read, learned and wrote this year',
+                    onTap: () => _open(
+                      context,
+                      (_) => YourYearScreen(
+                        repository: repository,
+                        userData: userData,
+                        settings: settings,
                       ),
                     ),
                   ),

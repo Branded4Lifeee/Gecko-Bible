@@ -11,6 +11,7 @@ import '../library/timeline_screen.dart';
 import '../memory/memory_screen.dart';
 import '../plans_screen.dart';
 import '../prayer/daily_prayer_screen.dart';
+import '../prayer/prayer_journal_screen.dart';
 import '../settings.dart';
 import '../tour/tour_target.dart';
 import '../ui/gallery.dart';
@@ -218,6 +219,13 @@ class StudyHome extends StatelessWidget {
         'Psalms, readings and the prayer book',
         84,
         (_) => DailyPrayerScreen(repository: repository, settings: settings),
+      ),
+      (
+        'journal',
+        'Prayer journal',
+        'What you pray for, with verses and answered days',
+        69,
+        (_) => PrayerJournalScreen(repository: repository, settings: settings),
       ),
       (
         'language',
