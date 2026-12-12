@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 
 /// Where the player is.
@@ -51,6 +53,28 @@ abstract class AudioOut {
   /// "playing", "buffering", "error" or "ended" from a station, and "play",
   /// "pause", "next", "previous" or "stop" from its controls.
   set onRadio(void Function(String event) listener);
+
+  /// What the car lists (Android Auto), and what it says when something is
+  /// chosen there while the app is closed.
+  Future<void> carMenu(List<CarItem> items, {required String closed});
+
+  /// The id of something chosen in the car.
+  set onCar(void Function(String id) listener);
+}
+
+/// Something to play from the car's list.
+class CarItem {
+  const CarItem(this.id, this.title, this.subtitle);
+
+  final String id;
+  final String title;
+  final String subtitle;
+
+  Map<String, String> toJson() => {
+    'id': id,
+    'title': title,
+    'subtitle': subtitle,
+  };
 }
 
 /// Talks to android_kotlin/Playback.kt.
@@ -123,8 +147,22 @@ class AndroidAudio implements AudioOut {
     'subtitle': subtitle,
   });
 
+  @override
+  Future<void> carMenu(List<CarItem> items, {required String closed}) =>
+      _channel.invokeMethod('car', {
+        'items': jsonEncode([for (final item in items) item.toJson()]),
+        'closed': closed,
+      });
+
   void Function(String)? _command;
   void Function(String)? _radio;
+  void Function(String)? _car;
+
+  @override
+  set onCar(void Function(String id) listener) {
+    _car = listener;
+    _hear();
+  }
 
   @override
   set onCommand(void Function(String command) listener) {
@@ -142,6 +180,7 @@ class AndroidAudio implements AudioOut {
     final listener = switch (call.method) {
       'command' => _command,
       'radio' => _radio,
+      'car' => _car,
       _ => null,
     };
     listener?.call(call.arguments as String);

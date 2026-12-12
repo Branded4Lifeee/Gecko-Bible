@@ -20,6 +20,7 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
 import io.flutter.plugin.common.MethodCall
@@ -55,6 +56,11 @@ class AudioChannel(private val context: Context) : MethodChannel.MethodCallHandl
                     call.argument<String>("url")!!,
                     call.argument<String>("title")!!,
                     call.argument<String>("subtitle")!!,
+                )
+                "car" -> Car.save(
+                    context,
+                    call.argument<String>("items")!!,
+                    call.argument<String>("closed")!!,
                 )
                 "state" -> {
                     result.success(Playback.state())
@@ -417,6 +423,9 @@ object Playback {
         noisy = receiver
     }
 
+    /** The controls' session, for the car to show. */
+    fun token(context: Context): MediaSession.Token = sessionFor(context).sessionToken
+
     private fun sessionFor(context: Context): MediaSession =
         session ?: MediaSession(context.applicationContext, "Branded 4 Life").also {
             it.setCallback(object : MediaSession.Callback() {
@@ -438,6 +447,22 @@ object Playback {
 
                 override fun onStop() {
                     onCommand?.invoke("stop")
+                }
+
+                override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) {
+                    if (mediaId == null) return
+                    val listener = onCommand
+                    if (listener != null) {
+                        listener("car:$mediaId")
+                        return
+                    }
+                    // Nothing in the app is running to start it.
+                    session?.setPlaybackState(
+                        PlaybackState.Builder()
+                            .setState(PlaybackState.STATE_ERROR, 0, 0f)
+                            .setErrorMessage(Car.closed(context))
+                            .build(),
+                    )
                 }
 
                 override fun onSeekTo(pos: Long) {
@@ -463,6 +488,7 @@ object Playback {
                         PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP or
                         PlaybackState.ACTION_SKIP_TO_NEXT or
                         PlaybackState.ACTION_SKIP_TO_PREVIOUS or
+                        PlaybackState.ACTION_PLAY_FROM_MEDIA_ID or
                         (if (timed != null) PlaybackState.ACTION_SEEK_TO else 0L),
                 )
                 .setState(
