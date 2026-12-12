@@ -106,6 +106,11 @@ No text codes, no `gecko-study:` links in anything new.
   `sermon`, `friend` (reading with a friend invite). The Worker checks the
   shape and size (same limits as share.ts today), stores it in R2
   `shares/<id>.json`, and answers `{id, url, editKey}`.
+- Locked shares (reading with a friend, PR 37): the room code is also the key
+  that locks every message, so it never goes to the server. A `friend` share
+  stores only the place, and the code rides after the `#`:
+  `/s/<id>#CODE`. Any future share whose content is locked follows the same
+  rule: the key stays in the fragment.
 - id: 10 random characters (a to z, 0 to 9), so links cannot be guessed.
 - **No sign-in needed to share.** Signed out, the device keeps the `editKey`
   to change or delete the share later. Signed in, the share is also listed
