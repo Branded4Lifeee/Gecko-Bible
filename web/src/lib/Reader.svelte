@@ -13,6 +13,9 @@
   import { settings, type Place } from './settings.svelte';
   import { step } from './route.svelte';
   import { listen, play } from './listen.svelte';
+  import TogetherSheet from './TogetherSheet.svelte';
+  import { together, share as shareHere, here, joinRoom, resumeRoom } from './together/together.svelte';
+  import { roomCodeFrom } from './together/code';
 
   let {
     books,
@@ -83,6 +86,49 @@
     if (shown) void refreshMarks();
   });
   onMount(() => onChange(() => void refreshMarks()));
+
+  // Reading with a friend: a link ending in #with=CODE joins the room; a
+  // reload goes back into the room of this visit.
+  let withFriend = $state(false);
+  onMount(() => {
+    const code = location.hash.startsWith('#with=') ? roomCodeFrom(location.hash) : null;
+    if (code) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+      void joinRoom(code).then(() => (withFriend = true), () => {});
+    } else resumeRoom();
+  });
+  // Tell the room where this device is and what is highlighted here.
+  $effect(() => {
+    const s = shown as Place | null;
+    if (!s || !together.code) return;
+    const v = selected !== null && verses[selected] ? number(verses[selected]) : null;
+    shareHere(s.book, s.chapter, v, marks);
+  });
+  // Turn the page with a friend.
+  let followed = 0;
+  $effect(() => {
+    const m = together.moved;
+    const s = shown as Place | null;
+    if (!m || !together.follow || m.at === followed || !s) return;
+    followed = m.at;
+    if (m.book !== s.book || m.chapter !== s.chapter) {
+      document.documentElement.dataset.move = 'pick';
+      go({ book: m.book, chapter: m.chapter }, 'pick');
+    }
+  });
+  const friendsHere = $derived(shown ? here((shown as Place).book, (shown as Place).chapter) : []);
+  const friendsAway = $derived(together.friends.filter((f) => !friendsHere.includes(f)));
+  /** Each verse a friend here has highlighted or picked: the colour and their first letter. */
+  const friendMarks = $derived.by(() => {
+    const out = new Map<number, { h: number | null; who: string; picked: boolean }>();
+    friendsHere.forEach((f, i) => {
+      const who = (f.name.trim()[0] ?? String(i + 1)).toUpperCase();
+      for (const [v, h] of f.marks) if (!out.has(v)) out.set(v, { h, who, picked: false });
+      if (f.verse !== null) out.set(f.verse, { h: f.marks.get(f.verse) ?? out.get(f.verse)?.h ?? null, who, picked: true });
+    });
+    return out;
+  });
+  const friendName = (f: { name: string }, i: number) => f.name.trim() || tr('Friend {n}', { n: i + 1 });
 
   // A chapter counts as read once its end has been reached after a while on it.
   let lingered = false;
@@ -321,7 +367,21 @@
       <div class="hears">
       <button class="hear" onclick={() => shown && play(shown)}><span aria-hidden="true">▶</span> {tr('Listen')}</button>
       <button class="hear" onclick={() => (presenting = true)}><span aria-hidden="true">▢</span> {tr('Present')}</button>
+      <button class="hear" class:on={!!together.code} onclick={() => (withFriend = true)}><span aria-hidden="true">◎</span> {tr('With a friend')}</button>
       </div>
+      {#if together.code}
+        <button class="together" onclick={() => (withFriend = true)}>
+          {#if together.status !== 'on'}
+            {tr('Reading together')} · {tr('Connecting…')}
+          {:else if !together.friends.length}
+            {tr('Reading together')} · {tr('Waiting for your friend')}
+          {:else if friendsHere.length}
+            {tr('Reading together with {names}', { names: friendsHere.map((f) => friendName(f, together.friends.indexOf(f))).join(', ') })}
+          {:else}
+            {tr('{name} is reading {place}', { name: friendName(friendsAway[0], 0), place: `${books.find((b) => b.id === friendsAway[0].book)?.name} ${friendsAway[0].chapter}` })}
+          {/if}
+        </button>
+      {/if}
       {#if shown.chapter === 1 && !focus}
         {@const b = books.find((x) => x.id === shown!.book)}
         {#if b?.intro}
@@ -345,9 +405,14 @@
           class:speaking={speakingHere && listen.ord === i}
           style:--fill={speakingHere && listen.ord === i ? listen.fill : undefined}
           data-h={m?.highlight ?? undefined}
+          data-fh={friendMarks.get(number(v))?.h ?? undefined}
+          class:friend-picked={friendMarks.get(number(v))?.picked}
           data-v={number(v)}
           onclick={(e) => pick(e, i)}
         >
+          {#if friendMarks.has(number(v))}
+            <span class="friend" title={tr('A friend marked this verse')} aria-label={tr('A friend marked this verse')}>{friendMarks.get(number(v))?.who}</span>
+          {/if}
           {#if m && (m.bookmarked || m.note) && !focus}
             <span class="marks" aria-label={[m.bookmarked && tr('Bookmarked'), m.note && tr('Has a note')].filter(Boolean).join(', ')}>
               {#if m.bookmarked}★{/if}{#if m.note}✎{/if}
@@ -427,6 +492,12 @@
       />
       </div>
     {/if}
+
+    <TogetherSheet bind:open={withFriend} place={shown} {books} go={(p) => {
+      withFriend = false;
+      document.documentElement.dataset.move = 'pick';
+      go(p, 'pick');
+    }} />
 
     {#if studied && shown}
       <StudyPanel
@@ -560,6 +631,37 @@
   .verse[data-h='1'] > .line span { background: rgb(102 187 106 / 0.4); }
   .verse[data-h='2'] > .line span { background: rgb(66 165 245 / 0.4); }
   .verse[data-h='3'] > .line span { background: rgb(236 64 122 / 0.4); }
+  /* A friend's highlights: a coloured underline, so they read apart from your own. */
+  .verse[data-fh] > .line span { text-decoration: underline 3px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
+  .verse[data-fh='0'] > .line span { text-decoration-color: rgb(255 214 0 / 0.85); }
+  .verse[data-fh='1'] > .line span { text-decoration-color: rgb(102 187 106 / 0.85); }
+  .verse[data-fh='2'] > .line span { text-decoration-color: rgb(66 165 245 / 0.85); }
+  .verse[data-fh='3'] > .line span { text-decoration-color: rgb(236 64 122 / 0.85); }
+  .verse.friend-picked { box-shadow: inset -3px 0 0 color-mix(in srgb, var(--accent) 70%, transparent); }
+  .friend {
+    float: right;
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-left: var(--space-2);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 600 0.7rem var(--ui-font);
+    color: var(--base);
+    background: var(--accent);
+  }
+  .together {
+    display: block;
+    margin: calc(-1 * var(--space-3)) auto var(--space-5);
+    padding: var(--space-2) var(--space-4);
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
   .verse:global(.flash) {
     animation: flash 2.2s var(--ease-out);
   }
@@ -615,6 +717,7 @@
     cursor: pointer;
     transition: color var(--dur-quick), border-color var(--dur-quick);
   }
+  .hear.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
   .hear:hover {
     color: var(--accent);
     border-color: color-mix(in srgb, var(--accent) 50%, transparent);

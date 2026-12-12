@@ -208,7 +208,16 @@
         {done.has(shown) ? t('Mark unread') : t('✓ Mark read')}
       </button>
     </section>
-    <GroupPanel {plan} {books} day={shown} />
+    <GroupPanel
+      {plan}
+      {books}
+      day={shown}
+      {done}
+      pick={(d) => {
+        picked = d;
+        requestAnimationFrame(() => document.querySelector('.dock')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+      }}
+    />
   {:else}
     <h1>{t('Reading plans')}</h1>
     <p class="quiet">{t('Plans have no dates, so there is nothing to fall behind. Follow as many as you like. Reading a chapter ticks it off.')}</p>

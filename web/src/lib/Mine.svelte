@@ -46,7 +46,7 @@
     openMemory?: () => void;
     openPaths?: () => void;
     openPlans?: () => void;
-    openView?: (v: 'mine' | 'settings' | 'journal' | 'sermons' | 'recap' | 'notebook' | 'about' | 'privacy') => void;
+    openView?: (v: 'mine' | 'settings' | 'journal' | 'sermons' | 'studies' | 'recap' | 'notebook' | 'about' | 'privacy') => void;
     /** Yours shows what you have made; Settings holds saving, backups, sync and the rest. */
     part?: 'yours' | 'settings';
   } = $props();
@@ -420,6 +420,7 @@
       {#if openView}
         <button onclick={() => openView('journal')}><strong>{t('Prayer journal')}</strong><span>{t('What you pray for, with verses and answered days')}</span></button>
         <button onclick={() => openView('sermons')}><strong>{t('Sermon notes')}</strong><span>{t('Notes for a sermon or study, with verses opened out')}</span></button>
+        <button onclick={() => openView('studies')}><strong>{t('Your studies')}</strong><span>{t('Turn your notes or a theme into a study to share')}</span></button>
         <button onclick={() => openView('recap')}><strong>{t('Your year')}</strong><span>{t('What you read, learned and wrote this year')}</span></button>
         <button onclick={() => openView('notebook')}><strong>{t('Your notes as a book')}</strong><span>{t('Highlights and notes to read, print or save as a PDF')}</span></button>
       {/if}
