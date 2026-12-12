@@ -6,6 +6,7 @@ import 'package:gecko_bible/data/topics.dart';
 import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/settings.dart';
 import 'package:gecko_bible/study/living_panel.dart';
+import 'package:gecko_bible/study/topics_screen.dart';
 import 'package:gecko_bible/ui/backdrop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -95,6 +96,34 @@ void main() {
       );
     });
 
+    test('a theme is followed in the order of the books', () {
+      final order = [for (final b in repository.books) b.id];
+      TopicPart part(String refs) => TopicPart(
+        depth: 0,
+        text: '',
+        see: const [],
+        passages: [for (final r in refs.split(' ')) TopicPassage.parse(r)],
+      );
+      final steps = themeSteps([
+        part('45.5.8 1.3.15 45.5.8'),
+        part('1.2.16 1.2.17 1.2.19 1.2.18-2.20 1.3.0'),
+      ], order);
+      expect(
+        [for (final s in steps) s.label('B')],
+        ['B 2:16-20', 'B 3', 'B 3:15', 'B 5:8'],
+      );
+      expect(steps.last.book, 45);
+      expect(stepVerses(steps[1], 24), [1, 2, 3, 4, 5, 6, 7, 8]);
+      expect(stepVerses(steps.first, 25), [16, 17, 18, 19, 20]);
+      // Every topic can be followed.
+      for (final topic in topics().all.take(400)) {
+        final all = themeSteps(topics().parts(topic), order);
+        for (final s in all) {
+          expect(order, contains(s.book));
+        }
+      }
+    });
+
     test('every passage lies inside the book it names', () {
       for (final topic in topics().all) {
         for (final part in topics().parts(topic)) {
@@ -146,6 +175,31 @@ void main() {
       await tester.pumpAndSettle();
       // Back in the reader, on the verse that was chosen.
       expect(find.textContaining('Judges'), findsWidgets);
+    });
+
+    testWidgets('a topic can be followed passage by passage', (tester) async {
+      await start(tester);
+      await openStudy(tester, 'Topics');
+      await tester.enterText(find.byType(TextField), 'covenant');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Covenant').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Follow this theme through the Bible'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Passage 1 of'), findsOneWidget);
+      expect(find.text('GENESIS 2:16-17'), findsOneWidget);
+      await tester.tap(find.text('Next ›'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Passage 2 of'), findsOneWidget);
+      // Where the reader got to is kept for next time.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Follow this theme through the Bible'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Passage 2 of'), findsOneWidget);
+      await tester.tap(find.text('Read it in place'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ThemeFollowScreen), findsNothing);
     });
 
     testWidgets('a verse lists the subjects that speak of it', (tester) async {
