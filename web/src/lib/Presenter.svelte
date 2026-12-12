@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   // A screen for a TV or projector: one verse at a time, very large. Arrow keys,
   // space, or a tap on either side steps; F goes full screen; Escape leaves.
   import { chapter as loadChapter, type Book, type Verse } from './data';
@@ -45,15 +46,15 @@
   const size = $derived(`${scale * (text.length > 260 ? 3.4 : text.length > 140 ? 4.4 : 5.6)}vmin`);
 </script>
 
-<div class="present" bind:this={box} role="dialog" aria-label="Presenter" tabindex="-1" onkeydown={key}>
+<div class="present" bind:this={box} role="dialog" aria-label={tr('Presenter')} tabindex="-1" onkeydown={key}>
   <div class="bar">
-    <button onclick={close} aria-label="Leave the presenter">✕</button>
-    <button onclick={() => (scale = Math.max(0.6, scale - 0.1))} aria-label="Smaller text">A−</button>
-    <button onclick={() => (scale = Math.min(1.6, scale + 0.1))} aria-label="Larger text">A+</button>
-    <button onclick={toggleFull}>Full screen</button>
+    <button onclick={close} aria-label={tr('Leave the presenter')}>✕</button>
+    <button onclick={() => (scale = Math.max(0.6, scale - 0.1))} aria-label={tr('Smaller text')}>A−</button>
+    <button onclick={() => (scale = Math.min(1.6, scale + 0.1))} aria-label={tr('Larger text')}>A+</button>
+    <button onclick={toggleFull}>{tr('Full screen')}</button>
   </div>
-  <button class="side left" onclick={() => step(-1)} aria-label="Verse before"></button>
-  <button class="side right" onclick={() => step(1)} aria-label="Next verse"></button>
+  <button class="side left" onclick={() => step(-1)} aria-label={tr('Verse before')}></button>
+  <button class="side right" onclick={() => step(1)} aria-label={tr('Next verse')}></button>
   {#if cur}
     <p class="verse" style="font-size: {size}" aria-live="polite">{text}</p>
     <p class="ref">{placeName({ book: place.book, chapter: place.chapter, verse: parseInt(cur.label, 10) }, books)}</p>

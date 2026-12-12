@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // The letters course: one letter at a time, with its sound, traced by finger
   // over a faint copy, then a quick check of the name. Where the reader got to
   // is kept (kv `letters.<lang>`). Same steps as lib/study/letter_course.dart.
@@ -148,13 +149,13 @@
   });
 </script>
 
-<button class="back" onclick={back}>‹ Learn Hebrew and Greek</button>
-<h1>{hebrew ? 'Hebrew letters, one at a time' : 'Greek letters, one at a time'}</h1>
+<button class="back" onclick={back}>‹ {tr('Learn Hebrew and Greek')}</button>
+<h1>{hebrew ? tr('Hebrew letters, one at a time') : tr('Greek letters, one at a time')}</h1>
 {#if stage === 'done'}
-  <p class="intro">You have met all {letters.length} letters. Practise the words next, or go through the letters again.</p>
-  <div class="chips"><button class="on" onclick={back}>Done</button><button onclick={again}>Start again</button></div>
+  <p class="intro">{tr('You have met all {n} letters. Practise the words next, or go through the letters again.', { n: letters.length })}</p>
+  <div class="chips"><button class="on" onclick={back}>{tr('Done')}</button><button onclick={again}>{tr('Start again')}</button></div>
 {:else}
-  <p class="quiet">Letter {index + 1} of {letters.length}</p>
+  <p class="quiet">{tr('Letter {n} of {all}', { n: index + 1, all: letters.length })}</p>
   <div class="bar" aria-hidden="true"><span style="width: {(index / letters.length) * 100}%"></span></div>
   {#if stage === 'trace'}
     <div class="about">
@@ -162,28 +163,28 @@
       <div>
         <p class="name">{letter[2]}</p>
         <p class="quiet">{letter[3]}</p>
-        {#if letter[1] && hebrew}<p class="quiet">At the end of a word it is written <span lang="he" class="he">{letter[1]}</span>.</p>{/if}
+        {#if letter[1] && hebrew}<p class="quiet">{tr('At the end of a word it is written')} <span lang="he" class="he">{letter[1]}</span>.</p>{/if}
         <p class="ex"><span lang={lang} class:he={hebrew}>{letter[5]}</span> <i>{letter[6]}</i> · {letter[7]}</p>
-        {#if canSpeak}<button class="link" onclick={hear}>Hear it</button>{/if}
+        {#if canSpeak}<button class="link" onclick={hear}>{tr('Hear it')}</button>{/if}
       </div>
     </div>
-    <p class="quiet">Trace the letter with your finger{hebrew ? '. Hebrew letters are written from the top, right to left' : ''}.</p>
+    <p class="quiet">{hebrew ? tr('Trace the letter with your finger. Hebrew letters are written from the top, right to left.') : tr('Trace the letter with your finger.')}</p>
     <canvas
       bind:this={canvas}
       class="trace"
       class:good={traced >= TRACED}
-      aria-label={`Trace the letter ${letter[2]}`}
+      aria-label={tr('Trace the letter {name}', { name: letter[2] })}
       onpointerdown={down}
       onpointermove={move}
       onpointerup={up}
       onpointercancel={up}
     ></canvas>
     <div class="chips two">
-      <button onclick={reset}>Clear</button>
-      <button class="on" onclick={check}>{traced >= TRACED ? 'Well traced. Next' : 'Next'}</button>
+      <button onclick={reset}>{tr('Clear')}</button>
+      <button class="on" onclick={check}>{traced >= TRACED ? tr('Well traced. Next') : tr('Next')}</button>
     </div>
   {:else}
-    <p class="intro">Which letter is this?</p>
+    <p class="intro">{tr('Which letter is this?')}</p>
     <p class="mark big" lang={lang}>{shape}</p>
     <div class="answers">
       {#each choices(names, index) as name (name)}
@@ -196,8 +197,8 @@
       {/each}
     </div>
     {#if picked !== null}
-      <p class="quiet" role="status">{picked === letter[2] ? 'Right.' : `It is ${letter[2]}.`}</p>
-      <div class="chips"><button class="on wide" onclick={next}>{index + 1 >= letters.length ? 'Finish' : 'Next letter'}</button></div>
+      <p class="quiet" role="status">{picked === letter[2] ? tr('Right.') : tr('It is {name}.', { name: letter[2] })}</p>
+      <div class="chips"><button class="on wide" onclick={next}>{index + 1 >= letters.length ? tr('Finish') : tr('Next letter')}</button></div>
     {/if}
   {/if}
 {/if}

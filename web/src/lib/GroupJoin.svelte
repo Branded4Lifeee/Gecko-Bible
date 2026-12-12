@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   // The page a shared plan's link opens: what it is, who has read, and a button to follow it.
   import { getValue } from './user/store';
   import { fetchGroup, counts, join, groupKey, type GroupPlan, type Counts } from './groups';
@@ -31,7 +32,7 @@
 
 <div class="pg">
   {#if problem}
-    <h1>Reading plan</h1>
+    <h1>{tr('Reading plan')}</h1>
     <p class="quiet" role="alert">{problem}</p>
   {:else if plan}
     <h1>{plan.title}</h1>
@@ -39,13 +40,13 @@
     <p class="quiet">{plan.days} days, {plan.chapters.length} chapters. Plans have no dates, so there is nothing to fall behind.</p>
     {#if tally}<p class="quiet">{tally.readers} {tally.readers === 1 ? 'person has' : 'people have'} ticked a day so far.</p>{/if}
     {#if joined}
-      <button class="go" onclick={() => openPlan(groupKey(id))}>Open the plan</button>
+      <button class="go" onclick={() => openPlan(groupKey(id))}>{tr('Open the plan')}</button>
     {:else}
-      <button class="go" disabled={busy} onclick={take}>Follow this plan</button>
+      <button class="go" disabled={busy} onclick={take}>{tr('Follow this plan')}</button>
     {/if}
-    <p class="credit">This plan is kept on this device once followed. The group only learns how many people have ticked each day, never who.</p>
+    <p class="credit">{tr('This plan is kept on this device once followed. The group only learns how many people have ticked each day, never who.')}</p>
   {:else}
-    <p class="quiet">Opening…</p>
+    <p class="quiet">{tr('Opening…')}</p>
   {/if}
 </div>
 

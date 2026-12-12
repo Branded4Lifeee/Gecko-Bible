@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr, lang, locale } from './i18n/index.svelte';
   // Daily prayer, as lib/prayer/daily_prayer_screen.dart and service_view.dart:
   // the day in the church year, its four offices, and each office set out with
   // the day's psalms, readings and collect.
@@ -49,7 +50,7 @@
   let showOther = $state(false);
 
   const isToday = $derived(date.toDateString() === now.toDateString());
-  const longDate = (d: Date) => `${LONG_DAYS[d.getDay()]}, ${LONG_MONTHS[d.getMonth()]} ${d.getDate()}`;
+  const longDate = (d: Date) => (lang.code === 'en' ? `${LONG_DAYS[d.getDay()]}, ${LONG_MONTHS[d.getMonth()]} ${d.getDate()}` : d.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' }));
 
   $effect(() => {
     const d = date;
@@ -178,21 +179,21 @@
       <p class="said"><em>The Word of the Lord.</em></p>
       <p class="said people">Thanks be to God.</p>
     {/if}
-    {#if r.start}<button class="link" onclick={() => r.start && go(r.start)}>Open in the reader</button>{/if}
+    {#if r.start}<button class="link" onclick={() => r.start && go(r.start)}>{tr('Open in the reader')}</button>{/if}
   {/each}
 {/snippet}
 
 <div class="prayer">
   {#if failed}
-    <p class="quiet">Daily prayer could not be loaded. Check the connection and try again.</p>
+    <p class="quiet">{tr('Daily prayer could not be loaded. Check the connection and try again.')}</p>
   {:else if office && day && appt}
-    <button class="back" onclick={() => openOffice(null)}>‹ Daily prayer</button>
+    <button class="back" onclick={() => openOffice(null)}>‹ {tr('Daily prayer')}</button>
     <h1>{office.title}</h1>
     <p class="date">{longDate(date)}</p>
     <p class="title">{appt.title}</p>
-    <div class="wording" role="radiogroup" aria-label="Wording">
-      <button role="radio" aria-checked={!settings.prayerTraditional} class:on={!settings.prayerTraditional} onclick={() => (settings.prayerTraditional = false)}>Modern</button>
-      <button role="radio" aria-checked={settings.prayerTraditional} class:on={settings.prayerTraditional} onclick={() => (settings.prayerTraditional = true)}>Traditional</button>
+    <div class="wording" role="radiogroup" aria-label={tr('Wording')}>
+      <button role="radio" aria-checked={!settings.prayerTraditional} class:on={!settings.prayerTraditional} onclick={() => (settings.prayerTraditional = false)}>{tr('Modern')}</button>
+      <button role="radio" aria-checked={settings.prayerTraditional} class:on={settings.prayerTraditional} onclick={() => (settings.prayerTraditional = true)}>{tr('Traditional')}</button>
     </div>
     {#if !svc}
       <p class="quiet">…</p>
@@ -207,7 +208,7 @@
           {#each parts.shown as i}{@render item(i)}{/each}
           {#if parts.hidden.length}
             <details bind:open={showOther}>
-              <summary>Sentences for other seasons</summary>
+              <summary>{tr('Sentences for other seasons')}</summary>
               {#each parts.hidden as i}{@render item(i)}{/each}
             </details>
           {/if}
@@ -216,21 +217,21 @@
       <p class="credit">{PRAYER_BOOK_CREDIT}</p>
     {/if}
   {:else if day && appt}
-    <h1>Daily prayer</h1>
+    <h1>{tr('Daily prayer')}</h1>
     <div class="day">
-      <button class="arrow" onclick={() => step(-1)} aria-label="Day before">‹</button>
+      <button class="arrow" onclick={() => step(-1)} aria-label={tr('Day before')}>‹</button>
       <div>
         <p class="date">{longDate(date)}</p>
         <p class="title">{appt.title}</p>
-        <p class="small">{weekLabel(day.week)} · Year {day.year === 1 ? 'One' : 'Two'}</p>
+        <p class="small">{weekLabel(day.week)} · {day.year === 1 ? tr('Year One') : tr('Year Two')}</p>
       </div>
-      <button class="arrow" onclick={() => step(1)} aria-label="Day after">›</button>
+      <button class="arrow" onclick={() => step(1)} aria-label={tr('Day after')}>›</button>
     </div>
-    {#if !isToday}<button class="link center" onclick={() => (date = new Date(now.getFullYear(), now.getMonth(), now.getDate()))}>Back to today</button>{/if}
+    {#if !isToday}<button class="link center" onclick={() => (date = new Date(now.getFullYear(), now.getMonth(), now.getDate()))}>{tr('Back to today')}</button>{/if}
     {#if appt.note}<p class="small">{appt.note}</p>{/if}
-    <div class="wording" role="radiogroup" aria-label="Wording">
-      <button role="radio" aria-checked={!settings.prayerTraditional} class:on={!settings.prayerTraditional} onclick={() => (settings.prayerTraditional = false)}>Modern wording</button>
-      <button role="radio" aria-checked={settings.prayerTraditional} class:on={settings.prayerTraditional} onclick={() => (settings.prayerTraditional = true)}>Traditional wording</button>
+    <div class="wording" role="radiogroup" aria-label={tr('Wording')}>
+      <button role="radio" aria-checked={!settings.prayerTraditional} class:on={!settings.prayerTraditional} onclick={() => (settings.prayerTraditional = false)}>{tr('Modern wording')}</button>
+      <button role="radio" aria-checked={settings.prayerTraditional} class:on={settings.prayerTraditional} onclick={() => (settings.prayerTraditional = true)}>{tr('Traditional wording')}</button>
     </div>
     <div class="rows">
       {#each OFFICES as o}
@@ -242,18 +243,18 @@
               : o.key === 'evening'
                 ? officeSummary(appt.evening)
                 : o.key === 'noonday'
-                  ? 'A short prayer for the middle of the day'
-                  : 'Prayers at the close of the day'}
+                  ? tr('A short prayer for the middle of the day')
+                  : tr('Prayers at the close of the day')}
           </span>
         </button>
       {/each}
       <button class="row" onclick={openBook}>
-        <strong>The prayer book</strong>
-        <span>Services, the Psalter, canticles and collects</span>
+        <strong>{tr('The prayer book')}</strong>
+        <span>{tr('Services, the Psalter, canticles and collects')}</span>
       </button>
       <button class="row" onclick={openFeasts}>
-        <strong>Feasts and seasons</strong>
-        <span>The coming feasts of the church year and the Jewish year</span>
+        <strong>{tr('Feasts and seasons')}</strong>
+        <span>{tr('The coming feasts of the church year and the Jewish year')}</span>
       </button>
     </div>
     <p class="credit">{PRAYER_BOOK_CREDIT}</p>

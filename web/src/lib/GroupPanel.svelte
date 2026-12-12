@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   // Under any plan: share it with a group by link, and see how many have read each day.
   import { getValue, type OwnPlan } from './user/store';
   import type { Book } from './data';
@@ -65,20 +66,20 @@
   const today = $derived((tally as Counts | null)?.days[String(day + 1)] ?? 0);
 </script>
 
-<section class="group" aria-label="Group">
-  <h2>Read with a group</h2>
+<section class="group" aria-label={tr('Group')}>
+  <h2>{tr('Read with a group')}</h2>
   {#if id}
-    <p class="quiet">Anyone with the link can follow this plan. Each person ticks days on their own device, and the group sees only how many have read, never who.</p>
+    <p class="quiet">{tr('Anyone with the link can follow this plan. Each person ticks days on their own device, and the group sees only how many have read, never who.')}</p>
     <div class="line">
-      <button class="primary" onclick={send}>{copied ? 'Link copied' : 'Send the link'}</button>
+      <button class="primary" onclick={send}>{copied ? tr('Link copied') : tr('Send the link')}</button>
     </div>
     {#if tally}
       {@const t = tally as Counts}
-      <p class="count"><strong>{t.readers}</strong> {t.readers === 1 ? 'person has' : 'people have'} ticked a day. Day {day + 1}: <strong>{today}</strong> read.</p>
+      <p class="count">{t.readers === 1 ? tr('1 person has ticked a day.') : tr('{n} people have ticked a day.', { n: t.readers })} {tr('Day {n}: {count} read.', { n: day + 1, count: today })}</p>
     {/if}
   {:else}
-    <p class="quiet">Share this plan by link so a church or a small group reads the same passages together. There are no accounts.</p>
-    <button class="primary" disabled={busy} onclick={make}>{busy ? 'Making the link…' : 'Share with a group'}</button>
+    <p class="quiet">{tr('Share this plan by link so a church or a small group reads the same passages together. There are no accounts.')}</p>
+    <button class="primary" disabled={busy} onclick={make}>{busy ? tr('Making the link…') : tr('Share with a group')}</button>
   {/if}
   {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
 </section>

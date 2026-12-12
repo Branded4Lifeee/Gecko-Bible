@@ -1,10 +1,11 @@
+import { msg } from './i18n/msg';
 // The feasts of the church year and the Jewish year (lib/data/calendar.dart),
 // and Daily Light on the Daily Path (lib/data/daily_light.dart).
 import { at } from './base';
 import { easterDays, adventDays } from './prayer';
 
 export type FeastKind = 'church' | 'jewish';
-export const KIND_TITLES: Record<FeastKind, string> = { church: 'Church', jewish: 'Jewish' };
+export const KIND_TITLES: Record<FeastKind, string> = { church: msg('Church'), jewish: msg('Jewish') };
 
 export interface Feast {
   id: string;

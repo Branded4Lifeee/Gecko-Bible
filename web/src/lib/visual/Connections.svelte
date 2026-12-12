@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Every connection, as lib/connect/web_screen.dart: all the cross-references
   // at once as arcs over a line from Genesis to Revelation.
   import { onDestroy, onMount } from 'svelte';
@@ -100,7 +101,7 @@
 </script>
 
 <div class="connections">
-  <h1>Every connection</h1>
+  <h1>{tr('Every connection')}</h1>
   <p class="lead">
     {#if data}
       All {commas(data.from.length)} links between verses, at once. The line runs from Genesis on the left to Revelation on the right. Each arc joins two verses that point to one another, and the farther apart they are, the higher it rises.
@@ -115,7 +116,7 @@
     {#if drawing && !failed}<div class="busy" aria-hidden="true"></div>{/if}
     <div class="scroll" bind:this={scroller} bind:clientWidth={viewWidth}>
       <div class="inner" style="width: {zoom * 100}%">
-        <button class="sky" onclick={pick} aria-label="Arcs for every link between verses. Choose a book to bring its links forward.">
+        <button class="sky" onclick={pick} aria-label={tr('Arcs for every link between verses. Choose a book to bring its links forward.')}>
           <canvas bind:this={canvas} width={WIDTH} height={HEIGHT}></canvas>
         </button>
         {#if data}
@@ -137,9 +138,9 @@
       </div>
     </div>
   </div>
-  <div class="zoom" role="group" aria-label="Zoom">
+  <div class="zoom" role="group" aria-label={tr('Zoom')}>
     {#each [1, 2, 4, 8] as z}<button class:on={zoom === z} aria-pressed={zoom === z} onclick={() => setZoom(z)}>{z}×</button>{/each}
-    <span>Zoom in and scroll sideways. Choose a book to bring its links forward.</span>
+    <span>{tr('Zoom in and scroll sideways. Choose a book to bring its links forward.')}</span>
   </div>
 
   {#if detail}
@@ -152,8 +153,8 @@
         {/each}
       </div>
       <div class="actions">
-        {#if detail.id}{@const id = detail.id}<button class="primary" onclick={() => go({ book: id, chapter: 1 })}>Open {detail.book.name}</button>{/if}
-        <button class="link" onclick={() => choose(-1)}>Show all</button>
+        {#if detail.id}{@const id = detail.id}<button class="primary" onclick={() => go({ book: id, chapter: 1 })}>{tr('Open {book}', { book: detail.book.name })}</button>{/if}
+        <button class="link" onclick={() => choose(-1)}>{tr('Show all')}</button>
       </div>
     </section>
   {/if}

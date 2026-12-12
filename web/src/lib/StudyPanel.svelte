@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   // Everything about one verse: its words with grammar and meaning, where
   // else it points, what the commentaries say, and who and where it names.
   import Sheet from './Sheet.svelte';
@@ -213,22 +214,22 @@
   }
 </script>
 
-<Sheet bind:open docked label="Study {bookName(book)} {chapter}:{label}">
+<Sheet bind:open docked label={tr('Study {place}', { place: `${bookName(book)} ${chapter}:${label}` })}>
   <h2>{bookName(book)} {chapter}:{label}</h2>
   {#if !loaded}
-    <p class="quiet">Opening…</p>
+    <p class="quiet">{tr('Opening…')}</p>
   {:else}
     {#if note}
       <section>
-        <h3>Your note</h3>
+        <h3>{tr('Your note')}</h3>
         <p class="note">{note}</p>
       </section>
     {/if}
 
     {#if others.length}
       <section>
-        <h3>Other translations</h3>
-        <label class="toggle"><input type="checkbox" bind:checked={marked} /> Mark where they differ</label>
+        <h3>{tr('Other translations')}</h3>
+        <label class="toggle"><input type="checkbox" bind:checked={marked} /> {tr('Mark where they differ')}</label>
         {#each others as t (t.code)}
           <p class="other">
             <small>{t.title}</small>
@@ -240,13 +241,13 @@
 
     {#if studyNotes.length}
       <section>
-        <h3>Study notes</h3>
+        <h3>{tr('Study notes')}</h3>
         {#each studyNotes as n (noteLabel(n))}
           {#if !isRange(n)}
             <TyndaleText body={n.body} go={open_} />
           {:else}
             <details class="range">
-              <summary>On {bookName(book)} {noteLabel(n)}</summary>
+              <summary>{tr('On {place}', { place: `${bookName(book)} ${noteLabel(n)}` })}</summary>
               <TyndaleText body={n.body} go={open_} />
             </details>
           {/if}
@@ -257,13 +258,13 @@
 
     {#if bookInfo}
       <section>
-        <h3>About {bookInfo.name}</h3>
-        {#if bookInfo.date}<p>Written: {bookInfo.date}</p><p class="small">{DATE_NOTE}</p>{/if}
+        <h3>{tr('About {book}', { book: bookInfo.name })}</h3>
+        {#if bookInfo.date}<p>{tr('Written: {date}', { date: bookInfo.date })}</p><p class="small">{DATE_NOTE}</p>{/if}
         {#if bookInfo.intro}<p>{bookInfo.intro}</p>{/if}
         <p>{bookInfo.section}. {SECTION_NOTES[bookInfo.section] ?? ''}</p>
         <p class="small">{acceptance(bookInfo)}</p>
         {#if bookIntro}
-          <button class="more" aria-expanded={showIntro} onclick={() => (showIntro = !showIntro)}>{showIntro ? 'Hide the full introduction' : 'Read the full introduction'}</button>
+          <button class="more" aria-expanded={showIntro} onclick={() => (showIntro = !showIntro)}>{showIntro ? tr('Hide the full introduction') : tr('Read the full introduction')}</button>
           {#if showIntro}
             <dl class="facts">
               {#each introFacts(bookIntro) as [k, v]}<dt>{k}</dt><dd>{v}</dd>{/each}
@@ -277,7 +278,7 @@
 
     {#if ws.length}
       <section>
-        <h3>The words</h3>
+        <h3>{tr('The words')}</h3>
         <div class="words" dir={direction(lang) === 'rtl' && !greek ? 'rtl' : 'ltr'}>
           {#each ws as w}
             <button class="word" class:on={word === w} onclick={() => pickWord(w)} aria-expanded={word === w}>
@@ -296,15 +297,15 @@
             </p>
             <p class="gram">{describeGrammar(word.morph, greek)}</p>
             {#if entry?.definition}<p class="def">{entry.definition.replace(/^__/gm, "   ")}</p>{/if}
-            {#if here.length}<p class="here">Also in this chapter, lit in the text: {here.map((n) => `verse ${n}`).join(', ')}.</p>{/if}
+            {#if here.length}<p class="here">{tr('Also in this chapter, lit in the text: {verses}.', { verses: here.map((n) => tr('verse {n}', { n })).join(', ') })}</p>{/if}
             {#if uses.length}
-              <h4>Used in {uses.length} {uses.length === 1 ? 'verse' : 'verses'}</h4>
+              <h4>{uses.length === 1 ? tr('Used in 1 verse') : tr('Used in {n} verses', { n: uses.length })}</h4>
               <ul class="refs compact">
                 {#each uses.slice(0, showUses) as u}
                   <li><button class="link" onclick={() => open_(u)}>{refName(u)}</button></li>
                 {/each}
               </ul>
-              {#if uses.length > showUses}<button class="more" onclick={() => (showUses += 120)}>Show more</button>{/if}
+              {#if uses.length > showUses}<button class="more" onclick={() => (showUses += 120)}>{tr('Show more')}</button>{/if}
             {/if}
             <p class="code">{word.strong}</p>
           </div>
@@ -314,7 +315,7 @@
 
     {#if definable.length}
       <section>
-        <h3>Dictionary</h3>
+        <h3>{tr('Dictionary')}</h3>
         <div class="chips">
           {#each definable as w}
             <button class:on={defined?.word === w} aria-expanded={defined?.word === w} onclick={() => define(w)}>{w}</button>
@@ -331,32 +332,32 @@
 
     {#if refs.length}
       <section>
-        <h3>Cross-references <small>{refs.length}</small></h3>
+        <h3>{tr('Cross-references')} <small>{refs.length}</small></h3>
         <ul class="refs">
           {#each refs.slice(0, showRefs) as r}
             {@const k = `${r.book}.${r.chapter}.${r.verse}.${r.end}`}
             <li>
               <div class="ref">
                 <button class="link" onclick={() => preview(r)} aria-expanded={previews[k] !== undefined}>{refName(r)}</button>
-                <button class="go" onclick={() => open_(r)} aria-label="Open {refName(r)}">›</button>
+                <button class="go" onclick={() => open_(r)} aria-label={tr('Open {place}', { place: refName(r) })}>›</button>
               </div>
               {#if previews[k] !== undefined}<p class="preview">{previews[k]}</p>{/if}
             </li>
           {/each}
         </ul>
-        {#if refs.length > showRefs}<button class="more" onclick={() => (showRefs = refs.length)}>Show all {refs.length}</button>{/if}
+        {#if refs.length > showRefs}<button class="more" onclick={() => (showRefs = refs.length)}>{tr('Show all {n}', { n: refs.length })}</button>{/if}
       </section>
     {/if}
 
     {#if cited.length}
       <section>
-        <h3>In other ancient writings <small>{cited.length}</small></h3>
+        <h3>{tr('In other ancient writings')} <small>{cited.length}</small></h3>
         <p class="small">{EDITOR_LINK_NOTE}</p>
         <ul class="refs">
           {#each cited as c}
             <li>
               <button class="cite" onclick={() => open_({ book: c.book, chapter: c.chapter, verse: c.whole ? undefined : c.verse })}>
-                <b>{bookName(c.book)} {c.chapter}{c.whole ? ' (whole chapter)' : `:${c.verse}`}</b>
+                <b>{bookName(c.book)} {c.chapter}{c.whole ? ` (${tr('whole chapter')})` : `:${c.verse}`}</b>
                 {#if books.find((x) => x.id === c.book)?.date}<small> · {books.find((x) => x.id === c.book)?.date}</small>{/if}
                 {#if c.text}<span>{c.text}</span>{/if}
               </button>
@@ -368,7 +369,7 @@
 
     {#if names.named.length || names.guessed.length}
       <section>
-        <h3>People and places</h3>
+        <h3>{tr('People and places')}</h3>
         <div class="chips">
           {#each [...names.named, ...names.guessed] as n (n.id)}
             <button class:on={person === n} class:guess={names.guessed.includes(n)} onclick={() => (person = person === n ? null : n)}>
@@ -376,7 +377,7 @@
             </button>
           {/each}
         </div>
-        {#if person}<p class="summary">{person.summary}{#if names.guessed.includes(person)} <i>(probably meant here)</i>{/if}</p>{/if}
+        {#if person}<p class="summary">{person.summary}{#if names.guessed.includes(person)} <i>({tr('probably meant here')})</i>{/if}</p>{/if}
       </section>
     {/if}
 
@@ -398,7 +399,7 @@
     {/if}
 
     {#if !ws.length && !refs.length && !mh && !jfb && !names.named.length && !studyNotes.length && !others.length}
-      <p class="quiet">There is no study material for this verse yet.</p>
+      <p class="quiet">{tr('There is no study material for this verse yet.')}</p>
     {/if}
   {/if}
 </Sheet>

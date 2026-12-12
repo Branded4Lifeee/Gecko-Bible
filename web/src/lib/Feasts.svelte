@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr, lang, locale } from './i18n/index.svelte';
   // Feasts and seasons, as lib/study/calendar_screen.dart: the coming feasts of
   // the church year and the Jewish year, each with a few readings.
   import type { Book } from './data';
@@ -29,18 +30,28 @@
     }
     return reference(plain, books);
   }
+  // Dates and "in 3 days" in the reader's language; English keeps the app's wording.
+  const DAY_MS = 86400000;
+  const short = (day: number) => (lang.code === 'en' ? feastShort(day) : new Date(day * DAY_MS).toLocaleDateString(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }));
+  const long = (day: number) => (lang.code === 'en' ? feastDate(day) : new Date(day * DAY_MS).toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }));
+  function until(day: number) {
+    const said = daysUntil(day, now);
+    if (said === 'today') return tr('today');
+    if (said === 'tomorrow') return tr('tomorrow');
+    return tr('in {n} days', { n: Number(said.replace(/\D/g, '')) });
+  }
 </script>
 
 <div class="feasts">
-  <h1>Feasts and seasons</h1>
-  <div class="chips" role="radiogroup" aria-label="Show">
-    <button role="radio" aria-checked={only === null} class:on={only === null} onclick={() => (only = null)}>All</button>
+  <h1>{tr('Feasts and seasons')}</h1>
+  <div class="chips" role="radiogroup" aria-label={tr('Show')}>
+    <button role="radio" aria-checked={only === null} class:on={only === null} onclick={() => (only = null)}>{tr('All')}</button>
     {#each ['church', 'jewish'] as const as k}
-      <button role="radio" aria-checked={only === k} class:on={only === k} onclick={() => (only = k)}>{KIND_TITLES[k]}</button>
+      <button role="radio" aria-checked={only === k} class:on={only === k} onclick={() => (only = k)}>{tr(KIND_TITLES[k])}</button>
     {/each}
   </div>
   {#if failed}
-    <p class="quiet">The feasts could not be loaded. Check the connection and try again.</p>
+    <p class="quiet">{tr('The feasts could not be loaded. Check the connection and try again.')}</p>
   {/if}
   <div class="rows">
     {#each coming as d (d.feast.id + d.day)}
@@ -48,13 +59,13 @@
       <div class="feast" class:open>
         <button class="row" aria-expanded={open} onclick={() => (opened = open ? null : d.feast.id + d.day)}>
           <strong>{d.feast.name}</strong>
-          <span>{feastShort(d.day)}, {daysUntil(d.day, now)}{d.feast.kind === 'jewish' ? '. Begins at sundown the evening before' : ''}</span>
+          <span>{short(d.day)}, {until(d.day)}{d.feast.kind === 'jewish' ? `. ${tr('Begins at sundown the evening before')}` : ''}</span>
         </button>
         {#if open}
           <div class="detail">
-            <p class="date">{feastDate(d.day)}</p>
+            <p class="date">{long(d.day)}</p>
             <p>{d.feast.about}</p>
-            <h2>Read</h2>
+            <h2>{tr('Read')}</h2>
             {#each d.feast.readings as [ref, label]}
               {@const p = placeOf(ref)}
               {#if p}
@@ -68,7 +79,7 @@
       </div>
     {/each}
   </div>
-  <p class="quiet">Church dates follow the Western churches. Jewish dates follow the fixed Hebrew calendar.</p>
+  <p class="quiet">{tr('Church dates follow the Western churches. Jewish dates follow the fixed Hebrew calendar.')}</p>
 </div>
 
 <style>
