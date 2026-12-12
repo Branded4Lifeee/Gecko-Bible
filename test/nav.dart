@@ -26,14 +26,41 @@ Future<void> reach(WidgetTester tester, Finder target) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens one of the ways of studying from the Study tab.
+/// The Explore room each way of studying is in, by its title.
+const _rooms = {
+  'Topics': 'Study',
+  'Connections': 'Study',
+  'How are you?': 'Pray',
+};
+
+/// Opens one of the ways of studying from its room in Explore.
 Future<void> openStudy(WidgetTester tester, String band) async {
-  await goTo(tester, 'Study');
+  await openRoom(tester, _rooms[band] ?? 'Study');
   await reach(tester, find.text(band));
 }
 
-/// Opens one of the pages listed on Mine.
+/// Opens one of the rooms of Explore.
+Future<void> openRoom(WidgetTester tester, String room) async {
+  await goTo(tester, 'Explore');
+  await reach(tester, find.text(room));
+}
+
+/// The pages behind the gear on Yours.
+const _behindGear = {
+  'Home screen widgets',
+  'Offline downloads',
+  'Back up and restore',
+  'Sync between devices',
+  'How to use the app',
+  'About',
+};
+
+/// Opens one of the pages listed on Yours, or behind its gear.
 Future<void> openMine(WidgetTester tester, String row) async {
-  await goTo(tester, 'Mine');
+  await goTo(tester, 'Yours');
+  if (_behindGear.contains(row)) {
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+  }
   await reach(tester, find.text(row));
 }

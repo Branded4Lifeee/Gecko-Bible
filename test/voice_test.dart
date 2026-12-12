@@ -596,7 +596,7 @@ void main() {
       expect(find.text('John 3, Phone voice'), findsOneWidget);
 
       // It stays while reading goes on elsewhere, until closed.
-      await tester.tap(find.text('Library'));
+      await tester.tap(find.text('Explore'));
       await tester.pumpAndSettle();
       expect(find.byType(MiniPlayer), findsOneWidget);
       await tester.tap(find.byTooltip('Stop reading'));

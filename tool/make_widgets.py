@@ -56,14 +56,14 @@ DARK = {
     "stoneend": "#FF10111A",
     "glow": "#33E9C06A",
     # The engraving look: the app's page, its words and its gold.
-    "eng_page": "#FF090E22",
-    "eng_rule": "#FF28325A",
-    "eng_text": "#FFF4F0E4",
-    "eng_muted": "#FFA7B1D3",
-    "eng_accent": "#FFE2B65C",
-    "eng_on": "#FF090E22",
+    "eng_page": "#FF0B0908",
+    "eng_rule": "#FF2F2824",
+    "eng_text": "#FFF2EBDF",
+    "eng_muted": "#FFA99E8F",
+    "eng_accent": "#FFDCB36A",
+    "eng_on": "#FF0B0908",
     # Round buttons lying on the picture.
-    "eng_glass": "#CC111936",
+    "eng_glass": "#CC1A1614",
 }
 # The woodsy look: dark bark, birch cream and the orange of a hot iron.
 WOODSY = {
@@ -110,13 +110,13 @@ LIGHT = {
     "stonestart": "#FFFBF7EC",
     "stoneend": "#FFEDE6D3",
     "glow": "#2EC99A45",
-    "eng_page": "#FFFBF9F4",
-    "eng_rule": "#FFDCD7C9",
-    "eng_text": "#FF161B30",
-    "eng_muted": "#FF565D78",
-    "eng_accent": "#FF24398A",
-    "eng_on": "#FFFBF9F4",
-    "eng_glass": "#E6FBF9F4",
+    "eng_page": "#FFFAF8F4",
+    "eng_rule": "#FFE3DDD2",
+    "eng_text": "#FF1C1814",
+    "eng_muted": "#FF635B50",
+    "eng_accent": "#FF9A4A17",
+    "eng_on": "#FFFAF8F4",
+    "eng_glass": "#E6FAF8F4",
 }
 SEPIA = {
     **LIGHT,
@@ -125,6 +125,10 @@ SEPIA = {
     "chip": "#1F3C230A",
     "eng_page": "#FFF4ECD8",
     "eng_rule": "#FFD6C9A8",
+    # Sepia keeps the blue it always had.
+    "eng_text": "#FF161B30",
+    "eng_muted": "#FF565D78",
+    "eng_accent": "#FF24398A",
     "eng_on": "#FFF4ECD8",
     "eng_glass": "#E6F4ECD8",
     "stonestart": "#FFF7EFDC",

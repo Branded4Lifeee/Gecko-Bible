@@ -12,6 +12,7 @@ import '../marks_screen.dart';
 import 'reading_map_screen.dart';
 import '../plans_screen.dart';
 import '../study/mark_bar.dart';
+import '../study/sermons_screen.dart';
 import '../sync/sync_screen.dart';
 import '../sync/sync_service.dart';
 import '../settings.dart';
@@ -69,14 +70,28 @@ class MineScreen extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([settings, userData]),
     builder: (context, _) {
-      final homeWidgets = this.homeWidgets;
       final marks = userData.recent(3);
       return SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TabHeader(title: 'Mine', art: heroArt(75)),
+            TabHeader(
+              title: 'Yours',
+              art: heroArt(75),
+              trailing: TourTarget(
+                id: 'settings',
+                child: IconButton(
+                  tooltip: 'Settings',
+                  iconSize: 28,
+                  icon: const Icon(Icons.settings_outlined),
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push<void>(MaterialPageRoute(builder: _settingsPage)),
+                ),
+              ),
+            ),
+            _stats(context),
             TourTarget(
               id: 'mine',
               child: Column(
@@ -135,64 +150,17 @@ class MineScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-            if (downloads case final page?)
-              TourTarget(
-                id: 'downloads',
-                child: GalleryRow(
-                  leading: const Icon(Icons.download_for_offline_outlined),
-                  title: 'Offline downloads',
-                  under: 'Pictures and voices, kept on your phone',
-                  onTap: () => _open(context, page),
-                ),
-              ),
-            TourTarget(
-              id: 'extras',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (homeWidgets != null)
-                    GalleryRow(
-                      leading: const Icon(Icons.widgets_outlined),
-                      title: 'Home screen widgets',
-                      under: 'Choose a look and add one',
-                      onTap: () => _open(
-                        context,
-                        (_) => WidgetLooksScreen(
-                          settings: settings,
-                          homeWidgets: homeWidgets,
-                        ),
-                      ),
-                    ),
-                  _backUp(context),
-                  if (sync case final sync?)
-                    GalleryRow(
-                      leading: const Icon(Icons.sync),
-                      title: 'Sync between devices',
-                      under: sync.on
-                          ? 'On: this phone, your other devices and the website'
-                          : 'Your notes on every device, locked, no account',
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => SyncScreen(sync: sync),
-                        ),
-                      ),
-                    ),
-                  if (onTour case final tour?)
-                    GalleryRow(
-                      leading: const Icon(Icons.school_outlined),
-                      title: 'How to use the app',
-                      under: 'Take the tour again',
-                      onTap: tour,
-                    ),
                   GalleryRow(
-                    leading: const Icon(Icons.info_outline),
-                    title: 'About',
-                    under: 'Version, updates and sources',
-                    onTap: () =>
-                        _open(context, (_) => AppInfoScreen(updates: updates)),
+                    leading: const Icon(Icons.edit_note),
+                    title: 'Sermon notes',
+                    under: 'Notes for a sermon or study',
+                    onTap: () => _open(
+                      context,
+                      (_) => SermonsScreen(
+                        repository: repository,
+                        settings: settings,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -231,6 +199,102 @@ class MineScreen extends StatelessWidget {
       );
     },
   );
+
+  /// Saving, sync, downloads, widgets, the tour and About, behind the gear.
+  Widget _settingsPage(BuildContext context) => GalleryScaffold(
+    title: 'Settings',
+    plain: true,
+    body: ListenableBuilder(
+      listenable: Listenable.merge([settings, ?sync]),
+      builder: (context, _) => ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          if (downloads case final page?)
+            KeyedSubtree(
+              key: const ValueKey('downloads'),
+              child: GalleryRow(
+                leading: const Icon(Icons.download_for_offline_outlined),
+                title: 'Offline downloads',
+                under: 'Pictures and voices, kept on your phone',
+                onTap: () => _open(context, page),
+              ),
+            ),
+          KeyedSubtree(
+            key: const ValueKey('extras'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (homeWidgets case final homeWidgets?)
+                  GalleryRow(
+                    leading: const Icon(Icons.widgets_outlined),
+                    title: 'Home screen widgets',
+                    under: 'Choose a look and add one',
+                    onTap: () => _open(
+                      context,
+                      (_) => WidgetLooksScreen(
+                        settings: settings,
+                        homeWidgets: homeWidgets,
+                      ),
+                    ),
+                  ),
+                _backUp(context),
+                if (sync case final sync?)
+                  GalleryRow(
+                    leading: const Icon(Icons.sync),
+                    title: 'Sync between devices',
+                    under: sync.on
+                        ? 'On: this phone, your other devices and the website'
+                        : 'Your notes on every device, locked, no account',
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(builder: (_) => SyncScreen(sync: sync)),
+                    ),
+                  ),
+                if (onTour case final tour?)
+                  GalleryRow(
+                    leading: const Icon(Icons.school_outlined),
+                    title: 'How to use the app',
+                    under: 'Take the tour again',
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      tour();
+                    },
+                  ),
+                GalleryRow(
+                  leading: const Icon(Icons.info_outline),
+                  title: 'About',
+                  under: 'Version, updates and sources',
+                  onTap: () =>
+                      _open(context, (_) => AppInfoScreen(updates: updates)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// How far the reader has come, in a line.
+  Widget _stats(BuildContext context) {
+    final theme = Theme.of(context);
+    final read = userData.chaptersRead().length;
+    final marked = userData.all().length;
+    final learned = userData.memories().length;
+    String count(int n, String one, String many) => '$n ${n == 1 ? one : many}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+      child: Text(
+        [
+          count(read, 'chapter read', 'chapters read'),
+          count(marked, 'verse marked', 'verses marked'),
+          count(learned, 'verse learned', 'verses learned'),
+        ].join('  ·  '),
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
 
   Widget _backUp(BuildContext context) {
     final device = DeviceScope.of(context);

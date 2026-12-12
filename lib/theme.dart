@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
 
-/// Every colour of the lapis and gold look. Change it here.
-abstract final class Lapis {
+/// Every colour of the dark look: warm black, gold and the ember of the fire
+/// cross, as on the website. Change it here.
+abstract final class Night {
   /// The page behind everything.
-  static const deep = Color(0xFF090E22);
+  static const deep = Color(0xFF0B0908);
 
   /// The bar along the foot.
-  static const bar = Color(0xFF070C1D);
-  static const raised = Color(0xFF111936);
-  static const high = Color(0xFF1B2550);
-  static const line = Color(0xFF28325A);
-  static const gold = Color(0xFFE2B65C);
-  static const ivory = Color(0xFFF4F0E4);
-  static const mist = Color(0xFFA7B1D3);
+  static const bar = Color(0xFF080606);
+  static const raised = Color(0xFF1A1614);
+  static const high = Color(0xFF26201C);
+  static const line = Color(0xFF2F2824);
+  static const gold = Color(0xFFDCB36A);
+  static const ivory = Color(0xFFF2EBDF);
+  static const mist = Color(0xFFA99E8F);
+
+  /// The glow of the fire cross, for light behind things.
+  static const ember = Color(0xFFD9742A);
 }
+
+/// The accent of the light look: the brown of a burned ember.
+const emberBrown = Color(0xFF9A4A17);
 
 /// Every colour of the woodsy look: bark, birch and the glow of a hot iron.
 abstract final class Woodsy {
@@ -53,7 +60,12 @@ String headingFont(BuildContext context) =>
 ThemeData appTheme(Brightness brightness, {Color? paper, bool woodsy = false}) {
   if (woodsy) brightness = Brightness.dark;
   var scheme = ColorScheme.fromSeed(
-    seedColor: woodsy ? const Color(0xFF5A7247) : const Color(0xFF2B4A9B),
+    seedColor: woodsy
+        ? const Color(0xFF5A7247)
+        // Sepia keeps the blue it always had.
+        : paper != null
+        ? const Color(0xFF2B4A9B)
+        : emberBrown,
     brightness: brightness,
     surface: paper,
   );
@@ -78,33 +90,41 @@ ThemeData appTheme(Brightness brightness, {Color? paper, bool woodsy = false}) {
     );
   } else if (brightness == Brightness.dark) {
     scheme = scheme.copyWith(
-      primary: Lapis.gold,
-      onPrimary: Lapis.deep,
-      secondaryContainer: Lapis.high,
-      onSecondaryContainer: Lapis.gold,
-      surface: Lapis.deep,
-      onSurface: Lapis.ivory,
-      onSurfaceVariant: Lapis.mist,
-      surfaceContainerLowest: Lapis.bar,
-      surfaceContainerLow: Lapis.raised,
-      surfaceContainer: Lapis.raised,
-      surfaceContainerHigh: Lapis.high,
-      outline: const Color(0xFF4A578A),
-      outlineVariant: Lapis.line,
+      primary: Night.gold,
+      onPrimary: Night.deep,
+      secondaryContainer: Night.high,
+      onSecondaryContainer: Night.gold,
+      surface: Night.deep,
+      onSurface: Night.ivory,
+      onSurfaceVariant: Night.mist,
+      surfaceContainerLowest: Night.bar,
+      surfaceContainerLow: Night.raised,
+      surfaceContainer: Night.raised,
+      surfaceContainerHigh: Night.high,
+      outline: const Color(0xFF5E5249),
+      outlineVariant: Night.line,
+    );
+  } else if (paper == null) {
+    // Ivory and ember brown.
+    scheme = scheme.copyWith(
+      primary: emberBrown,
+      surface: const Color(0xFFFAF8F4),
+      onSurface: const Color(0xFF1C1814),
+      onSurfaceVariant: const Color(0xFF635B50),
+      surfaceContainerLowest: const Color(0xFFF3EFE8),
+      surfaceContainerLow: const Color(0xFFF3EFE8),
+      outlineVariant: const Color(0xFFE3DDD2),
     );
   } else {
+    // Sepia, unchanged.
     scheme = scheme.copyWith(
       primary: const Color(0xFF24398A),
-      surface: paper ?? const Color(0xFFFBF9F4),
+      surface: paper,
       onSurface: const Color(0xFF161B30),
       onSurfaceVariant: const Color(0xFF565D78),
-      surfaceContainerLowest: paper ?? const Color(0xFFF3F0E8),
-      surfaceContainerLow: paper == null
-          ? const Color(0xFFF3F0E8)
-          : const Color(0xFFEDE3CB),
-      outlineVariant: paper == null
-          ? const Color(0xFFDCD7C9)
-          : const Color(0xFFD6C9A8),
+      surfaceContainerLowest: paper,
+      surfaceContainerLow: const Color(0xFFEDE3CB),
+      outlineVariant: const Color(0xFFD6C9A8),
     );
   }
 

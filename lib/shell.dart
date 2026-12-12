@@ -10,7 +10,7 @@ import 'app_info_screen.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
 import 'home_widgets/home_widgets.dart';
-import 'library/library_screen.dart';
+import 'explore/explore_screen.dart';
 import 'mine/mine_screen.dart';
 import 'offline/downloads.dart';
 import 'offline/offline_screen.dart';
@@ -25,7 +25,6 @@ import 'stories/picture_store.dart';
 import 'stories/stories_screen.dart';
 import 'stories/story_data.dart';
 import 'memory/memory_screen.dart';
-import 'study/study_home.dart';
 import 'sync/sync_service.dart';
 import 'today/today_screen.dart';
 import 'tour/tour_overlay.dart';
@@ -95,9 +94,8 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> with WidgetsBindingObserver {
   static const _today = 0;
   static const _reader = 1;
-  static const _study = 2;
-  static const _library = 3;
-  static const _mine = 4;
+  static const _explore = 2;
+  static const _mine = 3;
 
   final reader = GlobalKey<ReaderScreenState>();
   var tab = _today;
@@ -460,24 +458,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             visible: tab == _reader,
           ),
           when(
-            _study,
-            () => StudyHome(
+            _explore,
+            () => ExploreScreen(
               repository: widget.repository,
               settings: widget.settings,
               userData: widget.userData,
               onGo: _read,
               verse: () => reader.currentState!.focus,
-              onUrgent: _endTour,
-            ),
-          ),
-          when(
-            _library,
-            () => LibraryScreen(
-              repository: widget.repository,
-              settings: widget.settings,
-              userData: widget.userData,
-              onGo: _read,
               storyBook: _storyBook,
+              onUrgent: _endTour,
             ),
           ),
           when(

@@ -229,7 +229,7 @@ class _Spine extends StatelessWidget {
                 ),
                 side: BorderSide(
                   color: fraction == 1
-                      ? Lapis.gold
+                      ? Night.gold
                       : scheme.outlineVariant.withValues(alpha: 0.8),
                 ),
               ),
