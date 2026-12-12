@@ -17,6 +17,7 @@ import 'settings.dart';
 import 'stories/picture_store.dart';
 import 'update/update_install.dart';
 import 'update/updates.dart';
+import 'i18n/i18n.dart';
 import 'voice/audio.dart';
 import 'voice/voice_store.dart';
 
@@ -29,6 +30,7 @@ Future<void> main() async {
     if (device != null) repository.inUk = await phoneSeemsInUk(device);
     final preferences = await SharedPreferences.getInstance();
     final settings = Settings(preferences);
+    await Menus.use(settings.language);
     connectGroups(settings);
     final directory = await getApplicationSupportDirectory();
     final userData = UserData(sqlite3.open('${directory.path}/user.db'));

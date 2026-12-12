@@ -7,6 +7,7 @@ import '../data/user_data.dart';
 import '../device/device.dart';
 import '../home_widgets/home_widgets.dart';
 import '../home_widgets/looks_screen.dart';
+import '../i18n/i18n.dart';
 import '../lists/lists_screen.dart';
 import '../marks_screen.dart';
 import 'reading_map_screen.dart';
@@ -79,12 +80,12 @@ class MineScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TabHeader(
-              title: 'Yours',
+              title: t('Yours'),
               art: heroArt(75),
               trailing: TourTarget(
                 id: 'settings',
                 child: IconButton(
-                  tooltip: 'Settings',
+                  tooltip: t('Settings'),
                   iconSize: 28,
                   icon: const Icon(Icons.settings_outlined),
                   onPressed: () => Navigator.of(
@@ -101,8 +102,8 @@ class MineScreen extends StatelessWidget {
                 children: [
                   GalleryRow(
                     leading: const Icon(Icons.bookmark_border),
-                    title: 'Notes and highlights',
-                    under: 'What you marked and wrote',
+                    title: t('Notes and highlights'),
+                    under: t('What you marked and wrote'),
                     onTap: () => _open(
                       context,
                       (_) => MarksScreen(
@@ -114,8 +115,8 @@ class MineScreen extends StatelessWidget {
                   ),
                   GalleryRow(
                     leading: const Icon(Icons.playlist_play),
-                    title: 'Reading lists',
-                    under: 'Your own verses and books',
+                    title: t('Reading lists'),
+                    under: t('Your own verses and books'),
                     onTap: () => _open(
                       context,
                       (_) => ListsScreen(
@@ -128,8 +129,8 @@ class MineScreen extends StatelessWidget {
                   ),
                   GalleryRow(
                     leading: const Icon(Icons.grid_view_outlined),
-                    title: 'Your Bible at a glance',
-                    under: 'Every chapter, lit as you read it',
+                    title: t('Your Bible at a glance'),
+                    under: t('Every chapter, lit as you read it'),
                     onTap: () => _open(
                       context,
                       (_) => ReadingMapScreen(
@@ -141,8 +142,8 @@ class MineScreen extends StatelessWidget {
                   ),
                   GalleryRow(
                     leading: const Icon(Icons.calendar_month_outlined),
-                    title: 'Reading plans',
-                    under: 'Plans, your own plan and a daily reminder',
+                    title: t('Reading plans'),
+                    under: t('Plans, your own plan and a daily reminder'),
                     onTap: () => _open(
                       context,
                       (_) => PlansScreen(
@@ -154,8 +155,10 @@ class MineScreen extends StatelessWidget {
                   ),
                   GalleryRow(
                     leading: const Icon(Icons.volunteer_activism_outlined),
-                    title: 'Prayer journal',
-                    under: 'What you pray for, with verses and answered days',
+                    title: t('Prayer journal'),
+                    under: t(
+                      'What you pray for, with verses and answered days',
+                    ),
                     onTap: () => _open(
                       context,
                       (_) => PrayerJournalScreen(
@@ -166,8 +169,8 @@ class MineScreen extends StatelessWidget {
                   ),
                   GalleryRow(
                     leading: const Icon(Icons.insights_outlined),
-                    title: 'Your year',
-                    under: 'What you read, learned and wrote this year',
+                    title: t('Your year'),
+                    under: t('What you read, learned and wrote this year'),
                     onTap: () => _open(
                       context,
                       (_) => YourYearScreen(
@@ -179,8 +182,8 @@ class MineScreen extends StatelessWidget {
                   ),
                   GalleryRow(
                     leading: const Icon(Icons.edit_note),
-                    title: 'Sermon notes',
-                    under: 'Notes for a sermon or study',
+                    title: t('Sermon notes'),
+                    under: t('Notes for a sermon or study'),
                     onTap: () => _open(
                       context,
                       (_) => SermonsScreen(
@@ -196,7 +199,7 @@ class MineScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
                 child: Text(
-                  'Marked lately',
+                  t('Marked lately'),
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
@@ -229,7 +232,7 @@ class MineScreen extends StatelessWidget {
 
   /// Saving, sync, downloads, widgets, the tour and About, behind the gear.
   Widget _settingsPage(BuildContext context) => GalleryScaffold(
-    title: 'Settings',
+    title: t('Settings'),
     plain: true,
     body: ListenableBuilder(
       listenable: Listenable.merge([settings, ?sync]),
@@ -241,8 +244,8 @@ class MineScreen extends StatelessWidget {
               key: const ValueKey('downloads'),
               child: GalleryRow(
                 leading: const Icon(Icons.download_for_offline_outlined),
-                title: 'Offline downloads',
-                under: 'Pictures and voices, kept on your phone',
+                title: t('Offline downloads'),
+                under: t('Pictures and voices, kept on your phone'),
                 onTap: () => _open(context, page),
               ),
             ),
@@ -254,8 +257,8 @@ class MineScreen extends StatelessWidget {
                 if (homeWidgets case final homeWidgets?)
                   GalleryRow(
                     leading: const Icon(Icons.widgets_outlined),
-                    title: 'Home screen widgets',
-                    under: 'Choose a look and add one',
+                    title: t('Home screen widgets'),
+                    under: t('Choose a look and add one'),
                     onTap: () => _open(
                       context,
                       (_) => WidgetLooksScreen(
@@ -265,13 +268,14 @@ class MineScreen extends StatelessWidget {
                     ),
                   ),
                 _backUp(context),
+                _language(context),
                 if (sync case final sync?)
                   GalleryRow(
                     leading: const Icon(Icons.sync),
-                    title: 'Sync between devices',
+                    title: t('Sync between devices'),
                     under: sync.on
-                        ? 'On: this phone, your other devices and the website'
-                        : 'Your notes on every device, locked, no account',
+                        ? t('On: this phone, your other devices and the website')
+                        : t('Your notes on every device, locked, no account'),
                     onTap: () => Navigator.of(context).push<void>(
                       MaterialPageRoute(builder: (_) => SyncScreen(sync: sync)),
                     ),
@@ -279,8 +283,8 @@ class MineScreen extends StatelessWidget {
                 if (onTour case final tour?)
                   GalleryRow(
                     leading: const Icon(Icons.school_outlined),
-                    title: 'How to use the app',
-                    under: 'Take the tour again',
+                    title: t('How to use the app'),
+                    under: t('Take the tour again'),
                     onTap: () {
                       Navigator.of(context).pop();
                       tour();
@@ -288,8 +292,8 @@ class MineScreen extends StatelessWidget {
                   ),
                 GalleryRow(
                   leading: const Icon(Icons.info_outline),
-                  title: 'About',
-                  under: 'Version, updates and sources',
+                  title: t('About'),
+                  under: t('Version, updates and sources'),
                   onTap: () =>
                       _open(context, (_) => AppInfoScreen(updates: updates)),
                 ),
@@ -312,9 +316,9 @@ class MineScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
       child: Text(
         [
-          count(read, 'chapter read', 'chapters read'),
-          count(marked, 'verse marked', 'verses marked'),
-          count(learned, 'verse learned', 'verses learned'),
+          count(read, t('chapter read'), t('chapters read')),
+          count(marked, t('verse marked'), t('verses marked')),
+          count(learned, t('verse learned'), t('verses learned')),
         ].join('  ·  '),
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
@@ -323,12 +327,52 @@ class MineScreen extends StatelessWidget {
     );
   }
 
+  /// The language of the menus.
+  Widget _language(BuildContext context) {
+    final chosen = settings.language;
+    final name = chosen.isEmpty
+        ? t('Same as the phone')
+        : languages.firstWhere((l) => l.$1 == chosen).$2;
+    return GalleryRow(
+      leading: const Icon(Icons.translate),
+      title: t('Language'),
+      under:
+          '$name. ${t('Menus only: the Bible text keeps its own language.')}',
+      onTap: () async {
+        final picked = await showModalBottomSheet<String>(
+          context: context,
+          showDragHandle: true,
+          useSafeArea: true,
+          builder: (sheet) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (code, own) in [
+                  ('', t('Same as the phone')),
+                  ...languages,
+                ])
+                  ListTile(
+                    title: Text(own),
+                    trailing: code == chosen ? const Icon(Icons.check) : null,
+                    onTap: () => Navigator.of(sheet).pop(code),
+                  ),
+              ],
+            ),
+          ),
+        );
+        if (picked == null || picked == chosen) return;
+        settings.language = picked;
+        await switchMenus(picked);
+      },
+    );
+  }
+
   Widget _backUp(BuildContext context) {
     final device = DeviceScope.of(context);
     return GalleryRow(
       leading: const Icon(Icons.settings_backup_restore),
-      title: 'Back up and restore',
-      under: 'Keep a copy of your notes, lists and plans',
+      title: t('Back up and restore'),
+      under: t('Keep a copy of your notes, lists and plans'),
       onTap: () async {
         final messenger = ScaffoldMessenger.of(context);
         final how = await showModalBottomSheet<BackupWay>(

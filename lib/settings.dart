@@ -182,6 +182,10 @@ class Settings extends ChangeNotifier {
     _save(_store.setStringList('plan.$plan', [for (final day in all) '$day']));
   }
 
+  /// The language of the menus; empty to follow the phone.
+  String get language => _store.getString('language') ?? '';
+  set language(String value) => _save(_store.setString('language', value));
+
   // Sync between devices (lib/sync). These are written without telling
   // listeners, so that keeping track of a sync does not start another.
 
