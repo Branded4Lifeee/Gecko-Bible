@@ -20,7 +20,7 @@ class Settings extends ChangeNotifier {
   Settings(this._store);
 
   static const minTextSize = 14.0;
-  static const maxTextSize = 34.0;
+  static const maxTextSize = 40.0;
 
   final SharedPreferences _store;
 
@@ -49,6 +49,16 @@ class Settings extends ChangeNotifier {
   /// Whether the reader shows only the words: no original-language line, no
   /// other translation, no engravings, no footnote marks and no map.
   bool get focusReading => _store.getBool('focusReading') ?? false;
+
+  /// More room between letters and words, for easier reading.
+  bool get widerLetters => _store.getBool('widerLetters') ?? false;
+
+  set widerLetters(bool value) => _save(_store.setBool('widerLetters', value));
+
+  /// A band across the line being read, dimming the lines around it.
+  bool get readingRuler => _store.getBool('readingRuler') ?? false;
+
+  set readingRuler(bool value) => _save(_store.setBool('readingRuler', value));
 
   set focusReading(bool value) => _save(_store.setBool('focusReading', value));
 

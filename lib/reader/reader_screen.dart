@@ -101,6 +101,7 @@ class ReaderScreenState extends State<ReaderScreen> {
   void dispose() {
     _dwell?.cancel();
     inView.dispose();
+    _rulerAt.dispose();
     super.dispose();
   }
 
@@ -253,6 +254,18 @@ class ReaderScreenState extends State<ReaderScreen> {
 
   /// Number of the verse whose study panel is unfolded.
   int? unfolded;
+
+  /// The verses lit for the word chosen in the panel of [unfolded], with the
+  /// chapter and verse they were found for.
+  ((int, int, int?), Set<int>)? _lit;
+
+  void _light(Set<int> verses) => setState(
+    () => _lit = ((passage.book, passage.chapter, unfolded), verses),
+  );
+
+  /// Where the reading ruler is, from the top of the page; null until the
+  /// page is touched.
+  final _rulerAt = ValueNotifier<double?>(null);
 
   /// The verse being looked at: the unfolded one, or else the first.
   Passage get focus => Passage(
@@ -463,6 +476,7 @@ class ReaderScreenState extends State<ReaderScreen> {
             passage: Passage(passage.book, passage.chapter, number),
             userData: widget.userData,
             onGo: follow,
+            onLight: _light,
           ),
         ),
       ],
@@ -615,8 +629,14 @@ class ReaderScreenState extends State<ReaderScreen> {
       final after = verses.lastIndexWhere((verse) => verse.number < number);
       if (after >= 0) skipped.putIfAbsent(after, () => []).add(number);
     }
+    // The word chosen in the open panel, lit where else this chapter uses it.
+    final lit =
+        _lit != null && _lit!.$1 == (passage.book, passage.chapter, unfolded)
+        ? _lit!.$2
+        : const <int>{};
+    final ruler = settings.readingRuler;
     // A new key per chapter starts each one at the top and fades it in.
-    return TweenAnimationBuilder<double>(
+    final page = TweenAnimationBuilder<double>(
       key: ValueKey('${passage.book}.${passage.chapter}'),
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 420),
@@ -660,6 +680,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                             key: verseKeys[index],
                             verse: verse,
                             textSize: settings.textSize,
+                            lit: lit.contains(verse.number),
                             showOriginal: settings.showOriginal && !_focus,
                             highlighted: _reading
                                 ? index == widget.player.current
@@ -696,6 +717,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                                     ),
                                     userData: widget.userData,
                                     onGo: follow,
+                                    onLight: _light,
                                   )
                                 : null,
                           ),
@@ -721,6 +743,31 @@ class ReaderScreenState extends State<ReaderScreen> {
             ),
           ),
         ),
+      ),
+    );
+    if (!ruler) return page;
+    final band = settings.textSize * 1.55 * settings.lineSpacing + 10;
+    final shade = Theme.of(context).colorScheme.surface.withValues(alpha: 0.72);
+    return Listener(
+      onPointerDown: (event) => _rulerAt.value = event.localPosition.dy,
+      onPointerMove: (event) => _rulerAt.value = event.localPosition.dy,
+      child: Stack(
+        children: [
+          page,
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ValueListenableBuilder<double?>(
+                valueListenable: _rulerAt,
+                builder: (context, at, _) => at == null
+                    ? const SizedBox.shrink()
+                    : CustomPaint(
+                        key: const ValueKey('reading-ruler'),
+                        painter: _RulerPainter(at, band, shade),
+                      ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -866,4 +913,26 @@ class ReaderScreenState extends State<ReaderScreen> {
       ),
     );
   }
+}
+
+/// Dims the page above and below a band [band] high centred on [at].
+class _RulerPainter extends CustomPainter {
+  const _RulerPainter(this.at, this.band, this.shade);
+
+  final double at;
+  final double band;
+  final Color shade;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final top = (at - band / 2).clamp(0.0, size.height);
+    final bottom = (at + band / 2).clamp(0.0, size.height);
+    final paint = Paint()..color = shade;
+    canvas.drawRect(Rect.fromLTRB(0, 0, size.width, top), paint);
+    canvas.drawRect(Rect.fromLTRB(0, bottom, size.width, size.height), paint);
+  }
+
+  @override
+  bool shouldRepaint(_RulerPainter old) =>
+      old.at != at || old.band != band || old.shade != shade;
 }
