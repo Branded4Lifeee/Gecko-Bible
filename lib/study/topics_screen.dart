@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
 import '../data/topics.dart';
+import '../i18n/i18n.dart';
 import '../reading_font.dart';
 import '../settings_scope.dart';
 import '../ui/gallery.dart';
+import 'studies_screen.dart';
 
 /// Opens a topic. Gives back the passage the reader chose, if one was.
 Future<Passage?> openTopic(
@@ -155,7 +157,7 @@ extension on TopicScreen {
     final steps = themeSteps(parts, [for (final b in repository.books) b.id]);
     if (steps.length < 2) return const SizedBox(height: 4);
     final theme = Theme.of(context);
-    return Padding(
+    final follow = Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Card.outlined(
         margin: EdgeInsets.zero,
@@ -184,6 +186,28 @@ extension on TopicScreen {
           },
         ),
       ),
+    );
+    final settings = SettingsScope.maybeOf(context);
+    if (settings == null) return follow;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        follow,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            icon: const Icon(Icons.edit_note),
+            label: Text(t('Make it a study')),
+            onPressed: () => makeThemeStudy(
+              context,
+              repository: repository,
+              settings: settings,
+              title: topic.term,
+              steps: steps,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

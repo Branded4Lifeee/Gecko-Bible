@@ -149,6 +149,21 @@ class Settings extends ChangeNotifier {
 
   set sermons(String value) => _save(_store.setString('sermons', value));
 
+  /// The edit key of a share link this phone made (lib/share/share_links.dart).
+  String? shareKey(String id) => _store.getString('shareKey.$id');
+
+  void setShareKey(String id, String? key) => _save(
+    key == null
+        ? _store.remove('shareKey.$id')
+        : _store.setString('shareKey.$id', key),
+  );
+
+  /// Studies made here or followed from a share link, as JSON in the website's
+  /// shape (lib/study/my_studies.dart).
+  String get studies => _store.getString('studies') ?? '';
+
+  set studies(String value) => _save(_store.setString('studies', value));
+
   ReadingFont get readingFont =>
       ReadingFont.values.asNameMap()[_store.getString('readingFont')] ??
       ReadingFont.classic;

@@ -8,6 +8,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:math';
 
 /// Values are kept as plain JSON (lists, maps, numbers, strings), in the
 /// order the website keeps them, so two copies of the same work compare
@@ -29,6 +30,7 @@ class BackupData {
     this.vocab = '',
     List<Map<String, Object?>>? sermons,
     List<Map<String, Object?>>? prayers,
+    this.studies,
   }) : marks = marks ?? [],
        read = read ?? [],
        lists = lists ?? [],
@@ -67,6 +69,11 @@ class BackupData {
 
   /// {id, text, date, answered, note, at}: the website's prayer journal.
   final List<Map<String, Object?>> prayers;
+
+  /// {id, title, intro, steps, share, from, step, at}: studies made or
+  /// followed. Null when the copy has no list at all (written by a version
+  /// without studies), which must not count as deleting them.
+  final List<Map<String, Object?>>? studies;
 }
 
 const _highlights = 4;
@@ -257,6 +264,39 @@ BackupData readBackup(String text) {
           },
   ];
 
+  final studies = data['studies'] is List
+      ? [
+          for (final e in data['studies'] as List)
+            if (e case {
+              'id': final String id,
+              'title': final String title,
+              'steps': final List<Object?> parts,
+              'at': final int at,
+            })
+              <String, Object?>{
+                'id': id,
+                'title': title,
+                'intro': e['intro'] is String ? e['intro'] : '',
+                'steps': [
+                  for (final x in parts)
+                    if (x case [
+                      final int _,
+                      final int _,
+                      final int _,
+                      final int _,
+                      final int _,
+                      final String _,
+                    ])
+                      x,
+                ],
+                'share': e['share'] is String ? e['share'] : '',
+                'from': e['from'] is String ? e['from'] : '',
+                'step': e['step'] is int ? e['step'] : 0,
+                'at': at,
+              },
+        ]
+      : null;
+
   return BackupData(
     marks: marks,
     read: read,
@@ -270,6 +310,7 @@ BackupData readBackup(String text) {
     vocab: vocab,
     sermons: sermons,
     prayers: prayers,
+    studies: studies,
   );
 }
 
@@ -321,6 +362,8 @@ String writeBackup(BackupData b) {
   if (b.vocab.isNotEmpty) data['vocab'] = b.vocab;
   if (b.sermons.isNotEmpty) data['sermons'] = b.sermons;
   if (b.prayers.isNotEmpty) data['prayers'] = b.prayers;
+  // Always written, even empty, as the website does.
+  data['studies'] = b.studies ?? const <Map<String, Object?>>[];
   return jsonEncode(data);
 }
 
@@ -673,6 +716,31 @@ MergeResult mergeSync(BackupData base, BackupData local, BackupData remote) {
     j,
   );
 
+  // A study changes as a whole: the newer copy wins, keeping the furthest step.
+  // A side with no list at all (an older version) changed nothing.
+  final studies = _keyed<Map<String, Object?>>(
+    _byKey<Map<String, Object?>, Map<String, Object?>>(
+      base.studies ?? const [],
+      idOf,
+      same,
+    ),
+    _byKey<Map<String, Object?>, Map<String, Object?>>(
+      local.studies ?? base.studies ?? const [],
+      idOf,
+      same,
+    ),
+    _byKey<Map<String, Object?>, Map<String, Object?>>(
+      remote.studies ?? base.studies ?? const [],
+      idOf,
+      same,
+    ),
+    (l, r, _) => {
+      ...((l['at'] as int) >= (r['at'] as int) ? l : r),
+      'step': max(l['step'] as int, r['step'] as int),
+    },
+    j,
+  );
+
   int order(List<int> a, List<int> b, List<int> idx) {
     for (final i in idx) {
       final c = a[i].compareTo(b[i]);
@@ -719,6 +787,7 @@ MergeResult mergeSync(BackupData base, BackupData local, BackupData remote) {
     vocab: mergeVocab(remote.vocab, local.vocab),
     sermons: sermons.values.toList(),
     prayers: prayers.values.toList(),
+    studies: studies.values.toList(),
   );
   return (data: data, conflicts: j.conflicts);
 }
@@ -744,6 +813,7 @@ bool sameWork(BackupData a, BackupData b) {
       vocab: d.vocab,
       sermons: [...d.sermons]..sort((x, y) => by(x, y, 'id')),
       prayers: [...d.prayers]..sort((x, y) => by(x, y, 'id')),
+      studies: [...?d.studies]..sort((x, y) => by(x, y, 'id')),
     ),
   );
   return canon(a) == canon(b);
