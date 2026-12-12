@@ -453,7 +453,11 @@ class UserData extends ChangeNotifier {
   /// Adds what a backup holds, replacing marks on the same verses. Returns how
   /// many marks and lists were read; throws [FormatException] without changing
   /// anything if the text is not a backup.
-  ({int marks, int lists}) restore(String text) {
+  ///
+  /// With [replace], what is here becomes exactly what the backup holds, as
+  /// sync between devices needs: lists keep their place when their name is
+  /// kept.
+  ({int marks, int lists}) restore(String text, {bool replace = false}) {
     final data = jsonDecode(text);
     if (data is! Map || data['geckoBible'] != 1 || data['marks'] is! List) {
       throw const FormatException('Not a Branded 4 Life backup');
@@ -542,8 +546,31 @@ class UserData extends ChangeNotifier {
 
     _db.execute('BEGIN');
     try {
+      if (replace) {
+        for (final table in ['mark', 'chapter_read', 'memory', 'step']) {
+          _db.execute('DELETE FROM $table');
+        }
+        final names = {for (final (name, _) in lists) name};
+        for (final list in this.lists()) {
+          if (names.contains(list.name)) {
+            _db.execute('DELETE FROM item WHERE list = ?', [list.id]);
+          } else {
+            deleteList(list.id);
+          }
+        }
+      }
       for (final (passage, mark) in marks) {
-        save(passage, mark);
+        if (mark.isEmpty && mark.folder.isNotEmpty) {
+          // Kept in a folder only, as the website can keep it.
+          _db.execute(
+            'INSERT OR REPLACE INTO mark'
+            '(book, chapter, verse, highlight, bookmarked, note, folder) '
+            "VALUES(?, ?, ?, NULL, 0, '', ?)",
+            [passage.book, passage.chapter, passage.verse, mark.folder],
+          );
+        } else {
+          save(passage, mark);
+        }
       }
       for (final row in read) {
         _db.execute('INSERT OR IGNORE INTO chapter_read VALUES(?, ?, ?)', row);

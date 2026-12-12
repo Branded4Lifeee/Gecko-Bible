@@ -182,6 +182,83 @@ class Settings extends ChangeNotifier {
     _save(_store.setStringList('plan.$plan', [for (final day in all) '$day']));
   }
 
+  // Sync between devices (lib/sync). These are written without telling
+  // listeners, so that keeping track of a sync does not start another.
+
+  /// The sync code, or empty when sync is off.
+  String get syncCode => _store.getString('sync.code') ?? '';
+  set syncCode(String value) => _store.setString('sync.code', value);
+
+  /// The copy both sides last agreed on, as backup text; empty for none.
+  String get syncBase => _store.getString('sync.base') ?? '';
+  set syncBase(String value) => _store.setString('sync.base', value);
+
+  /// What the synced copy holds that this version cannot keep elsewhere, such
+  /// as days of a plan it does not have, so that it is not lost.
+  String get syncExtra => _store.getString('sync.extra') ?? '';
+  set syncExtra(String value) => _store.setString('sync.extra', value);
+
+  /// When the last sync finished, in milliseconds; 0 for never.
+  int get syncLast => _store.getInt('sync.last') ?? 0;
+  set syncLast(int value) => _store.setInt('sync.last', value);
+
+  /// The prayer journal, as JSON: a list of {id, text, date, answered, note,
+  /// at}, the shape the website keeps.
+  String get prayers => _store.getString('prayers') ?? '';
+  set prayers(String value) => _save(_store.setString('prayers', value));
+
+  /// Makes the plans exactly what a sync joined: the days read of each plan,
+  /// the reader's own plans, those followed and the one last worked on, the
+  /// learning cards, the sermon notes and the prayers. Listeners hear once.
+  void replaceSynced({
+    required Map<String, List<int>> days,
+    required List<ReadingPlan> own,
+    required List<String> following,
+    required String? active,
+    required String vocab,
+    required String sermons,
+    required String prayers,
+  }) {
+    final keep = {for (final plan in own) plan.key};
+    for (final plan in ownPlans) {
+      if (!keep.contains(plan.key)) {
+        _store.remove('plan.${plan.key}');
+        _store.remove('planStart.${plan.key}');
+      }
+    }
+    _store.setStringList('ownPlans', [
+      for (final plan in own) jsonEncode(planData(plan)),
+    ]);
+    for (final plan in plans) {
+      final read = days[plan.key] ?? const <int>[];
+      if (read.isEmpty) {
+        _store.remove('plan.${plan.key}');
+      } else {
+        _store.setStringList('plan.${plan.key}', [for (final d in read) '$d']);
+      }
+    }
+    final known = {for (final plan in plans) plan.key};
+    final keys = [
+      for (final key in following)
+        if (known.contains(key)) key,
+    ];
+    for (final key in keys) {
+      if (!_store.containsKey('planStart.$key') && daysRead(key).isEmpty) {
+        _store.setInt('planStart.$key', DateTime.now().millisecondsSinceEpoch);
+      }
+    }
+    _store.setStringList('following', keys);
+    if (active != null && known.contains(active)) {
+      _store.setString('activePlan', active);
+    } else {
+      _store.remove('activePlan');
+    }
+    _store.setString('vocabCards', vocab);
+    _store.setString('sermons', sermons);
+    _store.setString('prayers', prayers);
+    notifyListeners();
+  }
+
   WidgetLook widgetLook(WidgetKind kind) =>
       WidgetLook.values.asNameMap()[_store.getString('look.${kind.id}')] ??
       WidgetLook.art;

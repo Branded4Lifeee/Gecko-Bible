@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 (2026-12-12)
+- Sync between devices: keep your notes, highlights, lists, plans, learned verses, sermon notes and prayers the same on your phones and on the Branded 4 Life website. There is no account. Turn it on in Mine, Sync between devices, then type the code (or open the link) on the other device. Everything is locked on the phone with your code before it is sent, so the server that keeps it cannot read it. A note changed on two devices keeps both versions, and nothing typed on either side is lost.
+- Group reading plans: share a plan with your church or small group by link, follow one someone sent, and see how many have read each day, with no accounts.
+- Sermon notes: write notes as you listen, with the verses you type opened at a tap.
 ## 0.37.0 (2026-12-09)
 - 57 reading plans, up from 10, in groups: the life of Jesus, the letters, law and history, wisdom and poetry, the prophets, the books most Bibles leave out, and the whole Bible. New ones include The Birth, Death and Resurrection of Jesus (Luke, a chapter a day for 24 days), the last week of Jesus, the cross and the empty tomb in all four Gospels, the Sermon on the Mount, Acts, Romans, Revelation, Isaiah, Proverbs, 1 Maccabees, 1 Enoch and Jubilees.
 - Send a plan: from a plan's menu choose Share plan, as words, a file or a one-line code. Anyone can open it from Plans, Open a plan someone sent, or from the same button on the lists and notes pages. Your own plans keep their length when sent; a ready-made plan is simply followed.
