@@ -88,7 +88,15 @@ jobs:
             npx wrangler deploy | tee publish.log
           else
             alias=$(echo "$BRANCH" | tr -c 'a-zA-Z0-9\n' '-' | tr 'A-Z' 'a-z' | cut -c1-40 | sed 's/-*$//')
-            npx wrangler versions upload --preview-alias "$alias" | tee publish.log
+            set -o pipefail
+            if ! npx wrangler versions upload --preview-alias "$alias" 2>&1 | tee publish.log; then
+              # A preview cannot add a new Durable Object (that needs the live
+              # publish). Publish the preview without it; reading together then
+              # says it is not on this copy yet.
+              grep -q -i -E 'migration|durable' publish.log || exit 1
+              grep -v -E '"(durable_objects|migrations)"' wrangler.jsonc > wrangler.preview.jsonc
+              npx wrangler versions upload -c wrangler.preview.jsonc --preview-alias "$alias" | tee publish.log
+            fi
           fi
           url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' publish.log | tail -1)
           echo "### Published: $url" >> "$GITHUB_STEP_SUMMARY"

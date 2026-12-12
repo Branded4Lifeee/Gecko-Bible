@@ -48,6 +48,7 @@
       art: '061',
       groups: [
         [msg('Step by step'), [
+          ['packs', msg('Study packs'), msg('A plan, a theme and verses to learn, in one tap')],
           ['plans', msg('Reading plans'), msg('A little each day, with no dates to fall behind')],
           ['paths', msg('Study paths'), msg('Guided studies, a step at a time')],
           ['memory', msg('Learn by heart'), msg('Keep verses in your memory')],

@@ -279,6 +279,7 @@
 
   <section aria-labelledby="offline-title">
     <h2 id="offline-title">{t('Use it offline')}</h2>
+    <p class="quiet">{t('Reading, notes, highlights and anything kept on this device work with no connection. Some things need the internet: anything shared with other people or devices, such as sync, share links and group plans, and also radio, recorded voices and downloads.')}</p>
     {#if pwa.installed}
       <p class="quiet">{t('Installed. It opens from your home screen like any app.')}</p>
     {:else if pwa.canInstall}

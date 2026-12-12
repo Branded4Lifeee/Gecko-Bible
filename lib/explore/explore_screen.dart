@@ -46,6 +46,7 @@ final exploreRooms = [
     'sermons',
   ]),
   ExploreRoom('learn', msg('Learn'), msg('Plans, paths, languages'), 46, [
+    'packs',
     'plans',
     'paths',
     'memory',
