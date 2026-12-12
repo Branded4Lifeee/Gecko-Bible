@@ -50,6 +50,12 @@ class Settings extends ChangeNotifier {
   /// other translation, no engravings, no footnote marks and no map.
   bool get focusReading => _store.getBool('focusReading') ?? false;
 
+  /// How far the reader has followed a topic through the Bible.
+  int themeStep(int topic) => _store.getInt('themeStep.$topic') ?? 0;
+
+  void setThemeStep(int topic, int step) =>
+      _store.setInt('themeStep.$topic', step);
+
   /// Notes, prayers and sermon notes ask for the phone's lock first.
   bool get lockNotes => _store.getBool('lockNotes') ?? false;
 

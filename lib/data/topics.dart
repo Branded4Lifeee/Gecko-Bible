@@ -63,6 +63,68 @@ class TopicPassage {
   }
 }
 
+/// Follow a theme: every passage of a topic once, in the order of [order]
+/// (book ids as the books are listed), then by chapter and verse. Verses next
+/// to each other are read as one passage. The website does the same
+/// (web/src/lib/theme.ts).
+List<TopicPassage> themeSteps(List<TopicPart> parts, List<int> order) {
+  final rank = {for (final (i, id) in order.indexed) id: i};
+  int at(int id) => rank[id] ?? order.length + id;
+  final seen = <String>{};
+  final steps = <TopicPassage>[];
+  for (final part in parts) {
+    for (final p in part.passages) {
+      final key =
+          '${p.book}.${p.chapter}.${p.verse}-${p.endChapter}.${p.endVerse}';
+      if (seen.add(key)) steps.add(p);
+    }
+  }
+  steps.sort(
+    (a, b) => at(a.book) != at(b.book)
+        ? at(a.book) - at(b.book)
+        : a.chapter != b.chapter
+        ? a.chapter - b.chapter
+        : a.verse != b.verse
+        ? a.verse - b.verse
+        : a.endChapter != b.endChapter
+        ? a.endChapter - b.endChapter
+        : a.endVerse - b.endVerse,
+  );
+  bool single(TopicPassage p) =>
+      p.verse > 0 && p.endChapter == p.chapter && p.endVerse > 0;
+  final joined = <TopicPassage>[];
+  for (final s in steps) {
+    final last = joined.isEmpty ? null : joined.last;
+    if (last != null &&
+        single(last) &&
+        single(s) &&
+        last.book == s.book &&
+        last.chapter == s.chapter &&
+        s.verse <= last.endVerse + 1) {
+      joined.last = TopicPassage(
+        last.book,
+        last.chapter,
+        last.verse,
+        last.endChapter,
+        s.endVerse > last.endVerse ? s.endVerse : last.endVerse,
+      );
+    } else {
+      joined.add(s);
+    }
+  }
+  return joined;
+}
+
+/// The verse numbers of a step to show inside its first chapter of [last]
+/// verses: a whole chapter, or one running on, shows its first [most].
+List<int> stepVerses(TopicPassage s, int last, {int most = 8}) {
+  final from = s.verse == 0 ? 1 : s.verse;
+  final to = s.verse == 0 || s.endChapter != s.chapter
+      ? last
+      : (s.endVerse > from ? s.endVerse : from);
+  return [for (var v = from; v <= to && v <= last && v < from + most; v++) v];
+}
+
 /// One line of a topic: a heading or a note, with the passages that go with it.
 class TopicPart {
   const TopicPart({

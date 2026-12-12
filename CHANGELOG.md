@@ -2,6 +2,7 @@
 
 ## 1.1.0 (2026-12-12)
 - Share into the app: share a message, web page or note that names a verse (such as "John 3:16") from any app and choose Branded 4 Life. It opens at that verse. Words that name no verse are searched for instead.
+- Follow a theme: open any topic in Explore, Study, Topics and tap Follow this theme through the Bible. It steps through every passage on that subject in the order of the books, one at a time, with Read it in place to open the reader there. It remembers where you got to. The website has the same.
 - Lock my notes: in Yours, Settings, turn on Lock my notes and your notes and highlights, prayer journal and sermon notes ask for your fingerprint, face or screen lock before they open. They stay open until you leave the app. The app keeps no PIN of its own, so there is nothing to forget.
 - Easier reading, as on the website: in the reading display sheet, Wider letters and words gives each letter and word more room, and Reading ruler puts a band across the line you touch and dims the lines around it. Text now goes up to large print.
 - Same word, lit up: tap a Hebrew or Greek word in a verse's study panel, and every other verse in the chapter that uses it is outlined in the text, with how many verses use it in the whole Bible.
