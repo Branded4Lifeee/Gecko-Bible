@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
 import '../data/sections.dart';
+import '../i18n/i18n.dart';
 
 /// Which books the picker lists.
 enum _Filter {
@@ -17,6 +18,13 @@ enum _Filter {
 
   final String title;
   final Canon? canon;
+
+  /// [title] in the language being shown.
+  String get label => switch (this) {
+    all => t('All books'),
+    outside => t('Outside these canons'),
+    _ => canonName(canon!),
+  };
 
   bool accepts(Book book) => switch (this) {
     all => true,
@@ -48,16 +56,16 @@ class _BookPickerState extends State<BookPicker> {
       length: sections.length,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Books'),
+          title: Text(t('Books')),
           actions: [
             PopupMenuButton<_Filter>(
-              tooltip: 'Filter by tradition',
+              tooltip: t('Filter by tradition'),
               icon: const Icon(Icons.filter_list),
               initialValue: filter,
               onSelected: (value) => setState(() => filter = value),
               itemBuilder: (_) => [
                 for (final value in _Filter.values)
-                  PopupMenuItem(value: value, child: Text(value.title)),
+                  PopupMenuItem(value: value, child: Text(value.label)),
               ],
             ),
           ],
@@ -117,6 +125,17 @@ class _BookPickerState extends State<BookPicker> {
 String acceptance(Book book) {
   final included = Canon.values.where(book.inCanon);
   return included.isEmpty
-      ? 'Not in the Jewish, Protestant, Catholic, Orthodox or Ethiopian canon.'
-      : 'In the canon: ${included.map((canon) => canon.title).join(', ')}.';
+      ? t('Not in the Jewish, Protestant, Catholic, Orthodox or Ethiopian canon.')
+      : fill(t('In the canon: {canons}.'), {
+          'canons': included.map(canonName).join(', '),
+        });
 }
+
+/// A canon's name in the language being shown.
+String canonName(Canon canon) => switch (canon) {
+  Canon.jewish => t('Jewish'),
+  Canon.protestant => t('Protestant'),
+  Canon.catholic => t('Catholic'),
+  Canon.orthodox => t('Orthodox'),
+  Canon.ethiopian => t('Ethiopian'),
+};

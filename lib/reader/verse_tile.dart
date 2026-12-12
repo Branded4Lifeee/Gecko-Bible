@@ -5,6 +5,7 @@ import '../data/layout.dart';
 import '../data/user_data.dart';
 import '../reading_font.dart';
 import '../study/mark_bar.dart';
+import '../i18n/i18n.dart';
 
 class VerseTile extends StatelessWidget {
   const VerseTile({
@@ -278,7 +279,7 @@ class VerseTile extends StatelessWidget {
     alignment: PlaceholderAlignment.middle,
     child: Semantics(
       button: true,
-      label: 'Footnote ${VerseSetting.letter(n)}',
+      label: fill(t('Footnote {letter}'), {'letter': VerseSetting.letter(n)}),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
