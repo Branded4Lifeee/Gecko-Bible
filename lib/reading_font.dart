@@ -15,3 +15,10 @@ String readingFamily(BuildContext context) =>
 /// How much farther apart than usual the lines are set, 1 for as designed.
 double readingSpacing(BuildContext context) =>
     SettingsScope.maybeOf(context)?.lineSpacing ?? 1;
+
+/// Room added between letters and between words, as a share of the text size,
+/// when the reader asked for wider letters; zero otherwise.
+({double letters, double words}) readingRoom(BuildContext context) =>
+    SettingsScope.maybeOf(context)?.widerLetters ?? false
+    ? (letters: 0.06, words: 0.22)
+    : (letters: 0, words: 0);

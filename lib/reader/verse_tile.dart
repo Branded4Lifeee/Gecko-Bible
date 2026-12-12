@@ -14,6 +14,7 @@ class VerseTile extends StatelessWidget {
     required this.showOriginal,
     required this.highlighted,
     required this.onTap,
+    this.lit = false,
     this.mark = const Mark(),
     this.panel,
     this.beside,
@@ -31,6 +32,9 @@ class VerseTile extends StatelessWidget {
   final bool showOriginal;
   final bool highlighted;
   final VoidCallback onTap;
+
+  /// Whether the word chosen in the open study panel is used here too.
+  final bool lit;
   final Mark mark;
 
   /// Study material unfolded under this verse, if it is open.
@@ -78,6 +82,9 @@ class VerseTile extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
+              border: lit
+                  ? Border.all(color: theme.colorScheme.primary, width: 1.5)
+                  : null,
               color: color != null
                   ? highlightColors[color]
                   : panel != null || highlighted
@@ -154,10 +161,13 @@ class VerseTile extends StatelessWidget {
   Widget _words(BuildContext context, ThemeData theme, bool isTitle) {
     final family = readingFamily(context);
     final spacing = readingSpacing(context);
+    final room = readingRoom(context);
     final style = TextStyle(
       fontFamily: family,
       fontSize: textSize,
       height: 1.55 * spacing,
+      letterSpacing: room.letters == 0 ? null : textSize * room.letters,
+      wordSpacing: room.words == 0 ? null : textSize * room.words,
       fontStyle: isTitle ? FontStyle.italic : null,
     );
     final text = verse.english;

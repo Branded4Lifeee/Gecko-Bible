@@ -94,6 +94,22 @@ class DisplaySheet extends StatelessWidget {
               ),
             ],
           ),
+          SwitchListTile(
+            title: const Text('Wider letters and words'),
+            subtitle: const Text(
+              'More room between letters, for easier reading',
+            ),
+            value: settings.widerLetters,
+            onChanged: (value) => settings.widerLetters = value,
+          ),
+          SwitchListTile(
+            title: const Text('Reading ruler'),
+            subtitle: const Text(
+              'A band across the line you touch, with the lines around it dimmed',
+            ),
+            value: settings.readingRuler,
+            onChanged: (value) => settings.readingRuler = value,
+          ),
           const ListTile(title: Text('Line spacing')),
           Wrap(
             spacing: 8,
@@ -110,11 +126,14 @@ class DisplaySheet extends StatelessWidget {
                 ),
             ],
           ),
-          const ListTile(title: Text('Text size')),
+          const ListTile(
+            title: Text('Text size'),
+            subtitle: Text('Up to large print'),
+          ),
           Slider(
             min: Settings.minTextSize,
             max: Settings.maxTextSize,
-            divisions: 10,
+            divisions: 13,
             label: '${settings.textSize.round()}',
             value: settings.textSize,
             onChanged: (value) => settings.textSize = value,

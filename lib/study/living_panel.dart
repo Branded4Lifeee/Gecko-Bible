@@ -29,6 +29,7 @@ class LivingPanel extends StatefulWidget {
     required this.passage,
     required this.userData,
     required this.onGo,
+    this.onLight,
   });
 
   final BibleRepository repository;
@@ -37,6 +38,10 @@ class LivingPanel extends StatefulWidget {
 
   /// Called when the reader chooses another passage.
   final ValueChanged<Passage> onGo;
+
+  /// Told the other verses of this chapter that use the chosen word, so the
+  /// page behind can light them.
+  final ValueChanged<Set<int>>? onLight;
 
   @override
   State<LivingPanel> createState() => _LivingPanelState();
@@ -60,11 +65,45 @@ class _LivingPanelState extends State<LivingPanel> {
   var layer = _Layer.words;
   Word? word;
 
+  /// Where else the chosen word is used: the other verses of this chapter,
+  /// and how many verses in all.
+  ({List<int> here, int all})? uses;
+
+  void _choose(Word each) {
+    final here = widget.passage;
+    final found = each.strong.isEmpty
+        ? const <Passage>[]
+        : repository.study.occurrences(each.strong);
+    final inChapter = [
+      for (final use in found)
+        if (use.book == here.book &&
+            use.chapter == here.chapter &&
+            use.verse != here.verse)
+          use.verse!,
+    ];
+    setState(() {
+      word = each;
+      uses = each.strong.isEmpty ? null : (here: inChapter, all: found.length);
+    });
+    widget.onLight?.call(inChapter.toSet());
+  }
+
   /// The subjects that speak of this verse, found once for each verse.
   late var topics = repository.topics.about(widget.passage);
 
   /// Tyndale's notes on this verse, found once for each verse.
   late List<StudyNote> studyNotes = repository.tyndale.notesAt(widget.passage);
+
+  String _usesLine(({List<int> here, int all}) found) {
+    final count = found.all == 1
+        ? 'Used in 1 verse'
+        : 'Used in ${found.all} verses';
+    if (found.here.isEmpty) return '$count, none other in this chapter.';
+    final verses = found.here.length == 1
+        ? 'verse ${found.here.single}'
+        : 'verses ${found.here.join(', ')}';
+    return '$count. Also in this chapter, lit in the text: $verses.';
+  }
 
   @override
   void didUpdateWidget(LivingPanel old) {
@@ -75,6 +114,8 @@ class _LivingPanelState extends State<LivingPanel> {
         old.passage.verse != here.verse) {
       topics = repository.topics.about(here);
       studyNotes = repository.tyndale.notesAt(here);
+      word = null;
+      uses = null;
       if (layer == _Layer.topics && topics.isEmpty) layer = _Layer.words;
       if (layer == _Layer.notes && studyNotes.isEmpty) layer = _Layer.words;
     }
@@ -269,6 +310,7 @@ class _LivingPanelState extends State<LivingPanel> {
                 translit: chosen.translit,
               ),
               describeGrammar(chosen.morph, greek: !_hebrew),
+              if (uses case final found?) _usesLine(found),
             ].where((text) => text.isNotEmpty).join('\n'),
           ),
           trailing: Row(
@@ -308,7 +350,7 @@ class _LivingPanelState extends State<LivingPanel> {
               borderRadius: BorderRadius.circular(14),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
-                onTap: () => setState(() => word = each),
+                onTap: () => _choose(each),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,

@@ -2,6 +2,8 @@
 
 ## 1.1.0 (2026-12-12)
 - Share into the app: share a message, web page or note that names a verse (such as "John 3:16") from any app and choose Branded 4 Life. It opens at that verse. Words that name no verse are searched for instead.
+- Easier reading, as on the website: in the reading display sheet, Wider letters and words gives each letter and word more room, and Reading ruler puts a band across the line you touch and dims the lines around it. Text now goes up to large print.
+- Same word, lit up: tap a Hebrew or Greek word in a verse's study panel, and every other verse in the chapter that uses it is outlined in the text, with how many verses use it in the whole Bible.
 - Long-press shortcuts: hold the app icon for Continue reading, Today and Search.
 - Today's verse as a quick settings tile: pull down the quick settings, tap the pencil and drag Today's verse into place. It shows the verse's reference and opens it with a tap. Android no longer lets apps put widgets on a phone's lock screen, so the tile, the home screen widget and the daily reminder take its place.
 ## 1.0.0 (2026-12-12)
