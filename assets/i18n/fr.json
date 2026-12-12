@@ -118,5 +118,11 @@
  "Timeline": "Chronologie",
  "When the books were written": "Quand les livres ont été écrits",
  "How are you?": "Comment allez-vous ?",
- "Verses for what you are going through": "Des versets pour ce que vous traversez"
+ "Verses for what you are going through": "Des versets pour ce que vous traversez",
+ "Your notes are locked": "Vos notes sont verrouillées",
+ "Use your fingerprint, face or screen lock": "Utilisez votre empreinte, votre visage ou le verrouillage de l’écran",
+ "Unlock": "Déverrouiller",
+ "Lock my notes": "Verrouiller mes notes",
+ "Ask for your fingerprint or screen lock first": "Demander d’abord votre empreinte ou le verrouillage de l’écran",
+ "Set a screen lock on your phone first.": "Configurez d’abord un verrouillage de l’écran sur votre téléphone."
 }
