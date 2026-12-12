@@ -26,6 +26,7 @@ import 'daily_light_screen.dart';
 import '../ui/gallery.dart';
 import '../update/update_views.dart';
 import '../update/updates.dart';
+import '../i18n/i18n.dart';
 
 /// Where the app opens: today's reading over its picture, and under it only
 /// what is waiting for the reader.
@@ -135,10 +136,10 @@ class TodayScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final greeting = time.hour < 12
-        ? 'Good morning'
+        ? t('Good morning')
         : time.hour < 18
-        ? 'Good afternoon'
-        : 'Good evening';
+        ? t('Good afternoon')
+        : t('Good evening');
     final screen = MediaQuery.sizeOf(context);
     final height = min(max(screen.height * 0.66, 380.0), 680.0);
 
@@ -150,15 +151,18 @@ class TodayScreen extends StatelessWidget {
     if (today case (final plan, final day, final due)) {
       final runs = planRuns(repository, due);
       target = runs.first.$2;
-      title = 'Today:\n${runs.map((run) => run.$1).join(', ')}';
-      words =
-          'Day ${day + 1} of ${plan.days}, about '
-          '${planMinutes(repository, due)} min. ${plan.title}.';
+      title = '${t('Today:')}\n${runs.map((run) => run.$1).join(', ')}';
+      words = fill(t('Day {n} of {all}, about {min} min. {plan}.'), {
+        'n': day + 1,
+        'all': plan.days,
+        'min': planMinutes(repository, due),
+        'plan': plan.title,
+      });
       chapters = due;
     } else {
       final book = repository.book(last.book);
       target = last;
-      title = 'Continue in\n${book.name} ${last.chapter}';
+      title = '${t('Continue in')}\n${book.name} ${last.chapter}';
       words =
           repository
               .chapter(last)
@@ -218,7 +222,7 @@ class TodayScreen extends StatelessWidget {
                 TourTarget(
                   id: 'search',
                   child: IconButton(
-                    tooltip: 'Search',
+                    tooltip: t('Search'),
                     iconSize: 28,
                     icon: const Icon(Icons.search),
                     onPressed: () => _open(
@@ -256,7 +260,7 @@ class TodayScreen extends StatelessWidget {
                   if (pictures) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Pictured: ${art.title}',
+                      fill(t('Pictured: {title}'), {'title': art.title}),
                       style: TextStyle(
                         fontSize: 12.5,
                         color: scheme.onSurfaceVariant,
@@ -280,7 +284,7 @@ class TodayScreen extends StatelessWidget {
                           ),
                           onPressed: () =>
                               today == null ? onResume() : onGo(target),
-                          child: const Text('Read'),
+                          child: Text(t('Read')),
                         ),
                       ),
                       if (onHear case final hear?)
@@ -288,7 +292,7 @@ class TodayScreen extends StatelessWidget {
                           style: plain,
                           onPressed: () => hear(target),
                           icon: const Icon(Icons.play_arrow_rounded),
-                          label: const Text('Listen'),
+                          label: Text(t('Listen')),
                         ),
                       if (today case (final plan, final day, _))
                         TextButton.icon(
@@ -298,7 +302,7 @@ class TodayScreen extends StatelessWidget {
                             settings.setDayRead(plan.key, day, true);
                           },
                           icon: const Icon(Icons.check_rounded),
-                          label: const Text('Mark day read'),
+                          label: Text(t('Mark day read')),
                         ),
                     ],
                   ),
@@ -323,7 +327,9 @@ class TodayScreen extends StatelessWidget {
       rows.add(
         GalleryRow(
           leading: const Icon(Icons.system_update_outlined),
-          title: 'Version ${update.version} is ready',
+          title: fill(t('Version {version} is ready'), {
+            'version': update.version,
+          }),
           under: updateStatus(updates!.installer),
           onTap: () => showUpdate(context, updates!, update),
         ),
@@ -334,9 +340,10 @@ class TodayScreen extends StatelessWidget {
     if (today != null) {
       rows.add(
         GalleryRow(
-          title:
-              'Continue in ${repository.book(last.book).name} ${last.chapter}',
-          under: 'Where you left off',
+          title: fill(t('Continue in {place}'), {
+            'place': '${repository.book(last.book).name} ${last.chapter}',
+          }),
+          under: t('Where you left off'),
           onTap: onResume,
         ),
       );
@@ -349,10 +356,10 @@ class TodayScreen extends StatelessWidget {
         rows.add(
           GalleryRow(
             title: plan.title,
-            under: 'Finished. Every day is ticked.',
+            under: t('Finished. Every day is ticked.'),
             trailing: TextButton(
               onPressed: () => settings.unfollow(plan.key),
-              child: const Text('Take off Today'),
+              child: Text(t('Take off Today')),
             ),
           ),
         );
@@ -366,9 +373,11 @@ class TodayScreen extends StatelessWidget {
       rows.add(
         GalleryRow(
           title: plan.title,
-          under:
-              'Day ${next + 1} of ${plan.days}: '
-              '${runs.map((run) => run.$1).join(', ')}',
+          under: fill(t('Day {n} of {all}: {places}'), {
+            'n': next + 1,
+            'all': plan.days,
+            'places': runs.map((run) => run.$1).join(', '),
+          }),
           onTap: runs.isEmpty ? null : () => onGo(runs.first.$2),
         ),
       );
@@ -378,8 +387,10 @@ class TodayScreen extends StatelessWidget {
     if (due > 0) {
       rows.add(
         GalleryRow(
-          title: due == 1 ? '1 verse to practice' : '$due verses to practice',
-          under: 'Learn by heart',
+          title: due == 1
+              ? t('1 verse to practice')
+              : fill(t('{n} verses to practice'), {'n': due}),
+          under: t('Learn by heart'),
           onTap: () => _open(
             context,
             MemoryScreen(repository: repository, userData: userData, now: now),
@@ -395,8 +406,12 @@ class TodayScreen extends StatelessWidget {
       if (next < path.steps.length) {
         rows.add(
           GalleryRow(
-            title: 'Continue your study',
-            under: '${path.title}: step ${next + 1} of ${path.steps.length}',
+            title: t('Continue your study'),
+            under: fill(t('{title}: step {n} of {all}'), {
+              'title': path.title,
+              'n': next + 1,
+              'all': path.steps.length,
+            }),
             onTap: () => _open(
               context,
               StepScreen(
@@ -420,10 +435,10 @@ class TodayScreen extends StatelessWidget {
         TourTarget(
           id: 'prayer',
           child: GalleryRow(
-            title: 'Daily prayer',
+            title: t('Daily prayer'),
             under:
                 '${appointment.title}. '
-                '${eveningAt(time) ? 'Evening' : 'Morning'} Prayer: '
+                '${eveningAt(time) ? t('Evening Prayer') : t('Morning Prayer')}: '
                 '${officeSummary(eveningAt(time) ? appointment.evening : appointment.morning)}',
             onTap: () => _open(
               context,
@@ -451,7 +466,7 @@ class TodayScreen extends StatelessWidget {
           title: next.feast.name,
           under:
               '${feastDate(next.date)}, ${daysUntil(next.date, time)}. '
-              'Touch for readings.',
+              '${t('Touch for readings.')}',
           onTap: () =>
               _open(context, CalendarScreen(repository: repository, now: now)),
         ),
@@ -462,10 +477,10 @@ class TodayScreen extends StatelessWidget {
     if (!repository.inUk) {
       rows.add(
         GalleryRow(
-          title: 'Daily Light',
+          title: t('Daily Light'),
           under: eveningAt(time)
-              ? 'An evening reading made of verses'
-              : 'A morning reading made of verses',
+              ? t('An evening reading made of verses')
+              : t('A morning reading made of verses'),
           onTap: () => _open(context, DailyLightScreen(now: now)),
         ),
       );
@@ -481,12 +496,12 @@ class TodayScreen extends StatelessWidget {
         TourTarget(
           id: 'plan',
           child: GalleryRow(
-            title: 'Read a little each day',
-            under: 'Plans have no dates, so you cannot fall behind.',
+            title: t('Read a little each day'),
+            under: t('Plans have no dates, so you cannot fall behind.'),
             onTap: () => _open(context, plans()),
             trailing: TextButton(
               onPressed: () => settings.activePlan = ReadingPlan.all.first.key,
-              child: const Text('Start John'),
+              child: Text(t('Start John')),
             ),
           ),
         ),
@@ -496,7 +511,7 @@ class TodayScreen extends StatelessWidget {
         TourTarget(
           id: 'plan',
           child: GalleryRow(
-            title: 'Reading plans',
+            title: t('Reading plans'),
             onTap: () => _open(context, plans()),
           ),
         ),
@@ -525,13 +540,14 @@ class TodayScreen extends StatelessWidget {
           const Divider(),
           const SizedBox(height: 12),
           Text(
-            'Keep your notes safe',
+            t('Keep your notes safe'),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 4),
-          const Text(
-            'They live only on this phone. Save a backup somewhere else in '
-            'case it is lost.',
+          Text(
+            t(
+              'They live only on this phone. Save a backup somewhere else in case it is lost.',
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -545,11 +561,11 @@ class TodayScreen extends StatelessWidget {
                   settings,
                   device,
                 ),
-                child: const Text('Back up now'),
+                child: Text(t('Back up now')),
               ),
               TextButton(
                 onPressed: () => settings.backupQuiet = today + 30,
-                child: const Text('Not now'),
+                child: Text(t('Not now')),
               ),
             ],
           ),

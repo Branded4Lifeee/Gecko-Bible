@@ -139,7 +139,9 @@ Future<GroupCounts?> groupCounts(String id) async {
 /// Takes up a shared plan: kept like the reader's own, and shown on Today.
 String joinGroup(Settings settings, String id, GroupPlan plan) {
   final key = groupKey(id);
-  settings.saveOwnPlan(ReadingPlan.own(key, plan.title, plan.chapters, plan.days));
+  settings.saveOwnPlan(
+    ReadingPlan.own(key, plan.title, plan.chapters, plan.days),
+  );
   settings.setGroupOf(key, id);
   settings.activePlan = key;
   return key;

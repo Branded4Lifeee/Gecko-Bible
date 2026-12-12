@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/omitted_verses.dart';
+import '../i18n/i18n.dart';
 
 /// A quiet line where the main text skips a verse number. It says why, and a
 /// tap opens the verse as an older text gives it.
@@ -56,8 +57,12 @@ class _OmittedNoteState extends State<OmittedNote> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Verse ${widget.number} is not in the oldest '
-                          'manuscripts, so the main text skips it.',
+                          fill(
+                            t(
+                              'Verse {n} is not in the oldest manuscripts, so the main text skips it.',
+                            ),
+                            {'n': widget.number},
+                          ),
                           style: quiet,
                         ),
                       ),

@@ -66,8 +66,18 @@ abstract final class Menus {
 }
 
 /// [english] in the language being shown. Use one plain string literal, so
-/// that the test can find it.
-String t(String english) => Menus._list[english] ?? english;
+/// that the test can find it. The same English used two ways gets a context
+/// before a bar, `t('chapter|Read')`, which English leaves out.
+String t(String english) =>
+    Menus._list[english] ??
+    (english.contains('|') ? english.split('|').last : english);
+
+/// Puts [vars] into the {name} places of [text], as in
+/// `fill(t(text), {'n': 3})` for a text holding {n}.
+String fill(String text, Map<String, Object> vars) => text.replaceAllMapped(
+  RegExp(r'\{(\w+)\}'),
+  (m) => vars.containsKey(m[1]) ? '${vars[m[1]]}' : m[0]!,
+);
 
 /// Marks text kept in a table, for [t] to translate where it is shown.
 String msg(String english) => english;

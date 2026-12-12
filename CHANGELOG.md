@@ -9,6 +9,7 @@
 - Same word, lit up: tap a Hebrew or Greek word in a verse's study panel, and every other verse in the chapter that uses it is outlined in the text, with how many verses use it in the whole Bible.
 - Long-press shortcuts: hold the app icon for Continue reading, Today and Search.
 - Today's verse as a quick settings tile: pull down the quick settings, tap the pencil and drag Today's verse into place. It shows the verse's reference and opens it with a tap. Android no longer lets apps put widgets on a phone's lock screen, so the tile, the home screen widget and the daily reminder take its place.
+- More of the app in your language: Today, the reader, its display settings, the verse bar and the study panel beside a verse now follow the menu language (Spanish, German, French, Italian or Vietnamese). The Bible text and study notes stay in English.
 ## 1.0.0 (2026-12-12)
 - A simpler app, like the website: four places along the foot instead of five. Today, Read, Explore and Yours. Explore has search and six rooms with a picture each: Every book (with the story books), Study, Learn, Maps and time, and Pray. Yours shows how far you have come and everything you made, and the settings (sync, backups, downloads, widgets, the tour and About) are behind the gear at the top.
 - Warm black and gold: the dark look now follows the fire cross icon, with warm black pages, gold and ember instead of deep blue. The light look is ivory with an ember brown. Sepia and Woodsy are unchanged, and so are the colours of the home screen widgets you already have.

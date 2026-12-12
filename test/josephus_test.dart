@@ -63,7 +63,9 @@ void main() {
     expect(text('Against Apion, Book 2', 1, '17'), contains('Theocracy'));
     expect(text('The Life of Josephus', 1, '76'), contains('Epaphroditus'));
     // A chapter's title is on its first section.
-    final first = repository.chapter(Passage(named('Antiquities, Book 1').id, 1));
+    final first = repository.chapter(
+      Passage(named('Antiquities, Book 1').id, 1),
+    );
     expect(first.first.heading, startsWith('The Constitution of the World'));
     expect(first.first.label, '1');
   });
@@ -92,7 +94,9 @@ void main() {
   });
 
   test('the translator\'s notes are kept with the verse they belong to', () {
-    final note = repository.notes(Passage(named('Antiquities, Book 1').id, 1, 2));
+    final note = repository.notes(
+      Passage(named('Antiquities, Book 1').id, 1, 2),
+    );
     expect(note, isNotEmpty);
     expect(note.first, contains('enigmatically'));
     var total = 0;

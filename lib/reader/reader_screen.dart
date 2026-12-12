@@ -27,6 +27,7 @@ import 'book_picker.dart';
 import 'display_sheet.dart';
 import 'omitted_note.dart';
 import 'verse_tile.dart';
+import '../i18n/i18n.dart';
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
@@ -358,13 +359,13 @@ class ReaderScreenState extends State<ReaderScreen> {
           TourTarget(
             id: 'listen',
             child: IconButton(
-              tooltip: 'Listen',
+              tooltip: t('Listen'),
               icon: const Icon(Icons.headphones_outlined),
               onPressed: _sounds,
             ),
           ),
           IconButton(
-            tooltip: 'Search',
+            tooltip: t('Search'),
             icon: const Icon(Icons.search),
             onPressed: () => _openFrom(
               SearchScreen(
@@ -376,7 +377,7 @@ class ReaderScreenState extends State<ReaderScreen> {
           TourTarget(
             id: 'display',
             child: IconButton(
-              tooltip: 'Display settings',
+              tooltip: t('Display settings'),
               icon: const Icon(Icons.text_fields),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
@@ -434,14 +435,15 @@ class ReaderScreenState extends State<ReaderScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Tap a verse',
+                t('Tap a verse'),
                 style: theme.textTheme.titleMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               Text(
-                'Its words, notes, links and commentary open here, beside '
-                'the chapter.',
+                t(
+                  'Its words, notes, links and commentary open here, beside the chapter.',
+                ),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               ),
@@ -574,23 +576,23 @@ class ReaderScreenState extends State<ReaderScreen> {
             children: [
               row(
                 Icons.play_arrow_rounded,
-                'Hear this chapter',
+                t('Hear this chapter'),
                 unfolded == null
-                    ? 'Read aloud, lit up as it goes'
-                    : 'From verse $unfolded',
+                    ? t('Read aloud, lit up as it goes')
+                    : fill(t('From verse {n}'), {'n': unfolded!}),
                 () => _listen(here: unfolded != null),
               ),
               row(
                 Icons.record_voice_over_outlined,
-                'Who reads',
-                'Voices of people, computer voices or the phone',
+                t('Who reads'),
+                t('Voices of people, computer voices or the phone'),
                 () => showVoiceSheet(context, widget.player),
               ),
               if (radio != null)
                 row(
                   Icons.radio,
-                  'Christian radio',
-                  'Stations to have on while you read',
+                  t('Christian radio'),
+                  t('Stations to have on while you read'),
                   radio,
                 ),
             ],
@@ -782,11 +784,14 @@ class ReaderScreenState extends State<ReaderScreen> {
         child: InputChip(
           avatar: const Icon(Icons.arrow_back, size: 16),
           label: Text(
-            'Back to ${widget.repository.book(place.book).name} '
-            '${place.chapter}$verse',
+            fill(t('Back to {place}'), {
+              'place':
+                  '${widget.repository.book(place.book).name} '
+                  '${place.chapter}$verse',
+            }),
           ),
           onPressed: back,
-          deleteButtonTooltipMessage: 'Stay here',
+          deleteButtonTooltipMessage: t('Stay here'),
           onDeleted: () => setState(_trail.clear),
         ),
       ),
@@ -821,8 +826,11 @@ class ReaderScreenState extends State<ReaderScreen> {
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     icon: const Icon(Icons.map_outlined, size: 18),
                     label: Text(
-                      '${places.length} '
-                      '${places.length == 1 ? 'place' : 'places'} on the map',
+                      places.length == 1
+                          ? t('1 place on the map')
+                          : fill(t('{n} places on the map'), {
+                              'n': places.length,
+                            }),
                     ),
                     onPressed: () => _showMap(true),
                   ),
@@ -848,21 +856,21 @@ class ReaderScreenState extends State<ReaderScreen> {
 
   Widget _menu() {
     final screens = <String, VoidCallback>{
-      'Notes and highlights': () => _openFrom(
+      t('Notes and highlights'): () => _openFrom(
         MarksScreen(
           repository: widget.repository,
           userData: widget.userData,
           settings: widget.settings,
         ),
       ),
-      'Compare': () => _openFrom(
+      t('Compare'): () => _openFrom(
         CompareScreen(
           repository: widget.repository,
           first: focus,
           second: widget.repository.reference('1 Enoch 1')!,
         ),
       ),
-      'Add chapter to a list': () => showAddToList(
+      t('Add chapter to a list'): () => showAddToList(
         context,
         widget.userData,
         ListItem(passage.book, passage.chapter),
@@ -870,7 +878,7 @@ class ReaderScreenState extends State<ReaderScreen> {
       ),
     };
     return PopupMenuButton<String>(
-      tooltip: 'More',
+      tooltip: t('More'),
       onSelected: (title) => screens[title]!(),
       itemBuilder: (_) => [
         for (final title in screens.keys)
@@ -895,12 +903,12 @@ class ReaderScreenState extends State<ReaderScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          button(-1, Icons.arrow_back, 'Previous chapter'),
+          button(-1, Icons.arrow_back, t('Previous chapter')),
           Flexible(
             child: TextButton.icon(
               icon: Icon(read ? Icons.check_circle : Icons.circle_outlined),
               label: Text(
-                read ? 'Read' : 'Mark as read',
+                read ? t('chapter|Read') : t('Mark as read'),
                 overflow: TextOverflow.ellipsis,
               ),
               onPressed: () => read
@@ -908,7 +916,7 @@ class ReaderScreenState extends State<ReaderScreen> {
                   : _markRead(),
             ),
           ),
-          button(1, Icons.arrow_forward, 'Next chapter'),
+          button(1, Icons.arrow_forward, t('Next chapter')),
         ],
       ),
     );
