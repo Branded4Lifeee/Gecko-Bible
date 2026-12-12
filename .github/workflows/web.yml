@@ -71,6 +71,18 @@ jobs:
           fi
           # The bucket for large files (web/wrangler.jsonc) must exist before publishing.
           npx wrangler r2 bucket create branded-4-life-files >/dev/null 2>&1 || true
+          # The accounts database (optional sign-in). Made once, its tables kept
+          # up to date from worker/migrations. If the token cannot use D1, the
+          # site is published without it and sign-in says it is not ready yet.
+          npx wrangler d1 create branded-4-life-accounts > d1.log 2>&1 || grep -qi 'already exists' d1.log || tail -n 8 d1.log
+          db=$(npx wrangler d1 list --json 2>d1-list.log | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const d=JSON.parse(s).find(x=>x.name==="branded-4-life-accounts");process.stdout.write(d?d.uuid:"")}catch{}})')
+          if [ -n "$db" ]; then
+            node scripts/d1-binding.mjs "$db"
+            npx wrangler d1 migrations apply branded-4-life-accounts --remote
+          else
+            tail -n 8 d1-list.log
+            echo "::notice::The accounts database could not be made. Give the Cloudflare API token the permission D1: Edit (see notes/WEB_NOTES.md), then run this again."
+          fi
           if [ "$BRANCH" = "main" ] || ! npx wrangler deployments list >/dev/null 2>&1; then
             # main, or the very first publish (a preview needs the site to exist).
             npx wrangler deploy | tee publish.log

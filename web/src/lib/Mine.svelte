@@ -3,6 +3,7 @@
   import LanguagePicker from './i18n/LanguagePicker.svelte';
   import Reminder from './Reminder.svelte';
   import SyncPanel from './SyncPanel.svelte';
+  import AccountPanel from './AccountPanel.svelte';
   import { pwa, install, packFiles, packKept, downloadPack } from './pwa.svelte';
   // What the reader has made, and keeping it safe: backups in the Android
   // app's format, automatic snapshots, and asking the browser to keep it all.
@@ -300,6 +301,8 @@
       {/if}
     {/if}
   </section>
+
+  <AccountPanel />
 
   <SyncPanel joinCode={syncCode} />
 

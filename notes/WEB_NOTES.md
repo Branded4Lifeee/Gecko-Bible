@@ -45,6 +45,8 @@
 
 - Letters course (`study/LetterCourse.svelte`, `letters.ts`, at `/learn/course-greek` and `/learn/course-hebrew`): one letter at a time with its sound (the browser's voice), tracing on a canvas over a faint copy (coverage of the letter's own pixels under 26 px strokes, 60% counts as well traced), then a quick check of four names. Progress in kv `letters.greek` / `letters.hebrew`. The app does the same (lib/study/letter_course.dart). `tests/letters.test.ts`.
 
+- Optional accounts, part 1 (design in notes/ACCOUNTS_DESIGN.md): `worker/account.ts` at `/StudyBible/api/account/...`, passkeys only so far (SimpleWebAuthn; email codes come next). Tables in `worker/migrations/` on a D1 database `branded-4-life-accounts`, which the Website workflow makes, binds (`scripts/d1-binding.mjs` adds it to wrangler.jsonc at publish time) and migrates; without it the API answers 503 and the Account section says accounts are not ready. Sessions: an HttpOnly cookie limited to `/StudyBible/api/` (the app gets the token in the answer with `x-b4l-client: app`), only the SHA-256 kept, 180 days since last use, at most 20. Every change needs the header `x-b4l: 1`. Passkey site is `branded4life.net` for it and www, otherwise the address itself. Sign-up needs a name and a 13+ tick; rate limits per hashed address; accounts unused for 2 years are deleted. Account section on Yours/settings (`AccountPanel.svelte`, `user/account.svelte.ts`): nothing is asked of the server until a reader signs in (localStorage `b4l.account`). Download and delete work at once. `tests/account.test.ts` signs real passkey answers made with a P-256 key against SQLite (`tests/d1.ts`).
+
 ## Putting the add-on in the stores (owner, on a phone)
 Firefox (free, works fully from a phone, and the add-on works in Firefox for Android):
 1. On addons.mozilla.org sign in (or make a Mozilla account), then open addons.mozilla.org/developers/addon/api/key/, accept the agreement and tap Generate new credentials.
@@ -62,7 +64,8 @@ Chrome (one-time 5 US dollar fee) and Edge (free): their dashboards are made for
 1. In the Cloudflare dashboard open Manage account > Account API tokens (or My profile > API tokens), Create token, pick the "Edit Cloudflare Workers" template, Create, and copy the token.
 2. Copy the Account ID from the Workers and Pages overview page (right side, or the account menu).
 3. On GitHub open the repository > Settings > Secrets and variables > Actions > New repository secret. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-4. Re-run the latest "Website" workflow (Actions tab > Website > Re-run). The address appears in the run's summary.
+4. For accounts the token also needs D1: in Cloudflare open My profile > API tokens, Edit the token, Add more > Account > D1 > Edit, Continue to summary, Update token. Without it the site still publishes, with accounts switched off.
+5. Re-run the latest "Website" workflow (Actions tab > Website > Re-run). The address appears in the run's summary.
 
 ## Not done
 - Step 1: chapter map of places, pronunciation guides, large engravings (only 24 are large in the app; the rest come from the art download), the Peshitta as a reading text. Fonts are still TTF (convert to WOFF2 in the build). Greek uses the system serif, as the app does.

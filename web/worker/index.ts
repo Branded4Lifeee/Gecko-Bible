@@ -6,6 +6,7 @@ import { sync, type Env as SyncEnv } from './sync';
 import { radio } from './radio';
 import { chapterPage, sitemap, robots } from './seo';
 import { embed, passage, today } from './verses';
+import { account } from './account';
 import { ROOM_ID } from './together';
 
 export { Room } from './room';
@@ -13,6 +14,8 @@ export { Room } from './room';
 interface Env {
   ASSETS: Fetcher;
   FILES: R2Bucket;
+  /** Accounts; missing until the Website workflow has made the database. */
+  DB?: D1Database;
   /** Reading rooms (worker/room.ts). Missing on a preview made before the first live publish with them. */
   ROOMS?: DurableObjectNamespace;
 }
@@ -94,6 +97,7 @@ export default {
     if (path === `${APP}api/verse`) return passage(request, env);
     if (path === '/embed/verse' || path === '/embed/verse/') return embed(request, env);
     if (path.startsWith(`${APP}api/groups`)) return groups(request, path.slice(`${APP}api/groups`.length), env);
+    if (path === `${APP}api/account` || path.startsWith(`${APP}api/account/`)) return account(request, path.slice(`${APP}api/account`.length), env);
     if (path.startsWith(`${APP}api/together/`)) {
       const id = path.slice(`${APP}api/together/`.length);
       if (!ROOM_ID.test(id)) return new Response('Not found', { status: 404 });
