@@ -41,6 +41,8 @@
 
 - Follow a theme (`web/src/lib/theme.ts`, in `study/Topics.svelte`): a topic's passages once each, in book order, neighbouring verses joined, shown one at a time with Back, Next (also the arrow keys) and Read it in place. Where the reader got to is in localStorage `b4l.theme.<id>`. The app does the same (lib/data/topics.dart). `tests/theme.test.ts`.
 
+- Letters course (`study/LetterCourse.svelte`, `letters.ts`, at `/learn/course-greek` and `/learn/course-hebrew`): one letter at a time with its sound (the browser's voice), tracing on a canvas over a faint copy (coverage of the letter's own pixels under 26 px strokes, 60% counts as well traced), then a quick check of four names. Progress in kv `letters.greek` / `letters.hebrew`. The app does the same (lib/study/letter_course.dart). `tests/letters.test.ts`.
+
 ## Putting the add-on in the stores (owner, on a phone)
 Firefox (free, works fully from a phone, and the add-on works in Firefox for Android):
 1. On addons.mozilla.org sign in (or make a Mozilla account), then open addons.mozilla.org/developers/addon/api/key/, accept the agreement and tap Generate new credentials.

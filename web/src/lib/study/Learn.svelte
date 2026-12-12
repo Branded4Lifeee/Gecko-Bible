@@ -7,6 +7,7 @@
   import { getValue, setValue } from '../user/store';
   import { saving } from '../user/status.svelte';
   import { placeName } from '../refs';
+  import LetterCourse from './LetterCourse.svelte';
 
   let { books, go, opened = null, onopen }: { books: Book[]; go: (p: Place) => void; opened?: string | null; onopen: (k: string | null) => void } = $props();
 
@@ -114,7 +115,9 @@
 </script>
 
 <div class="pg">
-  {#if kind === 'letters' && lang}
+  {#if kind === 'course' && lang}
+    <LetterCourse letters={lang.letters} {hebrew} back={() => onopen(null)} />
+  {:else if kind === 'letters' && lang}
     <button class="back" onclick={() => onopen(null)}>‹ Learn Hebrew and Greek</button>
     <h1>{hebrew ? 'The Hebrew alphabet' : 'The Greek alphabet'}</h1>
     <p class="intro">
@@ -179,10 +182,12 @@
     {#if v()}
       <h2>Greek</h2>
       <p class="quiet">The language of the New Testament</p>
+      <button class="row" onclick={() => onopen('course-greek')}><strong>Learn the Greek letters</strong><span>One at a time: hear it, trace it with your finger, then name it</span></button>
       <button class="row" onclick={() => onopen('letters-greek')}><strong>The Greek alphabet</strong><span>24 letters, each with a word to meet it in</span></button>
       <button class="row" onclick={() => onopen('words-greek')}><strong>Greek words to practice</strong><span>{progress(v()!.greek)}</span></button>
       <h2>Hebrew</h2>
       <p class="quiet">The language of most of the Old Testament, read from right to left</p>
+      <button class="row" onclick={() => onopen('course-hebrew')}><strong>Learn the Hebrew letters</strong><span>One at a time: hear it, trace it with your finger, then name it</span></button>
       <button class="row" onclick={() => onopen('letters-hebrew')}><strong>The Hebrew alphabet</strong><span>22 letters, each with a word to meet it in</span></button>
       <button class="row" onclick={() => onopen('words-hebrew')}><strong>Hebrew words to practice</strong><span>{progress(v()!.hebrew)}</span></button>
     {/if}
