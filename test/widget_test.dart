@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gecko_bible/app.dart';
 import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/data/user_data.dart';
+import 'package:gecko_bible/reader/verse_tile.dart';
 import 'package:gecko_bible/settings.dart';
 import 'package:gecko_bible/ui/backdrop.dart';
 import 'package:gecko_bible/ui/gallery_nav.dart';
@@ -141,6 +142,65 @@ void main() {
     settings.focusReading = false;
     await tester.pump();
     expect(original, findsOneWidget);
+  });
+
+  testWidgets('wider letters and the reading ruler', (tester) async {
+    final settings = await pump(tester);
+    TextStyle? words() => tester
+        .widget<RichText>(
+          find
+              .byWidgetPredicate(
+                (w) =>
+                    w is RichText &&
+                    w.text.toPlainText().contains('In the beginning God'),
+              )
+              .first,
+        )
+        .text
+        .style;
+    final letters = words()?.letterSpacing ?? 0;
+    settings.widerLetters = true;
+    await tester.pump();
+    expect(words()!.letterSpacing, greaterThan(letters));
+    expect(words()!.wordSpacing, greaterThan(0));
+
+    expect(find.byKey(const ValueKey('reading-ruler')), findsNothing);
+    settings.readingRuler = true;
+    await tester.pump();
+    // The band appears where the page is touched.
+    await tester.tap(find.textContaining('In the beginning God created'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reading-ruler')), findsOneWidget);
+  });
+
+  testWidgets('a chosen word is lit where the chapter uses it again', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.textContaining('In the beginning God created'));
+    await tester.pumpAndSettle();
+    final god = repository
+        .wordsAt(const Passage(1, 1, 1))
+        .firstWhere((w) => w.gloss.toLowerCase().contains('god'));
+    final uses = repository.study.occurrences(god.strong);
+    final again = {
+      for (final use in uses)
+        if (use.book == 1 && use.chapter == 1 && use.verse != 1) use.verse!,
+    };
+    expect(again, isNotEmpty);
+    await tester.tap(find.text(god.text).first);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Also in this chapter, lit in the text'),
+      findsOneWidget,
+    );
+    final lit = tester
+        .widgetList<VerseTile>(find.byType(VerseTile, skipOffstage: false))
+        .where((tile) => tile.lit)
+        .map((tile) => tile.verse.number)
+        .toSet();
+    expect(lit, isNotEmpty);
+    expect(again.containsAll(lit), isTrue);
   });
 
   testWidgets('next chapter is shown and remembered', (tester) async {

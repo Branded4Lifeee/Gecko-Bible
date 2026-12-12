@@ -7,6 +7,7 @@ import 'data/bible_repository.dart';
 import 'data/study_share.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
+import 'device/note_lock.dart';
 import 'settings.dart';
 import 'study/mark_bar.dart';
 import 'study/paths_content.dart';
@@ -37,8 +38,9 @@ class _MarksScreenState extends State<MarksScreen> {
   String? folder;
 
   @override
-  Widget build(BuildContext context) =>
-      ListenableBuilder(listenable: widget.userData, builder: _page);
+  Widget build(BuildContext context) => NoteGate(
+    child: ListenableBuilder(listenable: widget.userData, builder: _page),
+  );
 
   Widget _page(BuildContext context, Widget? _) {
     final device = DeviceScope.of(context);

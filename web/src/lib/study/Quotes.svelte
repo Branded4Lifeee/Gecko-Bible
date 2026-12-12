@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // The Old Testament in the New (lib/study/quotes_screen.dart).
   import { load, verseText, type Book } from '../data';
   import type { Place } from '../settings.svelte';
@@ -48,16 +49,16 @@
 </script>
 
 <div class="pg">
-  <h1>The Old Testament in the New</h1>
-  <div class="chips" role="radiogroup" aria-label="Look by">
-    {#each [['new', 'By New Testament book'], ['old', 'By Old Testament book'], ['outside', 'Beyond the Old Testament']] as [v, label]}
+  <h1>{tr('The Old Testament in the New')}</h1>
+  <div class="chips" role="radiogroup" aria-label={tr('Look by')}>
+    {#each [['new', tr('By New Testament book')], ['old', tr('By Old Testament book')], ['outside', tr('Beyond the Old Testament')]] as [v, label]}
       <button role="radio" aria-checked={view === v} class:on={view === v} onclick={() => ((view = v as typeof view), (openOne = null))}>{label}</button>
     {/each}
   </div>
   <p class="intro">
     {view === 'outside'
-      ? 'A few places where a New Testament writer seems to draw on a book outside the Old Testament. Scholars read some of these as quotations and others as shared ideas.'
-      : 'Places where a New Testament verse uses the words of an Old Testament verse. They were found by comparing the two texts. Tap one to see the shared words in bold.'}
+      ? tr('A few places where a New Testament writer seems to draw on a book outside the Old Testament. Scholars read some of these as quotations and others as shared ideas.')
+      : tr('Places where a New Testament verse uses the words of an Old Testament verse. They were found by comparing the two texts. Tap one to see the shared words in bold.')}
   </p>
   {#each groups as [book, list] (book)}
     <h2>{books.find((b) => b.id === book)?.name}</h2>
@@ -75,8 +76,8 @@
           {/each}
           {#if outside(q)}<p class="quiet">{q[8]}</p>{/if}
           <div class="chips">
-            <button onclick={() => go({ book: q[0], chapter: q[1], verse: q[2] })}>Read {here(q)}</button>
-            <button onclick={() => go({ book: q[3], chapter: q[4], verse: q[5] })}>Read {there(q)}</button>
+            <button onclick={() => go({ book: q[0], chapter: q[1], verse: q[2] })}>{tr('Read {place}', { place: here(q) })}</button>
+            <button onclick={() => go({ book: q[3], chapter: q[4], verse: q[5] })}>{tr('Read {place}', { place: there(q) })}</button>
           </div>
         </div>
       {/if}

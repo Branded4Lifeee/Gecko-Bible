@@ -9,6 +9,7 @@ import 'data/region.dart';
 import 'app_info_screen.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
+import 'device/note_lock.dart';
 import 'home_widgets/home_widgets.dart';
 import 'explore/explore_screen.dart';
 import 'mine/mine_screen.dart';
@@ -36,6 +37,7 @@ import 'ui/gallery_nav.dart';
 import 'update/update_views.dart';
 import 'update/updates.dart';
 import 'voice/audio.dart';
+import 'voice/car.dart';
 import 'voice/listen_screen.dart';
 import 'voice/mini_player.dart';
 import 'voice/player.dart';
@@ -226,11 +228,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     player.addListener(_readingChanged);
     radio?.addListener(_radioChanged);
     klove.addListener(_kloveChanged);
+    widget.audio?.onCar = _fromCar;
     // After the first frame, so that opening the app never waits for these.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.homeWidgets?.listen(_openFromWidget);
       _takeFromWidgets();
       _keepReminder();
+      _sendCar();
       _lookForUpdate();
       sync.start();
     });
@@ -273,6 +277,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     } else if (state != AppLifecycleState.detached) {
       // The place in the reader changes quietly, so hand it over on leaving.
       _syncWidgets();
+      if (state == AppLifecycleState.paused ||
+          state == AppLifecycleState.hidden) {
+        NoteLock.close();
+      }
     }
   }
 
@@ -288,7 +296,33 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     await radio?.stop();
   }
 
-  void _syncWidgets() => widget.homeWidgets?.sync();
+  void _syncWidgets() {
+    widget.homeWidgets?.sync();
+    _sendCar();
+  }
+
+  /// Android Auto's list, sent only when it changes.
+  late final _car = switch (widget.audio) {
+    final audio? => CarMenu(audio),
+    null => null,
+  };
+
+  void _sendCar() => _car?.send(
+    carItems(
+      widget.repository,
+      widget.settings,
+      radio: radio != null && !widget.repository.inUk,
+    ),
+  );
+
+  /// Plays what was chosen in the car.
+  void _fromCar(String id) => playFromCar(
+    id,
+    repository: widget.repository,
+    settings: widget.settings,
+    player: player,
+    radio: widget.repository.inUk ? null : radio,
+  );
 
   /// Records days ticked on a widget, then brings the widgets up to date.
   Future<void> _takeFromWidgets() async {

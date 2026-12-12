@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
 import '../settings.dart';
+import '../i18n/i18n.dart';
 
 class DisplaySheet extends StatelessWidget {
   const DisplaySheet({
@@ -24,22 +25,23 @@ class DisplaySheet extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           SwitchListTile(
-            title: const Text('Reading focus'),
-            subtitle: const Text(
-              'Just the words: no original language, other translation, '
-              'art, footnote marks or map',
+            title: Text(t('Reading focus')),
+            subtitle: Text(
+              t(
+                'Just the words: no original language, other translation, art, footnote marks or map',
+              ),
             ),
             value: settings.focusReading,
             onChanged: (value) => settings.focusReading = value,
           ),
           SwitchListTile(
-            title: const Text('Original language'),
-            subtitle: const Text('Hebrew, Aramaic or Greek under each verse'),
+            title: Text(t('Original language')),
+            subtitle: Text(t('Hebrew, Aramaic or Greek under each verse')),
             value: settings.showOriginal,
             onChanged: (value) => settings.showOriginal = value,
           ),
           ListTile(
-            title: const Text('Another translation'),
+            title: Text(t('Another translation')),
             subtitle: Text(
               translations.length == Translation.values.length
                   ? 'Under each verse of the Old and New Testament'
@@ -52,7 +54,7 @@ class DisplaySheet extends StatelessWidget {
             children: [
               for (final each in [null, ...translations])
                 ChoiceChip(
-                  label: Text(each?.title ?? 'None'),
+                  label: Text(each?.title ?? t('None')),
                   selected: each == null
                       ? !translations.contains(settings.beside)
                       : settings.beside == each,
@@ -61,47 +63,63 @@ class DisplaySheet extends StatelessWidget {
             ],
           ),
           SwitchListTile(
-            title: const Text('Art beside the text'),
-            subtitle: const Text('Engravings next to what they picture'),
+            title: Text(t('Art beside the text')),
+            subtitle: Text(t('Engravings next to what they picture')),
             value: settings.showArt,
             onChanged: (value) => settings.showArt = value,
           ),
           SwitchListTile(
-            title: const Text('Footnote marks'),
-            subtitle: const Text('Tap a small letter to read the note'),
+            title: Text(t('Footnote marks')),
+            subtitle: Text(t('Tap a small letter to read the note')),
             value: settings.showNotes,
             onChanged: (value) => settings.showNotes = value,
           ),
           SwitchListTile(
-            title: const Text('Mark chapters read'),
-            subtitle: const Text('When you reach the end of one'),
+            title: Text(t('Mark chapters read')),
+            subtitle: Text(t('When you reach the end of one')),
             value: settings.autoRead,
             onChanged: (value) => settings.autoRead = value,
           ),
-          const ListTile(title: Text('Typeface')),
+          ListTile(title: Text(t('Typeface'))),
           Wrap(
             spacing: 8,
             children: [
               ChoiceChip(
-                label: const Text('Classic'),
+                label: Text(t('Classic')),
                 selected: settings.readingFont == ReadingFont.classic,
                 onSelected: (_) => settings.readingFont = ReadingFont.classic,
               ),
               ChoiceChip(
-                label: const Text('Easy to read'),
+                label: Text(t('Easy to read')),
                 selected: settings.readingFont == ReadingFont.clear,
                 onSelected: (_) => settings.readingFont = ReadingFont.clear,
               ),
             ],
           ),
-          const ListTile(title: Text('Line spacing')),
+          SwitchListTile(
+            title: Text(t('Wider letters and words')),
+            subtitle: Text(t('More room between letters, for easier reading')),
+            value: settings.widerLetters,
+            onChanged: (value) => settings.widerLetters = value,
+          ),
+          SwitchListTile(
+            title: Text(t('Reading ruler')),
+            subtitle: Text(
+              t(
+                'A band across the line you touch, with the lines around it dimmed',
+              ),
+            ),
+            value: settings.readingRuler,
+            onChanged: (value) => settings.readingRuler = value,
+          ),
+          ListTile(title: Text(t('Line spacing'))),
           Wrap(
             spacing: 8,
             children: [
               for (final (label, value) in [
-                ('Standard', Settings.lineSpacings[0]),
-                ('Roomy', Settings.lineSpacings[1]),
-                ('Extra roomy', Settings.lineSpacings[2]),
+                (t('Standard'), Settings.lineSpacings[0]),
+                (t('Roomy'), Settings.lineSpacings[1]),
+                (t('Extra roomy'), Settings.lineSpacings[2]),
               ])
                 ChoiceChip(
                   label: Text(label),
@@ -110,11 +128,14 @@ class DisplaySheet extends StatelessWidget {
                 ),
             ],
           ),
-          const ListTile(title: Text('Text size')),
+          ListTile(
+            title: Text(t('Text size')),
+            subtitle: Text(t('Up to large print')),
+          ),
           Slider(
             min: Settings.minTextSize,
             max: Settings.maxTextSize,
-            divisions: 10,
+            divisions: 13,
             label: '${settings.textSize.round()}',
             value: settings.textSize,
             onChanged: (value) => settings.textSize = value,

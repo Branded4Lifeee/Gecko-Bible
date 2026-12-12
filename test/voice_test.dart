@@ -149,6 +149,16 @@ class FakeAudio implements AudioOut {
 
   @override
   set onRadio(void Function(String event) listener) => radio = listener;
+
+  List<CarItem> car = const [];
+  void Function(String id)? chosen;
+
+  @override
+  Future<void> carMenu(List<CarItem> items, {required String closed}) async =>
+      car = items;
+
+  @override
+  set onCar(void Function(String id) listener) => chosen = listener;
 }
 
 /// The published files, as tool/voices writes them (test/fixtures).

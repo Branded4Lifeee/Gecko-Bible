@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr, lang, locale } from './i18n/index.svelte';
   // Daily Light on the Daily Path, as lib/today/daily_light_screen.dart: a
   // morning and an evening reading for each day, made of Bible verses.
   import type { Place } from './settings.svelte';
@@ -25,23 +26,23 @@
   }
 </script>
 
-{#snippet quote(q: DailyQuote)}{q.text}{#if q.place}{@const p = q.place}<button class="src" onclick={() => go(target(p))} aria-label="Read {p.label}">{p.label}</button>{/if}{/snippet}
+{#snippet quote(q: DailyQuote)}{q.text}{#if q.place}{@const p = q.place}<button class="src" onclick={() => go(target(p))} aria-label={tr('Read {place}', { place: p.label })}>{p.label}</button>{/if}{/snippet}
 
 <div class="light">
   <h1>Daily Light</h1>
   <div class="day">
-    <button class="arrow" onclick={() => step(-1)} aria-label="Day before">‹</button>
-    <p class="date">{MONTHS[date.getMonth()]} {date.getDate()}</p>
-    <button class="arrow" onclick={() => step(1)} aria-label="Day after">›</button>
+    <button class="arrow" onclick={() => step(-1)} aria-label={tr('Day before')}>‹</button>
+    <p class="date">{lang.code === 'en' ? `${MONTHS[date.getMonth()]} ${date.getDate()}` : date.toLocaleDateString(locale(), { month: 'long', day: 'numeric' })}</p>
+    <button class="arrow" onclick={() => step(1)} aria-label={tr('Day after')}>›</button>
   </div>
-  <div class="when" role="radiogroup" aria-label="Reading">
-    <button role="radio" aria-checked={!evening} class:on={!evening} onclick={() => (evening = false)}>Morning</button>
-    <button role="radio" aria-checked={evening} class:on={evening} onclick={() => (evening = true)}>Evening</button>
+  <div class="when" role="radiogroup" aria-label={tr('Reading')}>
+    <button role="radio" aria-checked={!evening} class:on={!evening} onclick={() => (evening = false)}>{tr('Morning')}</button>
+    <button role="radio" aria-checked={evening} class:on={evening} onclick={() => (evening = true)}>{tr('Evening')}</button>
   </div>
-  {#if !isToday}<button class="link center" onclick={() => (date = new Date(now.getFullYear(), now.getMonth(), now.getDate()))}>Back to today</button>{/if}
+  {#if !isToday}<button class="link center" onclick={() => (date = new Date(now.getFullYear(), now.getMonth(), now.getDate()))}>{tr('Back to today')}</button>{/if}
 
   {#if failed}
-    <p class="quiet">The readings could not be opened.</p>
+    <p class="quiet">{tr('The readings could not be opened.')}</p>
   {:else if reading}
     {#key reading}
       <article>
@@ -50,7 +51,7 @@
           <p>{#each paragraph as q, i}{#if i > 0}{' — '}{/if}{@render quote(q)}{/each}</p>
         {/each}
         {#if !reading.matched && reading.places.length}
-          <h2>Taken from</h2>
+          <h2>{tr('Taken from')}</h2>
           <div class="chips">
             {#each reading.places as p}<button onclick={() => go(target(p))}>{p.label}</button>{/each}
           </div>

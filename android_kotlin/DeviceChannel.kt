@@ -20,11 +20,12 @@ import java.util.Locale
 import java.util.TimeZone
 import kotlin.concurrent.thread
 
-/** Sharing, files and the daily reminder, for lib/device/device.dart. */
+/** Sharing, files, the daily reminder and the note lock, for lib/device/device.dart. */
 class DeviceChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
     // The one request waiting on another screen, and the text it is to save.
     private var waiting: MethodChannel.Result? = null
     private var toWrite: String? = null
+    private val lock = NoteLock(activity)
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
@@ -56,6 +57,12 @@ class DeviceChannel(private val activity: Activity) : MethodChannel.MethodCallHa
                     .setType("*/*")
                 ask(pick, OPEN, result)
             }
+            "canLock" -> result.success(lock.possible())
+            "unlock" -> lock.ask(
+                call.argument<String>("title") ?: "",
+                call.argument<String>("subtitle") ?: "",
+                result,
+            )
             "allowNotifications" -> allowNotifications(result)
             "notificationSettings" -> {
                 openNotificationSettings()
@@ -141,6 +148,7 @@ class DeviceChannel(private val activity: Activity) : MethodChannel.MethodCallHa
 
     /** Returns false if the result is someone else's. */
     fun onActivityResult(code: Int, resultCode: Int, data: Intent?): Boolean {
+        if (lock.onActivityResult(code, resultCode)) return true
         if (code != SAVE && code != OPEN) return false
         val result = waiting ?: return true
         val text = toWrite

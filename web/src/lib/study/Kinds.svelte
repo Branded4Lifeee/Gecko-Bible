@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Browse by kind (lib/study/kinds_screen.dart): every parable, miracle or
   // prayer in one list.
   import { load, type Book } from '../data';
@@ -14,7 +15,7 @@
 
 <div class="pg">
   {#if kind}
-    <button class="back" onclick={() => onopen(null)}>‹ Browse by kind</button>
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Browse by kind')}</button>
     <h1>{kind.title}</h1>
     <p class="intro">{kind.under}</p>
     {#each kind.items as [title, ref], i}
@@ -22,10 +23,10 @@
       <button class="row" style="--i: {i}" disabled={!p} onclick={() => p && go(p)}><strong>{title}</strong><span>{spoken(ref, books)}</span></button>
     {/each}
   {:else}
-    <h1>Browse by kind</h1>
-    <p class="intro">Every parable, miracle or prayer in one list, so you can read them side by side or pick one.</p>
+    <h1>{tr('Browse by kind')}</h1>
+    <p class="intro">{tr('Every parable, miracle or prayer in one list, so you can read them side by side or pick one.')}</p>
     {#each kinds as k, i (k.id)}
-      <button class="row" style="--i: {i}" onclick={() => onopen(k.id)}><strong>{k.title}</strong><span>{k.items.length} passages. {k.under}</span></button>
+      <button class="row" style="--i: {i}" onclick={() => onopen(k.id)}><strong>{k.title}</strong><span>{tr('{n} passages.', { n: k.items.length })} {k.under}</span></button>
     {/each}
   {/if}
 </div>

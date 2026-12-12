@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Your bookshelf (lib/library/bookshelf_screen.dart): every book as a spine,
   // taller for longer books, filled from the foot as far as it has been read.
   import type { Book } from '../data';
@@ -29,7 +30,7 @@
 </script>
 
 <div class="pg">
-  <h1>Your bookshelf</h1>
+  <h1>{tr('Your bookshelf')}</h1>
   <p class="big">{read.toLocaleString('en-US')} of {total.toLocaleString('en-US')} chapters read</p>
   <p class="count">{finished === 1 ? `1 book of ${books.length} finished` : `${finished} books of ${books.length} finished`}</p>
   <div class="bar"><span style="width: {total ? (read / total) * 100 : 0}%"></span></div>
@@ -49,15 +50,15 @@
       {@const b = opened}
       <div class="sheet">
         <h3>{b.name}</h3>
-        <p class="quiet">Filled chapters are read. Tap one to open it.</p>
+        <p class="quiet">{tr('Filled chapters are read. Tap one to open it.')}</p>
         <div class="chapters">
           {#each range(b) as c}
             <button class:read={seen.has(`${b.id}.${c}`)} onclick={() => go({ book: b.id, chapter: c })} aria-label="Chapter {c}, {seen.has(`${b.id}.${c}`) ? 'read' : 'not read'}">{c}</button>
           {/each}
         </div>
         <div class="chips">
-          {#if readIn(b) < b.chapters}<button onclick={() => all(b, true)}>I have read all of it</button>{/if}
-          {#if range(b).some((c) => noted.has(`${b.id}.${c}`))}<button onclick={() => all(b, false)}>Clear what is marked</button>{/if}
+          {#if readIn(b) < b.chapters}<button onclick={() => all(b, true)}>{tr('I have read all of it')}</button>{/if}
+          {#if range(b).some((c) => noted.has(`${b.id}.${c}`))}<button onclick={() => all(b, false)}>{tr('Clear what is marked')}</button>{/if}
         </div>
       </div>
     {/if}

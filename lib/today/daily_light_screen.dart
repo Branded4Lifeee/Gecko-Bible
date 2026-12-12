@@ -3,11 +3,22 @@ import 'package:flutter/material.dart';
 import '../data/bible_repository.dart';
 import '../data/daily_light.dart';
 import '../ui/gallery.dart';
+import '../i18n/i18n.dart';
 
-const _months = [
-  'January', 'February', 'March', 'April', 'May', 'June', 'July', //
-  'August', 'September', 'October', 'November', 'December',
-];
+String _month(int month) => switch (month) {
+  1 => t('January'),
+  2 => t('February'),
+  3 => t('March'),
+  4 => t('April'),
+  5 => t('May'),
+  6 => t('June'),
+  7 => t('July'),
+  8 => t('August'),
+  9 => t('September'),
+  10 => t('October'),
+  11 => t('November'),
+  _ => t('December'),
+};
 
 /// Whether the evening reading is the one to offer at this hour.
 bool eveningAt(DateTime time) => time.hour >= 16;
@@ -42,7 +53,7 @@ class _DailyLightScreenState extends State<DailyLightScreen> {
   Widget build(BuildContext context) {
     return GalleryScaffold(
       plain: true,
-      title: 'Daily Light',
+      title: t('Daily Light'),
       body: FutureBuilder<DailyLight>(
         future: loading,
         builder: (context, snapshot) {
@@ -50,7 +61,7 @@ class _DailyLightScreenState extends State<DailyLightScreen> {
           if (light == null) {
             return Center(
               child: snapshot.hasError
-                  ? const Text('The readings could not be opened.')
+                  ? Text(t('The readings could not be opened.'))
                   : const CircularProgressIndicator(),
             );
           }
@@ -83,19 +94,22 @@ class _DailyLightScreenState extends State<DailyLightScreen> {
         Row(
           children: [
             IconButton(
-              tooltip: 'Day before',
+              tooltip: t('Day before'),
               icon: const Icon(Icons.chevron_left),
               onPressed: () => _step(-1),
             ),
             Expanded(
               child: Text(
-                '${_months[date.month - 1]} ${date.day}',
+                fill(t('{month} {day}'), {
+                  'month': _month(date.month),
+                  'day': date.day,
+                }),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
             IconButton(
-              tooltip: 'Day after',
+              tooltip: t('Day after'),
               icon: const Icon(Icons.chevron_right),
               onPressed: () => _step(1),
             ),
@@ -103,9 +117,9 @@ class _DailyLightScreenState extends State<DailyLightScreen> {
         ),
         SegmentedButton<bool>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: false, label: Text('Morning')),
-            ButtonSegment(value: true, label: Text('Evening')),
+          segments: [
+            ButtonSegment(value: false, label: Text(t('Morning'))),
+            ButtonSegment(value: true, label: Text(t('Evening'))),
           ],
           selected: {evening},
           onSelectionChanged: (chosen) =>
@@ -118,7 +132,7 @@ class _DailyLightScreenState extends State<DailyLightScreen> {
               onPressed: () => setState(
                 () => date = DateTime(today.year, today.month, today.day),
               ),
-              child: const Text('Back to today'),
+              child: Text(t('Back to today')),
             ),
           ),
       ],
@@ -150,7 +164,7 @@ class _ReadingView extends StatelessWidget {
             baseline: TextBaseline.alphabetic,
             child: Semantics(
               button: true,
-              label: 'Read ${place.label}',
+              label: fill(t('Read {place}'), {'place': place.label}),
               child: InkWell(
                 onTap: () => onPassage(place.target),
                 child: Padding(
@@ -200,7 +214,7 @@ class _ReadingView extends StatelessWidget {
           ),
         if (!reading.matched && reading.places.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text('Taken from', style: theme.textTheme.titleSmall),
+          Text(t('Taken from'), style: theme.textTheme.titleSmall),
           const SizedBox(height: 4),
           Wrap(
             spacing: 6,
@@ -216,8 +230,9 @@ class _ReadingView extends StatelessWidget {
         ],
         const SizedBox(height: 28),
         Text(
-          'Daily Light on the Daily Path, by Samuel Bagster, is in the public '
-          'domain. Its verses are from the King James Version.',
+          t(
+            'Daily Light on the Daily Path, by Samuel Bagster, is in the public domain. Its verses are from the King James Version.',
+          ),
           style: theme.textTheme.bodySmall,
         ),
       ],

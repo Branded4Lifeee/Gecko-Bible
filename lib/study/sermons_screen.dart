@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../device/note_lock.dart';
 import '../data/bible_repository.dart';
 import '../settings.dart';
 import '../ui/gallery.dart';
@@ -203,36 +204,38 @@ class _SermonsScreenState extends State<SermonsScreen> {
   Widget build(BuildContext context) {
     final sermons = sermonsOf(widget.settings);
     final theme = Theme.of(context);
-    return GalleryScaffold(
-      plain: true,
-      title: 'Sermon notes',
-      body: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + 32,
-        ),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-            child: Text(
-              'Notes for a sermon, a Bible study or a class. Type a verse, '
-              'such as John 3:16, and it opens out under its paragraph. They '
-              'stay on this device and go into your backup.',
-              style: theme.textTheme.bodyMedium,
-            ),
+    return NoteGate(
+      child: GalleryScaffold(
+        plain: true,
+        title: 'Sermon notes',
+        body: ListView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + 32,
           ),
-          GalleryRow(title: 'New notes', onTap: () => _edit(null)),
-          for (final sermon in sermons)
-            GalleryRow(
-              title: sermon.title.isEmpty ? 'Untitled' : sermon.title,
-              under: sermon.date,
-              onTap: () => _edit(sermon),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+              child: Text(
+                'Notes for a sermon, a Bible study or a class. Type a verse, '
+                'such as John 3:16, and it opens out under its paragraph. They '
+                'stay on this device and go into your backup.',
+                style: theme.textTheme.bodyMedium,
+              ),
             ),
-          if (sermons.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(20),
-              child: Text('Nothing here yet.'),
-            ),
-        ],
+            GalleryRow(title: 'New notes', onTap: () => _edit(null)),
+            for (final sermon in sermons)
+              GalleryRow(
+                title: sermon.title.isEmpty ? 'Untitled' : sermon.title,
+                under: sermon.date,
+                onTap: () => _edit(sermon),
+              ),
+            if (sermons.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(20),
+                child: Text('Nothing here yet.'),
+              ),
+          ],
+        ),
       ),
     );
   }

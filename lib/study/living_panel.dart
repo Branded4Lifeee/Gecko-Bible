@@ -20,6 +20,7 @@ import 'study_screen.dart';
 import 'topics_screen.dart';
 import 'tyndale_views.dart';
 import 'word_screen.dart';
+import '../i18n/i18n.dart';
 
 /// Study material that unfolds under a verse, without leaving the page.
 class LivingPanel extends StatefulWidget {
@@ -29,6 +30,7 @@ class LivingPanel extends StatefulWidget {
     required this.passage,
     required this.userData,
     required this.onGo,
+    this.onLight,
   });
 
   final BibleRepository repository;
@@ -37,6 +39,10 @@ class LivingPanel extends StatefulWidget {
 
   /// Called when the reader chooses another passage.
   final ValueChanged<Passage> onGo;
+
+  /// Told the other verses of this chapter that use the chosen word, so the
+  /// page behind can light them.
+  final ValueChanged<Set<int>>? onLight;
 
   @override
   State<LivingPanel> createState() => _LivingPanelState();
@@ -54,17 +60,64 @@ enum _Layer {
   const _Layer(this.title);
 
   final String title;
+
+  /// [title] in the language being shown.
+  String get label => switch (this) {
+    words => t('Words'),
+    notes => t('Notes'),
+    links => t('Links'),
+    people => t('People'),
+    commentary => t('Commentary'),
+    topics => t('Topics'),
+    art => t('Art'),
+  };
 }
 
 class _LivingPanelState extends State<LivingPanel> {
   var layer = _Layer.words;
   Word? word;
 
+  /// Where else the chosen word is used: the other verses of this chapter,
+  /// and how many verses in all.
+  ({List<int> here, int all})? uses;
+
+  void _choose(Word each) {
+    final here = widget.passage;
+    final found = each.strong.isEmpty
+        ? const <Passage>[]
+        : repository.study.occurrences(each.strong);
+    final inChapter = [
+      for (final use in found)
+        if (use.book == here.book &&
+            use.chapter == here.chapter &&
+            use.verse != here.verse)
+          use.verse!,
+    ];
+    setState(() {
+      word = each;
+      uses = each.strong.isEmpty ? null : (here: inChapter, all: found.length);
+    });
+    widget.onLight?.call(inChapter.toSet());
+  }
+
   /// The subjects that speak of this verse, found once for each verse.
   late var topics = repository.topics.about(widget.passage);
 
   /// Tyndale's notes on this verse, found once for each verse.
   late List<StudyNote> studyNotes = repository.tyndale.notesAt(widget.passage);
+
+  String _usesLine(({List<int> here, int all}) found) {
+    final count = found.all == 1
+        ? t('Used in 1 verse')
+        : fill(t('Used in {n} verses'), {'n': found.all});
+    if (found.here.isEmpty) {
+      return fill(t('{count}, none other in this chapter.'), {'count': count});
+    }
+    final verses = found.here.length == 1
+        ? fill(t('verse {n}'), {'n': found.here.single})
+        : fill(t('verses {list}'), {'list': found.here.join(', ')});
+    return '$count. ${fill(t('Also in this chapter, lit in the text: {verses}.'), {'verses': verses})}';
+  }
 
   @override
   void didUpdateWidget(LivingPanel old) {
@@ -75,6 +128,8 @@ class _LivingPanelState extends State<LivingPanel> {
         old.passage.verse != here.verse) {
       topics = repository.topics.about(here);
       studyNotes = repository.tyndale.notesAt(here);
+      word = null;
+      uses = null;
       if (layer == _Layer.topics && topics.isEmpty) layer = _Layer.words;
       if (layer == _Layer.notes && studyNotes.isEmpty) layer = _Layer.words;
     }
@@ -136,7 +191,7 @@ class _LivingPanelState extends State<LivingPanel> {
                     (each != _Layer.topics || topics.isNotEmpty) &&
                     (each != _Layer.notes || studyNotes.isNotEmpty))
                   ChoiceChip(
-                    label: Text(each.title),
+                    label: Text(each.label),
                     showCheckmark: false,
                     visualDensity: VisualDensity.compact,
                     labelPadding: const EdgeInsets.symmetric(horizontal: 2),
@@ -174,7 +229,7 @@ class _LivingPanelState extends State<LivingPanel> {
           alignment: Alignment.centerRight,
           child: TextButton.icon(
             icon: const Icon(Icons.open_in_full, size: 18),
-            label: const Text('Study view'),
+            label: Text(t('Study view')),
             onPressed: () => _visit(
               StudyScreen(
                 repository: repository,
@@ -199,10 +254,10 @@ class _LivingPanelState extends State<LivingPanel> {
     );
   }
 
-  static const _none = [
+  static List<Widget> get _none => [
     Padding(
-      padding: EdgeInsets.all(8),
-      child: Text('None available for this verse.'),
+      padding: const EdgeInsets.all(8),
+      child: Text(t('None available for this verse.')),
     ),
   ];
 
@@ -219,7 +274,7 @@ class _LivingPanelState extends State<LivingPanel> {
     // Without tagged originals, offer the English words to the dictionaries.
     if (words.isEmpty) {
       return [
-        const Text('Look up a word'),
+        Text(t('Look up a word')),
         const SizedBox(height: 6),
         LookUp(
           repository: repository,
@@ -245,8 +300,11 @@ class _LivingPanelState extends State<LivingPanel> {
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
             known == tagged.length
-                ? 'You know every word here.'
-                : 'You know $known of ${tagged.length} words here.',
+                ? t('You know every word here.')
+                : fill(t('You know {n} of {all} words here.'), {
+                    'n': known,
+                    'all': tagged.length,
+                  }),
             style: TextStyle(color: Theme.of(context).colorScheme.primary),
           ),
         ),
@@ -269,6 +327,7 @@ class _LivingPanelState extends State<LivingPanel> {
                 translit: chosen.translit,
               ),
               describeGrammar(chosen.morph, greek: !_hebrew),
+              if (uses case final found?) _usesLine(found),
             ].where((text) => text.isNotEmpty).join('\n'),
           ),
           trailing: Row(
@@ -289,7 +348,7 @@ class _LivingPanelState extends State<LivingPanel> {
                 TextButton(
                   onPressed: () =>
                       _visit(WordScreen(repository: repository, word: chosen)),
-                  child: const Text('Every use'),
+                  child: Text(t('Every use')),
                 ),
             ],
           ),
@@ -308,7 +367,7 @@ class _LivingPanelState extends State<LivingPanel> {
               borderRadius: BorderRadius.circular(14),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
-                onTap: () => setState(() => word = each),
+                onTap: () => _choose(each),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -327,7 +386,7 @@ class _LivingPanelState extends State<LivingPanel> {
                         Icon(
                           Icons.check_circle,
                           size: 12,
-                          semanticLabel: 'Known',
+                          semanticLabel: t('Known'),
                           color: Theme.of(context).colorScheme.primary,
                         ),
                     ],
@@ -341,9 +400,9 @@ class _LivingPanelState extends State<LivingPanel> {
         Padding(
           padding: const EdgeInsets.only(top: 10),
           child: Text(
-            'Meanings are matched by spelling with words of the New '
-            'Testament, so some may not fit here. A word not found there has '
-            'none.',
+            t(
+              'Meanings are matched by spelling with words of the New Testament, so some may not fit here. A word not found there has none.',
+            ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
@@ -362,9 +421,9 @@ class _LivingPanelState extends State<LivingPanel> {
     return [
       for (final link in links) tile(link.label, link.preview, link.target),
       if (citedBy.isNotEmpty)
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Text('In other ancient writings'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(t('In other ancient writings')),
         ),
       for (final use in citedBy.take(5)) tile(use.label, use.text, use.target),
     ];
@@ -386,9 +445,9 @@ class _LivingPanelState extends State<LivingPanel> {
   }
 
   List<Widget> _topics() => [
-    const Padding(
-      padding: EdgeInsets.fromLTRB(4, 0, 4, 6),
-      child: Text('Subjects that speak of this verse'),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+      child: Text(t('Subjects that speak of this verse')),
     ),
     Wrap(
       spacing: 6,
@@ -408,7 +467,7 @@ class _LivingPanelState extends State<LivingPanel> {
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
         child: Text(
-          '${topics.length - 40} more under Topics in Study.',
+          fill(t('{n} more under Topics in Study.'), {'n': topics.length - 40}),
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ),

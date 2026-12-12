@@ -7,6 +7,7 @@ import '../data/vocab.dart';
 import '../settings.dart';
 import '../theme.dart';
 import '../ui/gallery.dart';
+import 'letter_course.dart';
 import 'pronounce.dart';
 import 'word_screen.dart';
 import 'word_speaker.dart';
@@ -141,6 +142,19 @@ class _LearnScreenState extends State<LearnScreen> {
                   ),
                   _heading('Greek', 'The language of the New Testament'),
                   GalleryRow(
+                    title: 'Learn the Greek letters',
+                    under:
+                        'One at a time: hear it, trace it with your finger, '
+                        'then name it',
+                    onTap: () => _open(
+                      LetterCourseScreen(
+                        settings: widget.settings,
+                        language: vocab.greek,
+                        hebrew: false,
+                      ),
+                    ),
+                  ),
+                  GalleryRow(
                     title: 'The Greek alphabet',
                     under: '24 letters, each with a word to meet it in',
                     onTap: () => _open(
@@ -168,6 +182,19 @@ class _LearnScreenState extends State<LearnScreen> {
                     'Hebrew',
                     'The language of most of the Old Testament, read from '
                         'right to left',
+                  ),
+                  GalleryRow(
+                    title: 'Learn the Hebrew letters',
+                    under:
+                        'One at a time: hear it, trace it with your finger, '
+                        'then name it',
+                    onTap: () => _open(
+                      LetterCourseScreen(
+                        settings: widget.settings,
+                        language: vocab.hebrew,
+                        hebrew: true,
+                      ),
+                    ),
                   ),
                   GalleryRow(
                     title: 'The Hebrew alphabet',

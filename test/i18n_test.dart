@@ -16,7 +16,7 @@ import 'test_repository.dart';
 /// Every text passed to t() or msg() in the app.
 Set<String> usedTexts() {
   final call = RegExp(
-    r'''\b(?:t|msg)\(\s*(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")\s*\)''',
+    r'''\b(?:t|msg)\(\s*(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")\s*,?\s*\)''',
   );
   return {
     for (final file in Directory('lib').listSync(recursive: true))
@@ -48,6 +48,16 @@ void main() {
         expect(value.trim(), isNotEmpty, reason: '$code: $key');
       }
     }
+  });
+
+  test('texts take their numbers, and a context is left out in English', () {
+    Menus.debugUse('en', const {});
+    expect(fill('Day {n} of {all}', {'n': 2, 'all': 7}), 'Day 2 of 7');
+    expect(fill('{n} and {missing}', {'n': 1}), '1 and {missing}');
+    expect(t('chapter|Read'), 'Read');
+    Menus.debugUse('es', const {'chapter|Read': 'Leído'});
+    expect(t('chapter|Read'), 'Leído');
+    Menus.debugUse('en', const {});
   });
 
   test('the phone language is followed when the app has it', () {

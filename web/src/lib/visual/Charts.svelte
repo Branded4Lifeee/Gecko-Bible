@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Charts and family trees, as lib/study/charts_screen.dart: family trees
   // that branch as the Bible lists them, and tables of kings, judges, tribes,
   // feasts, journeys, letters, measures and the Gospels side by side.
@@ -52,9 +53,9 @@
 
 <div class="charts">
   {#if failed}
-    <p class="quiet">The charts could not be loaded. Check the connection and try again.</p>
+    <p class="quiet">{tr('The charts could not be loaded. Check the connection and try again.')}</p>
   {:else if tree}
-    <button class="back" onclick={() => onopen(null)}>‹ Charts and family trees</button>
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Charts and family trees')}</button>
     <h1>{tree.title}</h1>
     <p class="intro">{tree.intro}</p>
     <div class="tree">
@@ -74,7 +75,7 @@
       {/each}
     </div>
   {:else if table}
-    <button class="back" onclick={() => onopen(null)}>‹ Charts and family trees</button>
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Charts and family trees')}</button>
     <h1>{table.title}</h1>
     <p class="intro">{table.intro}</p>
     {#each table.groups as g, gi (gi)}
@@ -104,13 +105,13 @@
       </div>
     {/each}
   {:else}
-    <h1>Charts and family trees</h1>
+    <h1>{tr('Charts and family trees')}</h1>
     {#if charts}
-      <h2>Family trees</h2>
+      <h2>{tr('Family trees')}</h2>
       {#each charts.trees as t (t.id)}
         <button class="item" onclick={() => onopen(t.id)}><strong>{t.title}</strong><span>{t.under}</span></button>
       {/each}
-      <h2>Charts</h2>
+      <h2>{tr('Charts')}</h2>
       {#each charts.tables as t (t.id)}
         <button class="item" onclick={() => onopen(t.id)}><strong>{t.title}</strong><span>{t.under}</span></button>
       {/each}
