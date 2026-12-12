@@ -84,7 +84,7 @@ void main() {
     await press(tester, 'Start the tour');
     expect(onCard('Search everything'), findsOneWidget);
     // Neither the bar at the foot nor the search box, which is only shown.
-    await tester.tap(find.text('Library'), warnIfMissed: false);
+    await tester.tap(find.text('Explore'), warnIfMissed: false);
     await tester.tap(find.byTooltip('Search'), warnIfMissed: false);
     await noticed(tester);
     expect(onCard('Search everything'), findsOneWidget);
@@ -101,7 +101,7 @@ void main() {
     final settings = await open(tester, widgets: true);
     // Nothing can be downloaded here, so that step is left out.
     final steps = tourSteps(widgets: true, downloads: false);
-    final tabs = ['Today', 'Read', 'Study', 'Library', 'Mine'];
+    final tabs = ['Today', 'Read', 'Explore', 'Yours'];
     await press(tester, 'Start the tour');
     for (var i = 1; i < steps.length - 1; i++) {
       final step = steps[i];
@@ -188,9 +188,11 @@ void main() {
     expect(settings.tourSeen, isTrue);
   });
 
-  testWidgets('it can be taken again from Mine', (tester) async {
+  testWidgets('it can be taken again from Settings on Yours', (tester) async {
     await open(tester, seen: true);
-    await tester.tap(find.text('Mine'));
+    await tester.tap(find.text('Yours'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     final again = find.text('How to use the app');
     await tester.ensureVisible(again);

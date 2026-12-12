@@ -17,9 +17,8 @@ enum TourAction {
 class TourTab {
   static const today = 0;
   static const read = 1;
-  static const study = 2;
-  static const library = 3;
-  static const mine = 4;
+  static const explore = 2;
+  static const mine = 3;
 }
 
 class TourStep {
@@ -155,76 +154,44 @@ List<TourStep> tourSteps({
     verseOpen: true,
   ),
   const TourStep(
-    'Study',
-    'The ways of going deeper are all in one place.',
+    'Explore',
+    'Every way of going deeper is in one place.',
     tab: TourTab.read,
-    target: 'nav-study',
+    target: 'nav-explore',
     action: TourAction.tap,
-    hint: 'Tap Study.',
+    hint: 'Tap Explore.',
   ),
   const TourStep(
     'Behind each picture',
-    'Accounts side by side, study paths, learning by heart, connections '
-        'between verses, a dictionary, maps, a timeline, and verses for how '
-        'you are feeling.',
-    tab: TourTab.study,
-    target: 'study-side',
+    'Every book, including the ones most Bibles leave out, and the story '
+        'books. Then study guides, plans and paths, learning by heart, maps, '
+        'a timeline, daily prayer and verses for how you are feeling.',
+    tab: TourTab.explore,
+    target: 'explore-rooms',
   ),
   const TourStep(
-    'The Library',
-    'Every book, including the ones most Bibles leave out.',
-    tab: TourTab.study,
-    target: 'nav-library',
-    action: TourAction.tap,
-    hint: 'Tap Library.',
-  ),
-  const TourStep(
-    'Story books',
-    'Fifty stories told in pictures and simple words, which can be read to '
-        'you.',
-    tab: TourTab.library,
-    target: 'story-books',
-  ),
-  const TourStep(
-    'Who includes what',
-    'Choose a tradition to see which books it includes. Tap a book to learn '
-        'what it is and open a chapter.',
-    tab: TourTab.library,
-    target: 'canons',
-    action: TourAction.tryIt,
-    hint: 'Try a tradition, or press Next.',
-  ),
-  const TourStep(
-    'Mine',
+    'Yours',
     'What you have made your own.',
-    tab: TourTab.library,
-    target: 'nav-mine',
+    tab: TourTab.explore,
+    target: 'nav-yours',
     action: TourAction.tap,
-    hint: 'Tap Mine.',
+    hint: 'Tap Yours.',
   ),
   const TourStep(
     'Notes, lists and plans',
-    'Your highlights and notes, your own lists of verses, and reading plans '
-        'with a daily reminder.',
+    'Your highlights and notes, your own lists of verses, reading plans with '
+        'a daily reminder, and sermon notes.',
     tab: TourTab.mine,
     target: 'mine',
   ),
-  if (downloads)
-    const TourStep(
-      'Offline downloads',
-      'Story book pictures, art for the scriptures and voices, to keep for '
-          'when there is no connection. Everything else is in the app already.',
-      tab: TourTab.mine,
-      target: 'downloads',
-    ),
   TourStep(
-    widgets ? 'Widgets, backups and this tour' : 'Backups and this tour',
-    '${widgets ? 'Put a daily verse, your place or your plan on your home '
-              'screen. ' : ''}'
-    'Back up your notes so they are never lost. You can replay this tour '
-    'here at any time.',
+    'Settings',
+    'Behind the gear: sync between your devices, backups'
+        '${downloads ? ', offline downloads' : ''}'
+        '${widgets ? ', home screen widgets' : ''} and this tour, to see again '
+        'at any time.',
     tab: TourTab.mine,
-    target: 'extras',
+    target: 'settings',
   ),
   const TourStep(
     'Back to Today',

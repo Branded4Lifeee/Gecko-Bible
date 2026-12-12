@@ -73,7 +73,7 @@ void main() {
     expect(contrast(scheme.onPrimary, scheme.primary), greaterThan(4.5));
     // The other looks are left as they were.
     expect(appTheme(Brightness.dark).colorScheme.primary, isNot(Woodsy.ember));
-    expect(appTheme(Brightness.dark).colorScheme.surface, Lapis.deep);
+    expect(appTheme(Brightness.dark).colorScheme.surface, Night.deep);
   });
 
   test('headings are set in a slab serif only in the woodsy look', () {
@@ -109,7 +109,7 @@ void main() {
   testWidgets('the look stays as it is until Woodsy is chosen', (tester) async {
     final settings = await open(tester, {});
     expect(settings.appearance, Appearance.dark);
-    expect(shown(tester).surface, Lapis.deep);
+    expect(shown(tester).surface, Night.deep);
     expect(find.byType(WoodGrain), findsOneWidget);
     expect(
       find.byWidgetPredicate(
@@ -132,7 +132,7 @@ void main() {
     // Going back brings the old look back untouched.
     settings.appearance = Appearance.dark;
     await tester.pumpAndSettle();
-    expect(shown(tester).surface, Lapis.deep);
+    expect(shown(tester).surface, Night.deep);
   });
 
   testWidgets('Woodsy is saved and offered with the other looks', (

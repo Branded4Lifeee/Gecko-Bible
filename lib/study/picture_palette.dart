@@ -71,11 +71,11 @@ class PicturePalette {
     'stonestart': Color(0xFF22232E),
     'stoneend': Color(0xFF10111A),
     'glow': Color(0x33E9C06A),
-    'eng_page': Color(0xFF090E22),
-    'eng_rule': Color(0xFF28325A),
-    'eng_text': Color(0xFFF4F0E4),
-    'eng_muted': Color(0xFFA7B1D3),
-    'eng_accent': Color(0xFFE2B65C),
+    'eng_page': Color(0xFF0B0908),
+    'eng_rule': Color(0xFF2F2824),
+    'eng_text': Color(0xFFF2EBDF),
+    'eng_muted': Color(0xFFA99E8F),
+    'eng_accent': Color(0xFFDCB36A),
   });
 
   static const woodsy = PicturePalette({
@@ -113,11 +113,11 @@ class PicturePalette {
     'stonestart': Color(0xFFFBF7EC),
     'stoneend': Color(0xFFEDE6D3),
     'glow': Color(0x2EC99A45),
-    'eng_page': Color(0xFFFBF9F4),
-    'eng_rule': Color(0xFFDCD7C9),
-    'eng_text': Color(0xFF161B30),
-    'eng_muted': Color(0xFF565D78),
-    'eng_accent': Color(0xFF24398A),
+    'eng_page': Color(0xFFFAF8F4),
+    'eng_rule': Color(0xFFE3DDD2),
+    'eng_text': Color(0xFF1C1814),
+    'eng_muted': Color(0xFF635B50),
+    'eng_accent': Color(0xFF9A4A17),
   });
 
   static const sepia = PicturePalette({

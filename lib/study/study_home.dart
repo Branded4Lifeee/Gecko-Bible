@@ -9,6 +9,7 @@ import '../data/user_data.dart';
 import '../guide/guide_screen.dart';
 import '../library/timeline_screen.dart';
 import '../memory/memory_screen.dart';
+import '../plans_screen.dart';
 import '../prayer/daily_prayer_screen.dart';
 import '../settings.dart';
 import '../tour/tour_target.dart';
@@ -38,6 +39,8 @@ class StudyHome extends StatelessWidget {
     required this.onGo,
     required this.verse,
     this.onUrgent,
+    this.only,
+    this.header = true,
   });
 
   final BibleRepository repository;
@@ -50,6 +53,12 @@ class StudyHome extends StatelessWidget {
 
   /// Called when urgent help appears, so that nothing is left covering it.
   final VoidCallback? onUrgent;
+
+  /// The ways to show, in this order (an Explore room); null for all.
+  final List<String>? only;
+
+  /// Whether to show the tab's own heading.
+  final bool header;
 
   /// Opens a page that may return a passage to read.
   Future<void> _open(BuildContext context, WidgetBuilder page) async {
@@ -85,6 +94,17 @@ class StudyHome extends StatelessWidget {
           repository: repository,
           userData: userData,
           settings: settings,
+        ),
+      ),
+      (
+        'plans',
+        'Reading plans',
+        'A little each day, with a daily reminder',
+        92,
+        (_) => PlansScreen(
+          repository: repository,
+          settings: settings,
+          userData: userData,
         ),
       ),
       (
@@ -234,16 +254,22 @@ class StudyHome extends StatelessWidget {
         ),
       ),
     ];
+    final shown = switch (only) {
+      null => bands,
+      final ids => [
+        for (final id in ids) ...bands.where((band) => band.$1 == id),
+      ],
+    };
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const TabHeader(title: 'Study'),
+          if (header) const TabHeader(title: 'Study'),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (id, title, under, art, page) in bands)
+              for (final (id, title, under, art, page) in shown)
                 TourTarget(
                   id: 'study-$id',
                   child: ArtBand(

@@ -1,6 +1,8 @@
 # Changelog
 
 ## 1.0.0 (2026-12-12)
+- A simpler app, like the website: four places along the foot instead of five. Today, Read, Explore and Yours. Explore has search and six rooms with a picture each: Every book (with the story books), Study, Learn, Maps and time, and Pray. Yours shows how far you have come and everything you made, and the settings (sync, backups, downloads, widgets, the tour and About) are behind the gear at the top.
+- Warm black and gold: the dark look now follows the fire cross icon, with warm black pages, gold and ember instead of deep blue. The light look is ivory with an ember brown. Sepia and Woodsy are unchanged, and so are the colours of the home screen widgets you already have.
 - Sync between devices: keep your notes, highlights, lists, plans, learned verses, sermon notes and prayers the same on your phones and on the Branded 4 Life website. There is no account. Turn it on in Mine, Sync between devices, then type the code (or open the link) on the other device. Everything is locked on the phone with your code before it is sent, so the server that keeps it cannot read it. A note changed on two devices keeps both versions, and nothing typed on either side is lost.
 - Group reading plans: share a plan with your church or small group by link, follow one someone sent, and see how many have read each day, with no accounts.
 - Sermon notes: write notes as you listen, with the verses you type opened at a tap.

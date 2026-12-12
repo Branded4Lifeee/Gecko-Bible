@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../tour/tour_target.dart';
 
-/// The bar along the foot with the five places of the app.
+/// The bar along the foot with the four places of the app.
 class GalleryNav extends StatelessWidget {
   const GalleryNav({super.key, required this.index, required this.onChanged});
 
@@ -15,9 +15,8 @@ class GalleryNav extends StatelessWidget {
   static const tabs = [
     ('today', 'Today'),
     ('read', 'Read'),
-    ('study', 'Study'),
-    ('library', 'Library'),
-    ('yours', 'Mine'),
+    ('study', 'Explore'),
+    ('yours', 'Yours'),
   ];
 
   @override

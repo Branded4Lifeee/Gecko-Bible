@@ -299,9 +299,9 @@ class _ListenScreenState extends State<ListenScreen>
             text: verse.english,
             style: style,
             colors: const LyricColors(
-              said: Lapis.ivory,
+              said: Night.ivory,
               unsaid: unsaid,
-              glow: Lapis.gold,
+              glow: Night.gold,
             ),
             filled: _filled,
             motion: !still,
@@ -312,9 +312,9 @@ class _ListenScreenState extends State<ListenScreen>
               // Without timings, nothing is dimmed as though it were known; in
               // the original, the verse being read stands out.
               color: player.readingOriginal
-                  ? (here ? Lapis.ivory : unsaid)
+                  ? (here ? Night.ivory : unsaid)
                   : !follow || index < player.current
-                  ? Lapis.ivory
+                  ? Night.ivory
                   : unsaid,
             ),
           );
@@ -373,7 +373,7 @@ class _ListenScreenState extends State<ListenScreen>
                         : 'NotoSerifHebrew',
                     fontSize: size * 0.9,
                     height: 1.7,
-                    color: Lapis.gold,
+                    color: Night.gold,
                   ),
                 ),
               ),

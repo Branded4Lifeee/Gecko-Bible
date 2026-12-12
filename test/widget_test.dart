@@ -5,6 +5,7 @@ import 'package:gecko_bible/data/bible_repository.dart';
 import 'package:gecko_bible/data/user_data.dart';
 import 'package:gecko_bible/settings.dart';
 import 'package:gecko_bible/ui/backdrop.dart';
+import 'package:gecko_bible/ui/gallery_nav.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -61,7 +62,37 @@ void main() {
     expect(find.textContaining(RegExp(r'^John \d+$')), findsOneWidget);
   });
 
-  testWidgets('Mine lists what was marked lately', (tester) async {
+  testWidgets('four places along the foot, and settings behind a gear', (
+    tester,
+  ) async {
+    await pump(tester);
+    for (final tab in ['Today', 'Read', 'Explore', 'Yours']) {
+      expect(
+        find.descendant(of: find.byType(GalleryNav), matching: find.text(tab)),
+        findsOneWidget,
+      );
+    }
+    await goTo(tester, 'Explore');
+    for (final room in ['Every book', 'Study', 'Learn', 'Maps and time']) {
+      expect(find.text(room), findsOneWidget);
+    }
+    await openRoom(tester, 'Learn');
+    expect(find.text('Reading plans'), findsOneWidget);
+    expect(find.text('Learn by heart'), findsOneWidget);
+    expect(find.text('Topics'), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await goTo(tester, 'Yours');
+    expect(find.text('Sermon notes'), findsOneWidget);
+    expect(find.text('Sync between devices'), findsNothing);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sync between devices'), findsOneWidget);
+    expect(find.text('Back up and restore'), findsOneWidget);
+  });
+
+  testWidgets('Yours lists what was marked lately', (tester) async {
     await pump(tester);
     await tester.tap(find.textContaining('In the beginning God created'));
     await tester.pumpAndSettle();
@@ -69,7 +100,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Bookmark'));
     await tester.pumpAndSettle();
-    await goTo(tester, 'Mine');
+    await goTo(tester, 'Yours');
     expect(find.text('Marked lately'), findsOneWidget);
     expect(find.text('Genesis 1:1'), findsOneWidget);
   });
@@ -315,7 +346,7 @@ void main() {
 
   testWidgets('the library counts a canon and opens a book', (tester) async {
     await pump(tester);
-    await goTo(tester, 'Library');
+    await openRoom(tester, 'Every book');
     await reach(tester, find.text('Protestant'));
     expect(find.text('66 of 232 in the Protestant canon'), findsOneWidget);
     await reach(tester, find.text('Exodus'));
