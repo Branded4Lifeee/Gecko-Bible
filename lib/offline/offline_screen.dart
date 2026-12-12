@@ -511,6 +511,13 @@ class _OfflineScreenState extends State<OfflineScreen> with _Watch {
                   'Every book, the original languages, the maps and the '
                   'dictionaries are in the app already.',
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  t(
+                    'Reading, notes, highlights and anything downloaded here work with no connection. Some things need the internet: anything shared with other people or devices, such as sync, share links and group plans, and also radio, voices not downloaded yet and the downloads themselves.',
+                  ),
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
               ],
             ),
           ),
