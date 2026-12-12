@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Timeline, as lib/library/timeline_screen.dart: every book in the order it
   // was probably written, with a chart of when the writing happened.
   import type { Book } from '../data';
@@ -105,14 +106,14 @@
 </script>
 
 <div class="timeline">
-  <h1>Timeline</h1>
-  <div class="chips" role="radiogroup" aria-label="Canon">
-    <button role="radio" aria-checked={canon === null} class:on={canon === null} onclick={() => (canon = null)}>All</button>
+  <h1>{tr('Timeline')}</h1>
+  <div class="chips" role="radiogroup" aria-label={tr('Canon')}>
+    <button role="radio" aria-checked={canon === null} class:on={canon === null} onclick={() => (canon = null)}>{tr('All')}</button>
     {#each CANONS as [letter, title]}<button role="radio" aria-checked={canon === letter} class:on={canon === letter} onclick={() => (canon = letter)}>{title}</button>{/each}
   </div>
 
   <div class="chart-wrap">
-    <button class="chart" onclick={jump} aria-label="When the books were written. Choose a time to jump to that period.">
+    <button class="chart" onclick={jump} aria-label={tr('When the books were written. Choose a time to jump to that period.')}>
       {#each bars as bar, i (i)}
         <span class="bar" class:lit={bar.period === current} style="height: {bar.h * 100}%"></span>
       {/each}
@@ -123,13 +124,13 @@
   </div>
 
   <p class="quiet">{DATE_NOTE} Each bar runs from 1000 BC to AD 1000.</p>
-  <button class="link" onclick={makeList}>Make a reading list in this order</button>
+  <button class="link" onclick={makeList}>{tr('Make a reading list in this order')}</button>
   {#if saved}<p class="note" role="status">{saved}</p>{/if}
 
   {#each groups as [period, bs] (period)}
     {@const n = bs.filter(included).length}
     <h2 bind:this={headings[period]} data-period={period}>
-      <span>{period === UNDATED ? 'Date unknown or disputed' : PERIODS[period][1]}</span>
+      <span>{period === UNDATED ? tr('Date unknown or disputed') : PERIODS[period][1]}</span>
       <small>{n} {n === 1 ? 'book' : 'books'}</small>
     </h2>
     <ol class="spine">

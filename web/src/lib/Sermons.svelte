@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   // Sermon notes: typed on this device, with every typed verse opened out under its paragraph.
   import { untrack } from 'svelte';
   import type { Book } from './data';
@@ -36,7 +37,7 @@
   });
 
   function changed() {
-    state_ = 'Saving…';
+    state_ = tr('Saving…');
     clearTimeout(timer);
     timer = setTimeout(save, 600);
   }
@@ -44,7 +45,7 @@
     const s = cur();
     if (!s || (!s.title.trim() && !s.text.trim())) return;
     await saving(saveSermon({ ...s, title: s.title.trim() || 'Untitled' }));
-    state_ = 'Saved on this device';
+    state_ = tr('Saved on this device');
   }
   async function leave() {
     clearTimeout(timer);
@@ -53,7 +54,7 @@
   }
   async function remove() {
     const s = cur();
-    if (!s || !confirm(`Delete "${s.title || 'these notes'}"?`)) return;
+    if (!s || !confirm(s.title ? tr('Delete “{title}”?', { title: s.title }) : tr('Delete these notes?'))) return;
     clearTimeout(timer);
     await saving(deleteSermon(s.id));
     onopen(null);
@@ -96,22 +97,22 @@
 
 <div class="pg">
   {#if current}
-    <button class="back" onclick={leave}>‹ Sermon notes</button>
-    <div class="chips" role="group" aria-label="View">
-      <button aria-pressed={mode === 'write'} onclick={() => (mode = 'write')}>Write</button>
-      <button aria-pressed={mode === 'read'} onclick={() => { clearTimeout(timer); void save(); mode = 'read'; }}>Read with verses</button>
+    <button class="back" onclick={leave}>‹ {tr('Sermon notes')}</button>
+    <div class="chips" role="group" aria-label={tr('View')}>
+      <button aria-pressed={mode === 'write'} onclick={() => (mode = 'write')}>{tr('Write')}</button>
+      <button aria-pressed={mode === 'read'} onclick={() => { clearTimeout(timer); void save(); mode = 'read'; }}>{tr('Read with verses')}</button>
     </div>
     {#if mode === 'write'}
-      <label class="lab" for="st">Title</label>
-      <input id="st" class="search" bind:value={current.title} oninput={changed} placeholder="Sermon or study title" />
-      <label class="lab" for="sd">Date</label>
+      <label class="lab" for="st">{tr('Title')}</label>
+      <input id="st" class="search" bind:value={current.title} oninput={changed} placeholder={tr('Sermon or study title')} />
+      <label class="lab" for="sd">{tr('Date')}</label>
       <input id="sd" class="search" type="date" bind:value={current.date} oninput={changed} />
-      <label class="lab" for="sn">Notes</label>
-      <textarea id="sn" bind:value={current.text} oninput={changed} rows="16" placeholder="Type your notes. Type a verse such as John 3:16 or Rom 8:28-30 and it opens out in Read with verses."></textarea>
+      <label class="lab" for="sn">{tr('Notes')}</label>
+      <textarea id="sn" bind:value={current.text} oninput={changed} rows="16" placeholder={tr('Type your notes. Type a verse such as John 3:16 or Rom 8:28-30 and it opens out in Read with verses.')}></textarea>
       <p class="quiet small" aria-live="polite">{state_}</p>
       <div class="chips">
-        <button onclick={share}>Share or copy</button>
-        <button onclick={remove}>Delete</button>
+        <button onclick={share}>{tr('Share or copy')}</button>
+        <button onclick={remove}>{tr('Delete')}</button>
       </div>
     {:else}
       <h1>{current.title}</h1>
@@ -122,23 +123,23 @@
           <blockquote>
             <strong>{r.label}</strong>
             {#each r.verses as v}<p><sup>{v.n}</sup> {v.text}</p>{/each}
-            {#if !r.verses.length}<p class="quiet">The text could not be loaded.</p>{/if}
-            <button class="link" onclick={() => go(place(r.f))}>Open in the reader</button>
+            {#if !r.verses.length}<p class="quiet">{tr('The text could not be loaded.')}</p>{/if}
+            <button class="link" onclick={() => go(place(r.f))}>{tr('Open in the reader')}</button>
           </blockquote>
         {/each}
       {/each}
     {/if}
   {:else if opened && opened !== 'new'}
-    <button class="back" onclick={() => onopen(null)}>‹ Sermon notes</button>
-    <p class="quiet">These notes could not be found.</p>
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Sermon notes')}</button>
+    <p class="quiet">{tr('These notes could not be found.')}</p>
   {:else}
-    <h1>Sermon notes</h1>
-    <p class="intro">Notes for a sermon, a Bible study or a class. Type a verse, such as John 3:16, and it opens out under its paragraph. They stay on this device and go into your backup.</p>
-    <button class="chips-new" onclick={() => onopen('new')}>＋ New notes</button>
+    <h1>{tr('Sermon notes')}</h1>
+    <p class="intro">{tr('Notes for a sermon, a Bible study or a class. Type a verse, such as John 3:16, and it opens out under its paragraph. They stay on this device and go into your backup.')}</p>
+    <button class="chips-new" onclick={() => onopen('new')}>＋ {tr('New notes')}</button>
     {#each all as s, i (s.id)}
       <button class="row" style="--i: {i}" onclick={() => onopen(s.id)}><strong>{s.title}</strong><span>{s.date}{s.text ? ` · ${s.text.slice(0, 70).replace(/\s+/g, ' ')}` : ''}</span></button>
     {/each}
-    {#if !all.length}<p class="quiet">Nothing here yet.</p>{/if}
+    {#if !all.length}<p class="quiet">{tr('Nothing here yet.')}</p>{/if}
   {/if}
 </div>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Book guides (lib/study/book_guides_screen.dart, book_guide_screen.dart).
   import { load, verseText, type Book } from '../data';
   import type { Place } from '../settings.svelte';
@@ -39,45 +40,45 @@
 
 <div class="pg">
   {#if book}
-    <button class="back" onclick={() => onopen(null)}>‹ Book guides</button>
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Book guides')}</button>
     <h1>{book.name}</h1>
-    {#if book.date}<p class="quiet">Written: {book.date}</p>{/if}
+    {#if book.date}<p class="quiet">{tr('Written: {date}', { date: book.date })}</p>{/if}
     {#if guide}
-      <h2>Who wrote it, and when</h2>
+      <h2>{tr('Who wrote it, and when')}</h2>
       <p class="text">{guide[0]}</p>
-      <h2>What it is</h2>
+      <h2>{tr('What it is')}</h2>
       <p class="text">{guide[1]}</p>
       {#if guide[3].length}
-        <h2>Outline</h2>
+        <h2>{tr('Outline')}</h2>
         {#each guide[3] as [label, c, v, show], i}
           <button class="row" style="--i: {i}" onclick={() => go({ book: book.id, chapter: c, verse: v ?? undefined })}><strong>{label}</strong><span>{show}</span></button>
         {/each}
       {/if}
       {#if guide[4].length}
-        <h2>Verses to know</h2>
+        <h2>{tr('Verses to know')}</h2>
         {#each guide[4] as v, i}
           <button class="row" style="--i: {i}" onclick={() => go({ book: book.id, chapter: v[0], verse: v[1] ?? 1 })}><strong>{ref(book, v)}</strong><span>{texts[i] ?? ''}</span></button>
         {/each}
       {/if}
-      <h2>What to look for</h2>
+      <h2>{tr('What to look for')}</h2>
       <p class="text">{guide[2]}</p>
     {:else}
-      <p class="quiet">There is no guide for this book yet.</p>
+      <p class="quiet">{tr('There is no guide for this book yet.')}</p>
       {#if book.intro}<p class="text">{book.intro}</p>{/if}
     {/if}
     {#if full}
-      <div class="chips"><button aria-expanded={showFull} onclick={() => (showFull = !showFull)}>{showFull ? 'Hide the study Bible introduction' : 'Read the study Bible introduction'}</button></div>
+      <div class="chips"><button aria-expanded={showFull} onclick={() => (showFull = !showFull)}>{showFull ? tr('Hide the study Bible introduction') : tr('Read the study Bible introduction')}</button></div>
       {#if showFull}
         <dl>{#each introFacts(full) as [k, v]}<dt>{k}</dt><dd>{v}</dd>{/each}</dl>
         <TyndaleText body={full.body} {go} level={3} />
         <p class="credit">{TYNDALE_CREDIT}</p>
       {/if}
     {/if}
-    <div class="chips"><button onclick={() => go({ book: book.id, chapter: 1 })}>Read {book.name}</button></div>
+    <div class="chips"><button onclick={() => go({ book: book.id, chapter: 1 })}>{tr('Read {book}', { book: book.name })}</button></div>
   {:else}
-    <h1>Book guides</h1>
-    <input class="search" type="search" placeholder="Search the books" aria-label="Search the books" bind:value={query} />
-    {#if !shown.length}<p class="quiet">No book matches that.</p>{/if}
+    <h1>{tr('Book guides')}</h1>
+    <input class="search" type="search" placeholder={tr('Search the books')} aria-label={tr('Search the books')} bind:value={query} />
+    {#if !shown.length}<p class="quiet">{tr('No book matches that.')}</p>{/if}
     {#each sections as section}
       <h2>{section}</h2>
       {#each shown.filter((b) => b.section === section) as b, i (b.id)}

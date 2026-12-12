@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { t as tr, msg } from '../i18n/index.svelte';
   // Christian radio (lib/radio/radio_screen.dart). The list of stations comes from
   // this site's server; the sound comes straight from the station chosen.
   import { at } from '../base';
   type Station = { id: string; name: string; url: string; tags: string[]; country: string; bitrate: number; votes: number };
-  const KINDS: [string, string][] = [['christian', 'All Christian'], ['gospel', 'Gospel'], ['worship', 'Worship'], ['praise', 'Praise'], ['hymn', 'Hymns'], ['ccm', 'Contemporary'], ['holy hip', 'Holy hip hop']];
+  const KINDS: [string, string][] = [['christian', msg('All Christian')], ['gospel', msg('Gospel')], ['worship', msg('Worship')], ['praise', msg('Praise')], ['hymn', msg('Hymns')], ['ccm', msg('Contemporary')], ['holy hip', msg('Holy hip hop')]];
 
   let kind = $state('christian');
   let stations: Station[] = $state([]);
@@ -53,15 +54,15 @@
 </script>
 
 <div class="pg">
-  <h1>Christian radio</h1>
-  <p class="intro">Stations from Radio Browser, a free directory run by volunteers. The sound comes straight from the station you choose, so that station can see that you are listening.</p>
-  <a class="row" href="https://listen.klove.com/" target="_blank" rel="noopener noreferrer"><strong>K-LOVE ↗</strong><span>Opens K-LOVE's own player in a new tab</span></a>
-  <div class="chips" role="group" aria-label="Kind of station">
-    {#each KINDS as [k, label]}<button aria-pressed={kind === k} onclick={() => (kind = k)}>{label}</button>{/each}
+  <h1>{tr('Christian radio')}</h1>
+  <p class="intro">{tr('Stations from Radio Browser, a free directory run by volunteers. The sound comes straight from the station you choose, so that station can see that you are listening.')}</p>
+  <a class="row" href="https://listen.klove.com/" target="_blank" rel="noopener noreferrer"><strong>K-LOVE ↗</strong><span>{tr('Opens K-LOVE\'s own player in a new tab')}</span></a>
+  <div class="chips" role="group" aria-label={tr('Kind of station')}>
+    {#each KINDS as [k, label]}<button aria-pressed={kind === k} onclick={() => (kind = k)}>{tr(label)}</button>{/each}
   </div>
-  <input class="search" type="search" placeholder="Find a station" aria-label="Find a station" bind:value={find} />
+  <input class="search" type="search" placeholder={tr('Find a station')} aria-label={tr('Find a station')} bind:value={find} />
   {#if loading}
-    <p class="quiet">Looking for stations…</p>
+    <p class="quiet">{tr('Looking for stations…')}</p>
   {:else if problem}
     <p class="quiet" role="alert">{problem}</p>
   {:else}
@@ -71,13 +72,13 @@
         <span>{[s.tags.slice(0, 3).join(', '), s.country, s.bitrate ? `${s.bitrate} kbps` : ''].filter(Boolean).join(' · ')}</span>
       </button>
     {/each}
-    {#if !shown.length}<p class="quiet">No stations match.</p>{/if}
+    {#if !shown.length}<p class="quiet">{tr('No stations match.')}</p>{/if}
   {/if}
   {#if now()}
     <div class="now" role="status">
       <strong>{now()?.name}</strong>
-      <span>{state_ === 'failed' ? 'This station did not play. Try another.' : state_ === 'playing' ? 'Playing' : 'Connecting…'}</span>
-      <button onclick={stop}>Stop</button>
+      <span>{state_ === 'failed' ? tr('This station did not play. Try another.') : state_ === 'playing' ? tr('Playing') : tr('Connecting…')}</span>
+      <button onclick={stop}>{tr('Stop')}</button>
     </div>
   {/if}
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Learn Hebrew and Greek (lib/study/learn_screen.dart, lib/data/flashcards.dart):
   // the alphabets, then the words the Bible uses most, practised in boxes.
   import { untrack } from 'svelte';
@@ -46,10 +47,10 @@
   const fresh = (keys: string[], limit: number) => keys.filter((k) => !cards.has(k)).slice(0, limit);
   function progress(lang: Lang) {
     const keys = lang.words.map((w) => w[0]);
-    if (!keys.some((k) => cards.has(k))) return `Start with the ${lang.words.length} words you will meet most`;
+    if (!keys.some((k) => cards.has(k))) return tr('Start with the {n} words you will meet most', { n: lang.words.length });
     const d = due(keys).length;
     const learned = keys.filter((k) => (cards.get(k)?.[0] ?? 0) >= LEARNED_FROM).length;
-    return `${d === 0 ? 'Nothing to review today' : `${d} to review`} · ${learned} of ${lang.words.length} learned`;
+    return `${d === 0 ? tr('Nothing to review today') : tr('{n} to review', { n: d })} · ${tr('{n} of {all} learned', { n: learned, all: lang.words.length })}`;
   }
 
   const [kind, langName] = $derived((opened ?? '').split('-') as [string, 'greek' | 'hebrew']);
@@ -107,7 +108,7 @@
     const days = lang.words.map((w) => cards.get(w[0])).filter(Boolean).map((c) => c![1] - today);
     if (!days.length) return '';
     const soonest = Math.min(...days);
-    return soonest <= 0 ? '' : soonest === 1 ? 'The next words are due tomorrow.' : `The next words are due in ${soonest} days.`;
+    return soonest <= 0 ? '' : soonest === 1 ? tr('The next words are due tomorrow.') : tr('The next words are due in {n} days.', { n: soonest });
   }
   async function showUses(w: Word) {
     uses = (await occurrences(w[0]).catch(() => [])).slice(0, 60);
@@ -118,12 +119,12 @@
   {#if kind === 'course' && lang}
     <LetterCourse letters={lang.letters} {hebrew} back={() => onopen(null)} />
   {:else if kind === 'letters' && lang}
-    <button class="back" onclick={() => onopen(null)}>‹ Learn Hebrew and Greek</button>
-    <h1>{hebrew ? 'The Hebrew alphabet' : 'The Greek alphabet'}</h1>
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Learn Hebrew and Greek')}</button>
+    <h1>{hebrew ? tr('The Hebrew alphabet') : tr('The Greek alphabet')}</h1>
     <p class="intro">
       {hebrew
-        ? 'Hebrew is read from right to left. The letters are all consonants; the vowels are small marks under and over them. Five letters have a different form at the end of a word. The sounds here are a guide; Hebrew has been said in different ways over time.'
-        : 'The sounds here are a guide. Greek was said differently in different places and times, and these are the ones most used for reading the New Testament.'}
+        ? tr('Hebrew is read from right to left. The letters are all consonants; the vowels are small marks under and over them. Five letters have a different form at the end of a word. The sounds here are a guide; Hebrew has been said in different ways over time.')
+        : tr('The sounds here are a guide. Greek was said differently in different places and times, and these are the ones most used for reading the New Testament.')}
     </p>
     <div class="letters">
       {#each lang.letters as [mark, alt, name, sound, , word, translit, gloss], i}
@@ -131,65 +132,65 @@
           <p class="mark" lang={hebrew ? 'he' : 'el'}>{mark}{#if alt && !hebrew} {alt}{/if}</p>
           <p><strong>{name}</strong></p>
           <p class="quiet">{sound}</p>
-          {#if alt && hebrew}<p class="quiet">The form <span lang="he" class="he">{alt}</span> is used at the end of a word.</p>{/if}
+          {#if alt && hebrew}<p class="quiet">{tr('At the end of a word it is written')} <span lang="he" class="he">{alt}</span>.</p>{/if}
           <p class="ex"><span lang={hebrew ? 'he' : 'el'} class:he={hebrew}>{word}</span> <i>{translit}</i> · {gloss}</p>
         </article>
       {/each}
     </div>
   {:else if kind === 'words' && lang}
-    <button class="back" onclick={() => onopen(null)}>‹ Learn Hebrew and Greek</button>
-    <h1>{hebrew ? 'Hebrew words' : 'Greek words'}</h1>
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Learn Hebrew and Greek')}</button>
+    <h1>{hebrew ? tr('Hebrew words') : tr('Greek words')}</h1>
     {#if position >= queue.length}
       {@const total = knew + missed}
-      <h2>{total === 0 ? 'Nothing is due today' : 'Round finished'}</h2>
+      <h2>{total === 0 ? tr('Nothing is due today') : tr('Round finished')}</h2>
       <p class="intro">
-        {total === 0 ? `Every word you have met is resting until its day comes. ${next()}` : `You knew ${knew} of ${total} answers${missed === 0 ? '.' : `, and ${missed} will come back soon.`} ${next()}`}
+        {total === 0 ? `${tr('Every word you have met is resting until its day comes.')} ${next()}` : `${missed === 0 ? tr('You knew {n} of {all} answers.', { n: knew, all: total }) : tr('You knew {n} of {all} answers, and {missed} will come back soon.', { n: knew, all: total, missed })} ${next()}`}
       </p>
       <div class="chips">
-        {#if round(lang).length}<button class="on" onclick={start}>{total === 0 ? 'Learn new words' : 'Practice more'}</button>{/if}
-        <button onclick={() => onopen(null)}>Done</button>
+        {#if round(lang).length}<button class="on" onclick={start}>{total === 0 ? tr('Learn new words') : tr('Practice more')}</button>{/if}
+        <button onclick={() => onopen(null)}>{tr('Done')}</button>
       </div>
     {:else}
       {@const w = queue[position]}
-      <p class="quiet">Word {position + 1} of {queue.length}{#if !cards.has(w[0])} · <b class="new">New</b>{/if}</p>
+      <p class="quiet">{tr('Word {n} of {all}', { n: position + 1, all: queue.length })}{#if !cards.has(w[0])} · <b class="new">{tr('New')}</b>{/if}</p>
       {#key position}
         <div class="card">
           <p class="big" class:he={hebrew} lang={hebrew ? 'he' : 'el'}>{w[1]}</p>
           <p class="quiet">{w[2]}</p>
           {#if shown}
             <p class="gloss">{w[3]}</p>
-            <p class="quiet">Used {w[4]} times in the Bible text</p>
+            <p class="quiet">{tr('Used {n} times in the Bible text', { n: w[4] })}</p>
             {#if uses}
               <div class="chips">{#each uses as u}<button onclick={() => go(u)}>{placeName(u, books)}</button>{/each}</div>
             {:else}
-              <button class="link" onclick={() => showUses(w)}>See where it is used</button>
+              <button class="link" onclick={() => showUses(w)}>{tr('See where it is used')}</button>
             {/if}
           {/if}
         </div>
       {/key}
       {#if !shown}
-        <div class="chips"><button class="on wide" onclick={() => (shown = true)}>Show the meaning</button></div>
+        <div class="chips"><button class="on wide" onclick={() => (shown = true)}>{tr('Show the meaning')}</button></div>
       {:else}
         <div class="chips two">
-          <button onclick={() => answer(false)}>Missed it</button>
-          <button class="on" onclick={() => answer(true)}>Knew it</button>
+          <button onclick={() => answer(false)}>{tr('Missed it')}</button>
+          <button class="on" onclick={() => answer(true)}>{tr('Knew it')}</button>
         </div>
       {/if}
     {/if}
   {:else}
-    <h1>Learn Hebrew and Greek</h1>
-    <p class="intro">Learn the letters first, then practice the words the Bible uses most. Each word comes back after a longer wait when you know it, and sooner when you miss it.</p>
+    <h1>{tr('Learn Hebrew and Greek')}</h1>
+    <p class="intro">{tr('Learn the letters first, then practice the words the Bible uses most. Each word comes back after a longer wait when you know it, and sooner when you miss it.')}</p>
     {#if v()}
-      <h2>Greek</h2>
-      <p class="quiet">The language of the New Testament</p>
-      <button class="row" onclick={() => onopen('course-greek')}><strong>Learn the Greek letters</strong><span>One at a time: hear it, trace it with your finger, then name it</span></button>
-      <button class="row" onclick={() => onopen('letters-greek')}><strong>The Greek alphabet</strong><span>24 letters, each with a word to meet it in</span></button>
-      <button class="row" onclick={() => onopen('words-greek')}><strong>Greek words to practice</strong><span>{progress(v()!.greek)}</span></button>
-      <h2>Hebrew</h2>
-      <p class="quiet">The language of most of the Old Testament, read from right to left</p>
-      <button class="row" onclick={() => onopen('course-hebrew')}><strong>Learn the Hebrew letters</strong><span>One at a time: hear it, trace it with your finger, then name it</span></button>
-      <button class="row" onclick={() => onopen('letters-hebrew')}><strong>The Hebrew alphabet</strong><span>22 letters, each with a word to meet it in</span></button>
-      <button class="row" onclick={() => onopen('words-hebrew')}><strong>Hebrew words to practice</strong><span>{progress(v()!.hebrew)}</span></button>
+      <h2>{tr('Greek')}</h2>
+      <p class="quiet">{tr('The language of the New Testament')}</p>
+      <button class="row" onclick={() => onopen('course-greek')}><strong>{tr('Learn the Greek letters')}</strong><span>{tr('One at a time: hear it, trace it with your finger, then name it')}</span></button>
+      <button class="row" onclick={() => onopen('letters-greek')}><strong>{tr('The Greek alphabet')}</strong><span>{tr('{n} letters, each with a word to meet it in', { n: 24 })}</span></button>
+      <button class="row" onclick={() => onopen('words-greek')}><strong>{tr('Greek words to practice')}</strong><span>{progress(v()!.greek)}</span></button>
+      <h2>{tr('Hebrew')}</h2>
+      <p class="quiet">{tr('The language of most of the Old Testament, read from right to left')}</p>
+      <button class="row" onclick={() => onopen('course-hebrew')}><strong>{tr('Learn the Hebrew letters')}</strong><span>{tr('One at a time: hear it, trace it with your finger, then name it')}</span></button>
+      <button class="row" onclick={() => onopen('letters-hebrew')}><strong>{tr('The Hebrew alphabet')}</strong><span>{tr('{n} letters, each with a word to meet it in', { n: 22 })}</span></button>
+      <button class="row" onclick={() => onopen('words-hebrew')}><strong>{tr('Hebrew words to practice')}</strong><span>{progress(v()!.hebrew)}</span></button>
     {/if}
   {/if}
 </div>

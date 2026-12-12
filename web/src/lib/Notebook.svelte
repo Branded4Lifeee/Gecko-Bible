@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from './i18n/index.svelte';
   // Your highlights, notes and bookmarks as a book to read, print or save as a PDF.
   import { verseText, type Book } from './data';
   import type { Place } from './settings.svelte';
@@ -35,19 +36,19 @@
 </script>
 
 <div class="pg">
-  <h1>Your notes as a book</h1>
-  <div class="chips" role="group" aria-label="Show">
-    {#each [['all', 'Everything'], ['notes', 'Notes'], ['highlights', 'Highlights'], ['bookmarks', 'Bookmarks']] as [k, label]}
+  <h1>{tr('Your notes as a book')}</h1>
+  <div class="chips" role="group" aria-label={tr('Show')}>
+    {#each [['all', tr('Everything')], ['notes', tr('Notes')], ['highlights', tr('Highlights')], ['bookmarks', tr('Bookmarks')]] as [k, label]}
       <button aria-pressed={kind === k} onclick={() => (kind = k as typeof kind)}>{label}</button>
     {/each}
   </div>
   {#if ready && shown.length}
-    <button class="go" onclick={() => print()}>Print or save as a PDF</button>
+    <button class="go" onclick={() => print()}>{tr('Print or save as a PDF')}</button>
   {/if}
   {#if !ready}
-    <p class="quiet">Gathering…</p>
+    <p class="quiet">{tr('Gathering…')}</p>
   {:else if !shown.length}
-    <p class="quiet">Nothing here yet. Highlights, notes and bookmarks you make while reading are gathered here.</p>
+    <p class="quiet">{tr('Nothing here yet. Highlights, notes and bookmarks you make while reading are gathered here.')}</p>
   {/if}
   {#each groups as g (g.book.id)}
     <h2>{g.book.name}</h2>
@@ -56,11 +57,11 @@
         <strong>{placeName(m, books)}{m.bookmarked ? ' ★' : ''}{m.highlight !== null ? ` · ${NAMES[m.highlight] ?? ''}` : ''}</strong>
         <p class="text">{texts.get(key(m))}</p>
         {#if m.note}<p class="mine">{m.note}</p>{/if}
-        <button class="link" onclick={() => go({ book: m.book, chapter: m.chapter, verse: m.verse })}>Open in the reader</button>
+        <button class="link" onclick={() => go({ book: m.book, chapter: m.chapter, verse: m.verse })}>{tr('Open in the reader')}</button>
       </blockquote>
     {/each}
   {/each}
-  <p class="credit">From the notes, highlights and bookmarks kept on this device.</p>
+  <p class="credit">{tr('From the notes, highlights and bookmarks kept on this device.')}</p>
 </div>
 
 <style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Your Bible at a glance, as lib/mine/reading_map_screen.dart: every chapter
   // of every book as a small square, lit when it has been read.
   import type { Book } from '../data';
@@ -43,19 +44,19 @@
 </script>
 
 <div class="glance">
-  <h1>Your Bible at a glance</h1>
+  <h1>{tr('Your Bible at a glance')}</h1>
   <p class="big"><strong>{commas(overall.read)}</strong> of {commas(overall.total)} chapters read</p>
   <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax={overall.total} aria-valuenow={overall.read} aria-label="{commas(overall.read)} of {commas(overall.total)} chapters read">
     <span style="width: {overall.total ? (overall.read / overall.total) * 100 : 0}%"></span>
   </div>
   {#if ready}
     <p class="quiet">
-      {overall.read === 0 ? 'A chapter lights up here when you read it, or when a day of a reading plan that holds it is ticked.' : 'Touch a square to read that chapter.'}
+      {overall.read === 0 ? tr('A chapter lights up here when you read it, or when a day of a reading plan that holds it is ticked.') : tr('Touch a square to read that chapter.')}
     </p>
   {/if}
-  <div class="segments" role="radiogroup" aria-label="Books">
-    <button role="radio" aria-checked={!everything} class:on={!everything} onclick={() => (everything = false)}>The 66 books</button>
-    <button role="radio" aria-checked={everything} class:on={everything} onclick={() => (everything = true)}>Every book</button>
+  <div class="segments" role="radiogroup" aria-label={tr('Books')}>
+    <button role="radio" aria-checked={!everything} class:on={!everything} onclick={() => (everything = false)}>{tr('The 66 books')}</button>
+    <button role="radio" aria-checked={everything} class:on={everything} onclick={() => (everything = true)}>{tr('Every book')}</button>
   </div>
 
   {#each sections as section (section)}
@@ -67,7 +68,7 @@
       <div class="book">
         <div class="name">
           <strong>{b.name}</strong>
-          <small class:done={bc.read === bc.total}>{bc.read === bc.total ? 'All read' : `${bc.read} of ${bc.total}`}</small>
+          <small class:done={bc.read === bc.total}>{bc.read === bc.total ? tr('All read') : tr('{n} of {all}', { n: bc.read, all: bc.total })}</small>
         </div>
         <div class="squares">
           {#each { length: b.chapters } as _, i}

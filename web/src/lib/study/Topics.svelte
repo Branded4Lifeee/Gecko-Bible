@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t as tr } from '../i18n/index.svelte';
   // Topics (lib/study/topics_screen.dart): Nave's Topical Bible.
   import { load, chapter, type Book } from '../data';
   import { themeSteps, stepVerses, type ThemeStep } from '../theme';
@@ -96,7 +97,7 @@
     {@const s = steps[step]}
     <button class="back" onclick={() => (following = false)}>‹ {topic[1]}</button>
     <h1>{topic[1]}</h1>
-    <p class="quiet">Passage {step + 1} of {steps.length}, in the order of the books</p>
+    <p class="quiet">{tr('Passage {n} of {all}, in the order of the books', { n: step + 1, all: steps.length })}</p>
     <div class="bar" aria-hidden="true"><span style="width: {((step + 1) / steps.length) * 100}%"></span></div>
     <article class="step" aria-live="polite">
       <h2>{label(s)}</h2>
@@ -104,23 +105,23 @@
         {#each shown as v (v.n)}<p class="vs"><sup>{v.n}</sup> {v.text}</p>{/each}
         {#if s.verse === 0 || s.endChapter !== s.chapter}<p class="quiet">…</p>{/if}
       {:else}
-        <p class="quiet">Loading…</p>
+        <p class="quiet">{tr('Loading…')}</p>
       {/if}
     </article>
     <div class="steps">
-      <button onclick={() => move(-1)} disabled={step === 0} aria-label="Previous passage">‹ Back</button>
-      <button class="open" onclick={() => go({ book: s.book, chapter: Math.max(1, s.chapter), verse: s.verse || undefined })}>Read it in place</button>
-      <button onclick={() => move(1)} disabled={step === steps.length - 1} aria-label="Next passage">Next ›</button>
+      <button onclick={() => move(-1)} disabled={step === 0} aria-label={tr('Previous passage')}>‹ {tr('Back')}</button>
+      <button class="open" onclick={() => go({ book: s.book, chapter: Math.max(1, s.chapter), verse: s.verse || undefined })}>{tr('Read it in place')}</button>
+      <button onclick={() => move(1)} disabled={step === steps.length - 1} aria-label={tr('Next passage')}>{tr('Next')} ›</button>
     </div>
   {:else if topic}
-    <button class="back" onclick={() => onopen(null)}>‹ Topics</button>
+    <button class="back" onclick={() => onopen(null)}>‹ {tr('Topics')}</button>
     <h1>{topic[1]}</h1>
-    {#if parts && !parts.length}<p class="quiet">Nothing is listed under this subject.</p>{/if}
+    {#if parts && !parts.length}<p class="quiet">{tr('Nothing is listed under this subject.')}</p>{/if}
     {#if steps.length > 1}
-      <button class="follow" onclick={follow}>Follow this theme through the Bible <small>{steps.length} passages, one at a time</small></button>
+      <button class="follow" onclick={follow}>{tr('Follow this theme through the Bible')} <small>{tr('{n} passages, one at a time', { n: steps.length })}</small></button>
     {/if}
     {#each parts ?? [] as [depth, text, see, refs], i}
-      {@const heading = text === 'See' && see ? 'See' : text}
+      {@const heading = text === 'See' && see ? tr('See') : text}
       <div class="part" class:sub={depth > 0} style="--i: {Math.min(i, 12)}">
         {#if heading}<p class="head">{heading}</p>{/if}
         {#if see}
@@ -140,15 +141,15 @@
         {/if}
       </div>
     {/each}
-    <p class="credit">Tap a passage to read it. Nave’s Topical Bible, 1896, is in the public domain.</p>
+    <p class="credit">{tr('Tap a passage to read it. Nave’s Topical Bible, 1896, is in the public domain.')}</p>
   {:else}
-    <h1>Topics</h1>
-    <input class="search" type="search" placeholder="Search a subject" aria-label="Search a subject" bind:value={query} oninput={() => (limit = 80)} />
-    {#if query.trim() && !found.length}<p class="quiet">No subject matches “{query.trim()}”.</p>{/if}
+    <h1>{tr('Topics')}</h1>
+    <input class="search" type="search" placeholder={tr('Search a subject')} aria-label={tr('Search a subject')} bind:value={query} oninput={() => (limit = 80)} />
+    {#if query.trim() && !found.length}<p class="quiet">{tr('No subject matches “{q}”.', { q: query.trim() })}</p>{/if}
     {#each found.slice(0, limit) as [id, term] (id)}
       <button class="row" onclick={() => onopen(String(id))}><strong>{term}</strong></button>
     {/each}
-    {#if found.length > limit}<div class="chips"><button onclick={() => (limit += 200)}>Show more</button></div>{/if}
+    {#if found.length > limit}<div class="chips"><button onclick={() => (limit += 200)}>{tr('Show more')}</button></div>{/if}
   {/if}
 </div>
 
