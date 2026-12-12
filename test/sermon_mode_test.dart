@@ -7,7 +7,6 @@ import 'package:gecko_bible/mine/your_year_screen.dart';
 import 'package:gecko_bible/prayer/prayer_journal_screen.dart';
 import 'package:gecko_bible/settings.dart';
 import 'package:gecko_bible/study/sermon_presenter.dart';
-import 'package:gecko_bible/study/sermons_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
