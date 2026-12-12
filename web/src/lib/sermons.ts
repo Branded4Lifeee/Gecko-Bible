@@ -1,7 +1,7 @@
 // Sermon and teaching notes: plain text kept on the device, with verses typed
 // as references (John 3:16, Romans 8:28-30) that open out under the paragraph.
 // Kept in a backup with everything else.
-import { getValue, setValue, type Sermon } from './user/store';
+import { getValue, setValue, type Sermon, type Prayer } from './user/store';
 import type { Book } from './data';
 import { chapter as loadChapter } from './data';
 import { reference } from './search';
@@ -79,4 +79,52 @@ export async function versesOf(f: Found): Promise<{ n: string; text: string }[]>
     if (whole ? out.length < 12 : n <= f.last && through >= f.first) out.push({ n: v.label, text: v.english.trim() });
   }
   return out;
+}
+
+/** The paragraphs of a set of notes, as Read with verses shows them. */
+export const paragraphs = (text: string) =>
+  text
+    .split(/\n{2,}|\n(?=#|- )/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+/** One screen of a sermon on the presenter: the title, a point from the notes, or one verse. */
+export type Slide = { kind: 'title' | 'note'; text: string } | { kind: 'verse'; text: string; label: string };
+
+/**
+ * A sermon as screens to step through: its title, then each paragraph followed
+ * by every verse typed in it, one verse a screen. [name] gives the reference of
+ * a verse, such as "John 3:16".
+ */
+export async function sermonSlides(
+  s: Pick<Sermon, 'title' | 'text'>,
+  books: Book[],
+  name: (book: number, chapter: number, verse: number) => string,
+  verses: (f: Found) => Promise<{ n: string; text: string }[]> = versesOf,
+): Promise<Slide[]> {
+  const out: Slide[] = [];
+  if (s.title.trim()) out.push({ kind: 'title', text: s.title.trim() });
+  for (const para of paragraphs(s.text)) {
+    out.push({ kind: 'note', text: para.replace(/^(#+|-)\s*/, '') });
+    const seen = new Set<string>();
+    for (const f of findRefs(para, books)) {
+      const k = `${f.book}.${f.chapter}.${f.first}.${f.last}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      for (const v of await verses(f)) out.push({ kind: 'verse', text: v.text.replace(/\s+/g, ' '), label: name(f.book, f.chapter, parseInt(v.n, 10)) });
+    }
+  }
+  return out;
+}
+
+/**
+ * Turns a line of sermon notes into a prayer in the journal, waiting to be
+ * answered, with [note] saying where it came from. Gives back its id.
+ */
+export async function prayFor(text: string, note: string, now = new Date()): Promise<string> {
+  const id = newId();
+  const mine = (await getValue<Prayer[]>('prayers')) ?? [];
+  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  await setValue('prayers', [...mine, { id, text: text.replace(/^(#+|-)\s*/, '').trim(), date, answered: '', note, at: now.getTime() }]);
+  return id;
 }

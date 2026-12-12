@@ -889,5 +889,16 @@
  "Miracles": "Miracles",
  "Comfort and hope in Isaiah": "Consolation et espérance dans Ésaïe",
  "Isaiah 40 to 66: comfort for people far from home, and the servant who would come.": "Ésaïe 40 à 66 : consolation pour un peuple loin de chez lui, et le serviteur qui devait venir.",
- "Hope": "Espérance"
+ "Hope": "Espérance",
+ "Notes shown": "Notes affichées",
+ "Verses only": "Versets seulement",
+ "Nothing to show. Type a verse such as John 3:16 in the notes.": "Rien à afficher. Tapez un verset comme Jean 3:16 dans les notes.",
+ "Answered prayers": "Prières exaucées",
+ "Asked {asked}, answered {answered}": "Demandée le {asked}, exaucée le {answered}",
+ "Answered {answered}": "Exaucée le {answered}",
+ "From sermon notes: {title}, {date}": "Des notes de prédication : {title}, {date}",
+ "Untitled": "Sans titre",
+ "Present on a screen": "Présenter sur un écran",
+ "In your prayer journal": "Dans votre journal de prière",
+ "Pray for this": "Prier pour cela"
 }

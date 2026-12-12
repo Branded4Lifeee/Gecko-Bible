@@ -79,6 +79,25 @@ List<Prayer> prayersIn(Settings settings) =>
 void savePrayers(Settings settings, List<Prayer> prayers) => settings.prayers =
     prayers.isEmpty ? '' : jsonEncode([for (final p in prayers) p.toJson()]);
 
+/// Turns a line of sermon notes into a prayer in the journal, waiting to be
+/// answered, with [note] saying where it came from. Gives back its id.
+String prayFor(Settings settings, String text, String note, {DateTime? now}) {
+  final when = now ?? DateTime.now();
+  String two(int n) => n.toString().padLeft(2, '0');
+  final id = newNoteId();
+  savePrayers(settings, [
+    ...prayersIn(settings),
+    Prayer(
+      id: id,
+      text: text.replaceFirst(RegExp(r'^(#+|-)\s*'), '').trim(),
+      date: '${when.year}-${two(when.month)}-${two(when.day)}',
+      note: note,
+      at: when.millisecondsSinceEpoch,
+    ),
+  ]);
+  return id;
+}
+
 /// The journal. Pops with a [Passage] when a verse is opened in the reader.
 class PrayerJournalScreen extends StatefulWidget {
   const PrayerJournalScreen({

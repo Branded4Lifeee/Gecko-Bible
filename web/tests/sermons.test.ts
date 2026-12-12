@@ -1,5 +1,7 @@
+import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { findRefs } from '../src/lib/sermons';
+import { findRefs, paragraphs, sermonSlides, prayFor } from '../src/lib/sermons';
+import { getValue, type Prayer } from '../src/lib/user/store';
 import { readBackup, writeBackup } from '../src/lib/user/backup';
 import type { Book } from '../src/lib/data';
 
@@ -27,5 +29,31 @@ describe('sermons in a backup', () => {
     const text = writeBackup({ ...base, sermons: [{ id: 'a1', title: 'Grace', date: '2026-12-13', text: 'John 3:16', at: 5 }] });
     expect(readBackup(text).sermons).toEqual([{ id: 'a1', title: 'Grace', date: '2026-12-13', text: 'John 3:16', at: 5 }]);
     expect(JSON.parse(writeBackup(base)).sermons).toBeUndefined();
+  });
+});
+
+describe('sermon mode', () => {
+  const name = (b: number, c: number, v: number) => `${books.find((x) => x.id === b)?.name} ${c}:${v}`;
+  const fake = async (f: { book: number; chapter: number; first: number; last: number }) =>
+    Array.from({ length: f.last - f.first + 1 }, (_, i) => ({ n: String(f.first + i), text: `verse ${f.chapter}:${f.first + i}` }));
+
+  it('steps through the title, each point, then each verse typed in it', async () => {
+    const slides = await sermonSlides({ title: 'Grace', text: '# Loved first\nJohn 3:16 and John 3:16 again\n\n- Saved by grace, Romans 8:28-29' }, books, name, fake);
+    expect(slides).toEqual([
+      { kind: 'title', text: 'Grace' },
+      { kind: 'note', text: 'Loved first\nJohn 3:16 and John 3:16 again' },
+      { kind: 'verse', text: 'verse 3:16', label: 'John 3:16' },
+      { kind: 'note', text: 'Saved by grace, Romans 8:28-29' },
+      { kind: 'verse', text: 'verse 8:28', label: 'Romans 8:28' },
+      { kind: 'verse', text: 'verse 8:29', label: 'Romans 8:29' },
+    ]);
+    expect(paragraphs('a\n\n\nb\n- c')).toEqual(['a', 'b', '- c']);
+    expect(await sermonSlides({ title: ' ', text: '' }, books, name, fake)).toEqual([]);
+  });
+
+  it('turns a line of the notes into a prayer waiting for an answer', async () => {
+    const id = await prayFor('- For the sick in our town', 'From sermon notes: Grace, 2026-12-13', new Date(2026, 11, 13, 10));
+    const all = (await getValue<Prayer[]>('prayers')) ?? [];
+    expect(all.find((p) => p.id === id)).toMatchObject({ text: 'For the sick in our town', date: '2026-12-13', answered: '', note: 'From sermon notes: Grace, 2026-12-13' });
   });
 });
