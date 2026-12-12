@@ -6,7 +6,7 @@
   import type { Place } from './settings.svelte';
   import { placeName } from './refs';
   import { saving } from './user/status.svelte';
-  import { sermons as loadAll, saveSermon, deleteSermon, newId, findRefs, versesOf, type Sermon, type Found } from './sermons';
+  import { sermons as loadAll, saveSermon, deleteSermon, newId, findRefs, versesOf, paragraphs, sermonSlides, prayFor, type Sermon, type Found, type Slide } from './sermons';
 
   let { books, go, opened = null, onopen }: { books: Book[]; go: (p: Place) => void; opened?: string | null; onopen: (k: string | null) => void } = $props();
 
@@ -67,7 +67,7 @@
     const s = cur();
     if (!s) return;
     const out: Para[] = [];
-    for (const text of s.text.split(/\n{2,}|\n(?=#|- )/).map((t) => t.trim()).filter(Boolean)) {
+    for (const text of paragraphs(s.text)) {
       const refs = [];
       const seen = new Set<string>();
       for (const f of findRefs(text, books)) {
@@ -86,6 +86,24 @@
   });
   const place = (f: Found): Place => ({ book: f.book, chapter: f.chapter, verse: f.first || undefined });
 
+  // Sermon mode: the notes on a TV or projector, a point and then its verses.
+  let slides: Slide[] | null = $state(null);
+  async function present() {
+    const s = cur();
+    if (!s) return;
+    clearTimeout(timer);
+    void save();
+    slides = await sermonSlides(s, books, (book, chapter, verse) => placeName({ book, chapter, verse: verse || undefined }, books));
+  }
+  // A line of the notes into the prayer journal.
+  let prayed: Set<string> = $state(new Set());
+  async function pray(text: string) {
+    const s = cur();
+    if (!s || prayed.has(text)) return;
+    await saving(prayFor(text, tr('From sermon notes: {title}, {date}', { title: s.title || tr('Untitled'), date: s.date })));
+    prayed = new Set([...prayed, text]);
+  }
+
   async function share() {
     const s = cur();
     if (!s) return;
@@ -101,6 +119,7 @@
     <div class="chips" role="group" aria-label={tr('View')}>
       <button aria-pressed={mode === 'write'} onclick={() => (mode = 'write')}>{tr('Write')}</button>
       <button aria-pressed={mode === 'read'} onclick={() => { clearTimeout(timer); void save(); mode = 'read'; }}>{tr('Read with verses')}</button>
+      <button onclick={present}>▶ {tr('Present on a screen')}</button>
     </div>
     {#if mode === 'write'}
       <label class="lab" for="st">{tr('Title')}</label>
@@ -119,6 +138,7 @@
       <p class="quiet">{current.date}</p>
       {#each paras as p}
         <p class="note">{p.text}</p>
+        <button class="link pray" disabled={prayed.has(p.text)} onclick={() => pray(p.text)}>{prayed.has(p.text) ? `✓ ${tr('In your prayer journal')}` : tr('Pray for this')}</button>
         {#each p.refs as r}
           <blockquote>
             <strong>{r.label}</strong>
@@ -143,6 +163,10 @@
   {/if}
 </div>
 
+{#if slides}
+  {#await import('./Presenter.svelte') then { default: Presenter }}<Presenter {books} {slides} close={() => (slides = null)} />{/await}
+{/if}
+
 <style>
   .lab { display: block; margin-top: var(--space-3); font-weight: 600; color: var(--accent); }
   textarea { width: 100%; padding: var(--space-3); border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: var(--reading-font); font-size: 1.05rem; line-height: 1.55; resize: vertical; }
@@ -152,5 +176,7 @@
   blockquote { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border-left: 2px solid var(--accent); background: color-mix(in srgb, var(--surface) 70%, transparent); border-radius: 0 var(--radius) var(--radius) 0; }
   blockquote p { margin: var(--space-1) 0; font-family: var(--reading-font); }
   blockquote sup { color: var(--accent); font-size: 0.7rem; }
+  .pray { font-size: 0.9rem; }
+  .pray:disabled { color: var(--muted); cursor: default; }
   @media print { .chips, .back, .link { display: none; } }
 </style>

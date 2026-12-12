@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/bible_repository.dart';
 import '../data/user_data.dart';
 import '../device/device.dart';
+import '../i18n/i18n.dart';
 import '../prayer/prayer_journal_screen.dart';
 import '../settings.dart';
 import '../study/sermons_screen.dart';
@@ -53,9 +54,12 @@ class YearInBible {
     sermons = sermonsOf(
       settings,
     ).where((s) => s.date.startsWith('$year')).length;
-    answered = prayersIn(
-      settings,
-    ).where((p) => p.answered.startsWith('$year')).length;
+    answeredPrayers =
+        prayersIn(
+            settings,
+          ).where((p) => p.answered.startsWith('$year')).toList()
+          ..sort((a, b) => a.answered.compareTo(b.answered));
+    answered = answeredPrayers.length;
     learning = userData.memories().length;
     final marks = userData.all();
     notes = marks.where((m) => m.$2.note.isNotEmpty).length;
@@ -70,6 +74,9 @@ class YearInBible {
   final finished = <String>[];
   var sermons = 0;
   var answered = 0;
+
+  /// The prayers answered this year, the earliest first.
+  var answeredPrayers = <Prayer>[];
   var learning = 0;
   var notes = 0;
   var highlights = 0;
@@ -116,6 +123,8 @@ class _YourYearScreenState extends State<YourYearScreen> {
       DateTime.now().year,
       for (final at in widget.userData.chaptersRead().values)
         DateTime.fromMillisecondsSinceEpoch(at).year,
+      for (final p in prayersIn(widget.settings))
+        if (int.tryParse(p.answered.split('-').first) case final y?) y,
     }.toList()..sort((a, b) => b.compareTo(a));
     final y = YearInBible(
       year,
@@ -259,6 +268,52 @@ class _YourYearScreenState extends State<YourYearScreen> {
                 child: Text(
                   '•  $fact',
                   style: const TextStyle(fontFamily: 'Spectral', fontSize: 17),
+                ),
+              ),
+          ],
+          if (y.answeredPrayers.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 24, bottom: 4),
+              child: Text(
+                t('Answered prayers').toUpperCase(),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ),
+            for (final p in y.answeredPrayers)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.text,
+                      style: const TextStyle(
+                        fontFamily: 'Spectral',
+                        fontSize: 17,
+                      ),
+                    ),
+                    Text(
+                      p.date.isNotEmpty && p.date != p.answered
+                          ? fill(t('Asked {asked}, answered {answered}'), {
+                              'asked': p.date,
+                              'answered': p.answered,
+                            })
+                          : fill(t('Answered {answered}'), {
+                              'answered': p.answered,
+                            }),
+                      style: TextStyle(color: scheme.primary),
+                    ),
+                    if (p.note.isNotEmpty)
+                      Text(
+                        p.note,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
                 ),
               ),
           ],

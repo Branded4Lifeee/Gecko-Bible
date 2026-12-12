@@ -28,6 +28,7 @@
   const years = $derived.by(() => {
     const ys = new Set<number>([new Date().getFullYear()]);
     for (const t of read.values()) ys.add(new Date(t).getFullYear());
+    for (const p of prayers) if (/^\d{4}/.test(p.answered)) ys.add(Number(p.answered.slice(0, 4)));
     return [...ys].sort((a, b) => b - a);
   });
   const chapters = $derived([...read.entries()].filter(([, t]) => inYear(t)));
@@ -44,7 +45,12 @@
   const bestMonth = $derived(perMonth.indexOf(Math.max(...perMonth)));
   const notes = $derived(marks.filter((m) => inYear(m.at) && m.note).length);
   const lights = $derived(marks.filter((m) => inYear(m.at) && m.highlight !== null).length);
-  const answered = $derived(prayers.filter((p) => p.answered.startsWith(String(year))).length);
+  const answeredList = $derived(prayers.filter((p) => p.answered.startsWith(String(year))).sort((a, b) => a.answered.localeCompare(b.answered)));
+  const answered = $derived(answeredList.length);
+  const day = (iso: string) => {
+    const d = new Date(`${iso}T12:00:00`);
+    return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(locale(), { day: 'numeric', month: 'long' });
+  };
   const preached = $derived(sermons.filter((s) => s.date.startsWith(String(year))).length);
   const topBooks = $derived.by(() => {
     const n = new Map<number, number>();
@@ -88,6 +94,16 @@
     </ul>
     <button class="go" onclick={share}>{tr('Share my year')}</button>
   {/if}
+  {#if ready && answeredList.length}
+    <h2 class="sec">{tr('Answered prayers')}</h2>
+    {#each answeredList as p (p.id)}
+      <div class="answer">
+        <p>{p.text}</p>
+        <small>{p.date && p.date !== p.answered ? tr('Asked {asked}, answered {answered}', { asked: day(p.date), answered: day(p.answered) }) : tr('Answered {answered}', { answered: day(p.answered) })}</small>
+        {#if p.note}<small class="from">{p.note}</small>{/if}
+      </div>
+    {/each}
+  {/if}
   <p class="credit">{tr('Counted from the chapters you marked as read on this device. A chapter read twice counts once, on the day it was last marked.')}</p>
 </div>
 
@@ -100,5 +116,10 @@
   .bar { width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; }
   small { color: var(--muted); }
   .facts { padding-left: 1.2em; font-family: var(--reading-font); font-size: 1.05rem; line-height: 1.7; }
+  .sec { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: var(--space-6) 0 var(--space-2); }
+  .answer { padding: var(--space-3) 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); display: grid; gap: 2px; }
+  .answer p { margin: 0; font-family: var(--reading-font); font-size: 1.05rem; line-height: 1.5; }
+  .answer small { color: var(--accent); }
+  .answer .from { color: var(--muted); }
   .go { min-height: 48px; padding: 0 var(--space-5); border-radius: 999px; border: none; background: var(--accent); color: var(--base); font: inherit; font-weight: 600; cursor: pointer; margin-top: var(--space-3); }
 </style>

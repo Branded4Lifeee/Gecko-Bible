@@ -19,6 +19,7 @@ import 'word_speaker.dart';
 import 'study_screen.dart';
 import 'topics_screen.dart';
 import 'tyndale_views.dart';
+import 'word_heat.dart';
 import 'word_screen.dart';
 import '../i18n/i18n.dart';
 
@@ -81,6 +82,14 @@ class _LivingPanelState extends State<LivingPanel> {
   /// and how many verses in all.
   ({List<int> here, int all})? uses;
 
+  /// How many verses use the chosen word, by (book id, chapter).
+  Map<(int, int), int> spread = const {};
+
+  late final HeatLayout layout = HeatLayout([
+    for (final book in repository.books)
+      if (book.inCanon(Canon.protestant)) book,
+  ]);
+
   void _choose(Word each) {
     final here = widget.passage;
     final found = each.strong.isEmpty
@@ -93,9 +102,15 @@ class _LivingPanelState extends State<LivingPanel> {
             use.verse != here.verse)
           use.verse!,
     ];
+    final counts = <(int, int), int>{};
+    for (final use in found) {
+      counts[(use.book, use.chapter)] =
+          (counts[(use.book, use.chapter)] ?? 0) + 1;
+    }
     setState(() {
       word = each;
       uses = each.strong.isEmpty ? null : (here: inChapter, all: found.length);
+      spread = counts;
     });
     widget.onLight?.call(inChapter.toSet());
   }
@@ -130,6 +145,7 @@ class _LivingPanelState extends State<LivingPanel> {
       studyNotes = repository.tyndale.notesAt(here);
       word = null;
       uses = null;
+      spread = const {};
       if (layer == _Layer.topics && topics.isEmpty) layer = _Layer.words;
       if (layer == _Layer.notes && studyNotes.isEmpty) layer = _Layer.words;
     }
@@ -350,6 +366,26 @@ class _LivingPanelState extends State<LivingPanel> {
                       _visit(WordScreen(repository: repository, word: chosen)),
                   child: Text(t('Every use')),
                 ),
+            ],
+          ),
+        ),
+      if (chosen != null && spread.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                t('Across the whole Bible, from Genesis to Revelation:'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 4),
+              WordHeat(
+                layout: layout,
+                counts: spread,
+                onChapter: (book, chapter) =>
+                    widget.onGo(Passage(book.id, chapter)),
+              ),
             ],
           ),
         ),
