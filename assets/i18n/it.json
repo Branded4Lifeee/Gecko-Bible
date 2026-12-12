@@ -326,5 +326,21 @@
  "Theme": "Tema",
  "Passage {n}, carry on": "Brano {n}, continua",
  "Follow it one passage at a time": "Seguilo un brano alla volta",
- "Practise them": "Ripassali"
+ "Practise them": "Ripassali",
+ "Answered prayers": "Preghiere esaudite",
+ "Asked {asked}, answered {answered}": "Chiesta il {asked}, esaudita il {answered}",
+ "Answered {answered}": "Esaudita il {answered}",
+ "Untitled": "Senza titolo",
+ "From sermon notes: {title}, {date}": "Dagli appunti della predica: {title}, {date}",
+ "In your prayer journal": "Nel tuo diario di preghiera",
+ "Pray for this": "Prega per questo",
+ "Present on a screen": "Presenta su uno schermo",
+ "Verse before": "Versetto precedente",
+ "Next verse": "Versetto successivo",
+ "Nothing to show. Type a verse such as John 3:16 in the notes.": "Niente da mostrare. Scrivi un versetto come Giovanni 3:16 nelle note.",
+ "Leave the presenter": "Esci dalla presentazione",
+ "Smaller text": "Testo più piccolo",
+ "Larger text": "Testo più grande",
+ "Notes shown": "Note visibili",
+ "Verses only": "Solo versetti"
 }

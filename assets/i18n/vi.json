@@ -326,5 +326,21 @@
  "Theme": "Chủ đề",
  "Passage {n}, carry on": "Đoạn {n}, tiếp tục",
  "Follow it one passage at a time": "Theo từng đoạn một",
- "Practise them": "Ôn tập"
+ "Practise them": "Ôn tập",
+ "Answered prayers": "Lời cầu nguyện được nhậm",
+ "Asked {asked}, answered {answered}": "Cầu xin ngày {asked}, được nhậm ngày {answered}",
+ "Answered {answered}": "Được nhậm ngày {answered}",
+ "Untitled": "Không tiêu đề",
+ "From sermon notes: {title}, {date}": "Từ ghi chú bài giảng: {title}, {date}",
+ "In your prayer journal": "Trong nhật ký cầu nguyện",
+ "Pray for this": "Cầu nguyện cho điều này",
+ "Present on a screen": "Trình chiếu lên màn hình",
+ "Verse before": "Câu trước",
+ "Next verse": "Câu tiếp theo",
+ "Nothing to show. Type a verse such as John 3:16 in the notes.": "Không có gì để hiện. Hãy gõ một câu như Giăng 3:16 vào ghi chú.",
+ "Leave the presenter": "Thoát trình chiếu",
+ "Smaller text": "Chữ nhỏ hơn",
+ "Larger text": "Chữ lớn hơn",
+ "Notes shown": "Hiện ghi chú",
+ "Verses only": "Chỉ câu Kinh Thánh"
 }

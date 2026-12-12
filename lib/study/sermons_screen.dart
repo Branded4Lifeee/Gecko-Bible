@@ -9,8 +9,11 @@ import 'package:flutter/material.dart';
 
 import '../device/note_lock.dart';
 import '../data/bible_repository.dart';
+import '../i18n/i18n.dart';
+import '../prayer/prayer_journal_screen.dart';
 import '../settings.dart';
 import '../ui/gallery.dart';
+import 'sermon_presenter.dart';
 
 /// One set of notes.
 class Sermon {
@@ -264,6 +267,36 @@ class _SermonEditorState extends State<SermonEditor> {
   late final _text = TextEditingController(text: widget.sermon.text);
   bool _reading = false;
 
+  /// Lines turned into prayers while the page is open.
+  final _prayed = <String>{};
+
+  void _pray(String paragraph) {
+    if (_prayed.contains(paragraph)) return;
+    final title = _title.text.trim().isEmpty
+        ? t('Untitled')
+        : _title.text.trim();
+    prayFor(
+      widget.settings,
+      paragraph,
+      fill(t('From sermon notes: {title}, {date}'), {
+        'title': title,
+        'date': _date.text.trim(),
+      }),
+    );
+    setState(() => _prayed.add(paragraph));
+  }
+
+  void _present() {
+    _save();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SermonPresenterScreen(
+          slides: sermonSlides(widget.repository, _title.text, _text.text),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _save();
@@ -358,10 +391,7 @@ class _SermonEditorState extends State<SermonEditor> {
 
   Widget _readingView(BuildContext context) {
     final theme = Theme.of(context);
-    final paragraphs = _text.text
-        .split(RegExp(r'\n{2,}'))
-        .map((p) => p.trim())
-        .where((p) => p.isNotEmpty);
+    final paragraphs = sermonParagraphs(_text.text);
     return SelectionArea(
       child: ListView(
         padding: EdgeInsets.fromLTRB(
@@ -388,6 +418,19 @@ class _SermonEditorState extends State<SermonEditor> {
                 ),
               ),
             ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: _prayed.contains(paragraph)
+                    ? null
+                    : () => _pray(paragraph),
+                child: Text(
+                  _prayed.contains(paragraph)
+                      ? '✓ ${t('In your prayer journal')}'
+                      : t('Pray for this'),
+                ),
+              ),
+            ),
             for (final ref in findRefs(widget.repository, paragraph))
               VerseQuote(repository: widget.repository, ref: ref),
           ],
@@ -401,6 +444,13 @@ class _SermonEditorState extends State<SermonEditor> {
     return GalleryScaffold(
       plain: true,
       title: 'Sermon notes',
+      actions: [
+        IconButton(
+          tooltip: t('Present on a screen'),
+          icon: const Icon(Icons.cast),
+          onPressed: _present,
+        ),
+      ],
       body: Column(
         children: [
           Padding(
