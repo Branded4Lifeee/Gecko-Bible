@@ -343,5 +343,21 @@
  "Notes shown": "Notizen sichtbar",
  "Verses only": "Nur Verse",
  "Across the whole Bible, from Genesis to Revelation:": "In der ganzen Bibel, von 1. Mose bis Offenbarung:",
- "Places named in these verses": "Orte, die in diesen Versen genannt werden"
+ "Places named in these verses": "Orte, die in diesen Versen genannt werden",
+ "Stop": "Beenden",
+ "A large download": "Ein großer Download",
+ "Art for the scriptures, about {size}": "Kunst zu den Schriften, etwa {size}",
+ "Download": "Herunterladen",
+ "Download everything": "Alles herunterladen",
+ "Every book read by {voice}": "Alle Bücher, gelesen von {voice}",
+ "Every book read by {voice}, about {size}": "Alle Bücher, gelesen von {voice}, etwa {size}",
+ "Every book, the original languages, the maps and the dictionaries, already in the app": "Alle Bücher, die Ursprachen, die Karten und die Wörterbücher, schon in der App",
+ "Everything at once": "Alles auf einmal",
+ "Everything is on this phone. It works with no connection.": "Alles ist auf diesem Handy. Es funktioniert ohne Verbindung.",
+ "Reading aloud with the phone voice, which needs nothing": "Vorlesen mit der Stimme des Handys, die nichts braucht",
+ "Still to download: about {size}.": "Noch herunterzuladen: etwa {size}.",
+ "Still to download: can be a gigabyte or more.": "Noch herunterzuladen: kann ein Gigabyte oder mehr sein.",
+ "Story book pictures, about {size}": "Bilder der Geschichtenbücher, etwa {size}",
+ "This can be a gigabyte or more. Use Wi-Fi if you can.": "Das kann ein Gigabyte oder mehr sein. Nutze WLAN, wenn du kannst.",
+ "This is about {size}. Use Wi-Fi if you can.": "Das sind etwa {size}. Nutze WLAN, wenn du kannst."
 }

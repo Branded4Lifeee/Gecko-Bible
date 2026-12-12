@@ -343,5 +343,21 @@
  "Notes shown": "Hiện ghi chú",
  "Verses only": "Chỉ câu Kinh Thánh",
  "Across the whole Bible, from Genesis to Revelation:": "Trong cả Kinh Thánh, từ Sáng Thế Ký đến Khải Huyền:",
- "Places named in these verses": "Các địa danh trong những câu này"
+ "Places named in these verses": "Các địa danh trong những câu này",
+ "Stop": "Dừng",
+ "A large download": "Một bản tải lớn",
+ "Art for the scriptures, about {size}": "Tranh cho Kinh Thánh, khoảng {size}",
+ "Download": "Tải về",
+ "Download everything": "Tải về tất cả",
+ "Every book read by {voice}": "Mọi sách do {voice} đọc",
+ "Every book read by {voice}, about {size}": "Mọi sách do {voice} đọc, khoảng {size}",
+ "Every book, the original languages, the maps and the dictionaries, already in the app": "Mọi sách, các ngôn ngữ gốc, bản đồ và từ điển, đã có sẵn trong ứng dụng",
+ "Everything at once": "Tất cả cùng lúc",
+ "Everything is on this phone. It works with no connection.": "Mọi thứ đã có trên điện thoại này. Dùng được khi không có mạng.",
+ "Reading aloud with the phone voice, which needs nothing": "Đọc to bằng giọng của điện thoại, không cần tải gì",
+ "Still to download: about {size}.": "Còn phải tải: khoảng {size}.",
+ "Still to download: can be a gigabyte or more.": "Còn phải tải: có thể một gigabyte trở lên.",
+ "Story book pictures, about {size}": "Tranh của sách truyện, khoảng {size}",
+ "This can be a gigabyte or more. Use Wi-Fi if you can.": "Có thể một gigabyte trở lên. Hãy dùng Wi-Fi nếu được.",
+ "This is about {size}. Use Wi-Fi if you can.": "Khoảng {size}. Hãy dùng Wi-Fi nếu được."
 }

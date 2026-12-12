@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/bible_repository.dart';
+import '../i18n/i18n.dart';
+import '../settings_scope.dart';
 import '../stories/picture_store.dart';
 import '../ui/gallery.dart';
 import '../voice/voices.dart';
@@ -189,6 +191,256 @@ class _OfflineScreenState extends State<OfflineScreen> with _Watch {
   final _pictures = <PictureSet, ({int items, int bytes})>{};
   final _voices = <Voice, int>{};
 
+  /// The books the chosen voice has whole on the phone.
+  var _voiceBooks = const <String, ({int chapters, int bytes})>{};
+
+  /// Megabytes of each book read by each person, from assets/voice_sizes.json.
+  var _sizes = const <String, Map<String, num>>{};
+
+  @override
+  void initState() {
+    super.initState();
+    rootBundle
+        .loadString('assets/voice_sizes.json')
+        .then((text) {
+          final all = (jsonDecode(text) as Map).map(
+            (k, v) => MapEntry(k as String, (v as Map).cast<String, num>()),
+          );
+          if (mounted) setState(() => _sizes = all);
+        })
+        .catchError((Object _) {});
+  }
+
+  /// The voice chosen to read aloud.
+  Voice get _voice =>
+      Voice.byId(SettingsScope.maybeOf(context)?.voice ?? 'phone');
+
+  /// The books [voice] reads in its own voice.
+  List<Book> _voiceList(Voice voice) => [
+    for (final book in widget.repository.books)
+      if (book.chapters > 0 &&
+          (voice.kind != VoiceKind.person ||
+              recordedBooks.containsKey(book.code)))
+        book,
+  ];
+
+  /// What is still to download for everything: the books the chosen voice has
+  /// not got whole, and about how many megabytes in all (null where the
+  /// voice's size is not known ahead).
+  ({List<Book> books, double? megabytes, bool pictures}) _still() {
+    final voice = _voice;
+    var megabytes = 0.0;
+    var known = true;
+    var pictures = false;
+    for (final (set, size) in const [
+      (PictureSet.stories, 52),
+      (PictureSet.art, 21),
+    ]) {
+      final here = _pictures[set]?.items ?? 0;
+      if (here < set.items) {
+        pictures = true;
+        megabytes += size * (1 - here / set.items);
+      }
+    }
+    final books = <Book>[];
+    if (voice.kind != VoiceKind.phone && downloads.voices != null) {
+      final sizes = _sizes[voice.id];
+      for (final book in _voiceList(voice)) {
+        if ((_voiceBooks[book.code]?.chapters ?? 0) >= book.chapters) continue;
+        books.add(book);
+        final size = sizes?[book.code];
+        if (size == null) {
+          known = false;
+        } else {
+          megabytes += size;
+        }
+      }
+    }
+    return (
+      books: books,
+      megabytes: known ? megabytes : null,
+      pictures: pictures && downloads.pictures != null,
+    );
+  }
+
+  Future<void> _everything() async {
+    final still = _still();
+    final megabytes = still.megabytes;
+    if (megabytes == null || megabytes > 200) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: Text(t('A large download')),
+          content: Text(
+            megabytes == null
+                ? t('This can be a gigabyte or more. Use Wi-Fi if you can.')
+                : fill(t('This is about {size}. Use Wi-Fi if you can.'), {
+                    'size': sizeWords(megabytes * 1e6),
+                  }),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(false),
+              child: Text(t('Not now')),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(true),
+              child: Text(t('Download')),
+            ),
+          ],
+        ),
+      );
+      if (go != true || !mounted) return;
+    }
+    if (downloads.pictures != null) {
+      for (final set in PictureSet.values) {
+        if ((_pictures[set]?.items ?? 0) < set.items) {
+          downloads.fetchPictures(set);
+        }
+      }
+    }
+    if (still.books.isNotEmpty) {
+      downloads.fetchVoice(_voice, 'everything', still.books);
+    }
+  }
+
+  /// One tap for everything: both picture sets and the chosen voice's books.
+  Widget _all(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final still = _still();
+    final voice = _voice;
+    final jobs = [
+      for (final set in PictureSet.values)
+        ?downloads.job(Downloads.picturesId(set)),
+      ?downloads.job(Downloads.voiceId(voice, 'everything')),
+    ].where((job) => job.active).toList();
+    final busy = jobs.isNotEmpty;
+    final done = !still.pictures && still.books.isEmpty;
+    final megabytes = still.megabytes;
+    Widget line(String text, bool here) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            here ? Icons.check_circle : Icons.radio_button_unchecked,
+            size: 18,
+            color: here ? scheme.primary : scheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text)),
+        ],
+      ),
+    );
+    final storiesHere =
+        (_pictures[PictureSet.stories]?.items ?? 0) >= PictureSet.stories.items;
+    final artHere =
+        (_pictures[PictureSet.art]?.items ?? 0) >= PictureSet.art.items;
+    final voiceSize = _sizes[voice.id] == null
+        ? ''
+        : sizeWords(
+            _voiceList(voice).fold<num>(
+                  0,
+                  (sum, b) => sum + (_sizes[voice.id]![b.code] ?? 0),
+                ) *
+                1e6,
+          );
+    return Card.outlined(
+      margin: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: scheme.primary),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              t('Everything at once'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            line(
+              t(
+                'Every book, the original languages, the maps and the dictionaries, already in the app',
+              ),
+              true,
+            ),
+            if (downloads.pictures != null) ...[
+              line(
+                fill(t('Story book pictures, about {size}'), {'size': '52 MB'}),
+                storiesHere,
+              ),
+              line(
+                fill(t('Art for the scriptures, about {size}'), {
+                  'size': '21 MB',
+                }),
+                artHere,
+              ),
+            ],
+            if (downloads.voices != null)
+              voice.kind == VoiceKind.phone
+                  ? line(
+                      t(
+                        'Reading aloud with the phone voice, which needs nothing',
+                      ),
+                      true,
+                    )
+                  : line(
+                      voiceSize.isEmpty
+                          ? fill(t('Every book read by {voice}'), {
+                              'voice': voice.name,
+                            })
+                          : fill(
+                              t('Every book read by {voice}, about {size}'),
+                              {'voice': voice.name, 'size': voiceSize},
+                            ),
+                      still.books.isEmpty,
+                    ),
+            const SizedBox(height: 12),
+            if (done)
+              Text(
+                t('Everything is on this phone. It works with no connection.'),
+                style: TextStyle(color: scheme.primary),
+              )
+            else if (busy) ...[
+              for (final job in jobs)
+                if (job.running)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: LinearProgressIndicator(value: job.share),
+                  ),
+              TextButton(
+                onPressed: () {
+                  for (final set in PictureSet.values) {
+                    downloads.stop(Downloads.picturesId(set));
+                  }
+                  downloads.stop(Downloads.voiceId(voice, 'everything'));
+                },
+                child: Text(t('Stop')),
+              ),
+            ] else ...[
+              FilledButton(
+                onPressed: _everything,
+                child: Text(t('Download everything')),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                megabytes == null
+                    ? t('Still to download: can be a gigabyte or more.')
+                    : fill(t('Still to download: about {size}.'), {
+                        'size': sizeWords(megabytes * 1e6),
+                      }),
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Future<void> look() async {
     if (downloads.pictures case final store?) {
@@ -199,6 +451,9 @@ class _OfflineScreenState extends State<OfflineScreen> with _Watch {
     if (downloads.voices case final store?) {
       for (final voice in _kept) {
         _voices[voice] = await store.kept(voice);
+      }
+      if (mounted && _voice.kind != VoiceKind.phone) {
+        _voiceBooks = await store.books(_voice);
       }
     }
   }
@@ -259,6 +514,7 @@ class _OfflineScreenState extends State<OfflineScreen> with _Watch {
               ],
             ),
           ),
+          _all(context),
           if (downloads.pictures != null) ...[
             _heading(context, 'Pictures'),
             _set(
