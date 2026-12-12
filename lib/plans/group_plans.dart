@@ -6,6 +6,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import '../data/bible_repository.dart';
 import '../data/reading_plan.dart';
@@ -16,12 +17,69 @@ const _base = '/StudyBible/api/groups';
 
 /// A plan someone shared.
 class GroupPlan {
-  const GroupPlan(this.title, this.note, this.days, this.chapters);
+  const GroupPlan(
+    this.title,
+    this.note,
+    this.days,
+    this.chapters, {
+    this.start,
+    this.made,
+  });
 
   final String title;
   final String note;
   final int days;
   final List<Passage> chapters;
+
+  /// The day the group starts (YYYY-MM-DD), when it has one.
+  final String? start;
+
+  /// When the plan was shared, in milliseconds.
+  final int? made;
+
+  /// The day the group starts: its start date, else the day it was shared.
+  DateTime? get startDay {
+    if (start case final s?) {
+      final parts = s.split('-').map(int.tryParse).toList();
+      if (parts case [final int y, final int m, final int d]) {
+        return DateTime(y, m, d);
+      }
+    }
+    if (made case final ms?) {
+      final at = DateTime.fromMillisecondsSinceEpoch(ms);
+      return DateTime(at.year, at.month, at.day);
+    }
+    return null;
+  }
+
+  /// The group's day today, counted from 0: -1 before it starts, and [days]
+  /// once it is over. Null when the plan has no start. By the phone's clock,
+  /// as the website counts it.
+  int? dayOn(DateTime now) {
+    final from = startDay;
+    if (from == null) return null;
+    final today = DateTime(now.year, now.month, now.day);
+    final gone = (today.difference(from).inHours / 24).round();
+    return gone < 0 ? -1 : min(gone, days);
+  }
+}
+
+/// Days before the group's day that this reader has not ticked.
+List<int> missedDays(Set<int> read, int today) => [
+  for (var d = 0; d < today; d++)
+    if (!read.contains(d)) d,
+];
+
+/// A date as YYYY-MM-DD.
+String isoDay(DateTime d) =>
+    '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}';
+
+/// Who finished a day: the first names people chose to show, and how many more.
+class Finished {
+  const Finished(this.names, this.others);
+
+  final List<String> names;
+  final int others;
 }
 
 /// How many have read.
@@ -77,7 +135,11 @@ Future<Object?> _call(String method, String path, {Object? body}) async {
 
 /// Puts a plan of the reader's own up for a group, once; the address is the
 /// same afterwards.
-Future<String> shareGroup(Settings settings, ReadingPlan plan) async {
+Future<String> shareGroup(
+  Settings settings,
+  ReadingPlan plan, {
+  DateTime? start,
+}) async {
   final made = settings.groupOf(plan.key);
   if (made != null) return made;
   final data = await _call(
@@ -85,6 +147,7 @@ Future<String> shareGroup(Settings settings, ReadingPlan plan) async {
     '',
     body: {
       'title': plan.title,
+      if (start != null) 'start': isoDay(start),
       'days': plan.days,
       'chapters': [
         for (final each in plan.chapters ?? const <Passage>[])
@@ -115,6 +178,8 @@ Future<GroupPlan> fetchGroup(String id) async {
           if (each case [final int book, final int chapter])
             Passage(book, chapter),
       ],
+      start: data['start'] is String ? data['start'] as String : null,
+      made: data['made'] is int ? data['made'] as int : null,
     );
   }
   throw const HttpException('There is no plan at this link.');
@@ -134,6 +199,52 @@ Future<GroupCounts?> groupCounts(String id) async {
     // The plan works without the count.
   }
   return null;
+}
+
+/// Who has finished a day (counted from 0), or null when offline.
+Future<Finished?> groupFinished(String id, int day) async {
+  try {
+    final data = await _call('GET', '/$id/today/${day + 1}');
+    if (data case {'names': final List names, 'others': final int others}) {
+      return Finished([
+        for (final n in names)
+          if (n is String) n,
+      ], others);
+    }
+  } on Object {
+    // Shown again when online.
+  }
+  return null;
+}
+
+/// Shows a first name to the group beside finished days, or none ('').
+Future<void> setGroupName(Settings settings, String id, String name) async {
+  final clean = name.trim();
+  final client = HttpClient()
+    ..userAgent = 'Branded4Life'
+    ..connectionTimeout = const Duration(seconds: 8);
+  try {
+    final request = await client.openUrl(
+      clean.isEmpty ? 'DELETE' : 'PUT',
+      Uri.https(_host, '$_base/$id/name/${settings.groupToken}'),
+    );
+    if (clean.isNotEmpty) {
+      request.headers.contentType = ContentType(
+        'text',
+        'plain',
+        charset: 'utf-8',
+      );
+      request.write(clean.length > 30 ? clean.substring(0, 30) : clean);
+    }
+    final response = await request.close().timeout(const Duration(seconds: 15));
+    await response.drain<void>();
+    if (response.statusCode >= 400) {
+      throw const HttpException('The name could not be saved.');
+    }
+    settings.setGroupName(id, clean);
+  } finally {
+    client.close(force: true);
+  }
 }
 
 /// Takes up a shared plan: kept like the reader's own, and shown on Today.

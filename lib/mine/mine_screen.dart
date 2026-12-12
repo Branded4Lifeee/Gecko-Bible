@@ -1,3 +1,4 @@
+import '../study/studies_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../app_info_screen.dart';
@@ -112,6 +113,19 @@ class MineScreen extends StatelessWidget {
                         repository: repository,
                         userData: userData,
                         settings: settings,
+                      ),
+                    ),
+                  ),
+                  GalleryRow(
+                    leading: const Icon(Icons.school_outlined),
+                    title: t('Your studies'),
+                    under: t('Your notes or a theme as a study to share'),
+                    onTap: () => _open(
+                      context,
+                      (_) => StudiesScreen(
+                        repository: repository,
+                        settings: settings,
+                        userData: userData,
                       ),
                     ),
                   ),
