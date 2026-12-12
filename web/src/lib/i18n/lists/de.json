@@ -911,5 +911,12 @@
  "Start together on": "Gemeinsam beginnen am",
  "Could not share this plan.": "Dieser Plan konnte nicht geteilt werden.",
  "There is no plan at this link.": "Unter diesem Link gibt es keinen Plan.",
- "Could not load this plan. Check the connection and try again.": "Dieser Plan konnte nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal."
+ "Could not load this plan. Check the connection and try again.": "Dieser Plan konnte nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal.",
+ "Shared with you": "Mit dir geteilt",
+ "Could not open the link. Check the connection and try again.": "Der Link konnte nicht geöffnet werden. Prüfe die Verbindung und versuche es noch einmal.",
+ "This version of the site cannot open this kind of link yet. Reload the page to get the newest version.": "Diese Version der Seite kann solche Links noch nicht öffnen. Lade die Seite neu, um die neueste Version zu bekommen.",
+ "Could not make the link. Check the connection and try again.": "Der Link konnte nicht erstellt werden. Prüfe die Verbindung und versuche es noch einmal.",
+ "There is nothing shared at this link.": "Unter diesem Link ist nichts geteilt.",
+ "Only the person who shared this can change it.": "Nur wer es geteilt hat, kann es ändern.",
+ "Could not change the link. Check the connection and try again.": "Der Link konnte nicht geändert werden. Prüfe die Verbindung und versuche es noch einmal."
 }

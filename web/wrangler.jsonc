@@ -84,6 +84,8 @@
       "/StudyBible/recap/*",
       "/StudyBible/notebook/*",
       "/StudyBible/radio/*",
+      "/StudyBible/shared/*",
+      "/s/*",
       "/StudyBible/sitemap.xml",
       "/robots.txt",
       "/embed/verse",

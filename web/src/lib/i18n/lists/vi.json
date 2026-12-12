@@ -911,5 +911,12 @@
  "Start together on": "Cùng bắt đầu vào",
  "Could not share this plan.": "Không thể chia sẻ kế hoạch này.",
  "There is no plan at this link.": "Không có kế hoạch nào ở liên kết này.",
- "Could not load this plan. Check the connection and try again.": "Không thể tải kế hoạch này. Hãy kiểm tra kết nối và thử lại."
+ "Could not load this plan. Check the connection and try again.": "Không thể tải kế hoạch này. Hãy kiểm tra kết nối và thử lại.",
+ "Shared with you": "Được chia sẻ với bạn",
+ "Could not open the link. Check the connection and try again.": "Không thể mở liên kết. Hãy kiểm tra kết nối và thử lại.",
+ "This version of the site cannot open this kind of link yet. Reload the page to get the newest version.": "Phiên bản này của trang chưa mở được loại liên kết này. Hãy tải lại trang để có phiên bản mới nhất.",
+ "Could not make the link. Check the connection and try again.": "Không thể tạo liên kết. Hãy kiểm tra kết nối và thử lại.",
+ "There is nothing shared at this link.": "Không có gì được chia sẻ ở liên kết này.",
+ "Only the person who shared this can change it.": "Chỉ người đã chia sẻ mới có thể thay đổi.",
+ "Could not change the link. Check the connection and try again.": "Không thể thay đổi liên kết. Hãy kiểm tra kết nối và thử lại."
 }

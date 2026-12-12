@@ -7,6 +7,7 @@
   import { href } from './route.svelte';
   import { together, startRoom, joinRoom, leaveRoom, roomLink, myName, setMyName } from './together/together.svelte';
   import { RoomCodeError } from './together/code';
+  import { makeShare } from './shares';
 
   let { open = $bindable(false), place, books, go }: { open: boolean; place: Place; books: Book[]; go: (p: Place) => void } = $props();
 
@@ -31,8 +32,27 @@
       problem = e instanceof RoomCodeError ? t(e.message) : t('Could not join. Check the connection and try again.');
     }
   }
+  // A branded4life.net/s/ link that holds only the place; the code rides after
+  // the #, so it never reaches the server. Made once for each room and chapter.
+  const links = new Map<string, string>();
+  async function link(): Promise<string> {
+    const at = `${together.code}|${place.book}|${place.chapter}`;
+    if (!links.has(at)) {
+      try {
+        const made = await makeShare('friend', t('Read with me'), { book: place.book, chapter: place.chapter });
+        links.set(at, made.url);
+      } catch {
+        return roomLink(together.code, href({ book: place.book, chapter: place.chapter }, books));
+      }
+    }
+    return `${links.get(at)}#with=${together.code}`;
+  }
+  // Made ahead, so sending is still within the tap (share sheets need that).
+  $effect(() => {
+    if (open && together.code && place) void link();
+  });
   async function send() {
-    const url = roomLink(together.code, href({ book: place.book, chapter: place.chapter }, books));
+    const url = await link();
     if (navigator.share) {
       try {
         await navigator.share({ title: t('Read with me'), text: t('Read with me: {place}. Code {code}', { place: where(place.book, place.chapter), code: together.code }), url });
