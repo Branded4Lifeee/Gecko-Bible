@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/bible_repository.dart';
 import '../data/study_repository.dart';
+import '../i18n/i18n.dart';
 import 'greek_sound.dart';
+import 'name_screen.dart';
 import 'pronounce.dart';
 import 'word_heat.dart';
 import 'word_speaker.dart';
@@ -50,6 +52,20 @@ class _WordScreenState extends State<WordScreen> {
     final ranked = byBook.entries.toList()
       ..sort((a, b) => b.value != a.value ? b.value - a.value : a.key - b.key);
     return [for (final e in ranked.take(6)) (repository.book(e.key), e.value)];
+  }
+
+  /// The places on the map named in the verses that use the word, the most
+  /// often named first, with how many of those verses name each.
+  late final List<(Name, int)> places = wordPlaces(repository, allUses);
+
+  Future<void> _openPlace(Name name) async {
+    final navigator = Navigator.of(context);
+    final picked = await navigator.push<Passage>(
+      MaterialPageRoute(
+        builder: (_) => NameScreen(repository: repository, name: name),
+      ),
+    );
+    if (picked != null && mounted) navigator.pop(picked);
   }
 
   @override
@@ -161,6 +177,26 @@ class _WordScreenState extends State<WordScreen> {
                 ),
             ],
           ),
+          if (places.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              t('Places named in these verses'),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final (name, count) in places.take(8))
+                  ActionChip(
+                    avatar: const Icon(Icons.place_outlined, size: 18),
+                    label: Text('${name.name.replaceAll('_', ' ')} $count'),
+                    onPressed: () => _openPlace(name),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 8),
           if (only != null)
             Text(
@@ -179,4 +215,25 @@ class _WordScreenState extends State<WordScreen> {
       ],
     );
   }
+}
+
+/// The places that can be shown on a map named in [uses], the most often named
+/// first, with how many of those verses name each. A very common word is
+/// looked at in 3,000 verses spread evenly through its uses, so it stays quick.
+List<(Name, int)> wordPlaces(BibleRepository repository, List<Passage> uses) {
+  final counts = <int, (Name, int)>{};
+  const most = 3000;
+  final picked = uses.length <= most
+      ? uses
+      : [for (var i = 0; i < most; i++) uses[i * uses.length ~/ most]];
+  for (final use in picked) {
+    for (final name in repository.names(use)) {
+      if (name.place == null) continue;
+      final had = counts[name.id];
+      counts[name.id] = (name, (had?.$2 ?? 0) + 1);
+    }
+  }
+  return counts.values.toList()..sort(
+    (a, b) => b.$2 != a.$2 ? b.$2 - a.$2 : a.$1.name.compareTo(b.$1.name),
+  );
 }
