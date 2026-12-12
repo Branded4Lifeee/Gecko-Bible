@@ -101,8 +101,13 @@ class MainActivity : FlutterActivity() {
         channel.setMethodCallHandler(AudioChannel(applicationContext))
         Playback.onCommand = { command ->
             // A station's controls and the reading's are heard separately.
-            val to = if (Playback.live) "radio" else "command"
-            runOnUiThread { channel.invokeMethod(to, command) }
+            // What is chosen in the car goes to its own listener.
+            val (to, what) = when {
+                command.startsWith("car:") -> "car" to command.removePrefix("car:")
+                Playback.live -> "radio" to command
+                else -> "command" to command
+            }
+            runOnUiThread { channel.invokeMethod(to, what) }
         }
     }
 

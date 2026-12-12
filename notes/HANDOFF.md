@@ -627,3 +627,10 @@ Android builds run in GitHub Actions as release APKs, signed with the key in the
 - Texts with numbers use `fill(t('Day {n} of {all}'), {...})` (lib/i18n/i18n.dart). The same English used two ways takes a context before a bar, `t('chapter|Read')`; English shows the part after the bar.
 - test/i18n_test.dart now also finds `t('…',)` with the trailing comma dart format adds to long texts, which uncovered a few sync and word texts that had been missed. Keep t() keys on one line and free of `\n` (put line breaks outside t()).
 - Still English in the app: the deeper Explore pages (study, learn, prayer, maps and so on), Bible and study text.
+
+### Listen in the car, Android Auto (1.1.0)
+- android_kotlin/Car.kt: `CarService` (MediaBrowserService) hands Android Auto the playback MediaSession from Playback.kt and lists what the app last sent (kept in SharedPreferences `gecko_car`). build.yml adds the exported service and `com.google.android.gms.car.application` meta-data; android_res/xml/automotive_app_desc.xml says `media`.
+- lib/voice/car.dart: `carItems` (Continue reading aloud, Today's reading, kept and last radio stations), `playFromCar`, `CarMenu` (sends only on change). The shell sends it after the first frame and on every settings or notes change; choosing an item comes back as audio channel method `car`.
+- If the app is not running when something is chosen in the car, the session shows "Open Branded 4 Life on your phone first." (translated text sent with the list). Starting Flutter headless from the car was left out.
+- Sideloaded apps only show in Android Auto with Unknown sources on (Android Auto settings, tap Version ten times, Developer settings).
+- Tests: two in test/radio_test.dart. The Kotlin side is only checked by the Android build.

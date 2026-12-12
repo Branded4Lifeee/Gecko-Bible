@@ -70,6 +70,10 @@ jobs:
       # Today's verse as a quick settings tile.
       - run: sed -i 's#</application>#    <service android:name=".VerseTileService" android:exported="true" android:label="@string/tile_label" android:icon="@drawable/ic_reminder" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>\n    </application>#' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'VerseTileService' android/app/src/main/AndroidManifest.xml
+      # Reading aloud and radio in the car, through Android Auto.
+      - run: sed -i 's#</application>#    <service android:name=".CarService" android:exported="true"><intent-filter><action android:name="android.media.browse.MediaBrowserService"/></intent-filter></service>\n        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'CarService' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'automotive_app_desc' android/app/src/main/AndroidManifest.xml
       - run: |
           activity=android/app/src/main/kotlin/io/github/ghostkrampus/gecko_bible
           test -f "$activity/MainActivity.kt"

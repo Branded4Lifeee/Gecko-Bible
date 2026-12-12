@@ -14,6 +14,8 @@ import 'package:gecko_bible/radio/station.dart';
 import 'package:gecko_bible/settings.dart';
 import 'package:gecko_bible/shell.dart';
 import 'package:gecko_bible/ui/backdrop.dart';
+import 'package:gecko_bible/voice/car.dart';
+import 'package:gecko_bible/voice/mini_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -541,5 +543,58 @@ void main() {
     expect(find.byTooltip('Pause radio'), findsNothing);
     speech.finish();
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  test(
+    'the car lists where you were, the day’s reading and kept stations',
+    () async {
+      final settings = await newSettings();
+      expect(
+        carItems(repository, settings, radio: true).map((item) => item.id),
+        ['resume'],
+      );
+      settings.follow('john');
+      settings.activePlan = 'john';
+      settings.radioLast = station('a');
+      settings.toggleFavorite(station('b'));
+      final items = carItems(repository, settings, radio: true);
+      expect(items.map((item) => item.id), [
+        'resume',
+        'today',
+        'station:b',
+        'station:a',
+      ]);
+      expect(items[1].subtitle, contains('John 1'));
+      expect(
+        carItems(repository, settings, radio: false).map((item) => item.id),
+        ['resume', 'today'],
+      );
+    },
+  );
+
+  testWidgets('what is chosen in the car plays in the app', (tester) async {
+    final settings = await newSettings();
+    settings.radioLast = station('a');
+    final audio = FakeAudio();
+    await show(
+      tester,
+      Shell(
+        repository: repository,
+        settings: settings,
+        userData: UserData(sqlite3.openInMemory()),
+        audio: audio,
+        speech: FakeSpeech(),
+        radioDirectory: FakeDirectory().directory,
+      ),
+    );
+    expect(audio.car.map((item) => item.id), ['resume', 'station:a']);
+
+    audio.chosen!('station:a');
+    await tester.pumpAndSettle();
+    expect(audio.calls, contains('stream https://example.org/a'));
+
+    audio.chosen!('resume');
+    await tester.pumpAndSettle();
+    expect(find.byType(MiniPlayer), findsOneWidget);
   });
 }
