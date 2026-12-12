@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_resume">Continua a leggere</string>
+    <string name="shortcut_today">Oggi</string>
+    <string name="shortcut_search">Cerca</string>
+    <string name="tile_label">Versetto di oggi</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_resume">Đọc tiếp</string>
+    <string name="shortcut_today">Hôm nay</string>
+    <string name="shortcut_search">Tìm kiếm</string>
+    <string name="tile_label">Câu Kinh Thánh hôm nay</string>
+</resources>

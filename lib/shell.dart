@@ -20,8 +20,10 @@ import 'radio/radio_bar.dart';
 import 'radio/radio_player.dart';
 import 'radio/radio_screen.dart';
 import 'reader/reader_screen.dart';
+import 'search_screen.dart';
 import 'settings.dart';
 import 'stories/picture_store.dart';
+import 'study/sermons_screen.dart' show findRefs;
 import 'stories/stories_screen.dart';
 import 'stories/story_data.dart';
 import 'memory/memory_screen.dart';
@@ -366,7 +368,31 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             ),
           ),
         );
+      case WidgetOpen.search:
+        _search();
+      case WidgetOpen.shared:
+        // The first verse the words name, as in "see John 3:16"; otherwise
+        // the words are searched for.
+        final found = findRefs(widget.repository, target.text!);
+        if (found.isNotEmpty) {
+          _read(found.first.passage);
+        } else {
+          _search(target.text);
+        }
     }
+  }
+
+  Future<void> _search([String? initial]) async {
+    final picked = await Navigator.of(context).push<Passage>(
+      MaterialPageRoute(
+        builder: (_) => SearchScreen(
+          repository: widget.repository,
+          userData: widget.userData,
+          initial: initial,
+        ),
+      ),
+    );
+    if (picked != null && mounted) _read(picked);
   }
 
   Future<void> _lookForUpdate() async {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Words for the long-press shortcuts (xml/shortcuts.xml) and the quick
+     settings tile (android_kotlin/VerseTile.kt). -->
+<resources>
+    <string name="shortcut_resume">Continue reading</string>
+    <string name="shortcut_today">Today</string>
+    <string name="shortcut_search">Search</string>
+    <string name="tile_label">Today\'s verse</string>
+</resources>

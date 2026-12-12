@@ -23,10 +23,14 @@ class SearchScreen extends StatefulWidget {
     required this.repository,
     this.userData,
     this.meaning = MeaningIndex.shared,
+    this.initial,
   });
 
   final BibleRepository repository;
   final UserData? userData;
+
+  /// Words to search for straight away, as when shared from another app.
+  final String? initial;
 
   /// How the verses closest in meaning are found. Null where they cannot be.
   final Future<MeaningIndex?> Function() meaning;
@@ -83,6 +87,23 @@ class _SearchScreenState extends State<SearchScreen> {
   var total = 0;
 
   BibleRepository get repository => widget.repository;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initial?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      field.text = initial;
+      _look(initial);
+      if (query.length >= 3 && goTo == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _findVerses();
+          _findMeaning();
+        });
+      }
+    }
+  }
 
   @override
   void dispose() {

@@ -59,6 +59,14 @@ jobs:
       # Sending a verse as a picture: only the app it is sent to may read it.
       - run: sed -i 's#</application>#    <provider android:name=".ShareProvider" android:authorities="io.github.ghostkrampus.gecko_bible.share" android:exported="false" android:grantUriPermissions="true"/>\n    </application>#' android/app/src/main/AndroidManifest.xml
       - run: grep -q 'ShareProvider' android/app/src/main/AndroidManifest.xml
+      # Words shared from another app open at the verse they name; a long
+      # press on the icon offers Continue reading, Today and Search.
+      - run: sed -i 's#</activity>#    <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>\n            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>\n        </activity>#' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'android.intent.action.SEND' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'android.app.shortcuts' android/app/src/main/AndroidManifest.xml
+      # Today's verse as a quick settings tile.
+      - run: sed -i 's#</application>#    <service android:name=".VerseTileService" android:exported="true" android:label="@string/tile_label" android:icon="@drawable/ic_reminder" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>\n    </application>#' android/app/src/main/AndroidManifest.xml
+      - run: grep -q 'VerseTileService' android/app/src/main/AndroidManifest.xml
       - run: |
           activity=android/app/src/main/kotlin/io/github/ghostkrampus/gecko_bible
           test -f "$activity/MainActivity.kt"
