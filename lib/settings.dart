@@ -50,6 +50,11 @@ class Settings extends ChangeNotifier {
   /// other translation, no engravings, no footnote marks and no map.
   bool get focusReading => _store.getBool('focusReading') ?? false;
 
+  /// Notes, prayers and sermon notes ask for the phone's lock first.
+  bool get lockNotes => _store.getBool('lockNotes') ?? false;
+
+  set lockNotes(bool value) => _save(_store.setBool('lockNotes', value));
+
   /// More room between letters and words, for easier reading.
   bool get widerLetters => _store.getBool('widerLetters') ?? false;
 

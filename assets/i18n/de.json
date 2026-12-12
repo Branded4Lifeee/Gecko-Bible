@@ -118,5 +118,11 @@
  "Timeline": "Zeitleiste",
  "When the books were written": "Wann die Bücher geschrieben wurden",
  "How are you?": "Wie geht es dir?",
- "Verses for what you are going through": "Verse für das, was du gerade durchmachst"
+ "Verses for what you are going through": "Verse für das, was du gerade durchmachst",
+ "Your notes are locked": "Deine Notizen sind gesperrt",
+ "Use your fingerprint, face or screen lock": "Nutze Fingerabdruck, Gesicht oder Displaysperre",
+ "Unlock": "Entsperren",
+ "Lock my notes": "Meine Notizen sperren",
+ "Ask for your fingerprint or screen lock first": "Zuerst nach Fingerabdruck oder Displaysperre fragen",
+ "Set a screen lock on your phone first.": "Richte zuerst eine Displaysperre auf deinem Telefon ein."
 }

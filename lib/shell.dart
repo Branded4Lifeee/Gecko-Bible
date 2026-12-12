@@ -9,6 +9,7 @@ import 'data/region.dart';
 import 'app_info_screen.dart';
 import 'data/user_data.dart';
 import 'device/device.dart';
+import 'device/note_lock.dart';
 import 'home_widgets/home_widgets.dart';
 import 'explore/explore_screen.dart';
 import 'mine/mine_screen.dart';
@@ -273,6 +274,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     } else if (state != AppLifecycleState.detached) {
       // The place in the reader changes quietly, so hand it over on leaving.
       _syncWidgets();
+      if (state == AppLifecycleState.paused ||
+          state == AppLifecycleState.hidden) {
+        NoteLock.close();
+      }
     }
   }
 

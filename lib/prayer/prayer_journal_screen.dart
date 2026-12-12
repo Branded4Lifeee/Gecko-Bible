@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../device/note_lock.dart';
 import '../data/backup.dart';
 import '../data/bible_repository.dart';
 import '../settings.dart';
@@ -231,93 +232,95 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => GalleryScaffold(
-    title: 'Prayer journal',
-    plain: true,
-    body: ListenableBuilder(
-      listenable: settings,
-      builder: (context, _) {
-        final theme = Theme.of(context);
-        final all = prayersIn(settings);
-        final waiting = all.where((p) => p.answered.isEmpty).length;
-        final shown = [
-          for (final p in all)
-            if (p.answered.isNotEmpty == _answered) p,
-        ];
-        return ListView(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.paddingOf(context).bottom + 32,
-          ),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-              child: Text(
-                'Write down what you are praying for. Type a verse, such as '
-                'Philippians 4:6, and it opens out under the prayer. When a '
-                'prayer is answered, mark the day. Your prayers stay on this '
-                'phone, go into your backup and sync with your other devices '
-                'when sync is on.',
-                style: theme.textTheme.bodyMedium,
-              ),
+  Widget build(BuildContext context) => NoteGate(
+    child: GalleryScaffold(
+      title: 'Prayer journal',
+      plain: true,
+      body: ListenableBuilder(
+        listenable: settings,
+        builder: (context, _) {
+          final theme = Theme.of(context);
+          final all = prayersIn(settings);
+          final waiting = all.where((p) => p.answered.isEmpty).length;
+          final shown = [
+            for (final p in all)
+              if (p.answered.isNotEmpty == _answered) p,
+          ];
+          return ListView(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom + 32,
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _text,
-                minLines: 2,
-                maxLines: 6,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'A prayer',
-                  hintText: 'Lord, I ask…',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: ListenableBuilder(
-                  listenable: _text,
-                  builder: (context, _) => FilledButton(
-                    onPressed: _text.text.trim().isEmpty ? null : _add,
-                    child: const Text('Add to the journal'),
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  ChoiceChip(
-                    label: Text('Waiting ($waiting)'),
-                    selected: !_answered,
-                    onSelected: (_) => setState(() => _answered = false),
-                  ),
-                  ChoiceChip(
-                    label: Text('Answered (${all.length - waiting})'),
-                    selected: _answered,
-                    onSelected: (_) => setState(() => _answered = true),
-                  ),
-                ],
-              ),
-            ),
-            for (final prayer in shown) _prayer(prayer),
-            if (shown.isEmpty)
+            children: [
               Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                 child: Text(
-                  _answered
-                      ? 'No answered prayers yet.'
-                      : 'Nothing waiting. Add a prayer above.',
+                  'Write down what you are praying for. Type a verse, such as '
+                  'Philippians 4:6, and it opens out under the prayer. When a '
+                  'prayer is answered, mark the day. Your prayers stay on this '
+                  'phone, go into your backup and sync with your other devices '
+                  'when sync is on.',
+                  style: theme.textTheme.bodyMedium,
                 ),
               ),
-          ],
-        );
-      },
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: TextField(
+                  controller: _text,
+                  minLines: 2,
+                  maxLines: 6,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'A prayer',
+                    hintText: 'Lord, I ask…',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: ListenableBuilder(
+                    listenable: _text,
+                    builder: (context, _) => FilledButton(
+                      onPressed: _text.text.trim().isEmpty ? null : _add,
+                      child: const Text('Add to the journal'),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    ChoiceChip(
+                      label: Text('Waiting ($waiting)'),
+                      selected: !_answered,
+                      onSelected: (_) => setState(() => _answered = false),
+                    ),
+                    ChoiceChip(
+                      label: Text('Answered (${all.length - waiting})'),
+                      selected: _answered,
+                      onSelected: (_) => setState(() => _answered = true),
+                    ),
+                  ],
+                ),
+              ),
+              for (final prayer in shown) _prayer(prayer),
+              if (shown.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    _answered
+                        ? 'No answered prayers yet.'
+                        : 'Nothing waiting. Add a prayer above.',
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     ),
   );
 }
