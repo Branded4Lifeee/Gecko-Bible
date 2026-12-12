@@ -50,6 +50,14 @@ class Settings extends ChangeNotifier {
   /// other translation, no engravings, no footnote marks and no map.
   bool get focusReading => _store.getBool('focusReading') ?? false;
 
+  /// How many letters of the Hebrew or Greek course have been met. With
+  /// [value], sets it.
+  int lettersMet(bool hebrew, [int? value]) {
+    final key = hebrew ? 'lettersHebrew' : 'lettersGreek';
+    if (value != null) _store.setInt(key, value);
+    return value ?? _store.getInt(key) ?? 0;
+  }
+
   /// How far the reader has followed a topic through the Bible.
   int themeStep(int topic) => _store.getInt('themeStep.$topic') ?? 0;
 
