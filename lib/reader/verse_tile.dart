@@ -26,6 +26,7 @@ class VerseTile extends StatelessWidget {
     this.showNotes = true,
     this.notesOpen = false,
     this.onNotes,
+    this.friendMarks = const [],
   });
 
   final Verse verse;
@@ -61,6 +62,10 @@ class VerseTile extends StatelessWidget {
   final bool notesOpen;
   final VoidCallback? onNotes;
 
+  /// Friends reading with you who highlighted this verse: their initial and
+  /// highlight colour.
+  final List<(String, int)> friendMarks;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -85,6 +90,15 @@ class VerseTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: lit
                   ? Border.all(color: theme.colorScheme.primary, width: 1.5)
+                  : friendMarks.isNotEmpty
+                  ? Border(
+                      bottom: BorderSide(
+                        color: highlightColors[friendMarks.first.$2].withValues(
+                          alpha: 1,
+                        ),
+                        width: 3,
+                      ),
+                    )
                   : null,
               color: color != null
                   ? highlightColors[color]
@@ -175,6 +189,8 @@ class VerseTile extends StatelessWidget {
     final icons = [
       if (mark.bookmarked) _icon(Icons.bookmark),
       if (mark.note.isNotEmpty) _icon(Icons.note),
+      for (final (initial, colour) in friendMarks)
+        _friend(theme, initial, colour),
     ];
     final lines = inLines && !isTitle
         ? setting.lines(text)
@@ -346,6 +362,35 @@ class VerseTile extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    ),
+  );
+
+  /// A friend's initial, in their highlight colour.
+  InlineSpan _friend(ThemeData theme, String initial, int colour) => WidgetSpan(
+    alignment: PlaceholderAlignment.middle,
+    child: Semantics(
+      label: t('A friend marked this verse'),
+      excludeSemantics: true,
+      child: Container(
+        margin: const EdgeInsets.only(left: 6),
+        width: textSize * 1.1,
+        height: textSize * 1.1,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: highlightColors[colour].withValues(alpha: 1),
+        ),
+        child: Text(
+          initial,
+          style: TextStyle(
+            fontSize: textSize * 0.6,
+            fontWeight: FontWeight.w700,
+            color: Colors.black,
+            fontStyle: FontStyle.normal,
+            height: 1,
+          ),
         ),
       ),
     ),

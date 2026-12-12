@@ -6,10 +6,16 @@ import { sync, type Env as SyncEnv } from './sync';
 import { radio } from './radio';
 import { chapterPage, sitemap, robots } from './seo';
 import { embed, passage, today } from './verses';
+import { ROOM_ID } from './together';
+import { shares, sharePage } from './shares';
+
+export { Room } from './room';
 
 interface Env {
   ASSETS: Fetcher;
   FILES: R2Bucket;
+  /** Reading rooms (worker/room.ts). Missing on a preview made before the first live publish with them. */
+  ROOMS?: DurableObjectNamespace;
 }
 
 // The Android app in R2, kept current by .github/workflows/apk-to-r2.yml.
@@ -89,6 +95,14 @@ export default {
     if (path === `${APP}api/verse`) return passage(request, env);
     if (path === '/embed/verse' || path === '/embed/verse/') return embed(request, env);
     if (path.startsWith(`${APP}api/groups`)) return groups(request, path.slice(`${APP}api/groups`.length), env);
+    if (path === `${APP}api/shares` || path.startsWith(`${APP}api/shares/`)) return shares(request, path.slice(`${APP}api/shares`.length), env as never);
+    if (path.startsWith('/s/')) return sharePage(request, path.slice(3).replace(/\/$/, ''), env as never);
+    if (path.startsWith(`${APP}api/together/`)) {
+      const id = path.slice(`${APP}api/together/`.length);
+      if (!ROOM_ID.test(id)) return new Response('Not found', { status: 404 });
+      if (!env.ROOMS) return new Response('Reading together is not on this copy of the site yet.', { status: 503 });
+      return env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(request);
+    }
     if (path.startsWith(`${APP}api/sync/`)) return sync(request, path.slice(`${APP}api/sync`.length), env as unknown as SyncEnv);
     if (path.startsWith(`${APP}api/`)) return new Response('Not found', { status: 404 });
 

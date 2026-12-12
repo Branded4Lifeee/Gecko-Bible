@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../settings.dart';
+import '../study/my_studies.dart';
 import '../study/sermons_screen.dart';
 import 'bible_repository.dart';
 import 'flashcards.dart';
@@ -28,6 +29,7 @@ String makeBackup(UserData userData, Settings settings) {
   if (prayersOf(settings) case final prayers when prayers.isNotEmpty) {
     data['prayers'] = prayers;
   }
+  data['studies'] = studiesData(settings);
   return jsonEncode(data);
 }
 
@@ -145,5 +147,6 @@ Restored restoreBackup(String text, UserData userData, Settings settings) {
   }
   mergeSermons(settings, data['sermons']);
   mergePrayers(settings, data['prayers']);
+  mergeStudies(settings, data['studies']);
   return (marks: restored.marks, plans: plans.length, lists: restored.lists);
 }

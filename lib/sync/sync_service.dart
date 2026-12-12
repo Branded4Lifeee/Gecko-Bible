@@ -271,6 +271,7 @@ class Sync extends ChangeNotifier {
       vocab: data.vocab,
       sermons: data.sermons,
       prayers: data.prayers,
+      studies: data.studies,
     );
   }
 
@@ -298,6 +299,9 @@ class Sync extends ChangeNotifier {
         sermons: data.sermons.isEmpty ? '' : jsonEncode(data.sermons),
         prayers: data.prayers.isEmpty ? '' : jsonEncode(data.prayers),
       );
+      if (data.studies case final studies?) {
+        settings.studies = jsonEncode(studies);
+      }
       // Kept so that the next sync sends them back unchanged.
       final extra = {
         'plans': {

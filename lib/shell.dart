@@ -1,3 +1,6 @@
+import 'together/together.dart';
+import 'share/share_links.dart';
+import 'study/studies_screen.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -405,6 +408,16 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       case WidgetOpen.search:
         _search();
       case WidgetOpen.shared:
+        // A branded4life.net/s/ link: a study to follow, or a friend's chapter.
+        if (shareIdFrom(target.text!) case final id?) {
+          // A friend's link also carries the reading code after the #.
+          if (roomCodeFrom(target.text!) case final code?) {
+            together.name = widget.settings.togetherName;
+            together.join(code).ignore();
+          }
+          _openShare(id);
+          return;
+        }
         // The first verse the words name, as in "see John 3:16"; otherwise
         // the words are searched for.
         final found = findRefs(widget.repository, target.text!);
@@ -414,6 +427,19 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           _search(target.text);
         }
     }
+  }
+
+  Future<void> _openShare(String id) async {
+    final picked = await Navigator.of(context).push<Passage>(
+      MaterialPageRoute(
+        builder: (_) => SharedLinkScreen(
+          repository: widget.repository,
+          settings: widget.settings,
+          id: id,
+        ),
+      ),
+    );
+    if (picked != null && mounted) _read(picked);
   }
 
   Future<void> _search([String? initial]) async {
