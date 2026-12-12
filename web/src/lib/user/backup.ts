@@ -31,6 +31,25 @@ export interface Prayer {
   at: number;
 }
 
+/**
+ * A study: passages in order, each with a note. Made by the reader (from their
+ * notes, a theme, or by hand), or followed from someone's share link (from).
+ * Steps are [book, chapter, verse, end chapter, end verse, note]; verse 0 is a whole chapter.
+ */
+export interface MyStudy {
+  id: string;
+  title: string;
+  intro: string;
+  steps: [number, number, number, number, number, string][];
+  /** The share link this device made for it, or ''. */
+  share: string;
+  /** The share link it was followed from, or '' for the reader's own. */
+  from: string;
+  /** The step the reader is on. */
+  step: number;
+  at: number;
+}
+
 export interface OwnPlan {
   key: string;
   title: string;
@@ -52,6 +71,7 @@ export interface BackupData {
   vocab: string;
   sermons?: Sermon[];
   prayers?: Prayer[];
+  studies?: MyStudy[];
 }
 
 export const HIGHLIGHTS = 4;
@@ -176,7 +196,18 @@ export function readBackup(text: string): BackupData {
     if (isStr(id) && isStr(text) && isInt(at)) prayers.push({ id, text, date: isStr(date) ? date : '', answered: isStr(answered) ? answered : '', note: isStr(note) ? note : '', at });
   }
 
-  return { marks, read, lists, memory, steps, plans, ownPlans, following, activePlan, vocab, sermons, prayers };
+  const studies: MyStudy[] = [];
+  for (const e of Array.isArray(d.studies) ? d.studies : []) {
+    if (!e || typeof e !== 'object') continue;
+    const { id, title, intro, steps: parts, share, from, step, at } = e as Record<string, unknown>;
+    if (!isStr(id) || !isStr(title) || !Array.isArray(parts) || !isInt(at)) continue;
+    const good = parts.filter(
+      (x): x is MyStudy['steps'][number] => Array.isArray(x) && x.length === 6 && x.slice(0, 5).every(isInt) && isStr(x[5]),
+    );
+    studies.push({ id, title, intro: isStr(intro) ? intro : '', steps: good, share: isStr(share) ? share : '', from: isStr(from) ? from : '', step: isInt(step) ? step : 0, at });
+  }
+
+  return { marks, read, lists, memory, steps, plans, ownPlans, following, activePlan, vocab, sermons, prayers, studies };
 }
 
 /** Writes a backup's text in the app's shape. Marks keep the shape older versions read. */
@@ -198,6 +229,7 @@ export function writeBackup(b: BackupData): string {
   if (b.vocab) data.vocab = b.vocab;
   if (b.sermons?.length) data.sermons = b.sermons;
   if (b.prayers?.length) data.prayers = b.prayers;
+  if (b.studies?.length) data.studies = b.studies;
   return JSON.stringify(data);
 }
 
