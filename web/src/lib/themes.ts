@@ -1,6 +1,7 @@
 // The design tokens. Each look is a set of values; the layout never names a
 // colour directly, so a new look (or the chosen design concept) is a change here.
-// Colours come from lib/theme.dart in the Android app.
+// Dark and Light follow the fire cross icon: warm black, gold and ember.
+// Sepia and Woodsy come from lib/theme.dart in the Android app.
 import { msg } from './i18n/msg';
 
 export type ThemeName = 'dark' | 'light' | 'sepia' | 'woodsy';
@@ -24,27 +25,27 @@ export interface Theme {
 export const themes: Record<ThemeName, Theme> = {
   dark: {
     label: msg('Dark'),
-    base: '#090e22',
-    glow: '#e2b65c',
-    surface: '#0d1430',
-    raised: '#111936',
-    line: '#28325a',
-    text: '#f4f0e4',
-    muted: '#a7b1d3',
-    accent: '#e2b65c',
+    base: '#0b0908',
+    glow: '#d9742a',
+    surface: '#131010',
+    raised: '#1a1614',
+    line: '#2f2824',
+    text: '#f2ebdf',
+    muted: '#a99e8f',
+    accent: '#dcb36a',
     headingFont: 'Spectral',
     dark: true,
   },
   light: {
     label: msg('Light'),
-    base: '#fbf9f4',
-    glow: '#c9a24a',
-    surface: '#f3f0e8',
+    base: '#faf8f4',
+    glow: '#d9a35a',
+    surface: '#f3efe8',
     raised: '#ffffff',
-    line: '#dcd7c9',
-    text: '#161b30',
-    muted: '#565d78',
-    accent: '#24398a',
+    line: '#e3ddd2',
+    text: '#1c1814',
+    muted: '#635b50',
+    accent: '#9a4a17',
     headingFont: 'Spectral',
     dark: false,
   },

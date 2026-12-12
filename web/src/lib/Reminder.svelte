@@ -57,6 +57,7 @@
 </section>
 
 <style>
+  h2 { font-family: var(--ui-font); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin: 0 0 var(--space-3); }
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
   input { min-height: 44px; padding: 0 var(--space-3); border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
   button { min-height: 44px; padding: 0 var(--space-4); border-radius: 999px; border: none; background: var(--accent); color: var(--base); font: inherit; font-weight: 600; cursor: pointer; }

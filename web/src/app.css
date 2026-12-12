@@ -34,6 +34,8 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   min-height: 100dvh;
   background: var(--base);
   color: var(--text);
@@ -71,28 +73,34 @@ html[data-move='pick']::view-transition-new(chapter) { animation-name: lift; }
 @keyframes sink { to { transform: scale(0.94); opacity: 0; filter: blur(6px); } }
 @keyframes lift { from { transform: translateY(40px); opacity: 0; } }
 
-/* Pages of lists (Study, Library): one look for all of them. */
-.pg { max-width: 760px; margin: 0 auto; padding: var(--space-4) var(--space-5) 140px; }
-.pg h1 { font-family: var(--heading-font), serif; font-size: clamp(2rem, 8vw, 3rem); margin: var(--space-3) 0; line-height: 1.1; }
-.pg h2 { font-family: var(--heading-font), serif; font-size: 1.3rem; margin: var(--space-6) 0 var(--space-2); color: var(--accent); }
-.pg .intro { font-family: var(--reading-font); font-size: 1.08rem; line-height: 1.55; }
+/* Pages of lists (Study, Library): one look for all of them. Quiet type, hairlines and room to breathe. */
+.pg { max-width: 680px; margin: 0 auto; padding: var(--space-5) var(--space-5) 150px; }
+.pg h1 { font-family: var(--heading-font), serif; font-weight: 400; font-size: clamp(2.2rem, 9vw, 3.2rem); letter-spacing: -0.01em; margin: var(--space-4) 0 var(--space-3); line-height: 1.05; }
+.pg h2 { font-family: var(--ui-font); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; margin: var(--space-7) 0 var(--space-2); color: var(--accent); }
+.pg .intro { font-family: var(--reading-font); font-size: 1.1rem; line-height: 1.6; color: color-mix(in srgb, var(--text) 82%, var(--muted)); }
 .pg .quiet { color: var(--muted); }
-.pg .back { min-height: 44px; padding: 0; border: none; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
-.pg .row { display: grid; gap: 2px; width: 100%; padding: var(--space-3) 0; border: none; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; animation: pg-rise var(--dur-calm) var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 12) * 30ms); }
-.pg .row:active { transform: scale(0.99); }
-.pg .row strong { font-family: var(--reading-font); font-size: 1.12rem; font-weight: 600; }
-.pg .row span { color: var(--muted); }
-.pg .search { width: 100%; min-height: 48px; padding: 0 var(--space-4); border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; margin: var(--space-2) 0 var(--space-3); }
+.pg .back { display: inline-flex; align-items: center; gap: 0.4em; min-height: 44px; padding: 0; border: none; background: none; color: var(--muted); font: inherit; font-size: 0.92rem; cursor: pointer; transition: color var(--dur-quick); }
+.pg .back:hover { color: var(--accent); }
+.pg .row { position: relative; display: grid; gap: 3px; width: 100%; padding: var(--space-4) 0; border: none; border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: opacity var(--dur-quick); animation: pg-rise var(--dur-calm) var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 12) * 30ms); }
+.pg button.row, .pg a.row { padding-right: 28px; }
+.pg button.row::after, .pg a.row::after { content: ''; position: absolute; right: 6px; top: 50%; width: 7px; height: 7px; border: solid var(--muted); border-width: 1.5px 1.5px 0 0; transform: translateY(-50%) rotate(45deg); opacity: 0.6; transition: transform var(--dur-quick) var(--ease-out), opacity var(--dur-quick); }
+.pg button.row:hover::after, .pg a.row:hover::after { opacity: 1; transform: translate(3px, -50%) rotate(45deg); border-color: var(--accent); }
+.pg .row:active { opacity: 0.7; }
+.pg .row strong { font-family: var(--reading-font); font-size: 1.16rem; font-weight: 500; }
+.pg .row span { color: var(--muted); font-size: 0.95rem; }
+.pg .search { width: 100%; min-height: 50px; padding: 0 var(--space-5); border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--text); font: inherit; margin: var(--space-2) 0 var(--space-3); transition: border-color var(--dur-quick); }
+.pg .search:focus { border-color: var(--accent); outline: none; }
 .pg .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0; }
-.pg .chips button { min-height: 40px; padding: 0 var(--space-4); border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; }
-.pg .chips button.on, .pg .chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--base); font-weight: 600; }
-.pg .text { font-family: var(--reading-font); font-size: 1.05rem; line-height: 1.6; }
-.pg .link { padding: 0; border: none; background: none; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
-.pg .credit { font-size: 0.8rem; color: var(--muted); margin-top: var(--space-5); }
+.pg .chips button { min-height: 40px; padding: 0 var(--space-4); border-radius: 999px; border: 1px solid color-mix(in srgb, var(--line) 85%, transparent); background: none; color: var(--text); font: inherit; font-size: 0.92rem; cursor: pointer; transition: background-color var(--dur-quick), border-color var(--dur-quick); }
+.pg .chips button:hover { border-color: var(--muted); }
+.pg .chips button.on, .pg .chips button[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--base); font-weight: 600; }
+.pg .text { font-family: var(--reading-font); font-size: 1.07rem; line-height: 1.65; }
+.pg .link { padding: 0; border: none; background: none; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.pg .credit { font-size: 0.8rem; color: var(--muted); margin-top: var(--space-6); }
 @keyframes pg-rise { from { opacity: 0; transform: translateY(8px); } }
 
 @media print {
-  header.bar, nav.dock, .skip, .listenbar { display: none !important; }
+  header.bar, nav.dock, .dock-fade, .skip, .listenbar { display: none !important; }
   body, html { background: #fff !important; color: #000 !important; }
   main { padding: 0 !important; }
   .pg { max-width: none; padding: 0; color: #000; }

@@ -487,8 +487,10 @@
   }
   h1 .book {
     display: block;
-    font-size: 1rem;
-    letter-spacing: 0.14em;
+    font-family: var(--ui-font);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.26em;
     text-transform: uppercase;
     color: var(--accent);
     margin-bottom: var(--space-3);
@@ -496,6 +498,15 @@
   h1 .number {
     font-size: clamp(3.5rem, 14vw, 5.5rem);
     font-weight: 400;
+  }
+  /* A short gold rule under the number, like a printed chapter opening. */
+  h1::after {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 1px;
+    margin: var(--space-5) auto 0;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
   }
 
   .intro {
@@ -518,8 +529,10 @@
 
   .heading {
     font-family: var(--heading-font), serif;
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.05rem;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.01em;
     color: var(--accent);
     margin: var(--space-6) 0 var(--space-3);
   }
@@ -593,11 +606,18 @@
     margin: 0;
     padding: 0 var(--space-4);
     border-radius: 999px;
-    border: 1px solid var(--line);
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
     background: none;
-    color: var(--accent);
+    color: var(--muted);
     font: inherit;
+    font-size: 0.88rem;
+    letter-spacing: 0.02em;
     cursor: pointer;
+    transition: color var(--dur-quick), border-color var(--dur-quick);
+  }
+  .hear:hover {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
   }
   .verse.picked {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
@@ -672,7 +692,8 @@
     color: var(--accent);
     font-family: var(--ui-font);
     font-size: 0.55em;
-    font-weight: 600;
+    font-weight: 400;
+    opacity: 0.85;
     margin-right: 0.35em;
     vertical-align: 0.6em;
     line-height: 0;
@@ -783,12 +804,13 @@
     gap: var(--space-2);
     padding: 0 var(--space-4);
     border-radius: 999px;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--raised) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    background: none;
     color: var(--text);
     font: inherit;
     cursor: pointer;
     max-width: 48%;
+    transition: border-color var(--dur-quick);
   }
   .turn button span {
     font-size: 1.4rem;
